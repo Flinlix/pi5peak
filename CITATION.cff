@@ -1,0 +1,24 @@
+cff-version: 1.2.0
+message: "If you use this work, please cite it as below."
+title: "pi5peak"
+abstract: "A push-to-talk voice assistant for the Raspberry Pi 5 on custom C++ engines: speech recognition, Gemma 4 E2B and speech synthesis in one process that fits a 4 GB Pi and starts to answer about 1.15 s after the button is released, 2.5 times sooner than the same models one after another."
+type: software
+authors:
+  - family-names: Lindenmeier
+    given-names: Felix
+    affiliation: "Ludwig-Maximilians-Universität München (LMU Munich)"
+version: 1.0.0
+# The code's license. CFF reads a list of licenses as alternatives, so the material under other
+# licenses is not listed here but in NOTICE: the benchmark audio (pipeline/bench/audio*/, CC BY-NC
+# 4.0), the Unicode tables (Unicode-3.0), the web UI's settings icon (MIT), the FLEURS
+# transcripts (CC BY 4.0).
+license: Apache-2.0
+repository-code: "https://github.com/Flinlix/pi5peak"
+url: "https://flinlix.github.io/pi5peak/"
+keywords:
+  - raspberry-pi
+  - voice-assistant
+  - push-to-talk
+  - speech-recognition
+  - text-to-speech
+  - llm

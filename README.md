@@ -1,0 +1,195 @@
+# pi5peak: a push-to-talk voice assistant on custom C++ engines for the Raspberry Pi 5
+
+<!-- start: lead -->
+A voice assistant that runs **entirely on a Raspberry Pi 5, in 2.6 GiB, so a 4 GB Pi is enough**,
+and speaks German, English, French, Spanish and Portuguese, each with a native speech model.
+Speech recognition (parakeet-tdt-0.6b-v3), the language model (Gemma 4 E2B) and speech synthesis
+(Phonon 40m, one model per language) are engines written in C++ for the Pi 5's Cortex-A76 and run
+in one process that owns the microphone, the loudspeaker and the button and plans the four cores
+between them. It starts to answer **about 1.15 s after the push-to-talk button is released**
+(median on the benchmark; 0.24 to 0.45 s when the answer was prepared while the button was held),
+2.5 times sooner than the same models run one after another. Python configures it and adds what
+is particular to a use case: the system prompt, the tools, the devices and the voice.
+
+While the button is held, everything that can be done is done: the speech is transcribed as it
+comes, the model reads each transcript and drafts its answer, and the first sentence of that
+draft is synthesized. A press at any moment stops the answer at once and listens again; what
+the listener did not hear of the answer is cut from the model's context.
+<!-- end: lead -->
+
+The [documentation](https://flinlix.github.io/pi5peak/) has the install guide, a guide per task
+and the API reference. The reasons behind each design choice are in the decision records of
+each part (`*/docs/decisions/`).
+
+## Why
+
+<!-- start: why -->
+A voice assistant feels slow when it waits for each stage to finish before the next begins.
+Run one after another on the Pi (onnx-asr, llama.cpp and xn-ptts, each with the whole CPU), the
+same question waits 2.9 s for the first audio. pi5peak overlaps the stages and does the work
+before the button is released, with engines written for this one machine:
+
+| | median time to first audio |
+|---|---|
+| the stages one after another (onnx-asr int8, llama.cpp Q4_K_M, xn-ptts) | 2880 ms |
+| pi5peak without the language model's work while the button is held | 1303 ms |
+| **pi5peak** (four runs: 1133 to 1295 ms) | **1151 ms** |
+| pi5peak with the prompt under which the model calls tools (tool turns: 872 and 934 ms) | 1149 ms |
+| a turn whose answer was already audio at the release (see below; 8 of the 60 turns) | 236 to 447 ms |
+
+15 German questions of one conversation, spoken in real time and released 300 ms after the end
+of speech, on an 8 GB Pi 5 (`pipeline/results/`, pipeline decision 0008; on 4 GB the first
+audio comes about 0.4 s later).
+
+While the button is held, the assistant transcribes the question so far and the language model
+starts to answer it (a speculative reply); once the reply's first sentence is complete, it is
+turned into audio. At the release the final transcript decides: if it is the same text, the
+reply is kept, and if its first sentence is already audio, that plays as soon as the final
+transcript confirms it (236 to 447 ms); otherwise the generation goes on from the words drafted
+so far. If the user said something else, the reply is dropped and the model answers the whole
+question. How far the reply gets depends on the pause before the release: with 300 ms the first
+sentence was audio in time in 8 of the 60 turns.
+
+Quality is kept, not traded:
+
+- **Speech recognition** gets 5.22 % word errors in German and 5.48 % in English on FLEURS
+  (onnx-asr int8: 7.20 % and 7.40 %), and gives the transcript of a 4 s question 252 to 265 ms
+  after the release (onnx-asr int8: 435 to 503 ms).
+- **The language model** is Gemma 4 E2B as Google quantized it (QAT Q4_0). Its own MTP drafter
+  guesses the next tokens and the model checks them in one step (speculative decoding), so the
+  reply is the one the model alone gives, only sooner.
+- **Speech synthesis** prepares the text exactly as Phonon's reference runtime does
+  (normalization, tokens, chunks) and starts a sentence's audio in 32 ms on four cores (the
+  reference runtime: 115 ms), then streams it chunk by chunk.
+- **Memory** stays at 2.6 GiB over a 200-turn conversation with interruptions and tools.
+<!-- end: why -->
+
+## Install
+
+<!-- start: install -->
+On a Raspberry Pi 5 with 4 GB or more, Raspberry Pi OS (Debian trixie, 64-bit) and about 14 GB
+of free disk:
+
+1. Accept the terms of the speech synthesis models, one per language, on
+   https://huggingface.co/gradium/phonon-40m-de, [-en](https://huggingface.co/gradium/phonon-40m-en),
+   [-fr](https://huggingface.co/gradium/phonon-40m-fr), [-es](https://huggingface.co/gradium/phonon-40m-es)
+   and [-pt](https://huggingface.co/gradium/phonon-40m-pt) (or only German and those you pass to
+   `./install.sh --languages`), and create a read token on https://huggingface.co/settings/tokens.
+   The models are CC BY-NC 4.0: the assistant may be used non-commercially only while it speaks
+   with them.
+2. Get the repository and run the installer:
+
+```bash
+git clone https://github.com/Flinlix/pi5peak.git ~/pi5peak
+cd ~/pi5peak
+./install.sh                    # asks for the token (or: HF_TOKEN=... ./install.sh)
+```
+
+The installer installs the packages, sets the CPU governor to `performance` at boot (no
+overclocking), adds the user to the `audio` and `gpio` groups, downloads the models (a speech
+model for each of the five languages) and all 102 voices, builds the engines, converts the weights, installs the Python package into `.venv` and
+checks one spoken question end to end: about 4 minutes plus the downloads. Running it again skips
+what is already in place. `--webui-service` also runs the [web UI](https://flinlix.github.io/pi5peak/guide/webui/) as a service,
+`--dev` adds the development tools that `make test` needs, and `./install.sh --help` lists every option.
+<!-- end: install -->
+
+## Quick start
+
+<!-- start: quick-start -->
+```python
+import time
+from pi5peak import Pi5peak
+
+assistant = Pi5peak({
+    "system_prompt": "Du bist ein freundlicher Sprachassistent. Antworte kurz auf Deutsch.",
+    "voice": "Jette",                                        # any of the 102 catalog voices, in five languages
+    "playback": {"device": "plughw:CARD=ArrayUAC10,DEV=0"},  # ALSA names: aplay -L
+    "capture": {"device": "plughw:CARD=ArrayUAC10,DEV=0", "channels": 6, "speech_channel": 0},
+    "button": {"chip": "/dev/gpiochip0", "line": 17},        # a button from GPIO17 to ground
+})
+
+@assistant.tool
+def get_time() -> str:
+    "Gibt die aktuelle Uhrzeit zurück."
+    return time.strftime("%H:%M")
+
+assistant.on("final", lambda e: print("you:", e["text"]))
+assistant.on("sentence", lambda e: print("  ->", e["text"]))
+
+with assistant:          # starts the engines (about 1 s; about 10 s after a reboot)
+    assistant.wait()     # hold the button, speak, let go
+```
+
+A voice speaks its own language with that language's model: `assistant.set_voice("Zoey")`
+switches to US English between two sentences. The language of the answer is the language model's,
+as the system prompt and the question make it: for an English assistant, write the system prompt
+in English.
+
+Run it in the environment the installer made (`source .venv/bin/activate`). Without
+`playback`, `capture` or `button`, the program itself is the device: it sends audio with
+`send_audio()`, presses with `press()` and `release()`, and receives the answer's audio as
+`audio_out` events. [`examples/`](https://github.com/Flinlix/pi5peak/tree/main/examples) has runnable scripts: on the device, without
+devices, with tools, and switching voices.
+<!-- end: quick-start -->
+
+## Web UI
+
+`python3 pipeline/webui/server.py --tls` serves a page on `https://<pi>:8080` where the browser
+is the microphone, the push-to-talk button (hold it or the space bar) and the loudspeaker; the
+assistant behind it is the same. The page shows the conversation as it is spoken, switches
+between all installed voices and can show each answer's timings. A browser allows the microphone only on
+https or on localhost; the certificate is self-signed, so the browser asks once. Served to the
+network (`--tls`), it asks for an access key: open the address the server prints
+(`https://<pi>:8080/?key=...`). Whoever has the key hears the conversation and can talk, so
+share it only on a trusted network.
+
+## Hardware
+
+- **Raspberry Pi 5** with 4 GB or more. The engines are written for its Cortex-A76 (NEON and
+  dot-product instructions); other boards are not supported. With 8 GB or more the times above
+  hold (measured on 8 GB); on 4 GB everything runs, and the first audio comes about 0.4 s later
+  (the model's weights are read again from the SD card; pipeline decision 0007).
+- **Audio:** any ALSA capture and playback device; measured with the ReSpeaker 4-mic USB array.
+- **Button:** any GPIO line (chip, line, pull, debounce, active level), or software push-to-talk.
+
+## How it is built
+
+| part | what it is |
+|---|---|
+| `stt/` | parakeet-tdt-0.6b-v3 in C++: exact re-encodes of the growing utterance, int8 encoder |
+| `llm/` | Gemma 4 E2B in C++: KV cache kept across turns, partial prefill while the user speaks, replies drafted to the partial question while the user speaks, MTP speculative decoding, tool calls as in llama-cpp-conversation |
+| `tts/` | Phonon 40m in C++: one model per language (de, en, fr, es, pt), chunk-by-chunk synthesis, 102 voices, each language's text normalization exactly as the reference runtime's |
+| `pipeline/` | the daemon `pi5peak` that joins them, the socket protocol, the Python package, the web UI and the end-to-end benchmark |
+
+The engines are independent libraries; only `pipeline/` uses them. `make` builds everything,
+`make test` runs the static checks and every test that needs only the models (after
+`./install.sh --dev`, about 2 minutes); the comparisons with the reference runtimes need each
+part's `scripts/setup-reference.sh`.
+
+## Documentation
+
+- [Install](https://flinlix.github.io/pi5peak/install/)
+- Guides: [devices and the button](https://flinlix.github.io/pi5peak/guide/devices/),
+  [the conversation and interruptions](https://flinlix.github.io/pi5peak/guide/conversation/),
+  [tools](https://flinlix.github.io/pi5peak/guide/tools/),
+  [voices](https://flinlix.github.io/pi5peak/guide/voices/),
+  [events](https://flinlix.github.io/pi5peak/guide/events/),
+  [the web UI](https://flinlix.github.io/pi5peak/guide/webui/),
+  [performance](https://flinlix.github.io/pi5peak/guide/performance/),
+  [limitations and troubleshooting](https://flinlix.github.io/pi5peak/guide/troubleshooting/),
+  [development](https://flinlix.github.io/pi5peak/guide/development/)
+- [API reference](https://flinlix.github.io/pi5peak/reference/) and the
+  [socket protocol](https://flinlix.github.io/pi5peak/protocol/)
+- [Decision records](https://flinlix.github.io/pi5peak/decisions/)
+
+## License
+
+<!-- start: license -->
+The code is licensed under the [Apache License 2.0](https://github.com/Flinlix/pi5peak/blob/main/LICENSE), developed at LMU Munich; see
+[NOTICE](https://github.com/Flinlix/pi5peak/blob/main/NOTICE) for the attribution and the third-party material, which keeps its own
+licenses. The models are downloaded under their own licenses: parakeet CC BY 4.0, Gemma 4
+Apache 2.0, the Phonon voices Apache 2.0, and the five Phonon 40m models (de, en, fr, es, pt)
+**CC BY-NC 4.0, which allows non-commercial use only**. The benchmark audio in
+`pipeline/bench/audio*/` was synthesized with them and is CC BY-NC 4.0 as well. If you use this
+work, please cite it ([CITATION.cff](https://github.com/Flinlix/pi5peak/blob/main/CITATION.cff)).
+<!-- end: license -->

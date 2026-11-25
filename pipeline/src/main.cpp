@@ -1,0 +1,204 @@
+// pi5peak: the push-to-talk voice pipeline.
+//   pi5peak serve [--socket PATH]               the daemon for one client of the Python adapter
+//                                              (docs/protocol.md); default $XDG_RUNTIME_DIR/pi5peak.sock
+//   pi5peak bench [options] q1.wav q2.wav ...   each file is spoken into the pipeline in real time
+//                                              (press, audio, release) as one turn of a conversation;
+//                                              prints the time to first audio and its breakdown
+//   pi5peak --version
+// bench options: --system FILE  --partial MS (0: no partials)  --no-spec  --no-prerender
+//   --delay MS (device output latency of the null sink)  --max N (reply tokens)
+//   --interrupt MS (press again MS after the first audio of each reply)  --tools (the registry
+//   policy with two test tools)  --gap MS (pause after each turn)  --eos MS (end-of-speech
+//   silence; 0: off)  --eos-final (its transcript serves as the final)  --clause N (TTS may start
+//   at the first clause of N words)  --no-boost (no first chunk on all cores)  --tts-threads N
+//   (TTS threads, with --no-boost only)  --llm-decode N (LLM decode, verify and draft threads)
+//   --lang L (de, en, fr, es or pt: the TTS model and its normalization; the reply language is
+//   the prompt's, see --system)  --voice FILE (the reply voice, a .safetensors)
+#include <algorithm>
+#include <chrono>
+#include <condition_variable>
+#include <cstdio>
+#include <unistd.h>
+#include <cstdlib>
+#include <cstring>
+#include <fstream>
+#include <mutex>
+#include <sstream>
+#include <string>
+#include <thread>
+#include <vector>
+
+#include "pipeline.h"
+
+using namespace vp;
+
+// the benchmark's prompt (decision 0003; tool turns are measured with bench/tools_system.txt)
+static const char *kDefaultSystem =
+    "Du bist ein freundlicher Sprachassistent. Antworte kurz, in ganzen Sätzen und auf Deutsch. "
+    "Verwende keine Aufzählungen, kein Markdown und keine Emojis.";
+
+static std::string read_text(const std::string &p) {
+    std::ifstream f(p);
+    if (!f) throw std::runtime_error("cannot read " + p);
+    std::stringstream ss; ss << f.rdbuf();
+    return ss.str();
+}
+
+static double median(std::vector<double> v) {
+    v.erase(std::remove_if(v.begin(), v.end(), [](double x) { return x < 0; }), v.end());
+    if (v.empty()) return -1;
+    std::sort(v.begin(), v.end());
+    return v.size() % 2 ? v[v.size() / 2] : 0.5 * (v[v.size() / 2 - 1] + v[v.size() / 2]);
+}
+
+static std::vector<g4::ToolSpec> bench_tools() {
+    const char *j = R"([
+ {"name": "get_time", "description": "Gibt die aktuelle Uhrzeit zurück.", "parameters": {"type": "object", "properties": {}}},
+ {"name": "set_timer", "description": "Startet einen Timer.", "parameters": {"type": "object", "properties": {"minutes": {"type": "integer", "description": "Dauer in Minuten"}}, "required": ["minutes"]}}
+])";
+    std::vector<g4::ToolSpec> v;
+    for (auto &t : g4::Json::parse(j).arr) v.push_back(g4::ToolSpec::from_json(t));
+    return v;
+}
+
+int bench(int argc, char **argv) {
+    Config cfg;
+    cfg.system_prompt = kDefaultSystem;
+    cfg.max_reply_tokens = 120;
+    double delay_ms = 0, interrupt_ms = -1, gap_ms = 800;
+    std::vector<std::string> files;
+    for (int i = 0; i < argc; i++) {
+        std::string a = argv[i];
+        auto next = [&]() -> std::string { if (i + 1 >= argc) throw std::runtime_error(a + " needs a value"); return argv[++i]; };
+        if (a == "--system") cfg.system_prompt = read_text(next());
+        else if (a == "--partial") cfg.partial_ms = std::stoi(next());
+        else if (a == "--no-spec") cfg.speculate = false;
+        else if (a == "--no-prerender") cfg.prerender = false;
+        else if (a == "--delay") delay_ms = std::stod(next());
+        else if (a == "--max") cfg.max_reply_tokens = std::stoi(next());
+        else if (a == "--interrupt") interrupt_ms = std::stod(next());
+        else if (a == "--gap") gap_ms = std::stod(next());
+        else if (a == "--eos") cfg.eos_ms = std::stoi(next());
+        else if (a == "--eos-final") cfg.eos_final = true;
+        else if (a == "--clause") cfg.first_clause_words = std::stoi(next());
+        else if (a == "--no-boost") cfg.tts_boost = false;
+        else if (a == "--tts-threads") { cfg.tts_threads = std::stoi(next()); cfg.tts_first_cpu = 4 - cfg.tts_threads; }
+        else if (a == "--llm-decode") cfg.llm_threads_decode = cfg.llm_threads_verify = cfg.llm_threads_draft = std::stoi(next());
+        else if (a == "--lang") cfg.language = next();
+        else if (a == "--voice") cfg.voice = next();
+        else if (a == "--tools") {
+            cfg.tools = bench_tools();
+            cfg.system_prompt += " Nutze die verfügbaren Werkzeuge, wenn sie helfen.";
+            cfg.tool_options.policy = g4::ToolPolicy::Registry;
+            cfg.tool_options.runner = [](const g4::ToolCall &c) -> std::string {
+                if (c.name == "get_time") return "14:32";
+                if (c.name == "set_timer") return "{\"ok\": true}";
+                return "{\"error\": \"unknown_tool\"}";
+            };
+        } else if (a.rfind("--", 0) == 0) throw std::runtime_error("unknown option " + a);
+        else files.push_back(a);
+    }
+    if (files.empty()) throw std::runtime_error("bench needs question WAV files");
+    // the boost renders with its own pool (4 threads for the first chunk, then 1): the option
+    // would be ignored and the header would print a thread count that did not run
+    if (cfg.tts_boost && (cfg.tts_threads != Config().tts_threads || cfg.tts_first_cpu != Config().tts_first_cpu))
+        throw std::runtime_error("--tts-threads needs --no-boost (the boost runs its own pool of 4)");
+    NullSink sink(delay_ms);
+    Pipeline p(cfg, sink);
+    fprintf(stderr, "load %.0f ms\n", p.load_ms);
+    std::mutex m; std::condition_variable cv;
+    std::vector<TurnStats> turns;
+    p.on_turn = [&](const TurnStats &t) { std::lock_guard<std::mutex> l(m); turns.push_back(t); cv.notify_all(); };
+    p.on_error = [&](const std::string &e) { fprintf(stderr, "error: %s\n", e.c_str()); };
+    p.start();
+    printf("turn\taudio_s\tpartials\tstt_ms\tfirst_text_ms\tfirst_sentence_ms\ttts_first_ms\tTTFA_ms\tspec_tok\tprerender\tunderruns\tstop\ttranscript\treply\n");
+    const std::string tts = cfg.tts_boost ? "tts boost (4 threads for the first chunk, then 1)" : "tts threads " + std::to_string(cfg.tts_threads);
+    fprintf(stderr, "partial %d ms, eos %d ms%s, speculate %d, prerender %d, %s, llm decode %d\n", cfg.partial_ms, cfg.eos_ms, cfg.eos_final ? " (final)" : "", cfg.speculate, cfg.prerender, tts.c_str(), cfg.llm_threads_decode);
+    for (size_t q = 0; q < files.size(); q++) {
+        std::vector<float> a;
+        int sr = stt::read_wav(files[q], a);
+        if (sr != 16000) throw std::runtime_error(files[q] + ": needs 16 kHz");
+        const size_t n_before = turns.size();
+        p.press();
+        const auto t0 = std::chrono::steady_clock::now();
+        const int blk = 1280;   // 80 ms, as a capture period would deliver it
+        for (size_t i = 0; i < a.size(); i += blk) {
+            std::this_thread::sleep_until(t0 + std::chrono::microseconds((int64_t)((i + blk) * 1e6 / 16000)));
+            p.audio(a.data() + i, (int)std::min((size_t)blk, a.size() - i));
+        }
+        const auto old_first = sink.first_audible();
+        p.release();
+        if (interrupt_ms >= 0) {
+            // barge in: press again a while after this reply's first audio, then release at once
+            for (;;) {
+                std::this_thread::sleep_for(std::chrono::milliseconds(5));
+                std::lock_guard<std::mutex> l(m);
+                const auto fa = sink.first_audible();
+                if (turns.size() > n_before || (fa != Clock::time_point{} && fa != old_first)) break;
+            }
+            std::this_thread::sleep_for(std::chrono::milliseconds((int)interrupt_ms));
+            p.press();
+            std::this_thread::sleep_for(std::chrono::milliseconds(200));
+            std::vector<float> sil(3200, 0.f);
+            p.audio(sil.data(), (int)sil.size());
+            p.release();
+        }
+        TurnStats t;
+        {
+            std::unique_lock<std::mutex> l(m);
+            cv.wait(l, [&] { return turns.size() > n_before; });
+            t = turns[n_before];
+        }
+        printf("%d\t%.2f\t%d\t%.0f\t%.0f\t%.0f\t%.0f\t%.0f\t%d\t%s\t%d\t%s\t%s\t%s\n", t.turn, t.audio_s, t.partials, t.stt_ms, t.first_text_ms, t.first_sentence_ms,
+               t.tts_first_ms, t.audible_ms, t.spec_tokens, t.prerender_hit ? "hit" : t.eos_final ? "eos" : "-", t.underruns, (t.interrupted ? "interrupted:" + t.heard : t.stop).c_str(),
+               t.transcript.c_str(), t.reply.c_str());
+        fflush(stdout);
+        if (interrupt_ms >= 0) {   // the barge-in turn (silence: no speech)
+            std::unique_lock<std::mutex> l(m);
+            cv.wait_for(l, std::chrono::seconds(30), [&] { return turns.size() > n_before + 1; });
+        }
+        std::this_thread::sleep_for(std::chrono::milliseconds((int)gap_ms));
+    }
+    std::vector<double> stt, ft, fs, tf, au;
+    int hits = 0, pre = 0;
+    for (auto &t : turns) {
+        if (t.transcript.empty()) continue;
+        stt.push_back(t.stt_ms); ft.push_back(t.first_text_ms); fs.push_back(t.first_sentence_ms); tf.push_back(t.tts_first_ms); au.push_back(t.audible_ms);
+        hits += t.spec_tokens > 0; pre += t.prerender_hit;
+    }
+    printf("MEDIAN stt %.0f ms, first text %.0f ms, first sentence %.0f ms, tts first %.0f ms, TTFA %.0f ms (speculation hits %d/%zu, pre-render hits %d)\n",
+           median(stt), median(ft), median(fs), median(tf), median(au), hits, stt.size(), pre);
+    return 0;
+}
+
+namespace vp { int serve_main(const std::string &socket_path); }
+
+#ifndef PI5PEAK_VERSION
+#define PI5PEAK_VERSION "unknown"
+#endif
+
+int main(int argc, char **argv) {
+    try {
+        if (argc < 2) { fprintf(stderr, "usage: pi5peak serve [--socket PATH] | pi5peak bench [options] q.wav ... | pi5peak --version\n"
+                                "bench options: --system FILE --partial MS --no-spec --no-prerender --delay MS --max N --interrupt MS\n"
+                                "  --tools --gap MS --eos MS --eos-final --clause N --no-boost --tts-threads N --llm-decode N\n"
+                                "  --lang L --voice FILE\n"); return 2; }
+        std::string cmd = argv[1];
+        if (cmd == "--version") { printf("pi5peak %s\n", PI5PEAK_VERSION); return 0; }
+        if (cmd == "bench") return bench(argc - 2, argv + 2);
+        if (cmd == "serve") {
+            // default: the user's runtime folder (private), else a per-user name in /tmp
+            const char *run = getenv("XDG_RUNTIME_DIR");
+            std::string sock = run && *run ? std::string(run) + "/pi5peak.sock" : "/tmp/pi5peak-" + std::to_string(getuid()) + ".sock";
+            for (int i = 2; i < argc; i++) {
+                if (std::string(argv[i]) == "--socket" && i + 1 < argc) sock = argv[++i];
+                else throw std::runtime_error(std::string("serve: unknown option ") + argv[i]);
+            }
+            return vp::serve_main(sock);
+        }
+        throw std::runtime_error("unknown command " + cmd);
+    } catch (const std::exception &e) {
+        fprintf(stderr, "error: %s\n", e.what());
+        return 1;
+    }
+}

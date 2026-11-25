@@ -1,0 +1,4 @@
+turn	audio_s	partials	stt_ms	first_text_ms	first_sentence_ms	tts_first_ms	TTFA_ms	spec_tok	prerender	underruns	stop	transcript	reply
+1	2.36	4	144	310	710	972	972	0	-	0	end	Wie spät ist es gerade?	Es ist 14:32 Uhr.
+2	3.08	5	195	502	892	918	918	0	-	0	end	Stell bitte einen Timer auf 5 Minuten.	Der Timer ist auf 5 Minuten gestellt.
+MEDIAN stt 169 ms, first text 406 ms, first sentence 801 ms, tts first 945 ms, TTFA 945 ms (speculation hits 0/2, pre-render hits 0)

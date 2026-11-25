@@ -1,0 +1,24 @@
+# Workspace: a push-to-talk voice pipeline on this Pi 5 (one git repository)
+
+- `llm/`: Gemma 4 E2B engine (see llm/AGENTS.md)
+- `stt/`: parakeet-tdt-0.6b-v3 speech-to-text engine (see stt/AGENTS.md)
+- `tts/`: Phonon 40m text-to-speech engine, one model per language (de, en, fr, es, pt; default voice Jette) (see tts/AGENTS.md)
+- `pipeline/`: push-to-talk STT -> LLM -> TTS pipeline and end-to-end benchmark
+
+Until 2026-11-24 these were four repositories. The published history starts with one commit
+("initial commit", author e-mail the GitHub no-reply address); the full earlier history is the
+local branch `history`, which is never pushed.
+
+Main goal (2026-11-24): the shortest time from push-to-talk release (end of the user's
+question, STT) to the first audible audio of the reply (TTS). STT and TTS work sentence by
+sentence and TTS streams. The engines stay separate libraries (each in its directory,
+with its own public headers, build and decisions), developed together and measured end to end
+as the full pipeline (`pipeline/`).
+Interruption: pressing push-to-talk at any moment stops playback and generation instantly
+and starts STT; reply text that was not played yet is cut from the LLM context.
+The approved plan, working style and quality floors are in `pipeline/docs/plan.md`.
+Commits name the part they change; run one benchmark at a time.
+
+Checks (2026-11-24): `make check` (no em dash in prose, version agreement, ruff, mypy strict)
+and `make test` (every test, needs the models) must pass; the C++ is built with -Werror.
+The version is stated once, in pyproject.toml. Development tools: `./install.sh --dev` (.venv).

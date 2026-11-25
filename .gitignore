@@ -1,0 +1,61 @@
+# What stays on the machine. The models, the reference checkouts and everything built or measured
+# for the moment are made again by install.sh, make, or the scripts that wrote them.
+
+# models: downloaded by install.sh, gigabytes, under their own licenses; never pushed, wherever
+# they land (the converted weight files too)
+models/
+*.gguf
+*.safetensors
+*.nemo
+*.ckpt
+*.onnx
+*.g4w
+*.pkw
+*.p40w
+
+# reference implementations and data sets, fetched by each part's scripts
+third_party/
+/stt/data/
+
+# build output (target/: Rust; tables.txt: tts/tools/normgen/gen.rs)
+build/
+dist/
+target/
+/tts/tools/normgen/tables.txt
+*.o
+*.a
+*.egg-info/
+docs/decisions/
+
+# Python
+.venv/
+__pycache__/
+*.pyc
+.mypy_cache/
+.ruff_cache/
+.pytest_cache/
+
+# audio written by the examples and tools; the benchmark questions are kept
+*.wav
+!/pipeline/bench/audio/*.wav
+!/pipeline/bench/audio_*/*.wav
+
+# scratch output of measurements
+**/results/tmp/
+perf.data*
+core
+core.[0-9]*
+
+# secrets and certificates (the web UI's certificate lives in ~/.cache/pi5peak-webui)
+.env
+.env.*
+*.pem
+*.key
+
+# local tools and editors
+.claude/
+.vscode/
+.idea/
+*.swp
+*~
+.DS_Store

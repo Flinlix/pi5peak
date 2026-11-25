@@ -1,0 +1,43 @@
+startup: load 11 ms, system prompt 29 ms (snapshot), total 40 ms, mtp on
+turn	q_tok	prefill_ms	ttft_ms	ttfs_ms	first_sent_tok	ms_per_tok	accepted	reply
+0	20	178	178	308	3	77.8	12/34	spec 0	Good morning. April in Berlin is usually mild. You can expect temperatures around fifteen to twenty degrees Celsius. It can be a bit unpredictable with some rain.
+1	12	140	140	624	10	53.5	12/17	spec 0	It is a good idea to take an umbrella. There is a chance of rain in April.
+2	18	168	168	648	5	76.4	10/23	spec 0	Try oatmeal with fruit. It is a very filling breakfast. You can also have scrambled eggs with whole-wheat toast.
+3	13	136	136	1201	14	79.5	9/26	spec 0	For most adults, eating up to two eggs a day is fine. That means about fourteen eggs a week.
+4	21	177	177	760	7	79.1	10/22	spec 0	Try setting an alarm for six. Drink a glass of water right when you wake up. Get some bright light in your room.
+5	16	164	164	572	9	69.4	14/31	spec 0	A virus is much smaller than a bacterium. Viruses need a host cell to reproduce. Bacteria are much larger than viruses. Bacteria can live on their own.
+6	12	143	150	551	9	54.9	16/23	spec 0	Antibiotics do not work against a cold. Colds are usually caused by viruses. Antibiotics only help with bacterial infections.
+7	13	141	141	1335	17	79.0	12/30	spec 0	A fun fact is that a day on Venus is longer than a year on Venus. It takes Venus longer to rotate once than it does to orbit the sun.
+8	12	137	137	771	10	77.4	8/21	spec 0	The moon is about three hundred thousand kilometers away. It is our closest natural satellite.
+9	16	163	163	703	11	67.5	13/24	spec 0	Driving to the moon is not possible with a car. It is a very long journey. Space travel takes much longer than driving.
+10	22	201	201	1204	12	74.2	13/30	spec 0	You can explain that trees stop making chlorophyll in the fall. This reveals other colors like yellow and red. The sunlight is shining through the leaves in a different way.
+11	16	161	161	545	5	64.3	14/22	spec 0	Some trees are evergreen. They keep their leaves all year. These trees are usually conifers. They have needles instead of broad leaves.
+12	21	227	227	672	8	73.0	12/23	spec 0	Start by running three times a week. Try to run for twenty minutes each time. Listen to your body and take rest days too.
+13	13	154	154	891	11	68.8	15/27	spec 0	Eat a small snack about an hour before you run. Something like a banana or a piece of toast is good. It gives you energy for your run.
+14	13	147	147	546	7	74.0	11/32	spec 0	Running every day is not recommended. Your body needs rest to recover. Try to run four to five days a week.
+15	16	167	167	636	7	92.7	8/29	spec 0	I recommend a book about travel. A good one is a collection of short stories. It keeps you entertained without being too heavy.
+16	16	168	168	633	8	85.4	6/10	spec 0	It is about different adventures and characters. It lets you explore new worlds while you travel.
+17	18	190	190	650	7	78.3	11/25	spec 0	You can use a French press. Grind your beans and steep them in hot water. This makes a rich and flavorful cup of coffee.
+18	16	165	165	566	9	66.9	13/20	spec 0	Store your coffee beans in an airtight container. Keep them in a cool dark place. This helps keep the freshness and flavor.
+19	14	159	159	727	11	63.0	18/25	spec 0	A heat pump moves heat from one place to another. It uses electricity to move heat from a cold area to a warm area. It is very efficient at using energy.
+20	12	148	148	702	11	66.0	13/26	spec 0	Yes, heat pumps are very efficient in cold winters. They can provide heating even when it is very cold outside.
+21	15	170	170	1024	9	82.8	12/34	spec 0	Check the frame for any cracks or damage. Test the brakes and gears to make sure they work well. Also, look at the tires to see if they have good tread.
+22	15	168	168	842	9	76.2	12/28	spec 0	You should oil your chain every few weeks. If you ride in very dirty conditions, you might need to oil it more often.
+23	18	187	187	684	6	82.2	9/25	spec 0	Practice your answers out loud. Research the company beforehand. Remember to be yourself and be positive. Good luck with your interview.
+24	10	137	137	621	6	88.5	9/27	spec 0	Wear something neat and professional. Choose clothes that make you feel confident. It is best to dress slightly nicer than the job itself.
+25	19	194	194	686	9	60.7	16/26	spec 0	Ask about the next steps in the process. You can also ask about the company culture. This shows you are interested in the job.
+26	24	224	224	827	9	62.4	10/11	spec 0	Why did the scarecrow win an award? Because he was outstanding in his field.
+27	10	140	140	575	8	71.8	7/10	spec 0	What do you call a fake noodle? An impasta.
+28	13	155	155	844	10	71.6	10/17	spec 0	The tallest mountain in Europe is Mount Elbrus. It is located in the Caucasus Mountains.
+29	11	144	144	551	10	52.9	13/17	spec 0	Yes, many people have climbed Mount Elbrus. It is a popular destination for mountaineers.
+30	10	153	153	1142	13	80.7	12/22	spec 0	Volcanoes form when magma rises from deep within the Earth. This magma pushes its way to the surface. It creates a vent where lava flows out.
+31	13	155	155	578	9	65.0	12/19	spec 0	Yes, there are active volcanoes in Italy. Mount Etna is one of the most well-known.
+32	17	195	195	559	7	76.3	13/26	spec 0	How about a simple pasta dish. You can make a tomato sauce with ground beef or lentils. It is easy to prepare and everyone will enjoy it.
+33	12	160	160	932	9	89.0	7/15	spec 0	For dessert, you could have fruit salad. It is light and refreshing. Or maybe some simple chocolate cake.
+34	17	187	187	854	12	69.8	11/21	spec 0	A simple apple cake usually takes about forty minutes to bake. Check the recipe for the exact time.
+35	12	163	163	449	7	47.7	6/6	spec 0	The capital of Australia is Canberra.
+36	12	149	155	528	7	71.3	12/19	spec 0	Sydney is a very popular city. Canberra was chosen as the capital because it was a compromise between the two largest cities.
+37	21	208	208	787	11	62.5	20/32	spec 0	We first talked about the weather in Berlin in April. Then we discussed taking an umbrella. We also talked about breakfast ideas and then about the difference between viruses and bacteria.
+38	13	185	185	505	5	72.8	6/12	spec 0	You are very welcome. Have a good night.
+P90 ttfs 1142 ms, max 1335 ms, stale drafts accepted 0/0
+MEDIAN ttft 163 ms  ttfs 672 ms  (mean ttfs 724, accepted 447/887, tokens in cache 1779)

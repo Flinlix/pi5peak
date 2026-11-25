@@ -1,0 +1,6 @@
+[
+ {"type": "function", "function": {"name": "get_time", "description": "Current local time.", "parameters": {"type": "object", "properties": {}}}},
+ {"name": "set_timer", "description": "Start a timer.", "parameters": {"type": "object", "properties": {"minutes": {"type": "integer", "description": "Length in minutes"}, "label": {"type": "string", "description": "What it is for"}, "Unit": {"type": "string", "enum": ["s", "min"]}}, "required": ["minutes"]}},
+ {"name": "lights", "description": "Switch lights.", "parameters": {"type": "object", "properties": {"rooms": {"type": "array", "items": {"type": "string"}, "description": "Rooms"}, "on": {"type": "boolean"}, "level": {"type": "number", "nullable": true}, "opts": {"type": "object", "properties": {"fade": {"type": "integer"}}, "required": ["fade"]}}, "required": ["rooms", "on"]}},
+ {"name": "noargs", "description": "No parameters at all."}
+]

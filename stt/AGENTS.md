@@ -1,0 +1,78 @@
+# pk: a parakeet-tdt-0.6b-v3 speech recognition engine for the Raspberry Pi 5
+
+This is the STT stage of an interruptible push-to-talk voice pipeline. 16 kHz audio comes
+in while the button is held, and partial transcripts go out. On release, the final
+transcript follows as fast as possible.
+
+## Goals (in priority order)
+
+1. **Fastest final transcript after release.** The time from the push-to-talk release
+   (the end of the audio) to the final text. Work is done while the user speaks: the growing
+   utterance is re-encoded exactly for the partials, and at release one exact encode of the
+   whole utterance gives the final (chunked streaming with a frozen cache was measured and
+   rejected, docs/decisions/0001).
+2. **Quality.** Word error rate on German and English (FLEURS test) is compared with the
+   offline fp32 model, which is the onnx-asr fp32 export of the same checkpoint. The final
+   transcript is the offline one, so no chunking error is allowed. Reduced precision (fp16/int8) is used
+   only where the test-set transcripts are word-for-word identical to fp32 (owner's
+   decision, 2026-11-24), except that an int8 encoder is allowed as in the reference
+   pipeline, which runs the onnx-asr int8 export: its WER must be no worse than onnx-asr
+   int8 on the full test sets (owner's decision, 2026-11-24, docs/decisions/0002).
+3. **Partials while held** (for the LLM's speculation), cheap enough not to starve the
+   other stages.
+4. **Fast startup.** Pre-converted weights (mmap, kernel layout).
+
+## Fixed constraints (owner's decisions, 2026-11-24)
+
+- **Target:** the Raspberry Pi 5 (measured on 8 GB; 4 GB supported, pipeline decision
+  0007). 4x Cortex-A76 at 2.4 GHz with NEON, dotprod and fp16; no i8mm, SVE or bf16.
+- **Model:** `nvidia/parakeet-tdt-0.6b-v3` (FastConformer + TDT, 25 European
+  languages). German and English are both kept working and measured.
+- **Input:** push-to-talk; the release marks the end of speech. An energy detector
+  (`src/vad.*`) finds pauses while the button is held, so the transcript can be computed
+  at once (the pipeline speculates on it), and skips utterances without speech.
+- **Deliverable:** a standalone C/C++ library and CLI. This includes conversion: the
+  `.nemo` checkpoint is read in C++. NeMo and onnx-asr (in `third_party/`) are only the
+  correctness reference and the speed baseline, never runtime dependencies.
+- **System:** packages, the CPU governor and OS tuning are allowed. Overclocking is not.
+- **Reproducible:** `scripts/setup-pi.sh` sets up a fresh Pi.
+- **Work style:** an autonomous loop of research -> compare -> implement -> measure ->
+  keep or drop -> repeat. Commit progress, with no Claude attribution, and revert what
+  does not pay off.
+
+## Rules (adopted where they fit)
+
+1. Process as little as possible after release. Everything that can be computed while
+   the user speaks is computed then.
+2. Emit a partial as soon as nothing can change it any more.
+3. A cancel (a new press, a reset) ends work within one chunk.
+4. What cannot be done is refused with its cause, never approximated silently.
+5. Every loop ends, and every error names its cause.
+6. Decisions are recorded in `docs/decisions/`, one record per decision with the
+   measurement behind it, in the same commit as the code.
+
+## Measuring
+
+- **Quality:** `tools/wer.py` on FLEURS de_de and en_us test (`data/fleurs`, 862 + 647
+  utterances).
+- **Latency:** release to final, measured by feeding audio in real time; also the cost of
+  the partial re-encodes while the button is held (`StreamStats`, `pk transcribe --stream MS`).
+- **Conditions:** the CPU governor is `performance`. Run one benchmark at a time, and
+  keep the results in `results/`.
+
+## Layout
+
+- `src/`: the engine. `ckpt.*` reads the `.nemo` / torch zip checkpoint.
+- `docs/parakeet-tdt-0.6b-v3-architecture.md`: the model spec.
+- `docs/decisions/`: the decision log.
+- `tools/`: `wer.py`, `list_ckpt.py` (the tensors of a checkpoint) and `ref/` (the onnx-asr
+  reference scripts).
+- `tests/`: `mel_check` (a real Stream's mel and transcripts against the offline ones,
+  `make test`), `i8_check` and `i8_cold` (the int8 kernel's exactness and speed,
+  `make i8-check`).
+- `scripts/`: setup, model and data download, `bench_enc.sh` (encoder timing) and
+  `eval_queue.sh` (the full-test-set evaluations).
+- `third_party/` (git-ignored): `venv/`, the onnx-asr reference (`scripts/setup-reference.sh`),
+  and `nemo-src/`, the NeMo source the spec's `N/` citations point into (cloned by hand at the
+  commit the spec names; no script fetches it).
+- `models/`, `data/`: the checkpoint and the test sets (git-ignored).

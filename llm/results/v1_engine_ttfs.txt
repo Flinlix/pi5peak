@@ -1,0 +1,17 @@
+startup: load 1250 ms, system prompt 304 ms, total 1554 ms
+turn	q_tok	prefill_ms	ttft_ms	ttfs_ms	first_sent_tok	ms_per_tok	reply
+0	14	196	196	594	5	106.8	I am doing well. I am ready to help you with whatever you need.
+1	16	206	206	813	7	118.7	Octopuses have three hearts. They are very smart creatures. They can change their color to camouflage themselves.
+2	15	205	205	1024	9	108.4	Octopuses can live for several years. Some species can live for many years.
+3	16	211	211	723	6	107.4	You could call him Ink. Another good name is Ollie. You could also try a name like Marina.
+4	26	299	299	1025	8	108.7	You could make a simple fried rice. You can also make scrambled eggs with the spinach mixed in.
+5	15	217	217	1259	11	109.8	You should cook the rice according to the package directions. It usually takes about fifteen to twenty minutes.
+6	19	250	250	1824	16	108.2	The sky is blue because of how sunlight interacts with the Earth's atmosphere. The atmosphere scatters the shorter blue wavelengths of light more than the other colors.
+7	14	220	220	1606	14	109.8	At sunset, the sunlight has to travel through more of the atmosphere. This scatters away the blue light. The longer red and orange wavelengths are what we see then.
+8	22	300	300	1053	8	111.0	You should definitely see the fjords. The scenery there is absolutely breathtaking. You should also try to see the Northern Lights if you go in the right season.
+9	10	191	191	733	6	113.7	Norway can be quite expensive. Accommodation and food can be pricey. However, there are ways to travel affordably.
+10	13	220	220	1095	9	117.2	Why did the computer go to the doctor? Because it had a virus.
+11	15	236	236	1113	9	118.0	Weather is what is happening outside right now. Climate is the average weather over a long time.
+12	15	246	246	1783	15	114.2	Try to go to bed and wake up at the same time every day. Also, avoid caffeine and heavy meals before bed.
+13	12	216	216	655	5	119.9	You are very welcome. Have a wonderful day. Goodbye!
+MEDIAN ttft 220 ms  ttfs 1053 ms  (tokens in cache 641)

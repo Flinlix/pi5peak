@@ -1,0 +1,26 @@
+# Events
+
+{meth}`~pi5peak.Pi5peak.on` calls a function for each event of a type (`"*"` for all), on the
+adapter's reader thread, one event after the other: a handler that takes long belongs on a
+thread of its own. Each event is a dict with its `type`. A handler that raises is logged (to
+stderr, or to the `log` function given to {class}`~pi5peak.Pi5peak`), and the others still run.
+
+| type | fields | when |
+|---|---|---|
+| `ready` | `load_ms` | the engines are loaded |
+| `press`, `release` | `source` | the GPIO button changed |
+| `partial` | `text` | a transcript while the button is held |
+| `final` | `text` | the user's utterance |
+| `sentence` | `text` | a sentence of the answer goes to speech synthesis |
+| `tool_call` | `id`, `name`, `arguments` | the model called a tool (under `yield`, answer it with {meth}`~pi5peak.Pi5peak.tool_result`) |
+| `voice` | `voice`, `name`, `language` | the voice changed (`language`: the one it speaks now) |
+| `audio_out` | `rate`, `pcm` | answer audio (base64 16-bit mono), when no `playback` is configured |
+| `turn` | see below | a turn ended |
+| `error` | `message`, `request` | a request failed, with its cause; `request` names the message it answers (`config`, `voice`, ...) and is absent for a failure while running, such as a sound device (before `ready`: `open()` raises it) |
+
+The `turn` event: `turn` (its number since the daemon started, from 1), `transcript`, `reply`,
+`heard`, `interrupted`, `stop` (`end`, `interrupted`, `token_limit`, ...), `tool_calls`,
+`audio_s`, `partials`, `spec_tokens` (answer tokens ready at the release), `prerender_hit`,
+`eos_final` (the transcript computed at the end of speech served as the final one),
+`underruns` (times the playback ran dry), and `ms_from_release` with `stt`, `first_text`,
+`first_sentence`, `tts_first`, `audible` (the first audio) and `done`.

@@ -1,0 +1,82 @@
+# bash with pipefail: a test pipeline fails when its producer fails, not only its last command
+SHELL := /bin/bash
+.SHELLFLAGS := -o pipefail -ec
+CXX ?= g++
+CXXFLAGS ?= -O3 -mcpu=cortex-a76 -std=c++17 -pthread -Wall -Wextra -Wno-unused-parameter -Werror
+# research build (make clean && make RESEARCH=1): the hooks behind 0005 and 0008, never shipped
+ifdef RESEARCH
+CXXFLAGS += -DG4_RESEARCH
+endif
+SRC := src/gguf.cpp src/tokenizer.cpp src/threadpool.cpp src/kernels.cpp src/model.cpp src/session.cpp src/mtp.cpp src/weightfile.cpp src/json.cpp src/tools.cpp
+OBJ := $(SRC:src/%.cpp=build/obj/%.o)
+
+all: build/g4 build/libg4.a build/gen_test build/tok_dump build/session_test build/spec_test build/ppl build/prof_one
+
+build/obj/%.o: src/%.cpp src/*.h
+	@mkdir -p build/obj
+	$(CXX) $(CXXFLAGS) -c $< -o $@
+
+# the library the pipeline links (everything but the CLI and the socket server)
+build/libg4.a: $(OBJ)
+	ar rcs $@ $^
+
+build/g4: src/main.cpp src/server.cpp $(OBJ)
+	$(CXX) $(CXXFLAGS) $^ -o $@
+
+build/gen_test: tests/gen_test.cpp $(OBJ)
+	$(CXX) $(CXXFLAGS) $^ -o $@
+
+build/tok_dump: tests/tok_dump.cpp $(OBJ)
+	$(CXX) $(CXXFLAGS) $^ -o $@
+
+build/session_test: tests/session_test.cpp $(OBJ)
+	$(CXX) $(CXXFLAGS) $^ -o $@
+build/spec_test: tests/spec_test.cpp $(OBJ)
+	$(CXX) $(CXXFLAGS) $^ -o $@
+build/ppl: tests/ppl.cpp $(OBJ)
+	$(CXX) $(CXXFLAGS) $^ -o $@
+build/tools_unit: tests/tools_unit.cpp build/obj/json.o build/obj/tools.o
+	$(CXX) $(CXXFLAGS) -Isrc $^ -o $@
+# tool format against the chat template (needs python3-jinja2)
+tools-check: build/tools_unit
+	python3 tests/tools_render_ref.py docs/gemma4-chat-template.jinja tests/data/tools.json tests/data/calls.json | ./build/tools_unit tests/data/tools.json tests/data/calls.json
+build/tool_test: tests/tool_test.cpp $(OBJ)
+	$(CXX) $(CXXFLAGS) $^ -o $@
+# tool turns with the real model, cache against the chat template (needs python3-jinja2)
+tool-test: build/tool_test
+	./build/tool_test models/gemma4-e2b.g4w | python3 tests/tool_check.py docs/gemma4-chat-template.jinja
+build/prof_one: tests/prof_one.cpp $(OBJ)
+	$(CXX) $(CXXFLAGS) $^ -o $@
+# microbenchmarks behind numbers in the decisions (run by hand: build/gemv_bw THREADS, build/gemm_bw THREADS,
+# build/draft_time models/gemma4-e2b.g4w)
+build/draft_time: tests/draft_time.cpp $(OBJ)
+	$(CXX) $(CXXFLAGS) $^ -o $@
+build/gemm_bw: tests/gemm_bw.cpp $(OBJ)
+	$(CXX) $(CXXFLAGS) $^ -o $@
+build/gemv_bw: tests/gemv_bw.cpp $(OBJ)
+	$(CXX) $(CXXFLAGS) $^ -o $@
+bench-kernels: build/draft_time build/gemm_bw build/gemv_bw
+
+# needs models/gemma4-e2b.g4w; tokenizer check against llama.cpp needs `make ref`
+test: build/session_test build/tok_dump
+	./build/session_test models/gemma4-e2b.g4w
+
+# reference tools linked against llama.cpp (validation only)
+LLAMA := third_party/llama.cpp
+REFFLAGS := -O2 -std=c++17 -w -I$(LLAMA)/include -I$(LLAMA)/ggml/include -L$(LLAMA)/build/bin -lllama -lggml -lggml-base -Wl,--disable-new-dtags,-rpath,$(CURDIR)/$(LLAMA)/build/bin
+ref: build/llama_ttfs build/llama_gen build/tok_ref build/llama_ppl
+# order-only: on a fresh clone `make ref` comes before any engine build has made build/
+build: ; mkdir -p build
+build/llama_ttfs: tools/ref/llama_ttfs.cpp | build ; $(CXX) $< $(REFFLAGS) -o $@
+build/llama_gen: tools/ref/llama_gen.cpp | build ; $(CXX) $< $(REFFLAGS) -o $@
+build/tok_ref: tests/tok_ref.cpp | build ; $(CXX) $< $(REFFLAGS) -o $@
+build/llama_ppl: tools/ref/llama_ppl.cpp | build ; $(CXX) $< $(REFFLAGS) -o $@
+# the tokenizer against llama.cpp's on both corpora (needs scripts/setup-reference.sh and make ref)
+tok-check: build/tok_dump build/tok_ref
+	for c in tests/tok_corpus.txt tests/tok_corpus_unicode.txt; do \
+	  ./build/tok_dump models/gemma-4-E2B-it-Q4_0.gguf $$c > build/tok_ours.txt && \
+	  ./build/tok_ref models/gemma-4-E2B-it-Q4_0.gguf $$c > build/tok_ref.txt && \
+	  cmp build/tok_ours.txt build/tok_ref.txt && echo "$$c: identical to llama.cpp" || exit 1; done
+
+clean: ; rm -rf build
+.PHONY: all ref clean bench-kernels tok-check test tools-check tool-test

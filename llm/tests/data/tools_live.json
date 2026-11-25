@@ -1,0 +1,4 @@
+[
+ {"name": "get_time", "description": "Gibt die aktuelle Uhrzeit zurück.", "parameters": {"type": "object", "properties": {}}},
+ {"name": "set_timer", "description": "Startet einen Timer.", "parameters": {"type": "object", "properties": {"minutes": {"type": "integer", "description": "Dauer in Minuten"}}, "required": ["minutes"]}}
+]

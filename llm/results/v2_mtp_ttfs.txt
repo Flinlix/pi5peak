@@ -1,0 +1,17 @@
+startup: load 1766 ms, system prompt 275 ms, total 2042 ms
+turn	q_tok	prefill_ms	ttft_ms	ttfs_ms	first_sent_tok	ms_per_tok	accepted	reply
+0	14	185	185	449	5	60.0	9/17	I am doing well. I am ready to help you with whatever you need.
+1	16	189	189	657	7	80.5	8/14	Octopuses have three hearts. They are very smart creatures. They can change color to camouflage themselves.
+2	15	213	213	617	9	62.1	10/14	Octopuses can live for several years. Some species can live for many years.
+3	16	195	195	759	6	96.3	6/19	You could call him Ink. Another good name is Ollie. You could also try a name like Marina.
+4	26	271	271	1016	8	93.7	7/22	You could make a simple fried rice. You can also make scrambled eggs with the spinach mixed in.
+5	15	202	202	884	11	79.4	10/25	You should cook the rice according to the package directions. It usually takes about fifteen to twenty minutes.
+6	19	229	229	1320	16	80.3	13/27	The sky is blue because of how sunlight interacts with the Earth's atmosphere. The atmosphere scatters the shorter blue light more than the other colors.
+7	14	195	195	1135	14	84.2	13/22	At sunset, the sunlight has to travel through more of the atmosphere. This scatters away the blue light. The longer red and orange wavelengths are what we see then.
+8	22	272	272	998	8	89.8	11/20	You should definitely see the fjords. The scenery there is absolutely breathtaking. You should also try to see the Northern Lights if you go in the right season.
+9	10	182	182	643	6	80.8	11/22	Norway can be quite expensive. Accommodation and food can be pricey. However, there are ways to travel affordably.
+10	13	208	208	793	9	72.1	9/14	Why did the computer go to the doctor? Because it had a virus.
+11	15	214	214	1040	9	96.8	7/17	Weather is what is happening outside right now. Climate is the average weather over a long time.
+12	15	217	217	1169	15	86.2	11/23	Try to go to bed and wake up at the same time every day. Also, avoid caffeine and heavy meals before bed.
+13	12	193	193	518	5	80.3	7/13	You are very welcome. Have a wonderful day. Goodbye!
+MEDIAN ttft 208 ms  ttfs 884 ms  (mean ttfs 857, accepted 132/269, tokens in cache 638)

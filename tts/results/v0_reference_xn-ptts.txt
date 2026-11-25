@@ -1,0 +1,9 @@
+Reference runtime xn-ptts 0.7.1 (built from source, rustc 1.100, target-cpu=native), Pi 5, governor performance, 2026-11-24
+Text: "Hallo, ich bin Jette. Wie kann ich dir heute helfen?" (lang de), voice Jette (4Mn9VfG2wsLLEzi5), seed default
+Generated 3.28 s of audio.
+quant  threads  first_chunk_ms  RTF     peak_RSS
+q8_0   1        276             0.4074  217 MB
+q8_0   4        115             0.3505  244 MB
+f32    1        391             0.5343  332 MB
+f32    4        223             0.5433  334 MB
+(load ~0.85 s cold / ~0.09 s warm, outside the timings above)

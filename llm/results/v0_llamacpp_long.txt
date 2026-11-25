@@ -1,0 +1,41 @@
+turn	q_tok	prefill_ms	ttft_ms	ttfs_ms	first_sent_tok	ms_per_tok	reply
+0	20	372	372	659	3	147.9	Good morning. April in Berlin is usually mild. You can expect temperatures around fifteen to twenty degrees Celsius. It can be a bit unpredictable with some rain.
+1	12	294	294	1611	10	153.4	It is a good idea to take an umbrella. There is a chance of rain in April.
+2	18	368	368	950	5	151.3	Try oatmeal with fruit. It is a very filling breakfast. You can also have scrambled eggs with whole-wheat toast. These options will keep you full until lunch.
+3	13	315	315	2261	14	156.1	For most adults, eating up to seven eggs a week is fine. They are a good source of protein.
+4	21	413	413	1306	7	161.5	Try setting an alarm for six. Drink a glass of water right when you wake up. Getting up slowly can help you feel better.
+5	16	344	344	1605	9	163.6	A virus is much smaller than a bacterium. Viruses need a host cell to reproduce. Bacteria are much larger than viruses. Bacteria can live on their own.
+6	12	340	340	1625	9	167.2	Antibiotics do not work against a cold. Colds are usually caused by viruses. Antibiotics only help with bacterial infections.
+7	13	332	332	2830	17	161.2	A fun fact is that a day on Venus is longer than a year on Venus. It takes Venus longer to rotate once than it does to orbit the sun.
+8	12	332	332	1743	10	166.8	The moon is about three hundred thousand miles away. It is our closest natural satellite.
+9	16	371	371	1936	11	166.3	Driving to the moon is not possible with a car. It is too far away.
+10	22	464	464	2269	12	169.4	You can explain that trees stop making chlorophyll in the fall. This reveals other colors like yellow and red. The sunlight is shining through the leaves.
+11	16	359	359	1009	5	169.2	Some trees are evergreen. They keep their leaves all year. These trees do not lose their leaves in the fall.
+12	21	443	443	1564	8	166.2	Start by running three times a week. You can alternate running and walking. Listen to your body and take it easy at first.
+13	13	351	351	1988	11	167.7	Eat a small snack about an hour before you run. Try something like a banana or a piece of toast. This gives you energy for your run.
+14	13	356	356	1331	7	169.6	Running every day is not recommended. Your body needs rest to recover. Try to run four to five times a week.
+15	16	376	376	1363	7	169.6	I recommend a book about travel. A good one is a novel about a journey. It will keep you entertained for a long time.
+16	16	382	382	2177	12	170.0	It is about a character who travels across many different places. The story focuses on their experiences and the people they meet along the way.
+17	18	434	434	1428	7	175.6	You can use a French press. It lets you steep the coffee for a good flavor. Make sure you use fresh beans for the best taste.
+18	16	374	374	1712	9	175.1	Store your coffee beans in an airtight container. Keep them in a cool dark place. This helps keep the freshness and flavor.
+19	14	399	399	2090	11	175.0	A heat pump moves heat from one place to another. It uses electricity to move heat from a cold area to a warm area. It is very efficient at using energy.
+20	12	340	340	2051	11	179.3	Yes, heat pumps are very efficient in cold winters. They can provide heating even when it is very cold outside.
+21	15	403	403	1765	9	175.7	Check the frame for any cracks or damage. Test the brakes and gears to make sure they work well. Also, look at the tires to see if they have good tread.
+22	15	406	406	1785	9	179.4	You should oil your chain every few weeks. This keeps the chain running smoothly and prevents wear. Check it often to see if it needs more oil.
+23	18	453	453	1504	7	181.4	Practice your answers to common questions. Research the company beforehand. Remember to be yourself and be positive. Good luck with your interview.
+24	10	336	336	858	4	184.0	Wear something professional. Choose clothes that make you feel confident. Make sure your attire is clean and neat.
+25	19	451	451	2022	10	181.0	Ask about the next steps in the hiring process. You can also ask about the company culture. This shows you are interested in the job.
+26	24	547	547	1962	9	188.2	Why did the scarecrow win an award? Because he was outstanding in his field.
+27	10	327	327	1563	8	192.6	What do you call a fake noodle? An impasta.
+28	13	385	385	1976	10	187.1	The tallest mountain in Europe is Mount Elbrus. It is located in the Caucasus Mountains.
+29	11	350	350	1944	10	186.6	Yes, many people have climbed Mount Elbrus. It is a popular destination for mountaineers.
+30	10	327	327	2453	13	183.1	Volcanoes form when magma rises from deep within the Earth. This magma pushes its way to the surface. It creates a vent where lava can escape.
+31	13	381	381	1798	9	185.6	Yes, there are active volcanoes in Italy. Mount Etna is one of the most well-known.
+32	17	426	426	1492	7	183.6	How about a simple pasta dish. You can make a quick tomato sauce. Serve it with a side salad. It is easy to prepare and everyone will enjoy it.
+33	12	384	384	1638	8	187.6	For dessert, you could try fruit. Fresh berries are always a nice choice. Or maybe some simple chocolate cake.
+34	17	434	434	2411	12	188.9	A simple apple cake usually takes about forty minutes to bake. Check the recipe for the exact time.
+35	12	375	375	1452	7	209.4	The capital of Australia is Canberra.
+36	12	375	375	1818	9	187.0	Sydney is a very large and popular city. Canberra was chosen as the capital because it was located in the middle of the country.
+37	21	530	530	2328	11	185.4	We first talked about the weather in Berlin in April. Then we discussed taking an umbrella. We also talked about breakfast ideas and then about the difference between viruses and bacteria.
+38	13	400	400	1122	5	200.1	You are very welcome. Have a good night.
+MEDIAN ttft 375 ms  ttfs 1743 ms  (pos 1790)

@@ -1,0 +1,16 @@
+turn	q_tok	prefill_ms	ttft_ms	ttfs_ms	first_sent_tok	ms_per_tok	reply
+0	14	292	292	867	5	146.9	I am doing well. I am ready to help you with whatever you need.
+1	16	290	290	1247	8	143.6	Octopuses have very smart brains. They can solve puzzles and use tools. They also have eight arms.
+2	15	330	330	1436	9	144.2	Octopuses have different lifespans. Some can live for several years. Others can live for a decade or more.
+3	16	314	314	1009	6	146.7	You could call him Ollie. Maybe you could name her Marina. A fun name could be Neptune.
+4	26	443	443	1429	8	147.4	You could make a simple fried rice. You can scramble the eggs and mix them with the rice and spinach. It will be a quick and easy meal.
+5	15	348	348	1837	11	157.1	You should cook the rice according to the package directions. Usually it takes about fifteen to twenty minutes.
+6	19	368	368	2609	16	154.4	The sky is blue because of how sunlight interacts with the Earth's atmosphere. The atmosphere scatters the shorter blue light more than the other colors.
+7	14	322	322	2268	14	154.0	At sunset, the sunlight has to travel through more of the atmosphere. This scatters away the blue light. The longer wavelengths of red and orange light are what we see then.
+8	22	421	421	1477	8	157.2	You should definitely see the fjords. They are incredibly beautiful. You can also try some of the colorful fishing villages.
+9	10	272	272	1028	6	158.9	Norway can be quite expensive. Accommodation and food can be pricey. However, there are also many affordable options if you plan ahead.
+10	13	340	340	1596	9	168.1	Why did the computer go to the doctor? Because it had a virus.
+11	15	366	366	1618	9	161.4	Weather is what is happening outside right now. Climate is the average weather over a long time. Think of weather as today and climate as the usual.
+12	15	379	379	2549	15	161.1	Try to go to bed and wake up at the same time every day. Also, avoid caffeine and heavy meals before bed.
+13	12	320	320	942	5	168.9	You are very welcome. Have a wonderful day. Goodbye!
+MEDIAN ttft 340 ms  ttfs 1477 ms  (pos 665)

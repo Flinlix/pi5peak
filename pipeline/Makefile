@@ -1,0 +1,48 @@
+CXX ?= g++
+CXXFLAGS ?= -O3 -mcpu=cortex-a76 -std=c++17 -pthread -Wall -Wextra -Wno-unused-parameter -Werror -g
+# the engines, each built in its own directory as a library
+LIBS := ../stt/build/libpk.a ../llm/build/libg4.a ../tts/build/libp40.a
+SRC := $(wildcard src/*.cpp)
+OBJ := $(patsubst src/%.cpp,build/%.o,$(SRC))
+# the engine headers the daemon includes: an object built against an older one would not match
+# the rebuilt library (sizes and offsets of its types)
+ENGINE_H := $(wildcard ../llm/src/*.h ../stt/src/*.h ../tts/src/*.h)
+# the version, stated once in ../pyproject.toml
+VERSION := $(shell sed -n 's/^version = "\(.*\)"/\1/p' ../pyproject.toml)
+
+all: build/pi5peak
+
+# the libraries, and the STT and TTS command lines that tests/engines_test.py runs
+engines:
+	$(MAKE) -C ../stt build/libpk.a build/pk
+	$(MAKE) -C ../llm build/libg4.a
+	$(MAKE) -C ../tts build/libp40.a build/p40
+
+$(LIBS): engines
+
+build/%.o: src/%.cpp $(wildcard src/*.h) $(ENGINE_H) | build
+	$(CXX) $(CXXFLAGS) -c $< -o $@
+
+build/main.o: src/main.cpp $(wildcard src/*.h) $(ENGINE_H) ../pyproject.toml | build
+	$(CXX) $(CXXFLAGS) -DPI5PEAK_VERSION='"$(VERSION)"' -c $< -o $@
+
+build/split_test: tests/split_test.cpp build/sentences.o | build
+	$(CXX) $(CXXFLAGS) $^ -o $@
+
+# needs the models (../install.sh); about a minute
+test: build/pi5peak build/split_test
+	./build/split_test | diff -u tests/split_expected.txt -
+	python3 tests/engines_test.py
+	python3 tests/adapter_test.py
+	python3 tests/webui_test.py
+
+build/pi5peak: $(OBJ) $(LIBS)
+	$(CXX) $(CXXFLAGS) $(OBJ) $(LIBS) -lasound -o $@
+
+build:
+	mkdir -p build
+
+clean:
+	rm -rf build
+
+.PHONY: all clean engines test

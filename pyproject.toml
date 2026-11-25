@@ -1,0 +1,61 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "pi5peak"
+# The one place the version is stated: the Python package, the daemon (pi5peak --version), the
+# documentation site and the release tag (vX.Y.Z) all read it from here.
+version = "1.0.0"
+description = "A push-to-talk voice assistant for the Raspberry Pi 5 on custom C++ engines: speech recognition, Gemma 4 E2B and speech synthesis in one process that fits a 4 GB Pi and starts to answer about 1.15 s after the button is released, 2.5 times sooner than the same models one after another."
+readme = "README.md"
+license = "Apache-2.0"
+license-files = ["LICENSE", "NOTICE"]
+authors = [{ name = "Felix Lindenmeier" }]
+keywords = ["raspberry-pi", "voice-assistant", "push-to-talk", "speech-recognition", "text-to-speech", "llm", "gemma", "parakeet"]
+classifiers = [
+    "Development Status :: 5 - Production/Stable",
+    "Intended Audience :: Developers",
+    "Intended Audience :: Science/Research",
+    "Operating System :: POSIX :: Linux",
+    "Programming Language :: C++",
+    "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Multimedia :: Sound/Audio :: Speech",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+    "Typing :: Typed",
+]
+requires-python = ">=3.11"
+# The adapter uses the standard library only; the work is done by the C++ daemon (install.sh).
+dependencies = []
+
+[project.urls]
+Homepage = "https://github.com/Flinlix/pi5peak"
+Documentation = "https://flinlix.github.io/pi5peak/"
+Source = "https://github.com/Flinlix/pi5peak"
+Issues = "https://github.com/Flinlix/pi5peak/issues"
+
+[project.optional-dependencies]
+# No jinja2: llm make tools-check and tool-test render the chat template with the system python3
+# and its python3-jinja2, which install.sh installs.
+dev = ["ruff>=0.5,<0.18", "mypy>=1,<3", "build>=1.2,<2"]
+docs = ["sphinx>=9.0,<10", "myst-parser>=5,<6", "furo>=2025.12,<2027"]
+
+[tool.setuptools.packages.find]
+where = ["pipeline/python"]
+include = ["pi5peak*"]
+
+[tool.setuptools.package-data]
+pi5peak = ["py.typed"]
+
+[tool.ruff]
+# One-line docstrings and tables of numbers run long; the length of a line is left to the writer.
+lint.select = ["E", "F", "W", "B"]
+lint.ignore = ["E501", "B905"]
+extend-exclude = ["*/third_party", "*/models", ".venv"]
+
+[tool.mypy]
+files = ["pipeline/python/pi5peak", "pipeline/webui/server.py", "examples", "pipeline/tools/long_run.py"]
+strict = true

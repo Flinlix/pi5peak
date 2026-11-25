@@ -1,0 +1,76 @@
+pi5peak
+Copyright 2026 Felix Lindenmeier
+
+Developed at the Ludwig-Maximilians-Universität München (LMU Munich).
+
+This product includes software licensed under the Apache License, Version 2.0.
+
+If you use this work, in whole or in part, please retain this attribution.
+Academic and other publications building on this work are asked to cite:
+
+    Felix Lindenmeier, "pi5peak",
+    LMU Munich, 2026.
+    https://github.com/Flinlix/pi5peak
+
+Models
+------
+
+The models are not part of this repository. install.sh downloads them from
+Hugging Face; each one is used under its own license:
+
+- nvidia/parakeet-tdt-0.6b-v3 (speech recognition) by NVIDIA,
+  https://huggingface.co/nvidia/parakeet-tdt-0.6b-v3:
+  CC BY 4.0, https://creativecommons.org/licenses/by/4.0/
+- Gemma 4 E2B (language model) by Google: google/gemma-4-E2B-it, the GGUF
+  ggml-org/gemma-4-E2B-it-GGUF and the MTP drafter
+  google/gemma-4-E2B-it-qat-q4_0-unquantized-assistant:
+  Apache License 2.0, https://www.apache.org/licenses/LICENSE-2.0
+- gradium/phonon-40m-de, gradium/phonon-40m-en, gradium/phonon-40m-fr,
+  gradium/phonon-40m-es and gradium/phonon-40m-pt (speech synthesis, one model
+  per language) by Gradium, https://huggingface.co/gradium/phonon-40m-de and
+  the pages of the others: CC BY-NC 4.0,
+  https://creativecommons.org/licenses/by-nc/4.0/. They allow non-commercial
+  use only, so the assistant as a whole may be used non-commercially only
+  while it speaks with them.
+- gradium/phonon-voices (the voice catalog) by Gradium,
+  https://huggingface.co/gradium/phonon-voices: Apache License 2.0
+
+Third-party material in this repository
+---------------------------------------
+
+- tts/src/normalize.cpp, tts/tools/normgen/ and the test corpora
+  tts/tests/norm_corpus*.txt are a port of the German, English, French,
+  Spanish and Portuguese text normalization of xn-ptts
+  (https://github.com/gradium-ai/xn-ptts) and of test strings from its
+  sources. The text preparation and chunking of tts/src/synth.cpp and
+  tts/src/synth.h (prepare_text_prompt, frame_budget and Synth::chunks) are
+  a port of xn-ptts too: prepare_text_prompt, split_into_best_sentences and
+  SENTENCE_ENDS of ptts/src/tts_model.rs, frame_budget and chunks of
+  ptts/src/plan.rs. xn-ptts is licensed under the Apache License 2.0 or the
+  MIT license; these ports are used here under the Apache License 2.0.
+- tts/src/unicode_upper.inc and the character-class tables in
+  tts/src/normalize.cpp (kAlphabetic, kNumeric, kWhitespace, kControl,
+  kUpperToAscii) are derived from the Unicode Character Database, dumped from
+  the Rust standard library by tts/tools/normgen/gen.rs and upper.rs. They
+  are used under the Unicode License v3; its notice is in
+  LICENSES/Unicode-3.0.txt.
+- llm/docs/gemma4-chat-template.jinja is the chat template of the Gemma 4 E2B
+  model files by Google, kept as test data under the Apache License 2.0.
+- pipeline/bench/audio/ holds speech synthesized with gradium/phonon-40m-de
+  (voice "Henrik", yyS1KYWs6mXoEw7D of gradium/phonon-voices), and
+  pipeline/bench/audio_en/, audio_fr/, audio_es/ and audio_pt/ speech
+  synthesized with gradium/phonon-40m-en, -fr, -es and -pt (voices "Easton"
+  LMDIYE0Oa377Qh6Z, "Augustin" Tek4tJXiX6_yvXq7, "Marcos" jvPx8j8zLGQ3utZz and
+  "Davi" NuUr_x5V90hSHzCJ), by pipeline/tools/render_questions.py; the audio
+  was resampled from 24 kHz to 16 kHz, its silence before and after the speech
+  trimmed, and 300 ms of silence added. It falls under the models' license,
+  CC BY-NC 4.0, https://creativecommons.org/licenses/by-nc/4.0/.
+- stt/results/ holds transcripts that the speech recognizers produced for
+  utterances of the FLEURS dataset by Google (google/fleurs,
+  https://huggingface.co/datasets/google/fleurs), CC BY 4.0,
+  https://creativecommons.org/licenses/by/4.0/.
+- The settings icon of pipeline/webui/index.html is the "settings" icon of
+  Feather (https://feathericons.com), modified (its path rounded to one
+  decimal, each pair of arcs joined into one): Copyright (c) 2013-2023 Cole
+  Bemis, used under the MIT License; its copyright and permission notice is
+  in LICENSES/MIT-Feather.txt.

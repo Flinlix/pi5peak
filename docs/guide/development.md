@@ -1,0 +1,41 @@
+# Development
+
+```bash
+./install.sh --dev      # the models, the build, and in .venv: ruff, mypy, Sphinx; the pre-push hook
+make                    # the engines (with the STT and TTS command lines) and the daemon
+make check              # prose, version, ruff, mypy (the C++ is built with -Werror)
+make test               # make check and every test that needs only the models, about 2 minutes
+make docs               # this site, into build/site, with warnings as errors
+```
+
+The pre-push hook runs `make test` and then `make docs`, so a warning in the site also stops a
+push (`git push --no-verify` skips it once). The comparisons with the reference runtimes
+(`llm`: `make tok-check`; `tts`: `tests/compare_norm.py`, `tests/compare_chunks.py`) are not
+part of `make test`: they need each part's `scripts/setup-reference.sh` first. Neither is
+`stt`'s `make i8-check`, which also times the int8 kernel (one benchmark at a time).
+
+## What the tests check
+
+| test | what |
+|---|---|
+| `tests/prose_check.py` | no em dash in prose (Markdown outside code, comments) |
+| `tests/version_check.py` | `CITATION.cff` states the version of `pyproject.toml` |
+| ruff, mypy (strict) | the Python package, the web UI server and the examples |
+| `stt`: `make test` | the thread pool; the incremental mel spectrogram equals the offline one |
+| `tts`: `make test` | the thread pool; the text normalization of each language equals the reference's (`tests/norm_expected_<lang>.txt`) |
+| `llm`: `make test tools-check tool-test` | the cache equals the chat template's render after every kind of turn; tool declarations and calls as the template writes them; tool turns with the real model |
+| `pipeline/tests/split_test` | the sentence splitter, against `tests/split_expected.txt` |
+| `pipeline/tests/engines_test.py` | speech recognition gives the recorded transcripts of the 15 questions; speech synthesis the recorded samples on 1 and 4 threads |
+| `pipeline/tests/adapter_test.py` | the package end to end: a tool turn, a voice switch |
+| `pipeline/tests/webui_test.py` | the web UI's server as a browser drives it |
+| `tests/examples_test.py` | the examples without hardware |
+
+## Decisions and releases
+
+A change that makes or revises a design decision comes with its record in the part's
+`docs/decisions/`, in the same commit, with the measurement behind it. The version is stated
+once, in `pyproject.toml`; a tag `vX.Y.Z` of that version makes a GitHub release.
+
+Every push to `main` builds this site and publishes it on GitHub Pages
+(`.github/workflows/docs.yml`). On a new repository, set Settings > Pages > Source to
+"GitHub Actions" once before the first push; the workflow's token cannot do it.

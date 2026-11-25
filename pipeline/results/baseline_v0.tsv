@@ -1,0 +1,17 @@
+turn	stt_ms	llm_ttfs_ms	tts_first_ms	TTFA_ms	transcript	reply
+1	351	1461	118	1930	Hallo, wer bist du eigentlich?	Ich bin ein freundlicher Sprachassistent. Ich wurde entwickelt, um Ihnen bei Ihren Fragen und Anliegen zu helfen.
+2	327	1827	127	2281	Was kannst du mir über den Mond erzählen?	Der Mond ist der natürliche Satellit der Erde. Er ist der einzige natürliche Satellit unseres Planeten. Der Mond hat eine faszinierende Geschichte und viele interessante geologische Merkmale. Er beeinflusst die Gezeiten auf der Erde.
+3	332	3010	120	3462	Wie weit ist er von der Erde entfernt?	Der durchschnittliche Abstand zwischen der Erde und dem Mond beträgt ungefähr dreieinhalb Millionen Kilometer. Dieser Abstand ist relativ konstant, obwohl er leicht variiert.
+4	366	3670	260	4296	Warum sieht man immer nur eine Seite von ihm?	Wir sehen immer nur eine Seite des Mondes, weil der Mond in einer Umlaufbahn um die Erde kreist. Nur eine Seite des Mondes ist dem Erdreich zugewandt.
+5	275	1735	139	2149	Wie spät ist es gerade?	Ich habe keinen Zugriff auf die aktuelle Uhrzeit. Sie sollten bitte eine Uhr überprüfen.
+6	331	1645	122	2098	Stell bitte einen Timer auf 5 Minuten.	Ich kann leider keinen Timer für Sie stellen. Ich bin ein Sprachmodell und habe keine Funktionen zur Zeitsteuerung.
+7	316	3171	134	3621	Was sollte ich heute Abend kochen?	Ich kann Ihnen keine persönliche Empfehlung geben, da ich nicht weiß, was Sie mögen. Sie könnten vielleicht eine einfache Pasta oder ein leichtes Hähnchengericht probieren.
+8	347	2414	119	2880	Hast du ein schnelles Rezept für Nudeln?	Ich kann Ihnen ein schnelles Rezept für einfache Nudeln geben. Kochen Sie Nudeln nach Packungsanweisung und braten Sie dazu etwas Gemüse wie z.B. Zucchini oder Paprika in einer Pfanne. Mischen Sie alles mit einer einfachen Tomatensoße oder etwas Käse.
+9	307	2908	125	3340	Wie lange muss ich die Nudeln kochen?	Die Kochzeit für Nudeln hängt von der Art der Nudeln ab. Meistens dauert es etwa acht bis zehn Minuten, bis die Nudeln al dente sind.
+10	316	2020	129	2465	Erzähl mir einen kurzen Witz!	Warum hat die Milch eine Hausaufgabenbetrug gemacht? Weil sie wollte eine bessere Note bekommen.
+11	273	3407	120	3800	Warum ist der Himmel blau?	Der Himmel ist blau, weil das Sonnenlicht durch die Erdatmosphäre gestreut wird. Diese Streuung sorgt dafür, dass wir die blaue Farbe sehen.
+12	356	2981	121	3458	Was ist der Unterschied zwischen Wetter und Klima?	Das Wetter beschreibt die momentane atmosphärische Verhältnisse an einem bestimmten Ort. Das Klima hingegen beschreibt das langfristige Muster des Wetters über einen längeren Zeitraum.
+13	277	2930	118	3325	Wie kann ich besser schlafen?	Um besser zu schlafen, versuchen Sie eine regelmäßige Schlafroutine einzuhalten. Vermeiden Sie Koffein und schwere Mahlzeiten vor dem Schlafengehen. Außerdem kann eine dunkle und kühle Schlafumgebung helfen.
+14	350	1318	129	1797	Was ist die Hauptstadt von Australien?	Die Hauptstadt von Australien ist Canberra.
+15	317	1016	110	1443	Danke, das war alles für heute.	Gern geschehen. Ich wünsche Ihnen einen schönen Abend und bis bald.
+MEDIAN TTFA_v0 2880 ms (STT 327, LLM TTFS 2414, TTS 122)

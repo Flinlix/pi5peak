@@ -1,0 +1,202 @@
+turn	q	interrupted_by_us	interrupted	stop	tool_calls	audible_ms	stt_ms	rss_mb	hwm_mb	swap_mb	avail_mb	transcript	reply	heard
+1	q00.wav	0	0	end	0	182	180	2228.1	2234.8	0.0	5482	Hallo, wer bist du eigentlich?	Ich bin ein freundlicher Sprachassistent.	
+2	q01.wav	0	0	end	0	968	246	2345.0	2345.0	0.0	5526	Was kannst du mir über den Mond erzählen?	Der Mond ist der natürliche Satellit der Erde und der einzige natürliche Satellit unseres Planeten. Er hat keine eigene Atmosphäre und ist von Staub und Kratern bedeckt. Er hat eine Oberfläche, die von Gestein und Kratern geprägt ist.	
+3	q02.wav	1	1	end	0	710	216	2371.5	2371.5	0.0	5527	Wie weit ist er von der Erde entfernt?	Der Mond ist im Durchschnitt etwa 384.400 Kilometer von der Erde entfernt.	Der Mond ist
+4	q03.wav	0	0	end	0	1078	277	2382.6	2382.6	0.0	5529	Warum sieht man immer nur eine Seite von ihm?	Das liegt daran, dass der Mond nur eine Seite der Erde zur Sonne zeigt und die andere Seite im Schatten liegt.	
+5	q04.wav	0	0	end	1	786	156	2409.5	2409.5	0.0	5532	Wie spät ist es gerade?	Es ist gerade 20:29 Uhr.	
+6	q05.wav	1	1	end	0	197	195	2422.7	2422.7	0.0	5534	Stell bitte einen Timer auf 5 Minuten.	Es tut mir leid, ich kann keinen Timer stellen.	Es tut mir leid,
+7	q06.wav	0	0	end	0	368	368	2439.3	2439.3	0.0	5533	Was sollte ich heute Abend kochen?	Ich kann dir einige Vorschläge machen. Möchtest du etwas Leichtes oder etwas Herzhaftes?	
+8	q07.wav	0	0	end	0	574	290	2485.2	2485.2	0.0	5531	Hast du ein schnelles Rezept für Nudeln?	Ein schnelles Rezept für Tomatensauce mit Nudeln ist einfach. Brate Zwiebeln und Knoblauch an, füge passierte Tomaten und etwas Gemüse hinzu, lasse es köcheln und mische es mit gekochten Nudeln.	
+9	q08.wav	1	1	interrupted	0	486	305	2493.9	2493.9	0.0	5530	Wie lange muss ich die Nudeln kochen?	Die Kochzeit hängt von der Art der Nudeln ab. Meistens dauert es etwa acht bis zehn Minuten, bis sie al	Die Kochzeit hängt von
+10	q09.wav	0	0	end	0	509	270	2499.3	2499.3	0.0	5528	Erzähl mir einen kurzen Witz.	Warum hat der Koch keine Lust auf den Mond? Weil er immer nur die Milch hat.	
+11	q10.wav	0	0	end	0	671	221	2504.3	2504.3	0.0	5529	Warum ist der Himmel blau?	Der Himmel ist blau, weil die Atmosphäre der Erde das Sonnenlicht streut.	
+12	q11.wav	1	1	end	0	1705	214	2518.3	2518.3	0.0	5527	Was ist der Unterschied zwischen Wetter und Klima?	Das Wetter beschreibt die kurzfristige atmosphärische Verfassung an einem bestimmten Ort, während das Klima das langfristige Muster des Wetters in einer Region beschreibt.	Das Wetter
+13	q12.wav	0	0	end	0	2918	188	2532.2	2532.2	0.0	5528	Wie kann ich besser schlafen?	Versuche, eine regelmäßige Schlafroutine einzuhalten, sorge für ein kühles und dunkles Schlafzimmer und vermeide Koffein und schwere Mahlzeiten am Abend.	
+14	q13.wav	0	0	end	0	186	186	2535.8	2535.8	0.0	5529	Was ist die Hauptstadt von Australien?	Die Hauptstadt von Australien ist Canberra.	
+15	q14.wav	1	1	end	0	172	170	2539.9	2539.9	0.0	5528	Danke, das war alles für heute.	Gern geschehen. Ich wünsche dir einen schönen Abend.	Gern
+16	q00.wav	0	0	end	0	174	174	2541.3	2541.3	0.0	5525	Hallo, wer bist du eigentlich?	Ich bin ein freundlicher Sprachassistent.	
+17	q01.wav	0	0	end	0	364	362	2557.0	2557.0	0.0	5511	Was kannst du mir über den Mond erzählen?	Der Mond ist der natürliche Satellit der Erde und der einzige natürliche Satellit unseres Planeten. Er hat keine eigene Atmosphäre und ist von Staub und Kratern bedeckt.	
+18	q02.wav	1	1	end	0	876	224	2558.7	2558.7	0.0	5513	Wie weit ist er von der Erde entfernt?	Der Mond ist etwa 384.400 Kilometer von der Erde entfernt.	Der Mond ist
+19	q03.wav	0	0	end	0	243	206	2560.8	2560.8	0.0	5512	Warum sieht man immer nur eine Seite von ihm?	Das liegt daran, dass der Mond nur eine Seite der Erde zur Sonne zeigt und die andere Seite im Schatten liegt.	
+20	q04.wav	0	0	end	0	275	275	2564.0	2564.0	0.0	5512	Wie spät ist es gerade?	Es ist gerade 20:29 Uhr.	
+21	q05.wav	1	1	end	0	458	298	2565.2	2565.2	0.0	5503	Stell bitte einen Timer auf 5 Minuten.	Es tut mir leid, ich kann keinen Timer stellen.	Es tut mir leid,
+22	q06.wav	0	0	end	0	303	303	2567.2	2567.2	0.0	5505	Was sollte ich heute Abend kochen?	Ich kann dir einige Vorschläge machen. Möchtest du etwas Leichtes oder etwas Herzhaftes?	
+23	q07.wav	0	0	end	0	317	317	2571.7	2571.7	0.0	5507	Hast du ein schnelles Rezept für Nudeln?	Ein schnelles Rezept für Tomatensauce mit Nudeln ist einfach. Brate Zwiebeln und Knoblauch an, füge passierte Tomaten und etwas Gemüse hinzu, lasse es köcheln und mische es mit gekochten Nudeln.	
+24	q08.wav	1	1	end	0	277	276	2574.4	2574.4	0.0	5506	Wie lange muss ich die Nudeln kochen?	Die Kochzeit hängt von der Art der Nudeln ab. Schau bitte auf die Packungsbeilage für die genaue Zeit.	Die Kochzeit hängt von
+25	q09.wav	0	0	end	0	225	225	2575.8	2575.8	0.0	5506	Erzähl mir einen kurzen Witz.	Warum hat der Koch keine Lust auf den Mond? Weil er immer nur die Milch hat.	
+26	q10.wav	0	0	end	0	421	406	2576.9	2576.9	0.0	5503	Warum ist der Himmel blau?	Der Himmel ist blau, weil die Atmosphäre der Erde das Sonnenlicht streut.	
+27	q11.wav	1	1	end	0	2280	352	2580.9	2588.6	0.0	5496	Was ist der Unterschied zwischen Wetter und Klima?	Das Wetter beschreibt die kurzfristigen atmosphärischen Bedingungen an einem bestimmten Ort, während das Klima die langfristigen Durchschnittsbedingungen eines Gebiets beschreibt.	Das Wetter
+28	q12.wav	0	0	end	0	1058	228	2582.8	2588.6	0.0	5502	Wie kann ich besser schlafen?	Versuche, eine regelmäßige Schlafroutine einzuhalten, sorge für ein kühles und dunkles Schlafzimmer und vermeide Koffein und schwere Mahlzeiten am Abend.	
+29	q13.wav	0	0	end	0	195	193	2583.3	2588.6	0.0	5502	Was ist die Hauptstadt von Australien?	Die Hauptstadt von Australien ist Canberra.	
+30	q14.wav	1	0	end	0	222	173	2583.8	2588.6	0.0	5501	Danke, das war alles für heute.	Gern	
+31	q00.wav	0	0	end	0	173	173	2584.5	2588.6	0.0	5501	Hallo, wer bist du eigentlich?	Ich bin ein freundlicher Sprachassistent.	
+32	q01.wav	0	0	end	0	296	296	2586.0	2588.6	0.0	5504	Was kannst du mir über den Mond erzählen?	Der Mond ist der natürliche Satellit der Erde und der einzige natürliche Satellit unseres Planeten. Er hat keine eigene Atmosphäre und ist von Staub und Kratern bedeckt.	
+33	q02.wav	1	1	end	0	251	187	2586.2	2588.6	0.0	5499	Wie weit ist er von der Erde entfernt?	Der Mond ist	Der Mond
+34	q03.wav	0	0	end	0	346	309	2587.2	2588.6	0.0	5499	Warum sieht man immer nur eine Seite von ihm?	Das liegt daran, dass der Mond nur eine Seite der Erde zur Sonne zeigt und die andere Seite im Schatten liegt.	
+35	q04.wav	0	0	end	0	157	155	2587.9	2588.6	0.0	5501	Wie spät ist es gerade?	Es ist gerade 20:29 Uhr.	
+36	q05.wav	1	1	end	0	303	188	2588.5	2588.6	0.0	5500	Stell bitte einen Timer auf 5 Minuten.	Es tut mir leid,	Es tut mir
+37	q06.wav	0	0	end	0	216	214	2589.3	2589.3	0.0	5497	Was sollte ich heute Abend kochen?	Ich kann dir einige Vorschläge machen. Möchtest du etwas Leichtes oder etwas Herzhaftes?	
+38	q07.wav	0	0	end	0	244	242	2591.7	2591.7	0.0	5496	Hast du ein schnelles Rezept für Nudeln?	Ein schnelles Rezept für Tomatensauce mit Nudeln ist einfach. Brate Zwiebeln und Knoblauch an, füge passierte Tomaten und etwas Gemüse hinzu, lasse es köcheln und mische es mit gekochten Nudeln.	
+39	q08.wav	1	1	end	0	347	180	2592.4	2592.4	0.0	5496	Wie lange muss ich die Nudeln kochen?	Die Kochzeit hängt von	Die Kochzeit hängt
+40	q09.wav	0	0	end	0	413	412	2593.2	2593.2	0.0	5494	Erzähl mir einen kurzen Witz.	Warum hat der Koch keine Lust auf den Mond? Weil er immer nur die Milch hat.	
+41	q10.wav	0	0	end	0	431	419	2593.8	2593.8	0.0	5499	Warum ist der Himmel blau?	Der Himmel ist blau, weil die Atmosphäre der Erde das Sonnenlicht streut.	
+42	q11.wav	1	1	end	0	2407	249	2598.5	2598.5	0.0	5493	Was ist der Unterschied zwischen Wetter und Klima?	Das Wetter ist kurzfristig und bezieht sich auf die Bedingungen an einem bestimmten Ort zu einem bestimmten Zeitpunkt, während das Klima das langfristige Muster des Wetters in einer Region beschreibt.	Das Wetter ist
+43	q12.wav	0	0	end	0	1135	270	2599.5	2599.5	0.0	5492	Wie kann ich besser schlafen?	Versuche, eine regelmäßige Schlafroutine einzuhalten, sorge für ein kühles und dunkles Schlafzimmer und vermeide Koffein und schwere Mahlzeiten am Abend.	
+44	q13.wav	0	0	end	0	187	187	2600.0	2600.0	0.0	5486	Was ist die Hauptstadt von Australien?	Die Hauptstadt von Australien ist Canberra.	
+45	q14.wav	1	0	end	0	273	172	2600.2	2600.2	0.0	5488	Danke, das war alles für heute.	Gern	
+46	q00.wav	0	0	end	0	186	186	2600.8	2600.8	0.0	5490	Hallo, wer bist du eigentlich?	Ich bin ein freundlicher Sprachassistent.	
+47	q01.wav	0	0	end	0	391	190	2602.0	2602.0	0.0	5486	Was kannst du mir über den Mond erzählen?	Der Mond ist der natürliche Satellit der Erde und der einzige natürliche Satellit unseres Planeten. Er hat keine eigene Atmosphäre und ist von Staub und Kratern bedeckt.	
+48	q02.wav	1	0	end	0	259	186	2602.5	2602.5	0.0	5486	Wie weit ist er von der Erde entfernt?	Der Mond	
+49	q03.wav	0	0	end	0	301	266	2603.3	2603.3	0.0	5428	Warum sieht man immer nur eine Seite von ihm?	Das liegt daran, dass der Mond nur eine Seite der Erde zur Sonne zeigt und die andere Seite im Schatten liegt.	
+50	q04.wav	0	0	end	0	159	158	2604.0	2604.0	0.0	5427	Wie spät ist es gerade?	Es ist gerade 20:29 Uhr.	
+51	q05.wav	1	0	end	0	275	188	2604.7	2604.7	0.0	5485	Stell bitte einen Timer auf 5 Minuten.	Es tut mir	
+52	q06.wav	0	0	end	0	196	194	2605.6	2605.6	0.0	5487	Was sollte ich heute Abend kochen?	Ich kann dir einige Vorschläge machen. Möchtest du etwas Leichtes oder etwas Herzhaftes?	
+53	q07.wav	0	0	end	0	328	328	2607.2	2607.2	0.0	5484	Hast du ein schnelles Rezept für Nudeln?	Ein schnelles Rezept für Tomatensauce mit Nudeln ist einfach. Brate Zwiebeln und Knoblauch an, füge passierte Tomaten und etwas Gemüse hinzu, lasse es köcheln und mische es mit gekochten Nudeln.	
+54	q08.wav	1	1	end	0	258	185	2607.8	2607.8	0.0	5483	Wie lange muss ich die Nudeln kochen?	Die Kochzeit hängt von	Die Kochzeit hängt
+55	q09.wav	0	0	end	0	399	399	2608.4	2608.4	0.0	5486	Erzähl mir einen kurzen Witz.	Warum hat der Koch keine Lust auf den Mond? Weil er immer nur die Milch hat.	
+56	q10.wav	0	0	end	0	378	172	2609.0	2609.0	0.0	5487	Warum ist der Himmel blau?	Der Himmel ist blau, weil die Atmosphäre der Erde das Sonnenlicht streut.	
+57	q11.wav	1	1	end	0	351	212	2609.9	2609.9	0.0	5488	Was ist der Unterschied zwischen Wetter und Klima?	Das Wetter ist	Das Wetter
+58	q12.wav	0	0	end	0	1176	159	2611.0	2611.0	0.0	5485	Wie kann ich besser schlafen?	Versuche, eine regelmäßige Schlafroutine einzuhalten, sorge für ein kühles und dunkles Schlafzimmer und vermeide Koffein und schwere Mahlzeiten am Abend.	
+59	q13.wav	0	0	end	0	189	188	2611.3	2611.3	0.0	5487	Was ist die Hauptstadt von Australien?	Die Hauptstadt von Australien ist Canberra.	
+60	q14.wav	1	0	end	0	432	172	2611.9	2611.9	0.0	5486	Danke, das war alles für heute.	Gern	
+61	q00.wav	0	0	end	0	176	176	2612.3	2612.3	0.0	5488	Hallo, wer bist du eigentlich?	Ich bin ein freundlicher Sprachassistent.	
+62	q01.wav	0	0	end	0	573	313	2613.2	2613.2	0.0	5486	Was kannst du mir über den Mond erzählen?	Der Mond ist der natürliche Satellit der Erde und der einzige natürliche Satellit unseres Planeten. Er hat keine eigene Atmosphäre und ist von Staub und Kratern bedeckt.	
+63	q02.wav	1	0	end	0	377	225	2613.8	2613.8	0.0	5483	Wie weit ist er von der Erde entfernt?	Der Mond	
+64	q03.wav	0	0	end	0	479	267	2614.4	2614.4	0.0	5487	Warum sieht man immer nur eine Seite von ihm?	Das liegt daran, dass der Mond nur eine Seite der Erde zur Sonne zeigt und die andere Seite im Schatten liegt.	
+65	q04.wav	0	0	end	0	171	169	2614.9	2614.9	0.0	5484	Wie spät ist es gerade?	Es ist gerade 20:29 Uhr.	
+66	q05.wav	1	0	end	0	378	228	2615.5	2615.5	0.0	5482	Stell bitte einen Timer auf 5 Minuten.	Es tut mir	
+67	q06.wav	0	0	end	0	289	288	2616.1	2616.1	0.0	5482	Was sollte ich heute Abend kochen?	Ich kann dir einige Vorschläge machen. Möchtest du etwas Leichtes oder etwas Herzhaftes?	
+68	q07.wav	0	0	end	0	449	448	2617.9	2617.9	0.0	5477	Hast du ein schnelles Rezept für Nudeln?	Ein schnelles Rezept für Tomatensauce mit Nudeln ist einfach. Brate Zwiebeln und Knoblauch an, füge passierte Tomaten und etwas Gemüse hinzu, lasse es köcheln und mische es mit gekochten Nudeln.	
+69	q08.wav	1	1	end	0	230	175	2618.1	2618.1	0.0	5480	Wie lange muss ich die Nudeln kochen?	Die Kochzeit hängt	Die Kochzeit
+70	q09.wav	0	0	end	0	479	478	2619.0	2619.0	0.0	5478	Erzähl mir einen kurzen Witz.	Warum hat der Koch keine Lust auf den Mond? Weil er immer nur die Milch hat.	
+71	q10.wav	0	0	end	0	328	319	2619.7	2619.7	0.0	5481	Warum ist der Himmel blau?	Der Himmel ist blau, weil die Atmosphäre der Erde das Sonnenlicht streut.	
+72	q11.wav	1	0	end	0	271	207	2619.9	2619.9	0.0	5477	Was ist der Unterschied zwischen Wetter und Klima?	Das Wetter	
+73	q12.wav	0	0	end	0	1310	253	2621.3	2621.3	0.0	5477	Wie kann ich besser schlafen?	Versuche, eine regelmäßige Schlafroutine einzuhalten, sorge für ein kühles und dunkles Schlafzimmer und vermeide Koffein und schwere Mahlzeiten am Abend.	
+74	q13.wav	0	0	end	0	198	198	2621.9	2621.9	0.0	5474	Was ist die Hauptstadt von Australien?	Die Hauptstadt von Australien ist Canberra.	
+75	q14.wav	1	0	end	0	243	169	2622.0	2622.0	0.0	5474	Danke, das war alles für heute.	Gern	
+76	q00.wav	0	0	end	0	195	195	2622.6	2622.6	0.0	5475	Hallo, wer bist du eigentlich?	Ich bin ein freundlicher Sprachassistent.	
+77	q01.wav	0	0	end	0	289	288	2622.8	2622.8	0.0	5476	Was kannst du mir über den Mond erzählen?	Der Mond ist der natürliche Satellit der Erde und der einzige natürliche Satellit unseres Planeten. Er hat keine eigene Atmosphäre und ist von Staub und Kratern bedeckt.	
+78	q02.wav	1	0	end	0	376	192	2622.9	2622.9	0.0	5476	Wie weit ist er von der Erde entfernt?	Der Mond	
+79	q03.wav	0	0	end	0	344	308	2622.9	2622.9	0.0	5475	Warum sieht man immer nur eine Seite von ihm?	Das liegt daran, dass der Mond nur eine Seite der Erde zur Sonne zeigt und die andere Seite im Schatten liegt.	
+80	q04.wav	0	0	end	0	155	153	2623.2	2623.2	0.0	5472	Wie spät ist es gerade?	Es ist gerade 20:29 Uhr.	
+81	q05.wav	1	0	end	0	297	188	2623.3	2623.3	0.0	5475	Stell bitte einen Timer auf 5 Minuten.	Es tut mir	
+82	q06.wav	0	0	end	0	286	284	2623.5	2623.5	0.0	5478	Was sollte ich heute Abend kochen?	Ich kann dir einige Vorschläge machen. Möchtest du etwas Leichtes oder etwas Herzhaftes?	
+83	q07.wav	0	0	end	0	368	368	2624.4	2624.4	0.0	5476	Hast du ein schnelles Rezept für Nudeln?	Ein schnelles Rezept für Tomatensauce mit Nudeln ist einfach. Brate Zwiebeln und Knoblauch an, füge passierte Tomaten und etwas Gemüse hinzu, lasse es köcheln und mische es mit gekochten Nudeln.	
+84	q08.wav	1	1	end	0	355	181	2624.4	2624.4	0.0	5474	Wie lange muss ich die Nudeln kochen?	Die Kochzeit	Die
+85	q09.wav	0	0	end	0	483	312	2625.1	2625.1	0.0	5475	Erzähl mir einen kurzen Witz.	Warum hat die Sonne ihre Sonnenbrille vergessen? Weil sie zu viel Licht hatte.	
+86	q10.wav	0	0	end	0	319	317	2625.3	2625.3	0.0	5472	Warum ist der Himmel blau?	Der Himmel ist blau, weil die Atmosphäre der Erde das Sonnenlicht streut.	
+87	q11.wav	1	0	end	0	402	206	2625.5	2625.5	0.0	5475	Was ist der Unterschied zwischen Wetter und Klima?	Das Wetter	
+88	q12.wav	0	0	end	0	1552	304	2626.3	2626.3	0.0	5475	Wie kann ich besser schlafen?	Versuche, eine regelmäßige Schlafroutine einzuhalten, sorge für ein kühles und dunkles Schlafzimmer und vermeide Koffein und schwere Mahlzeiten am Abend.	
+89	q13.wav	0	0	end	0	186	186	2626.4	2626.4	0.0	5475	Was ist die Hauptstadt von Australien?	Die Hauptstadt von Australien ist Canberra.	
+90	q14.wav	1	0	end	0	226	171	2626.5	2626.5	0.0	5414	Danke, das war alles für heute.	Gern	
+91	q00.wav	0	0	end	0	173	172	2626.5	2626.5	0.0	5412	Hallo, wer bist du eigentlich?	Ich bin ein freundlicher Sprachassistent.	
+92	q01.wav	0	0	end	0	352	352	2626.5	2626.5	0.0	5478	Was kannst du mir über den Mond erzählen?	Der Mond ist der natürliche Satellit der Erde und der einzige natürliche Satellit unseres Planeten. Er hat keine eigene Atmosphäre und ist von Staub und Kratern bedeckt.	
+93	q02.wav	1	0	end	0	240	188	2626.5	2626.5	0.0	5473	Wie weit ist er von der Erde entfernt?	Der Mond	
+94	q03.wav	0	0	end	0	435	236	2626.6	2626.6	0.0	5473	Warum sieht man immer nur eine Seite von ihm?	Das liegt daran, dass der Mond nur eine Seite der Erde zur Sonne zeigt und die andere Seite im Schatten liegt.	
+95	q04.wav	0	0	end	0	153	153	2626.6	2626.6	0.0	5474	Wie spät ist es gerade?	Es ist gerade 20:29 Uhr.	
+96	q05.wav	1	0	end	0	268	189	2626.6	2626.6	0.0	5475	Stell bitte einen Timer auf 5 Minuten.	Es tut mir	
+97	q06.wav	0	0	end	0	260	258	2626.7	2626.7	0.0	5473	Was sollte ich heute Abend kochen?	Ich kann dir einige Vorschläge machen. Möchtest du etwas Leichtes oder etwas Herzhaftes?	
+98	q07.wav	0	0	end	0	431	431	2626.7	2626.7	0.0	5476	Hast du ein schnelles Rezept für Nudeln?	Ein schnelles Rezept für Tomatensauce mit Nudeln ist einfach. Brate Zwiebeln und Knoblauch an, füge passierte Tomaten und etwas Gemüse hinzu, lasse es köcheln und mische es mit gekochten Nudeln.	
+99	q08.wav	1	1	end	0	270	174	2626.7	2626.7	0.0	5476	Wie lange muss ich die Nudeln kochen?	Die Kochzeit	Die
+100	q09.wav	0	0	end	0	347	346	2626.9	2626.9	0.0	5473	Erzähl mir einen kurzen Witz.	Warum hat die Sonne ihre Sonnenbrille vergessen? Weil sie zu viel Licht hatte.	
+101	q10.wav	0	0	end	0	367	356	2627.0	2627.0	0.0	5476	Warum ist der Himmel blau?	Der Himmel ist blau, weil die Atmosphäre der Erde das Sonnenlicht streut.	
+102	q11.wav	1	0	end	0	350	204	2627.0	2627.0	0.0	5472	Was ist der Unterschied zwischen Wetter und Klima?	Das Wetter	
+103	q12.wav	0	0	end	0	1476	287	2627.3	2627.3	0.0	5474	Wie kann ich besser schlafen?	Versuche, eine regelmäßige Schlafroutine einzuhalten, sorge für ein kühles und dunkles Schlafzimmer und vermeide Koffein und schwere Mahlzeiten am Abend.	
+104	q13.wav	0	0	end	0	187	185	2627.3	2627.3	0.0	5473	Was ist die Hauptstadt von Australien?	Die Hauptstadt von Australien ist Canberra.	
+105	q14.wav	1	0	end	0	445	183	2627.3	2627.3	0.0	5473	Danke, das war alles für heute.	Gern	
+106	q00.wav	0	0	end	0	179	177	2627.3	2627.3	0.0	5471	Hallo, wer bist du eigentlich?	Ich bin ein freundlicher Sprachassistent.	
+107	q01.wav	0	0	end	0	371	332	2627.3	2627.3	0.0	5472	Was kannst du mir über den Mond erzählen?	Der Mond ist der natürliche Satellit der Erde und der einzige natürliche Satellit unseres Planeten. Er hat keine eigene Atmosphäre und ist von Staub und Kratern bedeckt.	
+108	q02.wav	1	0	end	0	276	193	2627.4	2627.4	0.0	5473	Wie weit ist er von der Erde entfernt?	Der Mond	
+109	q03.wav	0	0	end	0	534	315	2627.4	2627.4	0.0	5473	Warum sieht man immer nur eine Seite von ihm?	Das liegt daran, dass der Mond nur eine Seite der Erde zur Sonne zeigt und die andere Seite im Schatten liegt.	
+110	q04.wav	0	0	end	0	154	154	2627.5	2627.5	0.0	5476	Wie spät ist es gerade?	Es ist gerade 20:29 Uhr.	
+111	q05.wav	1	0	end	0	244	189	2627.5	2627.5	0.0	5475	Stell bitte einen Timer auf 5 Minuten.	Es tut mir	
+112	q06.wav	0	0	end	0	329	327	2627.6	2627.6	0.0	5476	Was sollte ich heute Abend kochen?	Ich kann dir einige Vorschläge machen. Möchtest du etwas Leichtes oder etwas Herzhaftes?	
+113	q07.wav	0	0	end	0	881	328	2627.6	2627.6	0.0	5476	Hast du ein schnelles Rezept für Nudeln?	Ein schnelles Rezept für Tomatensauce mit Nudeln ist einfach. Brate Zwiebeln und Knoblauch an, füge passierte Tomaten und etwas Gemüse hinzu, lasse es köcheln und mische es mit gekochten Nudeln.	
+114	q08.wav	1	0	end	0	253	186	2627.6	2627.6	0.0	5474	Wie lange muss ich die Nudeln kochen?	Die	
+115	q09.wav	0	0	end	0	384	384	2627.8	2627.8	0.0	5476	Erzähl mir einen kurzen Witz.	Warum hat die Sonne ihre Sonnenbrille vergessen? Weil sie zu viel Licht hatte.	
+116	q10.wav	0	0	end	0	435	423	2627.8	2627.8	0.0	5474	Warum ist der Himmel blau?	Der Himmel ist blau, weil die Atmosphäre der Erde das Sonnenlicht streut.	
+117	q11.wav	1	0	end	0	288	205	2627.8	2627.8	0.0	5475	Was ist der Unterschied zwischen Wetter und Klima?	Das Wetter	
+118	q12.wav	0	0	end	0	1567	163	2627.8	2627.8	0.0	5473	Wie kann ich besser schlafen?	Versuche, eine regelmäßige Schlafroutine einzuhalten, sorge für ein kühles und dunkles Schlafzimmer und vermeide Koffein und schwere Mahlzeiten am Abend.	
+119	q13.wav	0	0	end	0	196	196	2627.8	2627.8	0.0	5475	Was ist die Hauptstadt von Australien?	Die Hauptstadt von Australien ist Canberra.	
+120	q14.wav	1	0	end	0	253	171	2627.8	2627.8	0.0	5475	Danke, das war alles für heute.	Gern	
+121	q00.wav	0	0	end	0	176	175	2627.8	2627.8	0.0	5474	Hallo, wer bist du eigentlich?	Ich bin ein freundlicher Sprachassistent.	
+122	q01.wav	0	0	end	0	474	214	2628.4	2628.4	0.0	5474	Was kannst du mir über den Mond erzählen?	Der Mond ist der natürliche Satellit der Erde und der einzige natürliche Satellit unseres Planeten. Er hat keine eigene Atmosphäre und ist von Staub und Kratern bedeckt.	
+123	q02.wav	1	0	end	0	354	200	2628.4	2628.4	0.0	5471	Wie weit ist er von der Erde entfernt?	Der Mond	
+124	q03.wav	0	0	end	0	313	276	2628.4	2628.4	0.0	5478	Warum sieht man immer nur eine Seite von ihm?	Das liegt daran, dass der Mond nur eine Seite der Erde zur Sonne zeigt und die andere Seite im Schatten liegt.	
+125	q04.wav	0	0	end	0	231	231	2628.4	2628.4	0.0	5472	Wie spät ist es gerade?	Es ist gerade 20:29 Uhr.	
+126	q05.wav	1	0	end	0	285	189	2628.4	2628.4	0.0	5472	Stell bitte einen Timer auf 5 Minuten.	Es tut mir	
+127	q06.wav	0	0	end	0	232	232	2628.4	2628.4	0.0	5472	Was sollte ich heute Abend kochen?	Ich kann dir einige Vorschläge machen. Möchtest du etwas Leichtes oder etwas Herzhaftes?	
+128	q07.wav	0	0	end	0	370	368	2628.5	2628.5	0.0	5472	Hast du ein schnelles Rezept für Nudeln?	Ein schnelles Rezept für Tomatensauce mit Nudeln ist einfach. Brate Zwiebeln und Knoblauch an, füge passierte Tomaten und etwas Gemüse hinzu, lasse es köcheln und mische es mit gekochten Nudeln.	
+129	q08.wav	1	0	end	0	324	181	2628.5	2628.5	0.0	5476	Wie lange muss ich die Nudeln kochen?	Die	
+130	q09.wav	0	0	end	0	852	193	2629.5	2629.5	0.0	5473	Erzähl mir einen kurzen Witz.	Warum hat der Mathematiker eine Leiter mit in die Bar genommen? Weil er eine höhere Zahl erreichen wollte.	
+131	q10.wav	0	0	end	0	362	350	2629.5	2629.5	0.0	5471	Warum ist der Himmel blau?	Der Himmel ist blau, weil die Atmosphäre der Erde das Sonnenlicht streut.	
+132	q11.wav	1	1	end	0	245	215	2629.7	2629.7	0.0	5473	Was ist der Unterschied zwischen Wetter und Klima?	Das Wetter ist kurzfristig und das Klima ist langfristig.	Das Wetter ist
+133	q12.wav	0	0	end	0	1523	288	2630.3	2630.3	0.0	5473	Wie kann ich besser schlafen?	Versuche, eine regelmäßige Schlafroutine einzuhalten, sorge für ein kühles und dunkles Schlafzimmer und vermeide Koffein und schwere Mahlzeiten am Abend.	
+134	q13.wav	0	0	end	0	207	205	2630.3	2630.3	0.0	5474	Was ist die Hauptstadt von Australien?	Die Hauptstadt von Australien ist Canberra.	
+135	q14.wav	1	0	end	0	229	170	2630.3	2630.3	0.0	5473	Danke, das war alles für heute.	Gern	
+136	q00.wav	0	0	end	0	178	176	2630.3	2630.3	0.0	5474	Hallo, wer bist du eigentlich?	Ich bin ein freundlicher Sprachassistent.	
+137	q01.wav	0	0	end	0	384	346	2630.5	2630.5	0.0	5474	Was kannst du mir über den Mond erzählen?	Der Mond ist der natürliche Satellit der Erde und der einzige natürliche Satellit unseres Planeten. Er hat keine eigene Atmosphäre und ist von Staub und Kratern bedeckt.	
+138	q02.wav	1	0	end	0	325	196	2630.5	2630.5	0.0	5476	Wie weit ist er von der Erde entfernt?	Der Mond	
+139	q03.wav	0	0	end	0	432	231	2630.5	2630.5	0.0	5476	Warum sieht man immer nur eine Seite von ihm?	Das liegt daran, dass der Mond nur eine Seite der Erde zur Sonne zeigt und die andere Seite im Schatten liegt.	
+140	q04.wav	0	0	end	0	154	152	2630.5	2630.5	0.0	5474	Wie spät ist es gerade?	Es ist gerade 20:29 Uhr.	
+141	q05.wav	1	0	end	0	406	230	2630.5	2630.5	0.0	5472	Stell bitte einen Timer auf 5 Minuten.	Es tut mir	
+142	q06.wav	0	0	end	0	280	278	2630.5	2630.5	0.0	5412	Was sollte ich heute Abend kochen?	Ich kann dir einige Vorschläge machen. Möchtest du etwas Leichtes oder etwas Herzhaftes?	
+143	q07.wav	0	0	end	0	482	482	2630.6	2630.6	0.0	5471	Hast du ein schnelles Rezept für Nudeln?	Ein schnelles Rezept für Tomatensauce mit Nudeln ist einfach. Brate Zwiebeln und Knoblauch an, füge passierte Tomaten und etwas Gemüse hinzu, lasse es köcheln und mische es mit gekochten Nudeln.	
+144	q08.wav	1	0	end	0	233	176	2630.6	2630.6	0.0	5471	Wie lange muss ich die Nudeln kochen?	Die	
+145	q09.wav	0	0	end	0	380	175	2630.7	2630.7	0.0	5474	Erzähl mir einen kurzen Witz.	Warum hat der Mathematiker eine Leiter mit in die Bar genommen? Weil er eine höhere Zahl erreichen wollte.	
+146	q10.wav	0	0	end	0	484	473	2630.7	2630.7	0.0	5471	Warum ist der Himmel blau?	Der Himmel ist blau, weil die Atmosphäre der Erde das Sonnenlicht streut.	
+147	q11.wav	1	1	end	0	452	241	2630.7	2630.7	0.0	5472	Was ist der Unterschied zwischen Wetter und Klima?	Das Wetter ist	Das Wetter
+148	q12.wav	0	0	end	0	1646	160	2630.8	2630.8	0.0	5474	Wie kann ich besser schlafen?	Versuche, eine regelmäßige Schlafroutine einzuhalten, sorge für ein kühles und dunkles Schlafzimmer und vermeide Koffein und schwere Mahlzeiten am Abend.	
+149	q13.wav	0	0	end	0	187	187	2630.8	2630.8	0.0	5472	Was ist die Hauptstadt von Australien?	Die Hauptstadt von Australien ist Canberra.	
+150	q14.wav	1	0	end	0	365	184	2630.8	2630.8	0.0	5474	Danke, das war alles für heute.	Gern	
+151	q00.wav	0	0	end	0	177	175	2630.8	2630.8	0.0	5475	Hallo, wer bist du eigentlich?	Ich bin ein freundlicher Sprachassistent.	
+152	q01.wav	0	0	end	0	385	349	2630.9	2630.9	0.0	5473	Was kannst du mir über den Mond erzählen?	Der Mond ist der natürliche Satellit der Erde und der einzige natürliche Satellit unseres Planeten. Er hat keine eigene Atmosphäre und ist von Staub und Kratern bedeckt.	
+153	q02.wav	1	0	end	0	306	219	2630.9	2630.9	0.0	5469	Wie weit ist er von der Erde entfernt?	Der Mond	
+154	q03.wav	0	0	end	0	503	294	2630.9	2630.9	0.0	5474	Warum sieht man immer nur eine Seite von ihm?	Das liegt daran, dass der Mond nur eine Seite der Erde zur Sonne zeigt und die andere Seite im Schatten liegt.	
+155	q04.wav	0	0	end	0	154	154	2630.9	2630.9	0.0	5474	Wie spät ist es gerade?	Es ist gerade 20:29 Uhr.	
+156	q05.wav	1	0	end	0	279	201	2630.9	2630.9	0.0	5472	Stell bitte einen Timer auf 5 Minuten.	Es tut mir	
+157	q06.wav	0	0	end	0	214	212	2630.9	2630.9	0.0	5472	Was sollte ich heute Abend kochen?	Ich kann dir einige Vorschläge machen. Möchtest du etwas Leichtes oder etwas Herzhaftes?	
+158	q07.wav	0	0	end	0	503	502	2630.9	2630.9	0.0	5472	Hast du ein schnelles Rezept für Nudeln?	Ein schnelles Rezept für Tomatensauce mit Nudeln ist einfach. Brate Zwiebeln und Knoblauch an, füge passierte Tomaten und etwas Gemüse hinzu, lasse es köcheln und mische es mit gekochten Nudeln.	
+159	q08.wav	1	0	end	0	342	174	2630.9	2630.9	0.0	5474	Wie lange muss ich die Nudeln kochen?	Die	
+160	q09.wav	0	0	end	0	427	425	2630.9	2630.9	0.0	5472	Erzähl mir einen kurzen Witz.	Warum hat der Mathematiker eine Leiter mit in die Bar genommen? Weil er eine höhere Zahl erreichen wollte.	
+161	q10.wav	0	0	end	0	409	399	2630.9	2630.9	0.0	5472	Warum ist der Himmel blau?	Der Himmel ist blau, weil die Atmosphäre der Erde das Sonnenlicht streut.	
+162	q11.wav	1	1	end	0	278	204	2631.0	2631.0	0.0	5473	Was ist der Unterschied zwischen Wetter und Klima?	Das Wetter ist	Das Wetter
+163	q12.wav	0	0	end	0	1434	252	2631.0	2631.0	0.0	5475	Wie kann ich besser schlafen?	Versuche, eine regelmäßige Schlafroutine einzuhalten, sorge für ein kühles und dunkles Schlafzimmer und vermeide Koffein und schwere Mahlzeiten am Abend.	
+164	q13.wav	0	0	end	0	185	185	2631.0	2631.0	0.0	5472	Was ist die Hauptstadt von Australien?	Die Hauptstadt von Australien ist Canberra.	
+165	q14.wav	1	0	end	0	265	170	2631.0	2631.0	0.0	5472	Danke, das war alles für heute.	Gern	
+166	q00.wav	0	0	end	0	184	182	2631.0	2631.0	0.0	5475	Hallo, wer bist du eigentlich?	Ich bin ein freundlicher Sprachassistent.	
+167	q01.wav	0	0	end	0	640	246	2631.2	2631.2	0.0	5470	Was kannst du mir über den Mond erzählen?	Der Mond ist der natürliche Satellit der Erde und der einzige natürliche Satellit unseres Planeten. Er hat keine eigene Atmosphäre und ist von Staub und Kratern bedeckt.	
+168	q02.wav	1	0	end	0	332	185	2631.3	2631.3	0.0	5472	Wie weit ist er von der Erde entfernt?	Der Mond	
+169	q03.wav	0	0	end	0	248	209	2631.3	2631.3	0.0	5472	Warum sieht man immer nur eine Seite von ihm?	Das liegt daran, dass der Mond nur eine Seite der Erde zur Sonne zeigt und die andere Seite im Schatten liegt.	
+170	q04.wav	0	0	end	0	410	408	2631.4	2631.4	0.0	5472	Wie spät ist es gerade?	Es ist gerade 20:29 Uhr.	
+171	q05.wav	1	0	end	0	295	188	2631.4	2631.4	0.0	5468	Stell bitte einen Timer auf 5 Minuten.	Es tut mir	
+172	q06.wav	0	0	end	0	180	178	2631.4	2631.4	0.0	5473	Was sollte ich heute Abend kochen?	Ich kann dir einige Vorschläge machen. Möchtest du etwas Leichtes oder etwas Herzhaftes?	
+173	q07.wav	0	0	end	0	799	289	2631.5	2631.5	0.0	5468	Hast du ein schnelles Rezept für Nudeln?	Ein schnelles Rezept für Tomatensauce mit Nudeln ist einfach. Brate Zwiebeln und Knoblauch an, füge passierte Tomaten und etwas Gemüse hinzu, lasse es köcheln und mische es mit gekochten Nudeln.	
+174	q08.wav	1	0	end	0	334	196	2631.5	2631.5	0.0	5468	Wie lange muss ich die Nudeln kochen?	Die	
+175	q09.wav	0	0	end	0	462	462	2632.0	2632.0	0.0	5471	Erzähl mir einen kurzen Witz.	Warum hat der Computer keine Freunde? Weil er immer nur mit seinen Programmen spricht.	
+176	q10.wav	0	0	end	0	425	412	2632.0	2632.0	0.0	5471	Warum ist der Himmel blau?	Der Himmel ist blau, weil die Atmosphäre der Erde das Sonnenlicht streut.	
+177	q11.wav	1	1	end	0	443	443	2632.1	2632.1	0.0	5469	Was ist der Unterschied zwischen Wetter und Klima?	Das Wetter ist kurzfristig und das Klima ist langfristig.	Das Wetter ist
+178	q12.wav	0	0	end	0	1365	294	2632.2	2632.2	0.0	5468	Wie kann ich besser schlafen?	Versuche, eine regelmäßige Schlafroutine einzuhalten, sorge für ein kühles und dunkles Schlafzimmer und vermeide Koffein und schwere Mahlzeiten am Abend.	
+179	q13.wav	0	0	end	0	188	187	2632.2	2632.2	0.0	5471	Was ist die Hauptstadt von Australien?	Die Hauptstadt von Australien ist Canberra.	
+180	q14.wav	1	0	end	0	332	170	2632.2	2632.2	0.0	5470	Danke, das war alles für heute.	Gern	
+181	q00.wav	0	0	end	0	174	174	2632.2	2632.2	0.0	5469	Hallo, wer bist du eigentlich?	Ich bin ein freundlicher Sprachassistent.	
+182	q01.wav	0	0	end	0	373	336	2632.2	2632.2	0.0	5470	Was kannst du mir über den Mond erzählen?	Der Mond ist der natürliche Satellit der Erde und der einzige natürliche Satellit unseres Planeten. Er hat keine eigene Atmosphäre und ist von Staub und Kratern bedeckt.	
+183	q02.wav	1	0	end	0	521	199	2632.2	2632.2	0.0	5470	Wie weit ist er von der Erde entfernt?	Der Mond	
+184	q03.wav	0	0	end	0	304	268	2632.2	2632.2	0.0	5469	Warum sieht man immer nur eine Seite von ihm?	Das liegt daran, dass der Mond nur eine Seite der Erde zur Sonne zeigt und die andere Seite im Schatten liegt.	
+185	q04.wav	0	0	end	0	152	152	2631.5	2631.5	0.0	5469	Wie spät ist es gerade?	Es ist gerade 20:29 Uhr.	
+186	q05.wav	1	0	end	0	245	190	2631.5	2631.5	0.0	5470	Stell bitte einen Timer auf 5 Minuten.	Es tut mir	
+187	q06.wav	0	0	end	0	174	172	2631.5	2631.5	0.0	5468	Was sollte ich heute Abend kochen?	Ich kann dir einige Vorschläge machen. Möchtest du etwas Leichtes oder etwas Herzhaftes?	
+188	q07.wav	0	0	end	0	478	476	2631.6	2631.6	0.0	5470	Hast du ein schnelles Rezept für Nudeln?	Ein schnelles Rezept für Tomatensauce mit Nudeln ist einfach. Brate Zwiebeln und Knoblauch an, füge passierte Tomaten und etwas Gemüse hinzu, lasse es köcheln und mische es mit gekochten Nudeln.	
+189	q08.wav	1	0	end	0	318	175	2631.6	2631.6	0.0	5470	Wie lange muss ich die Nudeln kochen?	Die	
+190	q09.wav	0	0	end	0	301	300	2631.8	2631.8	0.0	5470	Erzähl mir einen kurzen Witz.	Warum hat der Computer keine Freunde? Weil er immer nur mit seinen Programmen spricht.	
+191	q10.wav	0	0	end	0	367	354	2631.8	2631.8	0.0	5470	Warum ist der Himmel blau?	Der Himmel ist blau, weil die Atmosphäre der Erde das Sonnenlicht streut.	
+192	q11.wav	1	1	end	0	339	220	2631.8	2631.8	0.0	5468	Was ist der Unterschied zwischen Wetter und Klima?	Das Wetter ist	Das Wetter
+193	q12.wav	0	0	end	0	1350	218	2631.9	2631.9	0.0	5469	Wie kann ich besser schlafen?	Versuche, eine regelmäßige Schlafroutine einzuhalten, sorge für ein kühles und dunkles Schlafzimmer und vermeide Koffein und schwere Mahlzeiten am Abend.	
+194	q13.wav	0	0	end	0	187	185	2631.9	2631.9	0.0	5470	Was ist die Hauptstadt von Australien?	Die Hauptstadt von Australien ist Canberra.	
+195	q14.wav	1	0	end	0	320	169	2631.9	2631.9	0.0	5468	Danke, das war alles für heute.	Gern	
+196	q00.wav	0	0	end	0	174	174	2631.9	2631.9	0.0	5470	Hallo, wer bist du eigentlich?	Ich bin ein freundlicher Sprachassistent.	
+197	q01.wav	0	0	end	0	334	297	2631.9	2631.9	0.0	5472	Was kannst du mir über den Mond erzählen?	Der Mond ist der natürliche Satellit der Erde und der einzige natürliche Satellit unseres Planeten. Er hat keine eigene Atmosphäre und ist von Staub und Kratern bedeckt.	
+198	q02.wav	1	0	end	0	267	205	2631.9	2631.9	0.0	5473	Wie weit ist er von der Erde entfernt?	Der Mond	
+199	q03.wav	0	0	end	0	509	302	2631.9	2631.9	0.0	5470	Warum sieht man immer nur eine Seite von ihm?	Das liegt daran, dass der Mond nur eine Seite der Erde zur Sonne zeigt und die andere Seite im Schatten liegt.	
+200	q04.wav	0	0	end	0	155	153	2631.9	2631.9	0.0	5472	Wie spät ist es gerade?	Es ist gerade 20:29 Uhr.	
+SUMMARY turns 200/200, 28.6 min; RSS loaded 2046 MB, end 2632 MB, peak (VmHWM) 2632 MB, swap 0 MB, min MemAvailable 5412 MB; audible median 328 ms (turns 1-30 421, last 30 332); stops {'end': 199, 'interrupted': 1}; tool turns 1; errors 0

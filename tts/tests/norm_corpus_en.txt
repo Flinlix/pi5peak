@@ -1,0 +1,947 @@
+
+Hello, world!
+“hello” world it's
+«hello» ‹world›
+a‐b‑c‒d―e
+a–b—c
+foo (bar) [baz] {qux} *quux*
+• ‣ ◦ · a→b←c↑d↓e ➡ ➜
+wait… a…b
+user@host @home
+café résumé 日本語
+hello 😀 flag 🇫🇷 sun ☀
+party 🎉 cup 🏆 globe 🌍 pizza 🍕 star ⭐
+sun ☀️ dev 👩‍💻 done
+Fish &, chips &.
+a;b:c
+time: 10:30
+a :b
+note:
+:start
+; leading
+hello (world)
+foo ; bar  :  baz
+a   b		c
+
+hello
+a • b • c
+“Hello”; please email user@host (now)… 🚀
+Numbers: one, two, three, four, five. Special items: at sign, hash, dollar, percent.
+The conference will be held on Tuesday, March 15th at 3:30 PM.
+a@b
+1+1=2
+π≈3
+Źle, więc
+Işık, ağaç, İzmir
+21°C
+Tom & Jerry #1
+The 2024–25 season.
+It costs $ 5 and ２０ ٣.
+It is 20℃ and 68℉.
+Write to jane.smith@gmail.com!
+Mail (jane+tag@gmail.com)
+a@.
+x @, y
+C++.
+1500+20
++33612345678
+It costs $1500 today.
+It costs 5$.
+It costs -$5.
+In $.
+Only £50 left.
+The fee is 2.9% plus 30¢.
+Call 555-123-4567 before 2024-05-12, it costs 12345678.
+Visit www.kyutai.fr today.
+It's 1:06pm on 20/12/2015.
+It sold for £3.2m.
+We raised $2 million, then €3bn.
+Ring +44 20 7946 0958.
+Text 07700 900123 now.
+In 2019 2020 2021
+The card ending in -4098.
+It fell to -12.
+Your order number is 48213.
+Lt Col Vann and Lt. Col. Harris.
+Rated ★★★★☆, or ★★★½.
+Wait ~10 minutes, ±2.
+I ❤️ NY, dial *67, it's 4.5%.
+Press 1, then #.
+That was sooo good.
+He said, "go home!"
+It's the boys'
+'Stop it.'
+It's -40° outside.
+Water boils at 100°C, or 212 °F.
+It was -3.5°C, then 1°C.
+Turn 90°, then 1°.
+A 45°Ceiling
+1920×1080, 6÷2, x≤3, y≥4, a≠b, π≈3.14
+√2, ∞, 5‰ and ∑
+x² + y³ = 10⁻⁶
+C₈H₁₈ and ¹³C
+ΔH, α and ω
+and/or, to/from, reality/the deity.
+40 km/h, 5 mg/kg, c/o, 3/4, 05/04/2025
+bǎohù zìjǐ in İstanbul, città
+Turn 90°, then 10n°.
+From 10 $20 bills.
+a@b (c)
+I paid 1500.
+0
+123
+2024
+1234
+1,234.56...
+3.14
+12.10
+-12.00
+1000000
+2500000
+2,500,000,
+1002003004
+-4500
+-12.
+007
+0600.
+7,000-ton
+20-year-old
+20-25
+10-5
+22-22
+3-5
+12:30
+10-15
+1445-1450
+2024-25
+1999-1998
+3.5%
+1234567890123
+hello
+12,345
+1,2,3
+1,23
+1234,567
+1,999
+0,123
+48213907
+$1234
+$1,234.56
+$1,234.56...
+$4.59
+$0.01
+$0.10
+$1.00
+$1.10
+$3.14
+$0.00
+$1
+£1.50
+€500...
+€0
+€0.5
+£250
+30¢
+30¢.
+1¢
+99¢!
+1.50¢
+1234$
+$-500
+-$500.
+$2000000
+1234 $abc $ $5€ 5$5 $007 $1.2.3 $ 5 -$ --$5
+$1234.56
+$12,345.67
+$1,23.45
+£3bn
+$5k
+$5K
+$2.5M
+$7tn
+$4mn
+$1BN
+$3b
+$3B
+$10thousand
+$2trillion
+$2 billion.
+€3 thousand
+£1 million!
+$5 Millionen
+555-123-4567
+1-800-555-1234
+123-45-6789
+978-3-16-148410-0
+12-345-6789-01234
+4111-1111-1111-1111
+1-2-3
+0-1-2-3-4
+90-60-90
+205-55-16
+555_123_4567
+12-34_5678
+1_2_3
+1_000_000
+2024_05_12
+2024-05_12
+2024-13-45
+2024-05-123
+123-05-2024
+99-12-31
+2024-05-12-1
+800-1234-800
+555-123-4567.
+555-123-4567?!
+2024-05-12
+2024-5-1
+12-05-2024
+31-12-1999
+12-05-24
+2024-05-12.
+1-2-30
+12-12-12
+10-15
+2024-2025
+1234-5678
+1_2
+-5
+12345678
++1-555-123-4567
+555-123-4567-A
+555.123.4567
+-555-123-4567
+555-123-4567-
+555--123-4567
+555-_123-4567
+--
+foo@bar.com
+foo@bar.baz.com?
+jane.smith@gmail.com
+jane.smith@gra-dium.fr?
+jane+tag@gmail.com
+first_last@x.co.uk.
+a..b@x.io
+foo@bar.xyzzy
+foo@com...
+user@host
+@bar.com
+foo@
+foo@.com
+fé@bar.com
+a@b.c/d
+Send it to sales-team@example.com, please.
+Write to j.doe+news@mail.example.org.
+www.example.com
+www.example.com/
+https://www.example.com/path/to-page/
+http://sub.domain.co.uk
+example.com.
+abc123.io/v2
+hello.world
+abc.net.au
+gmail.gmail
+https://kyutai.Fr
+www.example.Com
+EXAMPLE.COM
+test.
+e.g.
+example.html
+example.com/index.html
+example.com?q=1
+ftp://example.com
+https://
+example..com
+it.Now
+yes.No
+See https://docs.example.org/v2/api for details.
+Go to example.org/en-us/help now.
+Lt.
+Sgt.
+Dec.
+Dec.,
+Thu.
+ed.
+w/o
+Col
+dec.
+Sun
+Dr.
+Meet the Gen. at Mt. Hood on Sat. or Sun., approx. 3 vs. 4, w/ friends and W/o them.
+Capt. Smith, Cpl. Jones, Adm. Lee, Sen. Ray, Sens. Kay and May, Rep. Fox, Reps., Gov. Hall.
+Pres. Ford, Det. Cole, Insp. Clay, Supt. Shaw, Ft. Knox, vol. 2, Vol. 3, dept. 9, Dept. 4.
+Jan. Feb. Mar. Apr. Jun. Jul. Aug. Sep. Sept. Oct. Nov. Dec.
+Mon. Tue. Tues. Wed. Thu. Thur. Thurs. Fri. Sat. Sun.
+Approx. 5 people, Lt Col.
+Lt Col, Lt Colonel, Lt. Col Vann.
+sooo
+Nooooo,
+Hiii
+Whyyy
+Ewww,
+Ahhh!
+good
+Zzz
+Brrr
+WWW
+Mmm
+Yesss, sooo goooood, wheeee, hmmm, ohhh, NOOO, Awww.
+It costs 5 dollars and 50¢, about $5.50 total.
+The temperature fell to −5°C overnight.
+Room n°4, N° 12 and No. 7.
+1 °F is not 1.1° or 21°.
+Rated ★½ and ☆☆☆.
+x⁴ y⁵ z⁹ (a+b)² 3⁺ n⁻¹
+The ratio is 16:9 and the score 3 : 1.
+Prices: $1,000; €2,000.50; £3,000.99.
+He weighs 180 lbs/82 kg and runs 6 mph.
+It's 50% off – today only — hurry!
+Call +1 800 555 0199 or 0800 123 456.
+ending in -AB12, ends in -0042, ended in -X.
+Ending in -1234!
+It grew 12-15% in 2023-24.
+The 1990-2000 and 2000-1990 ranges.
+$2 million.
+€500 million, £3 billion, ¥1 trillion.
+I'd give it ★★★★★!
+The ¥ and ₹ and ₩ signs: ¥500, ₹1,200, ₩10,000.
+٣
+% 1.5¢. ★ - °F1st ！ 12345678‰
+&trillion
+&, degrees‎ ٪ - in - °
+πapprox. - — - $5＄ - Milliarden °. 12/25
+٣ - — - Ä
+999
+Euro, '£3.2m
+ā. w/o =and/or. am - ¥
+'
+. - ß, «
+WWW
+_$5, 345 12345678
+example.co.uk
+’ 1990-2000*or, ‏ 12_34_56lbs. ×
+n°, approx.. sooo - +1
+4th, 2,5 star 1234567890123, 5€. k sooo
+endingHello /
+£3.2m +44५ Lt.+1 - is, k٪ ٫
+12 Σwww.example.comfoo.bar. 555 Ω ＋ - star
+¥ C++, ♥7946 -. ₹
+ends » - https://example.org/a-b/c1Lt β,, ~ ca.‬
+ß ｚ. lbs, 555Dr. , bn 10:30
+z.B. ⁦
+n°007No. 😀 ＝M - C++ × and
+‬ -40°F
+21°C
+„. …, % &. ₀ - .
+test
+No. £. ★ - ö |n°
+%≥ - price - Ävs., example.co.uk 007	
+7946https://example.org/a-b/c1
+é C++. ＠ - ❤ - º
+12345678, ends   , √Tausend. ü
+-AB12 - number - ‬million´ km/h555-123-4567
+21°C[dollars n „
+3:45pm]Ahhh - C++ 2024-05-12 £3.2m Ａⁿ. º
+÷＠ - ends, $1.50test
+a@b.de C++, ca., ). ℉ n° Sun.
+8-10
+‐
+٫. ９ - Example.Com
+＋ ‹ w/o, ★ approx. e.g.. 1999. °Cbillion
+@
+ N• | 8-10. 1° $. ·
+example.co.uk, ＝, √C++ - 1999 ＋and$5
+Dec.w/
+0123 km/h - ā ,π
+4th
+345 ‰+1 Euro, https://example.org/a-b/c1, β 2024-05-12
+Col»
+1.000.000
+Col. - 👍 🇩🇪 and/orDec. 1234567890123. Euro - １k
+*. ५
+⭐»∑. ！ ² - The ｚ, ₂ ò
+Hiii ¥ billionł, ⁴ }test
+٪ - ´³ - lbs |, 21°C. 12_34_56
+number “ ±
+)
+m ł
+... ö - billion }Millionenand. ü, ‎
+21°C 999. ☆ ⁦
+Millionen4th5€ - Dr.
+€3bn n°— º, http://x.org
+Hello. 12 - $1,234.56, www.example.com - Dr. ★. -1234 -   
+ﬁ 1°. Tausend‪
+or n°. ９ ☆, → ♥＠ ends
+n° ∞21st	US→
+price 2024-25£3.2m. 8-10 »a, Ä
+] - ℉
+( ± +1 thousand - ⭐, €
+a º ₹ test, … degreesends★, cents
+Example.Com 　. -, α=. "http://x.org
+🇩🇪 ≠
+007
+3:45pm
+Lt.w/o 3-1. https://a.b/c Mar.1990-2000. “β
+¥. ️ 🇩🇪
+3rd - α1990-2000 - 😀, https://example.org/a-b/c1
+Dr.% - https://example.org/a-b/c1
+°C1.5¢ » β  , 🇩🇪 `− $1.50
+Example.Com N° ⭐ ”, 21°C - ), and
+ﬁ. ⁿ
+1.000.000 https://example.org/a-b/c1, ₹👍 - 555-123-4567	
+e.g. bn 999 Ω
+＋ ⁦ - ＝-1234 Dr.ca.
+‘🎉n - ü - -1234.£3.2m ‏
+555-123-4567 1st. +49 .
+Tausend, =. vs. - Millionen ♥. dollars 020
+1234567890123&　 ‐ - ️. $5
+ł90° ¢` - 3-1 ＝‎ ⁻ ±
+bn ×
+007 ‪0123. ‹mph ä
+℉→
+[ ?. it.Now star - 2nd. ！approx.ł
+≤, * - 12 🎉999 - US⁦
+ß∑ - 05 - i.e.. ≤Tausend
+-40°FDec.× 5€05, Col.
+1234567890123. !
+1° ca.=12/25
+ｚ - ² | !
+N° [. 4th
+12345678 5€ No.trillion -40°F1.5¢, ‘
+21°C - ٪ Millionen
+×, ℉ 2,5, ⁴ 3:45pm +49 ★
+,Col-3, k
+Ahhh - Ahhh   
+21°C 1999 info@example.com 05
+$1.50. WWW, US
+007
+°Fmg/kg £3.2mMar. - Millionen
+1.5¢ ₂ ’mg/kg. or-40°F ₩
+10:305€ −, än
+vs.
+j.doe+tag@example.org, ∑, -
+1999 - »⁴ No.ft n° ₹ thousand
+C++, ⁻ ℃‏
+1990-2000ś
+π‹∑ ‰ABC ｚ ≠ dollars
+1.000 - ”ò21stΩ 3:45pm 0123
+Hiii, Ａ2024-05-12 . `Col. - ℉ am
+ended priceUS, °, world-40°F, ₂
+2024, w/ 1st. 0
+Mar.km/h ³https://example.org/a-b/c1 ﻿. 8-10 １
+w/o - -1234½ it.Now 🇩🇪. ⭐
+http://x.org - -40°F { ‎. ️
+1°[or Tausend i.e.. lbs
+=w/
+2,5, kg π2,5 ！http://x.org
+Hiii =≈
+n＄, ÷. ＠ - 2024-05-12
+w/o ś1.5¢1999 -  12 21st 0123Hello
+j.doe+tag@example.org w/o ) - °
+vs.thousand n°∞Dr., 12_34_56 ì "
+1.000 $5 Hellow/ ≈The
+j.doe+tag@example.org
+m 2024 Millionen, 555-123-4567Σ 21°C - ?”
+[ 1990-2000C++N°≥ ? ⁻. 0, 1234567890123
+info@x.com world. ﬁ [ +49 - Tausend~
+ẞ z.B. Millionen
+n, ‬， - ₂ - ⁦ended
+j.doe+tag@example.org
+test, 	 ﻿ foo.bar, +44 Ltwww.example.com
+›ca. endsit.Now i.e.4th ⁴ ٫
+‘ º ！[ › ended, m
+"
+PM degrees–$1,234.56 ended 2024£ ≈
+°F $5k '
+÷ 1990-2000 am
+ö - billion
+https://a.b/c - ！ bn£ am
+and/or, Ä☆ 21°C 12 05, n¥
+-40°F _ ò 12_34_56 -AB12 12345678 1.5¢
+starhttps://a.b/c
+am ÷. 0+44 - ₀ -   
+＝
+-
+£ ⁴
+’ü k
++ ❤ Mar.
+3-11999ü² - 1234567890123. WWW. 🇩🇪 555 - 😀
+2024-05-12NＡ
+ö
+2024-25٫Σ ÷ ﻿ β₀ °C
+¢ „
+example.co.uk 3:45pm, ∑ 3:45pm ends
+& e.g. - āß ‘ it.Now 127946 - Sgt.
+0958, ½ ₂. 　, 1999‬٫
+mph N°º @ - n°Millionen &, price - ＝
+nj.doe+tag@example.org. +49 - it.Now, ±3:45pm Sgt.   
+‏% ９ ﬁ ≤. ۴ …, Millionen. ß
+Sgt., info@x.com+1. `, 1.000.000β ", a@b.de. Col.
+kge.g. → in. 555, ³www.test.de, www.example.com
+− ★. degrees it.Now, N°·. ½ (
+→. 3450958 ß
+M 05. https://a.b/c1234 - |, +44
+Euro
+05Dec. +ABC, M 3-1
+٬ 	+ 21°C ️ - Euro Milliarden •
+	 „example.co.uk℃ /. billionN
+-AB12‍½ _  
+cents a@b.de - ！ ⁻ 👍
+C++Mar.ßsooo 2024 test - é ending0958
+_ - ۴ n - ≥, j.doe+tag@example.org. approx. ₹ ›
+ⁿ. ending. 1234567890123
+US. ℉ # $1,234.56, =, 2nd
+›
+ı |℉ 2024-25, ntest -40°F ABC ٣
+020# - https://a.b/c₀ "Milliarden
+vs. Euro - ā. C++ $5k } 05. ς |
+) - ·, Sun. $1,234.56 - is/, 1.5¢ degrees. }
++mg/kg, is ＄ 4th - 😀 - ( ≥
+n
+！ _
+am
+)⁻π foo.barPM
+Euroa@b.de. 0123 - ò. ️. 999 8-10
+=1990-2000 - 05 - 1.000.000
+×
+(Lt n° 555‐. km/h
+！ °C
++13rd – - 2024-05-12 21°C ., "⁻
+Col., !. ☆
+Euro · 345 12_34_56 １ ⁦ 1999. 1999 $5k
+PM, √. ℃
+7946
+→. ⁦
+  ≥ ∞⁦ ending ¥
+worldΣ Tausend. × ..., 2,5ⁿ 10:30
+＄, écentsα
+﻿0123 ’$1.50thousand ÷ - | ❤β
+Σ,٪. '
+2024-25
+• - in= @. 1.5¢   $1,234.56
+$1.50 - ⁴. ā billion
++1 　
+»
+http://x.org, -AB12 Lt. kg, The. 🇩🇪   andkg
+n°. 12, ìj.doe+tag@example.org - ABC₹, %
+= Tausend 0958030•, }, price, info@example.com
+ò, number 2024-05-12, star. No. degrees thousand - kg, 555-123-4567
+ś Σ 0958, °C, ₹ ५
+🎉 - £ ℃, +, ÷ - 7946, ₀ approx.
+1st
+1.000.000 3:45pm ā%. 8-10
+α, —a@b.de℉
++1, 999 price in - ends, 😀 https://example.org/a-b/c1
+π $1,234.56, ft π, 1990-2000
+|
+) āHiii
+.. , - ₂ world a
+πj.doe+tag@example.org - ² -40°F, world
+Milliarden $5k
++44 - 0 ² - -1234, in
+i.e.. star, +1 n°
+The world4th
+No. numberworld‐ Mar.ìcents - k
+%. mg/kg ٫ Hello, ⁿ mg/kg, Euro
+example.co.uk, $1,234.56 - ℃, ´US - 1st -40°F, & 555
++. M 1234567890123, ) « 1234567890123, trillion
+-AB12 - C++aCol 030
+1234 - ), ı
+|₀
+cents122024 1234567890123 ₹ ₀
+∞, ö - 👍
+Ahhh ² 2nd - Col, US - -3. Euro
+ẞ €3bn/
+≤, é⁦
+♥
+1999 ＋2,5
+∑ :, ‘≈2nd 1.000 WWW
+∞ mph
+›7946
+🎉ended. ` Sgt. ＠ - 1.5¢ - ā. _
+$5 ﻿ ł
+0% 7946 555-123-4567, 2,5. ℉
+and/or, www.example.com -, N. ٬345degrees
+ò.    - → - ！ - number. ﬁ. ´ Milliarden - ?
+！
+345
+—. kg - billion, &, １ - am {. am
+°C555
+Lt12/25, ¢05 - 12345678
+lbs, 	 - ️$5kMilliarden １️
+999 　, ， - ;
+∞
+|number, .... ςÄö8-10. w/ +
+Ω ٪ä « ±﻿. é foo.bar
+Millionen ä w/oand/or…-40°F. 12345678
+n - www.test.de PMthousand-40°F 1234567890123N„ - Σ
+ì    2,5 - ” 1234567890123 - The approx.
+Tausend - C++
+price 1999 - Σ %, β, º º
+≈
+Ahhh, world℉ Hello. ≤ m
+£Lt - 999. ẞ, 555
+7946
+z.B.
+1°५ ۴ www.example.com
+=n° http://x.org - cents ‹w/, ẞ ≥
+...Ω », ... The
+...
+starw/o w/007. & UK
+05 -40°F - ५
+$
+Col. ; - ¥approx. ！ km/h - !
+% ‘Col≥. fta
+@
+ı५ mph z.B.１
+ü. in
+WWW
+₹ ＋ ¢ ＄i.e. ft - 12/25
+ending
+β - ！ a ?, w/o. Lt
+Dr. ℉ The
+❤, ” - ℉ ] 2024 555
+﻿ ９0958. ‘ » Euro
+　. ā, sooo　 . No.e.g.
+/ - | - &. ≤, ś, 1.000.000. ⁴ ∑ am
+€3bn ‏trillion ft
+No., Tausend - price 1.000
+$5k12 ca.
+e.g. -   1234, a@b.de n Tausend ß
+★12345678, http://x.org
+﻿ ₹ - 345info@example.com ☆lbs₂
+12_34_56
+ς‐ １. ₩
+05, 1.000.000 UK ۴, –$5k - 2,5 Ä
+  ⭐. − ò ò
+cents ‍bn or _=. e.g.. ⁴ #
+٬ - +44 - 79462024, ≥ - ♥ẞ‚, 2024
+Ω‎, 1999www.test.de. j.doe+tag@example.org$1.50
+€3bn, ﻿ 1°
+3-1 - ₀ )21°Ccents
+C++ Ahhh ۴ ＡDr.. √ 1990-2000 - 1234
+mph
+vs.
+   ', 3:45pm
+₀ - 1.000.0000123 z.B., Tausend
+é - ÷ ¥ - http://x.org. ️% - soooExample.Com. €3bn
+@ - $5
+Sun. PM
+PM
+Dr. - ẞ
+n° ß1990-2000 ± Dr.Hello
+‐ …. 1.000
+k
+020
+٫ is ‏´ M isΩ π
+	. £ ٫ )
+α. Mar.
+$. 1st
+⁻, ,, ‰ sooo - Millionenm PM dollars
+n°. 4th. Ω ā - info@example.com ‎, ›
+ninfo@example.com, 1st° – - ca. ，
+❤ 2024-25
+555 /. degrees. α. 1.5¢. 👍 - 21°C 
+　. million21st - ∞Σ. °F - in - £-AB12
+Milliardenand/or345, 0 ＝≤
+Millionendollars degrees www.test.de. 12/251° PM Euro Col.
+2024-25. ³＝ ³, The ending
++1 ς
+$5k 2,5ft +44 - 2,5 12N ö ‐
+% √ - 2024-25 020 number12_34_56. ² = )
+(
+ò. Ａ _ ü - Ω, ‹
+« 12/25it.Now
+“ - approx. “`
+£3.2m
+– 	
+999 - £ Sgt. - approx.. bn # - ∞
+0123ł, lbs ＄ ı5€ ¢ sooo
+2024-25
+ . www.example.com٪, %£ 5€
+⁦2024-05-12 foo.bar
+: ≤"
+n - 90°
+₂https://a.b/c. 020, Euro. - １million. m. 2024-05-12
+ö €3bn ´Σ＠
+1°°, http://x.orgPM₩, kEuro, ›, Lt
+ｚ › - ] star. １
+°
+in. C++, ＄
+z.B.www.example.com, ending or β
+1°info@example.comςmg/kg2024 ≈
+°C
+4this √www.test.de - N°
+ı. ẞ. ‍. 3-1 2024-05-12
+٪ - ended
+n°
+1.000.000 „. ‐, ' - j.doe+tag@example.org Col. Millionen
+≤
+，
+'
+C++ - test - C++ ². +, 12/25 2,5Lt ‎
+Euro ABC Dec.. |
+j.doe+tag@example.org. ς 007 →
+it.Now N° dollars, " - ₀ 0
+ft
+! 3-1 👍Ä - world
+/, 	/%m and ‐ - ≤
+$1,234.56. No.. ca. - ☆`≥
+. - 21st±. -3 = - Sgt. - ½ `
+　 12price ÷www.example.com am - ＝
+w/o
+z.B. ️ n, example.co.uk. Tausend www.example.com , - "
+₀8-10
+∑. ·. number - @. · ł
+ｚ "
+N 1.000
+N° - $5k. Sgt.º
+°F ۴, Col. ﬁ. ‘. 1999. 345, ends - j.doe+tag@example.org
+w/05→★
+]ü÷. ;
+- M, k, bn 555α No., 0123℉
+∑999 - ı. ä ∞. sooo - mg/kg. Ω ٣
+it.Now n. ۴ ☆ } ⁦ Col +
+½ https://example.org/a-b/c1. ‍ +44ö 8-10e.g., a
+www.example.com 1.000 - ,, ¢
+a@b.de555, million１ ⁿ Col.?, 😀, ca.
+It is 31,053 million.
+It is 865,990,988,923.39!
+That costs 2002422664 dollars.
+That costs $ 1765654805902?
+That costs 25,296,430,
+The total was 91,807,085
+That costs -€ 9,202,076.71?
+We raised -18,658 thousand
+That costs 846.021 thousand
+It is 4521609 dollars.
+We raised 37,041,888
+$264,090.29.
+We raised -478509098.55?
+The total was -6803729!
+-9 bn
+We raised -999,675,937!
+That costs 8,166,613,580,607$.
+It is €2299959283
+-457
+About -335,631,853.94 bn
+The total was 16,174,969 billion!
+We raised -56.60 thousand
+That costs 741,262.42$ people.
+That costs 371 people.
+That costs 71,989,577£,
+The total was 2290966436 bn
+347,474,865,155
+We raised 5848717003318 billion!
+The total was 39,403¢ billion!
+The total was 3287357239159.
+About ¥66,866,871.074
+It is 1,108,805 ₩,
+The total was ¥64,221,865 people.
+We raised 60 € billion!
+That costs 805 dollars.
+We raised 55794 dollars.
+We raised -₩ 59,982,156.47!
+645₹ million.
+That costs -₩ 9662029440.
+That costs 2181695205.
+The total was £730,116,162,169.14
+That costs 829211975294
+We raised 806685254.
+It is 2,079,092,853 £ billion!
+About 6930766980
+About ¢ 18,580,713,329.45 dollars.
+We raised 229,118,735,638
+We raised -2,342,730,335 million.
+That costs 997337205562 dollars.
+6,353,201£
+It is ¢3,334,530,473
+The total was 51,748.86 ¥
+9 bn
+That costs 4,628,740 billion!
+That costs 7491584₩ bn
+The total was 248,666?
+-₹ 24
+¢195.93.
+367,056¥
+It is 454?
+The total was 352169 million.
+We raised £285,443,714,576.028 bn
+About ₹64,979,375,109.
+That costs 599,167?
+About €98,109 billion!
+That costs -497,494,193.99
+That costs -3239 bn
+The total was 66.096£ billion!
+The total was 698.
+We raised 82¢ billion!
+We raised ₹ 84,514,019,226 million.
+It is 79.2£ dollars.
+993472710578£!
+About 508?
+About ¥580.72 people.
+That costs 453043544385 billion!
+That costs 556873490581.07 people.
+We raised -1?
+About $ 9,183,060.54 people.
+$7240938.
+The total was 85,934.15 million.
+The total was $1038103059 billion!
+It is 90,288,037,485 billion!
+It is 5,194.96!
+The total was 17.69!
+About 2,328,373£
+The total was 199 billion!
+It is 8258217582¥ thousand
+We raised £452185239657 dollars.
+It is ₩71,527,475,321.035!
+$7,543,789,410.081 people.
+The total was 4,663,978,093.8.
+About 9,910,597.001 million.
+The total was $35!
+The total was -₩ 5500341768761.086
+It is 628882550,
+4238326139949 people.
+We raised 827.091$
+-₩ 654127 thousand
+We raised 596226¢ people.
+That costs 42₹?
+About 71 dollars.
+We raised -10
+We raised 2005074014440?
+We raised 647561₹ billion!
+That costs £2,992,780,784,203 thousand
+It is -415,516,412.60 billion!
+We raised 61,049,202,394 million.
+About ₹ 2.43 thousand
+61830781392
+It is 53.42?
+8,587.05 thousand
+It is 47,506,622 ¥ thousand
+We raised -₹ 606011515527.12
+It is 10 ₩ billion!
+That costs 908 thousand
+That costs 74.013 million.
+It is 67,223,189.66 billion!
+We raised 28,415,756.17
+That costs 18798983
+We raised ₹9245413074.
+We raised 2
+That costs €501009582080,
+About ¥18,453,122.78 thousand
+About -¥ 164,187.
+That costs €82627 billion!
+That costs 4,626,244,444.92 thousand
+The total was €5320 people.
+About -0
+3545.58?
+We raised 9740972131573 thousand
+About 8365570 people.
+About 211,489,285 million.
+That costs -5,181,976,840,075 billion!
+£56.19!
+It is 3,172,193.92?
+That costs -820
+We raised -₹ 527 billion!
+That costs 6,373,516,994£ thousand
+-27812059675.24 dollars.
+That costs 8550360
+It is 8,996,097,435.72 € million.
+The total was ¥739,040,411,030.53!
+It is 30,484,782.10
+That costs 345376 thousand
+That costs $9780747910
+The total was 552,161,095,601 million.
+We raised ¥92620406720 billion!
+₹7,285,222.
+We raised -249,625,146,901!
+That costs 7570739646 dollars.
+It is 55,564,189£ people.
+That costs 67.051 people.
+It is -£ 883 billion!
+It is £ 1,124,512 billion!
+It is 202,286.39.
+We raised -25895820646 billion!
+520!
+We raised ₩22713869 thousand
+1,398.001€ bn
+~0002,
+The total was ~0280
+We raised 218-0926
+132/4977/479
+We raised 005.071%.
+0006×7766,
+About 3903°C.
+About 236×3633!
+About 026_0_0378!
+That costs ~0009
+That costs 010-910-2919.
+About 3748×005.
+It is ~457!
+That costs ~0704,
+We raised N° 0092
+That costs 840-53-0031.
+About 010e.
+N° 218.
+The total was 7903 °F,
+We raised +0482 61 490 4750,
+That costs 21:1.
+The total was n°2816,
+That costs 5818×6098,
+That costs ~978!
+265 °F.
+We raised 00983 0028 8039
+74e,
+We raised 0005 °F,
+It is 19-10-9573-8418
+The total was 2745°C,
+It is 044/66/0397!
+We raised 0066 km/h!
+The total was 928 km/h!
+01%!
+91×0001.
+About 022 0088 000
+We raised 473e!
+It is *1432!
+The total was 500.702%.
+8304%!
+ending in -1014!
+It is +3378 0732 722 602
+661.er,
+It is 9.574%!
+We raised 6727_0695_920.
+We raised 499-52!
+001:0083
+It is *0270!
+0000 7363 0038.
+We raised 002°C,
+4944%
+About 0036 0013 0004 05,
+We raised 0211.er
+It is 004²!
+That costs 879 km/h!
+About 00009 2876 4590.
+About ending in -3017246!
+We raised 05×002.
+0030°C.
+That costs ~01
+The total was #5734
+We raised 5²
+The total was 0000.9135%,
+396-958-002!
+986-099-481.
+About ending in -39809066.
+It is ~08,
+n°956,
+About +8 6107 502 8760!
+We raised 0009 °F.
+It is 0007°C,
+The total was 006-0007-1047,
+The total was #2858,
+It is 606kg.
+That costs 286%!
+It is 9741×84,
+N° 4098,
+0889 °F.
+It is 0001:6669,
+About 65 °F!

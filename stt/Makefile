@@ -1,0 +1,54 @@
+CXX ?= g++
+CXXFLAGS ?= -O3 -mcpu=cortex-a76 -std=c++17 -pthread -Wall -Wextra -Wno-unused-parameter -Werror -g
+SRC := $(filter-out src/main.cpp,$(wildcard src/*.cpp))
+OBJ := $(patsubst src/%.cpp,build/%.o,$(SRC))
+
+all: build/pk build/libpk.a build/ckpt_list
+
+build/%.o: src/%.cpp $(wildcard src/*.h) | build
+	$(CXX) $(CXXFLAGS) -c $< -o $@
+
+# the library the pipeline links: everything except the CLI
+build/libpk.a: $(OBJ)
+	ar rcs $@ $^
+
+build/pk: src/main.cpp $(OBJ)
+	$(CXX) $(CXXFLAGS) $^ -o $@
+
+build/ckpt_list: tests/ckpt_list.cpp build/ckpt.o
+	$(CXX) $(CXXFLAGS) -Isrc $^ -o $@
+
+build/i8_check: tests/i8_check.cpp $(OBJ)
+	$(CXX) $(CXXFLAGS) -Isrc $^ -o $@
+build/i8_cold: tests/i8_cold.cpp $(OBJ)
+	$(CXX) $(CXXFLAGS) -Isrc $^ -o $@
+# the int8 kernel against its scalar reference and f32, then its speed hot and streamed (decision 0003)
+i8-check: build/i8_check build/i8_cold
+	./build/i8_check 4 c
+	./build/i8_cold
+
+build/mel_check: tests/mel_check.cpp $(OBJ)
+	$(CXX) $(CXXFLAGS) -Isrc $^ -o $@
+
+# the weight file mel_check loads: the first run of build/pk converts model_weights.ckpt into it
+# (under a minute, once: 38 to 43 s, pipeline decision 0007; the pipeline's first run does the same)
+models/nemo/pk-i8b256.pkw: | build/pk
+	python3 tests/sweep_wav.py build/sweep.wav
+	./build/pk transcribe build/sweep.wav >/dev/null
+
+# needs the model (scripts/fetch-models.sh)
+build/pool_test: tests/pool_test.cpp build/threadpool.o
+	$(CXX) $(CXXFLAGS) -Isrc $^ -o $@
+
+test: build/mel_check build/pool_test models/nemo/pk-i8b256.pkw
+	timeout 120 ./build/pool_test
+	python3 tests/sweep_wav.py build/sweep.wav
+	./build/mel_check build/sweep.wav
+
+build:
+	mkdir -p build
+
+clean:
+	rm -rf build
+
+.PHONY: all clean test i8-check

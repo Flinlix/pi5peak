@@ -1,0 +1,17 @@
+turn	audio_s	partials	stt_ms	first_text_ms	first_sentence_ms	tts_first_ms	TTFA_ms	spec_tok	prerender	underruns	stop	transcript	reply
+1	2.68	4	162	162	162	162	162	10	hit	0	end	Hallo, wer bist du eigentlich?	Hallo ich bin ein freundlicher Sprachassistent.
+2	3.00	4	193	193	1207	1253	1253	7	-	0	end	Was kannst du mir über den Mond erzählen?	Der Mond ist der natürliche Satellit der Erde und der einzige natürliche Satellit unseres Planeten. Er hat keine eigene Atmosphäre und ist von Staub und Kratern bedeckt.
+3	3.00	5	286	286	1583	1619	1619	4	-	0	end	Wie weit ist er von der Erde entfernt?	Der Mond ist im Durchschnitt etwa 384.400 Kilometer von der Erde entfernt.
+4	3.16	5	278	278	1800	1837	1837	9	-	0	end	Warum sieht man immer nur eine Seite von ihm?	Das liegt daran, dass der Mond nur eine Seite der Erde umkreist und die andere Seite immer von der Erde abgewandt ist.
+5	2.36	4	141	314	888	915	915	0	-	0	end	Wie spät ist es gerade?	Es ist momentan 14:32 Uhr.
+6	3.08	5	214	542	1074	1101	1101	0	-	0	end	Stell bitte einen Timer auf 5 Minuten.	Der Timer für 5 Minuten wurde gestartet.
+7	2.68	4	217	217	328	354	354	6	-	0	end	Was sollte ich heute Abend kochen?	Ich kann dir einige Vorschläge machen. Möchtest du etwas Leichtes oder etwas Herzhaftes?
+8	2.92	4	263	263	979	1105	1105	8	-	0	end	Hast du ein schnelles Rezept für Nudeln?	Ich habe ein schnelles Rezept für Tomatensauce mit Nudeln. Du brauchst passierte Tomaten, Zwiebeln, Knoblauch, etwas Öl, Oregano und Nudeln. Alles in eine Pfanne geben, köcheln lassen und mit Nudeln servieren.
+9	2.76	4	204	204	2521	2562	2562	1	-	0	end	Wie lange muss ich die Nudeln kochen?	Die Kochzeit der Nudeln hängt von der Packungsbeilage ab, aber meistens sind es etwa 8 bis 10 Minuten.
+10	2.68	4	190	190	768	797	797	3	-	0	end	Erzähl mir einen kurzen Witz!	Warum hat der Koch seine Nudeln nicht gekocht? Weil er Angst hatte, dass sie zu viel Wasser aufsaugen würden.
+11	2.44	3	149	149	1965	2017	2017	7	-	0	end	Warum ist der Himmel blau?	Der Himmel ist blau, weil die Atmosphäre das Sonnenlicht streut und dabei die blauen Wellenlängen stärker reflektiert als die anderen Farben.
+12	3.32	5	218	218	2406	2457	2457	5	-	0	end	Was ist der Unterschied zwischen Wetter und Klima?	Das Wetter beschreibt die kurzfristige atmosphärische Verfassung an einem bestimmten Ort, während das Klima das langfristige Muster des Wetters über einen längeren Zeitraum beschreibt.
+13	2.52	4	244	244	3146	3196	3196	2	-	0	end	Wie kann ich besser schlafen?	Versuche, eine regelmäßige Schlafroutine einzuhalten, vermeide Koffein und schwere Mahlzeiten vor dem Schlafengehen und sorge für ein kühles und dunkles Schlafzimmer.
+14	3.00	5	177	177	177	177	177	7	hit	0	end	Was ist die Hauptstadt von Australien?	Die Hauptstadt von Australien ist Canberra.
+15	2.68	4	199	199	199	199	199	7	hit	0	end	Danke, das war alles für heute.	Gern geschehen. Ich wünsche dir einen schönen Abend.
+MEDIAN stt 204 ms, first text 217 ms, first sentence 1074 ms, tts first 1105 ms, TTFA 1105 ms (speculation hits 13/15, pre-render hits 3)

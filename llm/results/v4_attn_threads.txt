@@ -1,0 +1,45 @@
+startup: load 293 ms, system prompt 1 ms (snapshot), total 294 ms, mtp on
+turn	q_tok	prefill_ms	ttft_ms	ttfs_ms	first_sent_tok	ms_per_tok	accepted	reply
+0	14	159	159	414	5	57.0	9/17	I am doing well. I am ready to help you with whatever you need.
+1	16	177	177	643	7	77.8	8/13	Octopuses have three hearts. They are very smart creatures. They can change their color to camouflage themselves.
+2	15	170	170	561	9	58.7	10/14	Octopuses can live for several years. Some species can live for many years.
+3	16	175	175	708	6	90.7	6/19	You could call him Ink. Another good name is Ollie. You could also try a name like Marina.
+4	26	242	242	983	8	89.5	7/22	You could make a simple fried rice. You can also make scrambled eggs with the spinach mixed in.
+5	15	170	170	818	11	73.1	10/22	You should cook the rice according to the package directions. It usually takes about ten to fifteen minutes.
+6	19	199	199	1215	16	74.2	13/27	The sky is blue because of how sunlight interacts with the Earth's atmosphere. The atmosphere scatters the shorter blue light more than the other colors.
+7	14	169	169	1029	14	74.0	14/24	At sunset, the sunlight has to travel through more of the atmosphere. This scatters away the blue light. The longer red and orange wavelengths are what we see then.
+8	22	225	225	888	8	81.8	11/22	You should definitely see the fjords. The scenery there is absolutely breathtaking. You should also try to see the Northern Lights if you go in the right season.
+9	10	145	145	561	6	73.4	11/22	Norway can be quite expensive. Accommodation and food can be pricey. However, there are ways to travel affordably.
+10	13	190	190	722	9	66.7	9/14	Why did the computer go to the doctor? Because it had a virus.
+11	15	180	180	985	9	89.2	7/16	Weather is what is happening outside right now. Climate is the average weather over a long time.
+12	15	197	197	1069	15	75.7	11/19	Try to go to bed and wake up at the same time every day. Also, avoid caffeine and heavy meals before bed.
+13	12	158	158	569	5	87.5	6/16	You are very welcome. Have a wonderful day. Goodbye!
+0	14	158	158	414	5	58.1	9/17	I am doing well. I am ready to help you with whatever you need.
+1	16	171	171	614	7	85.9	8/13	Octopuses have three hearts. They are very smart creatures. They can change their color to camouflage themselves.
+2	15	195	195	592	9	60.5	10/14	Octopuses can live for several years. Some species can live for many years.
+3	16	176	176	722	6	93.1	6/19	You could call him Ink. Another good name is Ollie. You could also try a name like Marina.
+4	26	244	244	962	8	89.0	7/22	You could make a simple fried rice. You can also make scrambled eggs with the spinach mixed in.
+5	15	172	172	817	11	73.2	10/22	You should cook the rice according to the package directions. It usually takes about ten to fifteen minutes.
+6	19	200	200	1240	16	75.5	13/27	The sky is blue because of how sunlight interacts with the Earth's atmosphere. The atmosphere scatters the shorter blue light more than the other colors.
+7	14	169	169	1038	14	75.3	14/24	At sunset, the sunlight has to travel through more of the atmosphere. This scatters away the blue light. The longer red and orange wavelengths are what we see then.
+8	22	225	225	893	8	82.9	11/22	You should definitely see the fjords. The scenery there is absolutely breathtaking. You should also try to see the Northern Lights if you go in the right season.
+9	10	148	148	571	6	73.2	11/22	Norway can be quite expensive. Accommodation and food can be pricey. However, there are ways to travel affordably.
+10	13	189	189	719	9	66.5	9/14	Why did the computer go to the doctor? Because it had a virus.
+11	15	180	180	935	9	86.4	7/16	Weather is what is happening outside right now. Climate is the average weather over a long time.
+12	15	202	202	1064	15	75.7	11/19	Try to go to bed and wake up at the same time every day. Also, avoid caffeine and heavy meals before bed.
+13	12	169	169	576	5	86.2	6/16	You are very welcome. Have a wonderful day. Goodbye!
+0	14	160	160	414	5	56.8	9/17	I am doing well. I am ready to help you with whatever you need.
+1	16	171	171	610	7	76.1	8/13	Octopuses have three hearts. They are very smart creatures. They can change their color to camouflage themselves.
+2	15	168	168	550	9	58.8	10/14	Octopuses can live for several years. Some species can live for many years.
+3	16	173	173	696	6	90.6	6/19	You could call him Ink. Another good name is Ollie. You could also try a name like Marina.
+4	26	242	242	941	8	87.2	7/22	You could make a simple fried rice. You can also make scrambled eggs with the spinach mixed in.
+5	15	172	172	789	11	70.7	10/22	You should cook the rice according to the package directions. It usually takes about ten to fifteen minutes.
+6	19	199	199	1214	16	74.2	13/27	The sky is blue because of how sunlight interacts with the Earth's atmosphere. The atmosphere scatters the shorter blue light more than the other colors.
+7	14	170	170	1024	14	73.6	14/24	At sunset, the sunlight has to travel through more of the atmosphere. This scatters away the blue light. The longer red and orange wavelengths are what we see then.
+8	22	226	226	884	8	81.6	11/22	You should definitely see the fjords. The scenery there is absolutely breathtaking. You should also try to see the Northern Lights if you go in the right season.
+9	10	146	146	573	6	73.5	11/22	Norway can be quite expensive. Accommodation and food can be pricey. However, there are ways to travel affordably.
+10	13	169	169	704	9	65.7	9/14	Why did the computer go to the doctor? Because it had a virus.
+11	15	180	180	922	9	86.1	7/16	Weather is what is happening outside right now. Climate is the average weather over a long time.
+12	15	179	179	1032	15	75.0	11/19	Try to go to bed and wake up at the same time every day. Also, avoid caffeine and heavy meals before bed.
+13	12	161	161	569	5	85.8	6/16	You are very welcome. Have a wonderful day. Goodbye!
+MEDIAN ttft 175 ms  ttfs 789 ms  (mean ttfs 792, accepted 396/801, tokens in cache 639)

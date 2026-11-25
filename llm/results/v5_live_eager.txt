@@ -1,0 +1,17 @@
+startup: load 298 ms, system prompt 1 ms (snapshot), total 299 ms, mtp on
+turn	q_tok	prefill_ms	ttft_ms	ttfs_ms	first_sent_tok	ms_per_tok	accepted	reply
+0	0	0	0	0	5	31.2	9/17	spec 6	I am doing well. I am ready to help you with whatever you need.
+1	0	0	0	0	7	55.8	8/17	spec 8	Octopuses have three hearts. They are very smart creatures. They can change color to camouflage themselves.
+2	0	0	0	0	9	22.3	10/14	spec 11	Octopuses can live for several years. Some species can live for many years.
+3	0	0	0	97	6	68.9	6/19	spec 4	You could call him Ink. Another good name is Ollie. You could also try a name like Marina.
+4	0	0	0	320	8	68.5	7/22	spec 4	You could make a simple fried rice. You can also make scrambled eggs with the spinach mixed in.
+5	0	0	0	127	11	38.3	10/20	spec 9	You should cook the rice according to the package directions. It usually takes about fifteen minutes.
+6	0	0	0	521	16	56.0	15/30	spec 7	The sky is blue because of how sunlight interacts with the Earth's atmosphere. The atmosphere scatters the shorter blue wavelengths of light more than the other colors.
+7	0	0	0	356	14	56.9	15/24	spec 9	At sunset, the sunlight has to travel through more of the atmosphere. This scatters away the blue light. The longer red and orange wavelengths are what we see then.
+8	0	0	0	216	8	67.3	11/20	spec 4	You should definitely see the fjords. The scenery there is absolutely breathtaking. You should also try to see the Northern Lights if you go in the right season.
+9	0	0	0	0	6	54.3	11/21	spec 6	Norway can be quite expensive. Accommodation and food can be pricey. However, there are ways to travel affordably.
+10	0	0	0	0	9	27.4	9/14	spec 9	Why did the computer go to the doctor? Because it had a virus.
+11	0	0	0	281	9	60.4	7/16	spec 5	Weather is what is happening outside right now. Climate is the average weather over a long time.
+12	0	0	0	398	15	57.9	11/22	spec 6	Try to go to bed and wake up at the same time every day. Also, avoid caffeine and heavy meals before bed.
+13	0	0	0	0	5	32.7	7/13	spec 7	You are very welcome. Have a wonderful day. Goodbye!
+MEDIAN ttft 0 ms  ttfs 127 ms  (mean ttfs 165, accepted 136/269, tokens in cache 638)

@@ -1,0 +1,387 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>pi5peak</title>
+<style>
+  :root {
+    --bg: #f6f6f3; --panel: #ffffff; --ink: #1d1d1b; --muted: #6b6b66; --line: #e2e1dc;
+    --accent: #2f6f5e; --accent-ink: #ffffff; --hot: #c2410c; --user: #2f6f5e; --user-ink: #ffffff; --cut: #a8a8a2;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #151614; --panel: #1e1f1c; --ink: #ecebe6; --muted: #9a9a93; --line: #31322e;
+            --accent: #5fb39b; --accent-ink: #0d1a16; --hot: #f97316; --user: #2c4a41; --user-ink: #ecebe6; --cut: #66665f; }
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; }
+  body { background: var(--bg); color: var(--ink); font: 16px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif;
+         display: grid; grid-template-rows: auto 1fr auto; }
+  select, textarea, button { font: inherit; color: inherit; }
+
+  /* header: name, voice, settings */
+  header { display: flex; align-items: center; gap: 10px; padding: 10px 16px; background: var(--panel); border-bottom: 1px solid var(--line); }
+  h1 { font-size: 17px; margin: 0 auto 0 0; font-weight: 650; display: flex; align-items: center; gap: 8px; }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--cut); }
+  .dot.on { background: var(--accent); }
+  #voice { appearance: none; -webkit-appearance: none; background: var(--bg); border: 1px solid var(--line); border-radius: 999px;
+           padding: 5px 28px 5px 12px; max-width: 46vw; cursor: pointer;
+           background-image: linear-gradient(45deg, transparent 50%, var(--muted) 50%), linear-gradient(135deg, var(--muted) 50%, transparent 50%);
+           background-position: right 14px center, right 9px center; background-size: 5px 5px; background-repeat: no-repeat; }
+  .icon { width: 36px; height: 36px; border-radius: 50%; border: 1px solid var(--line); background: var(--bg); cursor: pointer;
+          display: grid; place-items: center; padding: 0; }
+  .icon svg { width: 18px; height: 18px; stroke: var(--ink); fill: none; stroke-width: 1.8; }
+
+  /* chat */
+  #log { overflow-y: auto; padding: 18px 16px 8px; display: flex; flex-direction: column; gap: 10px; }
+  .wrap { width: 100%; max-width: 720px; margin: 0 auto; display: flex; flex-direction: column; gap: 10px; }
+  .empty { color: var(--muted); text-align: center; margin: auto; padding: 40px 20px; max-width: 340px; }
+  .msg { max-width: 82%; padding: 9px 13px; border-radius: 16px; background: var(--panel); border: 1px solid var(--line);
+         align-self: flex-start; border-bottom-left-radius: 5px; white-space: pre-wrap; }
+  .msg.user { align-self: flex-end; background: var(--user); color: var(--user-ink); border-color: transparent;
+              border-bottom-left-radius: 16px; border-bottom-right-radius: 5px; }
+  .msg.user.partial { opacity: .65; }
+  .cut { color: var(--cut); text-decoration: line-through; }
+  .tool { display: block; font: 12px/1.3 ui-monospace, monospace; color: var(--muted); margin-bottom: 4px; }
+  .stats { display: none; font-size: 12px; color: var(--muted); margin-top: 4px; font-variant-numeric: tabular-nums; }
+  body.timings .stats { display: block; }
+  .note { align-self: center; color: var(--muted); font-size: 13px; }
+  .note.err { color: var(--hot); }
+
+  /* push-to-talk dock */
+  footer { background: var(--panel); border-top: 1px solid var(--line); padding: 14px 16px calc(14px + env(safe-area-inset-bottom));
+           display: flex; flex-direction: column; align-items: center; gap: 6px; }
+  #ptt { width: min(420px, 100%); height: 64px; border-radius: 999px; border: 0; cursor: pointer; user-select: none; -webkit-user-select: none;
+         touch-action: none; background: var(--accent); color: var(--accent-ink); font-size: 17px; font-weight: 600;
+         display: flex; align-items: center; justify-content: center; gap: 10px; transition: background .15s;
+         box-shadow: 0 0 0 var(--ring, 0px) color-mix(in srgb, var(--accent) 30%, transparent); }
+  #ptt svg { width: 20px; height: 20px; fill: currentColor; }
+  #ptt[data-state="listening"] { background: var(--hot); box-shadow: 0 0 0 var(--ring, 0px) color-mix(in srgb, var(--hot) 30%, transparent); }
+  #ptt[data-state="thinking"], #ptt[data-state="speaking"] { background: color-mix(in srgb, var(--accent) 75%, var(--ink)); }
+  #ptt:disabled { opacity: .5; cursor: default; }
+  #hint { font-size: 12px; color: var(--muted); min-height: 1em; }
+
+  /* settings drawer */
+  #scrim { position: fixed; inset: 0; background: rgba(0,0,0,.3); opacity: 0; pointer-events: none; transition: opacity .2s; }
+  #drawer { position: fixed; top: 0; right: 0; bottom: 0; width: min(380px, 92vw); background: var(--panel); border-left: 1px solid var(--line);
+            transform: translateX(100%); transition: transform .2s; overflow-y: auto; padding: 16px 18px 24px; display: flex; flex-direction: column; gap: 22px; }
+  body.open #scrim { opacity: 1; pointer-events: auto; }
+  body.open #drawer { transform: none; }
+  #drawer .top { display: flex; align-items: center; justify-content: space-between; }
+  #drawer h2 { font-size: 16px; margin: 0; }
+  h3 { font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin: 0 0 8px; font-weight: 600; }
+  textarea { width: 100%; min-height: 110px; background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 8px; resize: vertical; font-size: 13px; }
+  .btn { border: 1px solid var(--line); background: var(--bg); border-radius: 8px; padding: 6px 12px; cursor: pointer; margin-top: 8px; }
+  .small { font-size: 12px; color: var(--muted); margin-top: 6px; }
+  label.check { display: flex; gap: 8px; align-items: center; font-size: 14px; cursor: pointer; }
+  #toast { position: fixed; bottom: 110px; left: 50%; transform: translateX(-50%); background: var(--ink); color: var(--bg);
+           padding: 8px 14px; border-radius: 8px; font-size: 13px; opacity: 0; transition: opacity .2s; pointer-events: none; max-width: 90vw; text-align: center; }
+  #toast.show { opacity: 1; }
+</style>
+</head>
+<body>
+<header>
+  <h1><span class="dot" id="dot" title="connecting"></span>pi5peak</h1>
+  <select id="voice" disabled aria-label="Voice"></select>
+  <!-- the settings icon: Feather "settings" (https://feathericons.com), modified (its path rounded to one decimal, each pair of arcs joined into one), MIT License, Copyright (c) 2013-2023 Cole Bemis; the license text is LICENSES/MIT-Feather.txt -->
+  <button class="icon" id="gear" aria-label="Settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
+</header>
+<main id="log"><div class="wrap" id="chat"><div class="empty" id="empty">Hold the button (or the space bar), speak, and let go.</div></div></main>
+<footer>
+  <button id="ptt" data-state="off" disabled><svg viewBox="0 0 24 24"><path d="M12 15a3 3 0 0 0 3-3V6a3 3 0 1 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.9V21h2v-2.1A7 7 0 0 0 19 12h-2z"/></svg><span id="pttText">Connecting…</span></button>
+  <div id="hint"></div>
+</footer>
+<div id="scrim"></div>
+<aside id="drawer" aria-label="Settings">
+  <div class="top"><h2>Settings</h2><button class="icon" id="close" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <div>
+    <h3>Voice</h3>
+    <div id="voiceDesc" class="small" style="margin-top:0"></div>
+  </div>
+  <div>
+    <h3>Conversation</h3>
+    <textarea id="system" spellcheck="false" aria-label="System prompt"></textarea>
+    <button class="btn" id="beginBtn">New conversation</button>
+    <div class="small">The system prompt applies from the next conversation. Tools: get_time, get_date.</div>
+  </div>
+  <div>
+    <h3>Display</h3>
+    <label class="check"><input type="checkbox" id="timings"> Show timings under each reply</label>
+  </div>
+</aside>
+<div id="toast"></div>
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const LOCALES = { "de-de": "Deutsch", "en-us": "English (US)", "en-gb": "English (UK)", "fr-fr": "Français",
+                  "es-es": "Español (ES)", "es-mx": "Español (MX)", "pt-br": "Português (BR)", "characters": "Characters" };
+const LANGUAGES = { de: "German", en: "English", fr: "French", es: "Spanish", pt: "Portuguese" };
+let ws = null, connected = false;
+
+// ---------------------------------------------------------------- speaker (24 kHz PCM from the pipeline)
+let outCtx = null, outGain = null, outAn = null, nextT = 0, sources = [], muted = false;
+function ensureAudio() {
+  if (!outCtx) {
+    outCtx = new AudioContext();
+    outGain = outCtx.createGain();
+    outAn = outCtx.createAnalyser(); outAn.fftSize = 512;
+    outGain.connect(outAn); outAn.connect(outCtx.destination);
+  }
+  if (outCtx.state === "suspended") outCtx.resume();
+}
+function play(buf) {
+  if (muted || !outCtx) return;
+  const s16 = new Int16Array(buf), n = s16.length;
+  if (!n) return;
+  const ab = outCtx.createBuffer(1, n, 24000), ch = ab.getChannelData(0);
+  for (let i = 0; i < n; i++) ch[i] = s16[i] / 32768;
+  const src = outCtx.createBufferSource();
+  src.buffer = ab; src.connect(outGain);
+  const now = outCtx.currentTime;
+  if (nextT < now + 0.02) nextT = now + 0.04;   // (re)start with a 40 ms jitter buffer
+  src.start(nextT); nextT += ab.duration;
+  sources.push(src);
+  src.onended = () => { const i = sources.indexOf(src); if (i >= 0) sources.splice(i, 1); };
+  thinking = false;
+}
+function dropPlayback() {   // as the device does on a press
+  for (const s of sources) { try { s.stop(); } catch (e) {} }
+  sources = []; nextT = 0;
+}
+const speaking = () => outCtx && nextT > outCtx.currentTime;
+function level(rms) { const db = 20 * Math.log10(rms + 1e-9); return Math.max(0, Math.min(1, (db + 60) / 60)); }
+
+// ---------------------------------------------------------------- microphone (16 kHz s16le to the pipeline)
+const WORKLET = `
+class Capture extends AudioWorkletProcessor {
+  constructor(o) {
+    super();
+    const rate = o.processorOptions.rate;
+    this.step = rate / 16000; this.t = 0; this.x = new Float32Array(0);
+    this.out = new Int16Array(1280); this.n = 0; this.e = 0;
+    const N = rate === 16000 ? 1 : 63, fc = 7400 / rate;   // windowed-sinc low-pass before decimation
+    this.taps = new Float32Array(N);
+    if (N === 1) this.taps[0] = 1;
+    else {
+      let s = 0;
+      for (let i = 0; i < N; i++) {
+        const m = i - (N - 1) / 2, h = m === 0 ? 2 * fc : Math.sin(2 * Math.PI * fc * m) / (Math.PI * m);
+        const w = 0.42 - 0.5 * Math.cos(2 * Math.PI * i / (N - 1)) + 0.08 * Math.cos(4 * Math.PI * i / (N - 1));
+        this.taps[i] = h * w; s += this.taps[i];
+      }
+      for (let i = 0; i < N; i++) this.taps[i] /= s;
+    }
+  }
+  y(i) { let s = 0; const t = this.taps, x = this.x; for (let k = 0; k < t.length; k++) s += t[k] * x[i + k]; return s; }
+  process(inputs) {
+    const ch = inputs[0] && inputs[0][0];
+    if (!ch) return true;
+    const nx = new Float32Array(this.x.length + ch.length); nx.set(this.x); nx.set(ch, this.x.length); this.x = nx;
+    const N = this.taps.length;
+    while (Math.floor(this.t) + N < this.x.length) {
+      const i = Math.floor(this.t), f = this.t - i;
+      const v = N === 1 ? this.x[i] : (1 - f) * this.y(i) + f * this.y(i + 1);
+      this.e += v * v;
+      this.out[this.n++] = Math.max(-32768, Math.min(32767, Math.round(v * 32767)));
+      if (this.n === this.out.length) {
+        this.port.postMessage({ pcm: this.out.buffer, rms: Math.sqrt(this.e / this.n) }, [this.out.buffer]);
+        this.out = new Int16Array(1280); this.n = 0; this.e = 0;
+      }
+      this.t += this.step;
+    }
+    const d = Math.floor(this.t);
+    this.x = this.x.slice(d); this.t -= d;
+    return true;
+  }
+}
+registerProcessor("capture", Capture);`;
+let mic = null, micStarting = null, micLevel = 0;
+const micAllowed = () => !!(navigator.mediaDevices && window.isSecureContext);
+async function micOn() {
+  const stream = await navigator.mediaDevices.getUserMedia({ audio: { channelCount: 1, echoCancellation: true, noiseSuppression: false, autoGainControl: true } });
+  let ctx, src;
+  try { ctx = new AudioContext({ sampleRate: 16000 }); src = ctx.createMediaStreamSource(stream); }
+  catch (e) { if (ctx) ctx.close(); ctx = new AudioContext(); src = ctx.createMediaStreamSource(stream); }   // resampled in the worklet
+  await ctx.audioWorklet.addModule(URL.createObjectURL(new Blob([WORKLET], { type: "application/javascript" })));
+  const node = new AudioWorkletNode(ctx, "capture", { processorOptions: { rate: ctx.sampleRate } });
+  node.port.onmessage = ev => {
+    micLevel = level(ev.data.rms);
+    if (ws && ws.readyState === 1) ws.send(ev.data.pcm);   // always: the pipeline keeps pre-roll while not pressed
+  };
+  src.connect(node);
+  node.connect(ctx.destination);   // silent (the worklet writes no output); keeps the node processing
+  if (ctx.state === "suspended") await ctx.resume();
+  mic = { ctx, stream, node };
+}
+
+// ---------------------------------------------------------------- push-to-talk
+// holding: the finger / key is down; down: a press was sent (the microphone is on)
+let holding = false, down = false, serverDown = false, thinking = false;
+function hold() {
+  if (holding) return;
+  holding = true; ensureAudio();
+  if (!connected) return;
+  if (mic) return press();
+  if (!micAllowed()) { holding = false; hint("The browser allows the microphone only on https or localhost (server --tls).", true); return; }
+  if (!micStarting) micStarting = micOn().catch(e => { hint("Microphone: " + e.message, true); }).finally(() => { micStarting = null; });
+  const t0 = Date.now();
+  micStarting.then(() => {
+    if (!mic) { holding = false; return; }
+    if (holding && Date.now() - t0 < 800) press();   // allowed at once: go on with this press
+    else { holding = false; hint("Microphone on. Hold the button to talk."); }   // a permission prompt came between
+  });
+}
+function letGo() {
+  holding = false;
+  if (down) { down = false; send({ type: "release" }); thinking = true; }
+}
+function press() {
+  if (down) return;
+  down = true; dropPlayback(); muted = true; thinking = false; hint("");
+  send({ type: "press" });
+}
+const ptt = $("ptt");
+ptt.addEventListener("pointerdown", e => { e.preventDefault(); ptt.setPointerCapture(e.pointerId); hold(); });
+ptt.addEventListener("pointerup", letGo);
+ptt.addEventListener("pointercancel", letGo);
+ptt.addEventListener("contextmenu", e => e.preventDefault());
+const typing = () => ["TEXTAREA", "INPUT", "SELECT"].includes(document.activeElement && document.activeElement.tagName);
+addEventListener("keydown", e => { if (e.code === "Space" && !typing() && !document.body.classList.contains("open")) { e.preventDefault(); if (!e.repeat) hold(); } });
+addEventListener("keyup", e => { if (e.code === "Space" && !typing()) { e.preventDefault(); letGo(); } });
+addEventListener("blur", letGo);
+
+// the button's state: ready, listening, thinking, speaking; its ring follows the level
+function frame() {
+  const listening = down || serverDown;
+  const st = !connected ? "off" : listening ? "listening" : speaking() ? "speaking" : thinking ? "thinking" : "ready";
+  if (ptt.dataset.state !== st) {
+    ptt.dataset.state = st;
+    $("pttText").textContent = { off: "Connecting…", listening: "Listening…", speaking: "Speaking · press to interrupt",
+                                 thinking: "Thinking…", ready: "Hold to talk" }[st];
+    ptt.disabled = !connected;
+  }
+  let ring = 0;
+  if (st === "listening") ring = micLevel * 14;
+  else if (st === "speaking" && outAn) {
+    const b = new Float32Array(256); outAn.getFloatTimeDomainData(b);
+    let e = 0; for (const x of b) e += x * x; ring = level(Math.sqrt(e / b.length)) * 10;
+  }
+  ptt.style.setProperty("--ring", ring.toFixed(1) + "px");
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+let hintT = 0;
+function hint(t, sticky) { $("hint").textContent = t; clearTimeout(hintT); if (t && !sticky) hintT = setTimeout(() => $("hint").textContent = "", 4000); }
+
+// ---------------------------------------------------------------- conversation
+let cur = null;   // the open turn: {user, final, bot, body, text}
+function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+function add(node) {
+  const log = $("log"), stick = log.scrollHeight - log.scrollTop - log.clientHeight < 80;
+  $("empty").style.display = "none";
+  $("chat").appendChild(node);
+  if (stick) log.scrollTop = log.scrollHeight;
+}
+function clearChat() { for (const n of [...$("chat").querySelectorAll(".msg, .note")]) n.remove(); $("empty").style.display = ""; cur = null; }
+function turnStart() {
+  if (cur && !cur.bot && !cur.final) return cur;   // the last press gave no utterance: reuse it
+  cur = { user: el("div", "msg user partial", "…"), final: false, bot: null };
+  add(cur.user);
+  return cur;
+}
+function bot() {
+  if (!cur) turnStart();
+  if (!cur.bot) { cur.bot = el("div", "msg"); cur.body = el("span"); cur.bot.appendChild(cur.body); cur.text = ""; add(cur.bot); }
+  return cur;
+}
+function onEvent(ev, live) {
+  switch (ev.type) {
+    case "partial": if (cur && !cur.final) cur.user.textContent = ev.text || "…"; break;
+    case "final":
+      if (!cur || cur.final) turnStart();
+      cur.user.textContent = ev.text; cur.user.classList.remove("partial"); cur.final = true; break;
+    case "sentence": { const c = bot(); c.text += (c.text ? " " : "") + ev.text; c.body.textContent = c.text; break; }
+    case "tool_call": { const c = bot(); c.bot.insertBefore(el("span", "tool", `${ev.name}(${Object.keys(ev.arguments || {}).length ? JSON.stringify(ev.arguments) : ""})`), c.body); break; }
+    case "turn": {
+      thinking = false;
+      if (!ev.transcript) { if (cur && !cur.final) cur.user.remove(); cur = null; if (live) hint("Nothing heard."); break; }
+      const c = bot();
+      if (ev.interrupted) {
+        const heard = ev.heard || "", rest = ev.reply.startsWith(heard) ? ev.reply.slice(heard.length) : ev.reply;
+        c.body.textContent = heard;
+        if (rest.trim()) c.body.appendChild(el("span", "cut", rest));
+      } else if (ev.reply) c.body.textContent = ev.reply;
+      const ms = ev.ms_from_release || {}, f = x => x >= 0 ? Math.round(x) + " ms" : "–";
+      c.bot.appendChild(el("div", "stats", `audio ${f(ms.audible)} after release · STT ${f(ms.stt)} · first sentence ${f(ms.first_sentence)}` +
+        (ev.prerender_hit ? " · pre-rendered" : "") + (ev.interrupted ? " · interrupted" : "")));
+      cur = null;
+      break;
+    }
+    case "error": add(el("div", "note err", ev.message)); break;
+  }
+}
+
+// ---------------------------------------------------------------- voices, settings
+function setVoices(list, current) {
+  const sel = $("voice"); sel.innerHTML = "";
+  const order = Object.keys(LOCALES), groups = {};
+  for (const v of list) (groups[v.locale] = groups[v.locale] || []).push(v);
+  const rank = l => { const i = order.indexOf(l); return i < 0 ? 99 : i; };
+  for (const loc of Object.keys(groups).sort((a, b) => rank(a) - rank(b))) {
+    const g = el("optgroup"); g.label = LOCALES[loc] || loc;
+    for (const v of groups[loc]) { const o = el("option", null, v.name); o.value = v.voice_id; o.title = v.description || ""; g.appendChild(o); }
+    sel.appendChild(g);
+  }
+  sel.disabled = false;
+  showVoice(current);
+}
+function showVoice(v) {
+  if (!v || !v.voice_id) return;
+  $("voice").value = v.voice_id;
+  $("voiceDesc").textContent = `${v.name}${v.gender ? " · " + v.gender : ""}${v.age ? ", " + v.age.toLowerCase() : ""}. ${v.description || ""}` +
+    // decision 0009: the voice chooses the speech model only; the language model is not told
+    (v.language ? ` Spoken with the ${LANGUAGES[v.language] || v.language} speech model; the answer's language is the system prompt's (German by default).` : "");
+}
+$("voice").onchange = e => { ensureAudio(); send({ type: "voice", voice: e.target.value }); };
+function openDrawer(on) { document.body.classList.toggle("open", on); }
+$("gear").onclick = () => openDrawer(true);
+$("close").onclick = $("scrim").onclick = () => openDrawer(false);
+addEventListener("keydown", e => { if (e.key === "Escape") openDrawer(false); });
+$("beginBtn").onclick = () => { send({ type: "begin", system_prompt: $("system").value }); openDrawer(false); };
+$("timings").checked = localStorage.getItem("pi5peak.timings") === "1";
+document.body.classList.toggle("timings", $("timings").checked);
+$("timings").onchange = e => { document.body.classList.toggle("timings", e.target.checked); localStorage.setItem("pi5peak.timings", e.target.checked ? "1" : "0"); };
+
+// ---------------------------------------------------------------- connection
+function send(m) { if (ws && ws.readyState === 1) ws.send(JSON.stringify(m)); }
+let toastT = 0;
+function toast(t) { const e = $("toast"); e.textContent = t; e.classList.add("show"); clearTimeout(toastT); toastT = setTimeout(() => e.classList.remove("show"), 2500); }
+function connect() {
+  ws = new WebSocket((location.protocol === "https:" ? "wss://" : "ws://") + location.host + "/ws");
+  ws.binaryType = "arraybuffer";
+  ws.onopen = () => { connected = true; $("dot").classList.add("on"); $("dot").title = "connected"; };
+  ws.onclose = () => { connected = false; down = false; $("dot").classList.remove("on"); $("dot").title = "disconnected, retrying"; setTimeout(connect, 1500); };
+  ws.onmessage = m => {
+    if (typeof m.data !== "string") { play(m.data); return; }
+    const ev = JSON.parse(m.data);
+    switch (ev.type) {
+      case "state":
+        setVoices(ev.voices, ev.voice); $("system").value = ev.system_prompt;
+        clearChat(); for (const h of ev.history) onEvent(h, false);
+        serverDown = ev.pressed;
+        break;
+      case "button":
+        serverDown = ev.pressed;
+        if (ev.pressed) { dropPlayback(); muted = true; thinking = false; turnStart(); }
+        else { if (!down) muted = false; thinking = true; }
+        break;
+      case "voice": showVoice(ev.voice); toast(ev.voice.name); break;
+      case "begin": clearChat(); $("system").value = ev.system_prompt; toast("New conversation"); break;
+      default: onEvent(ev, true);
+    }
+  };
+}
+connect();
+</script>
+</body>
+</html>

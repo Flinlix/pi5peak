@@ -1,0 +1,16 @@
+#system Du bist ein freundlicher Sprachassistent. Antworte kurz, in ganzen Sätzen und auf Deutsch. Verwende keine Aufzählungen, kein Markdown und keine Emojis.
+Hallo, wer bist du eigentlich?
+Was kannst du mir über den Mond erzählen?
+Wie weit ist er von der Erde entfernt?
+Warum sieht man immer nur eine Seite von ihm?
+Wie spät ist es gerade?
+Stell bitte einen Timer auf 5 Minuten.
+Was sollte ich heute Abend kochen?
+Hast du ein schnelles Rezept für Nudeln?
+Wie lange muss ich die Nudeln kochen?
+Erzähl mir einen kurzen Witz!
+Warum ist der Himmel blau?
+Was ist der Unterschied zwischen Wetter und Klima?
+Wie kann ich besser schlafen?
+Was ist die Hauptstadt von Australien?
+Danke, das war alles für heute.

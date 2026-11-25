@@ -1,0 +1,17 @@
+startup: load 295 ms, system prompt 1 ms (snapshot), total 296 ms, mtp on
+turn	q_tok	prefill_ms	ttft_ms	ttfs_ms	first_sent_tok	ms_per_tok	accepted	reply
+0	14	169	169	433	5	58.0	9/17	spec 0	I am doing well. I am ready to help you with whatever you need.
+1	16	180	180	631	7	80.0	8/17	spec 0	Octopuses have three hearts. They are very smart creatures. They can change color to camouflage themselves.
+2	15	167	167	576	9	59.8	10/14	spec 0	Octopuses can live for several years. Some species can live for many years.
+3	16	190	190	892	6	101.3	6/19	spec 0	You could call him Ink. Another good name is Ollie. You could also try a name like Marina.
+4	26	254	254	948	8	88.0	7/22	spec 0	You could make a simple fried rice. You can also make scrambled eggs with the spinach mixed in.
+5	15	183	183	817	11	68.4	10/20	spec 0	You should cook the rice according to the package directions. It usually takes about fifteen minutes.
+6	19	199	199	1238	16	72.8	15/30	spec 0	The sky is blue because of how sunlight interacts with the Earth's atmosphere. The atmosphere scatters the shorter blue wavelengths of light more than the other colors.
+7	14	169	169	1027	14	73.3	15/24	spec 0	At sunset, the sunlight has to travel through more of the atmosphere. This scatters away the blue light. The longer red and orange wavelengths are what we see then.
+8	22	225	225	915	8	83.2	11/20	spec 0	You should definitely see the fjords. The scenery there is absolutely breathtaking. You should also try to see the Northern Lights if you go in the right season.
+9	10	146	146	567	6	73.4	11/21	spec 0	Norway can be quite expensive. Accommodation and food can be pricey. However, there are ways to travel affordably.
+10	13	171	171	711	9	67.3	9/14	spec 0	Why did the computer go to the doctor? Because it had a virus.
+11	15	180	180	945	9	88.1	7/16	spec 0	Weather is what is happening outside right now. Climate is the average weather over a long time.
+12	15	180	180	1050	15	78.2	11/22	spec 0	Try to go to bed and wake up at the same time every day. Also, avoid caffeine and heavy meals before bed.
+13	12	160	160	440	5	72.0	7/13	spec 0	You are very welcome. Have a wonderful day. Goodbye!
+MEDIAN ttft 180 ms  ttfs 892 ms  (mean ttfs 799, accepted 136/269, tokens in cache 638)

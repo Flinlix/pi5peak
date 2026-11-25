@@ -1,0 +1,8 @@
+[start] available 3631 MB swap used 425 MB  majfault-total 722927
+/home/felixlindenmeier/inference/llm/build/g4 convert: exit 0, peak RSS 2824 MB, 83 s
+[after-llm-convert] available 3752 MB swap used 735 MB  majfault-total 739729
+g4w identical
+/home/felixlindenmeier/inference/stt/build/pk transcribe: exit 0, peak RSS 2265 MB, 43 s
+[after-stt-convert] available 3705 MB swap used 655 MB  majfault-total 753445
+./build/pi5peak bench: exit 0, peak RSS 2270 MB, 264 s
+[after-bench] available 3768 MB swap used 677 MB  majfault-total 817544

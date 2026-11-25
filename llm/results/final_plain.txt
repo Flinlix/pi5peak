@@ -1,0 +1,46 @@
+startup: load 10 ms, system prompt 28 ms (snapshot), total 38 ms, mtp on
+turn	q_tok	prefill_ms	ttft_ms	ttfs_ms	first_sent_tok	ms_per_tok	accepted	reply
+0	14	134	134	372	5	53.1	9/15	spec 0	I am doing well. I am ready to help you with whatever you need.
+1	16	144	144	672	8	73.1	8/13	spec 0	Octopuses have very smart brains. They can solve puzzles and use tools. They also have eight arms.
+2	15	142	142	515	9	56.3	10/13	spec 0	Octopuses can live for many years. Some species can live for several years.
+3	16	157	157	690	6	90.0	5/15	spec 0	You could call him Ollie. Or maybe you could name her Marina. A fun name is a good start.
+4	26	207	207	1094	8	80.7	12/30	spec 0	You could make a simple fried rice. You can cook the eggs in the pan with the rice and spinach. It will be a quick meal.
+5	15	149	149	745	11	69.6	10/24	spec 0	You should cook the rice according to the package directions. It usually takes about fifteen to twenty minutes.
+6	19	169	169	881	13	69.2	11/22	spec 0	The sky is blue because of how sunlight travels through the atmosphere. The air scatters the shorter blue light more than the other colors.
+7	14	149	149	834	14	67.2	15/24	spec 0	At sunset, the sunlight has to travel through more of the atmosphere. This scatters away the blue light. The longer red and orange light gets through to your eyes.
+8	22	185	185	819	8	73.1	8/12	spec 0	You should definitely see the fjords. They are incredibly beautiful. You can also try some of the local seafood.
+9	10	129	129	516	6	76.5	6/11	spec 0	Norway can be quite expensive. Accommodation and food can be pricey.
+10	13	143	143	637	9	61.5	9/14	spec 0	Why did the computer go to the doctor? Because it had a virus.
+11	15	154	154	725	9	75.2	8/14	spec 0	Weather is what is happening outside right now. Climate is the average weather over a long time.
+12	15	163	163	974	15	61.3	14/21	spec 0	Try to go to bed and wake up at the same time every day. This helps regulate your body's natural sleep cycle.
+13	12	138	138	410	5	69.5	7/15	spec 0	You are very welcome. Have a wonderful day. Goodbye!
+0	14	133	133	378	5	53.4	9/15	spec 0	I am doing well. I am ready to help you with whatever you need.
+1	16	144	144	732	8	76.8	8/13	spec 0	Octopuses have very smart brains. They can solve puzzles and use tools. They also have eight arms.
+2	15	142	142	506	9	55.8	10/13	spec 0	Octopuses can live for many years. Some species can live for several years.
+3	16	146	146	682	6	89.8	5/15	spec 0	You could call him Ollie. Or maybe you could name her Marina. A fun name is a good start.
+4	26	198	198	874	8	73.0	12/30	spec 0	You could make a simple fried rice. You can cook the eggs in the pan with the rice and spinach. It will be a quick meal.
+5	15	146	146	732	11	69.8	10/24	spec 0	You should cook the rice according to the package directions. It usually takes about fifteen to twenty minutes.
+6	19	169	169	899	13	69.8	11/22	spec 0	The sky is blue because of how sunlight travels through the atmosphere. The air scatters the shorter blue light more than the other colors.
+7	14	143	143	833	14	67.5	15/24	spec 0	At sunset, the sunlight has to travel through more of the atmosphere. This scatters away the blue light. The longer red and orange light gets through to your eyes.
+8	22	186	186	820	8	73.3	8/12	spec 0	You should definitely see the fjords. They are incredibly beautiful. You can also try some of the local seafood.
+9	10	129	129	521	6	76.1	6/11	spec 0	Norway can be quite expensive. Accommodation and food can be pricey.
+10	13	145	145	642	9	60.9	9/14	spec 0	Why did the computer go to the doctor? Because it had a virus.
+11	15	153	153	711	9	74.9	8/14	spec 0	Weather is what is happening outside right now. Climate is the average weather over a long time.
+12	15	154	154	971	15	61.2	14/21	spec 0	Try to go to bed and wake up at the same time every day. This helps regulate your body's natural sleep cycle.
+13	12	150	150	414	5	68.8	7/15	spec 0	You are very welcome. Have a wonderful day. Goodbye!
+0	14	141	141	379	5	52.2	9/15	spec 0	I am doing well. I am ready to help you with whatever you need.
+1	16	151	151	680	8	73.5	8/13	spec 0	Octopuses have very smart brains. They can solve puzzles and use tools. They also have eight arms.
+2	15	143	143	513	9	55.9	10/13	spec 0	Octopuses can live for many years. Some species can live for several years.
+3	16	145	145	683	6	89.5	5/15	spec 0	You could call him Ollie. Or maybe you could name her Marina. A fun name is a good start.
+4	26	197	197	874	8	73.1	12/30	spec 0	You could make a simple fried rice. You can cook the eggs in the pan with the rice and spinach. It will be a quick meal.
+5	15	148	148	736	11	70.2	10/24	spec 0	You should cook the rice according to the package directions. It usually takes about fifteen to twenty minutes.
+6	19	168	168	895	13	69.9	11/22	spec 0	The sky is blue because of how sunlight travels through the atmosphere. The air scatters the shorter blue light more than the other colors.
+7	14	143	143	839	14	67.2	15/24	spec 0	At sunset, the sunlight has to travel through more of the atmosphere. This scatters away the blue light. The longer red and orange light gets through to your eyes.
+8	22	197	197	830	8	73.6	8/12	spec 0	You should definitely see the fjords. They are incredibly beautiful. You can also try some of the local seafood.
+9	10	128	128	522	6	76.8	6/11	spec 0	Norway can be quite expensive. Accommodation and food can be pricey.
+10	13	151	151	646	9	60.9	9/14	spec 0	Why did the computer go to the doctor? Because it had a virus.
+11	15	168	168	724	9	74.3	8/14	spec 0	Weather is what is happening outside right now. Climate is the average weather over a long time.
+12	15	154	154	968	15	61.5	14/21	spec 0	Try to go to bed and wake up at the same time every day. This helps regulate your body's natural sleep cycle.
+13	12	153	153	419	5	69.9	7/15	spec 0	You are very welcome. Have a wonderful day. Goodbye!
+P90 ttfs 899 ms, max 1094 ms, stale drafts accepted 0/0
+MEDIAN ttft 149 ms  ttfs 724 ms  (mean ttfs 698, accepted 396/729, tokens in cache 628)

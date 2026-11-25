@@ -1,0 +1,19 @@
+load 948 ms
+partial 500 ms, eos 200 ms, speculate 1, prerender 1, tts threads 1, llm decode 3
+turn	audio_s	partials	stt_ms	first_text_ms	first_sentence_ms	tts_first_ms	TTFA_ms	spec_tok	prerender	underruns	stop	transcript	reply
+1	2.10	3	181	181	589	624	624	1	-	0	end	Bonjour, qui es-tu au juste?	Bonjour, je suis un assistant vocal sympathique. Je suis un programme informatique conçu pour vous aider avec vos questions et vos tâches.
+2	1.92	3	272	272	952	982	982	1	-	0	end	Que peux-tu me dire sur la Lune?	La Lune est le satellite naturel de la Terre. Elle est la seule autre planète de notre système solaire. La Lune est connue pour ses cratères et ses mers. Elle est également très importante pour les marées sur Terre.
+3	2.18	3	272	272	1482	1525	1525	2	-	0	end	À quelle distance est-elle de la Terre?	La distance moyenne entre la Terre et la Lune est d'environ trois cent cinquante mille kilomètres. Cette distance varie légèrement en fonction de la phase de la Lune.
+4	2.50	3	235	392	1589	1623	1623	0	-	0	end	Pourquoi ne voit-on toujours qu'une seule face?	Nous ne voyons qu'une seule face de la Lune parce que la Lune tourne sur elle-même. Chaque côté de la Lune est éclairé à un moment donné.
+5	1.68	2	187	187	441	471	471	7	-	0	end	Quelle heure est-il en ce moment?	Je n'ai pas accès à l'heure en temps réel. Pour connaître l'heure exacte, je vous conseille de regarder votre horloge ou votre téléphone.
+6	2.90	4	231	231	1019	1050	1050	3	-	0	end	Mais un minuteur de cinq minutes, s'il te plaît.	Je suis désolé, je ne peux pas fonctionner comme un minuteur. Je peux vous aider avec d'autres informations ou des questions.
+7	2.16	3	223	223	765	797	797	5	-	0	end	Qu'est-ce que je devrais cuisiner ce soir?	Vous pourriez essayer de faire des pâtes avec une sauce tomate. C'est un plat simple et délicieux. Une autre idée serait de préparer un poulet rôti avec des légumes.
+8	2.18	3	222	487	1715	1753	1753	0	-	0	end	As-tu une recette rapide de pâtes?	Pour une recette rapide de pâtes, vous pouvez faire une sauce tomate avec des légumes surgelés. Faites cuire les pâtes selon les instructions du paquet et mélangez-les avec la sauce. Vous pouvez ajouter un peu de parmesan pour plus de goût.
+9	2.32	3	151	422	1216	1252	1252	0	-	0	end	Combien de temps dois-je faire cuire les pattes?	Vous devez cuire les pâtes selon les instructions indiquées sur le paquet. Généralement, cela prend quelques minutes. Suivez bien les indications pour obtenir la texture parfaite.
+10	1.92	2	134	302	1590	1624	1624	0	-	0	end	Raconte-moi une petite blague.	Pourquoi les plongeurs plongent-ils toujours en arrière et jamais en avant ? Parce que sinon ils tombent dans le bateau.
+11	1.80	3	135	318	1162	1198	1198	0	-	0	end	Pourquoi le ciel est-il bleu?	Le ciel est bleu à cause de la diffusion de la lumière par l'atmosphère. Les molécules d'air dispersent la lumière du soleil, et la lumière bleue est plus dispersée que les autres couleurs.
+12	2.68	4	267	267	1829	1870	1870	4	-	0	end	Quelle est la différence entre la météo et le climat?	La météo concerne les conditions atmosphériques à court terme, comme le temps qu'il fera aujourd'hui. Le climat est la moyenne du temps qu'il fait dans une région sur une longue période.
+13	1.76	2	123	123	783	818	818	1	-	0	end	Comment puis-je mieux dormir?	Pour mieux dormir, essayez de maintenir un horaire de sommeil régulier. Évitez les repas lourds et la caféine avant de vous coucher. Créez une ambiance calme et sombre dans votre chambre.
+14	2.02	3	265	265	833	862	862	0	-	0	end	Quelle est la capitale de l'Australie?	La capitale de l'Australie est Canberra.
+15	2.14	3	168	440	440	440	440	0	hit	0	end	Merci, c'est tout pour aujourd'hui.	Je vous en prie. N'hésitez pas si vous avez d'autres questions plus tard. Bonne journée.
+MEDIAN stt 222 ms, first text 272 ms, first sentence 1019 ms, tts first 1050 ms, TTFA 1050 ms (speculation hits 8/15, pre-render hits 1)

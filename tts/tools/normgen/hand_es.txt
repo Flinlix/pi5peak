@@ -1,0 +1,84 @@
+Hola, mundo.
+¡Hola! ¿Qué tal?
+«Hola», dijo ella, “sí”.
+1+1=2
+a@b
+El n.º 5, el nº 6, el n.° 7 y la N.º 8.
+Hace 1° y 3×2.
+Cuesta 250 €.
+Cuesta 30 ¢.
+1000000
+2001000
+-4500
+1.234,5
+3.er
+1er,
+2.er
+1.er
+3er
+El 1.er piso y el 3.er día, el 2.º y el 1.ª.
+$50
+30¢
+£250
+€2000000
+a_b@x.es
+555_123_4567
+1234
+12345
+1.234
+1.234.567
+1.234.567,89
+1.23
+1.500.
+1,5
+3,14
+-3,5
+0,5
+20-25
+3-5
+2024-25
+1445-1450
+007
+48213907
+1234567890123
+El precio es de 1.500 € o $1.500.
+Cuesta 4,59 € o $4,59, o 4,59$.
+Son 2,50 € y 0,99 €.
+Pagó $2 millones y €3 millones.
+Pagó 2€ millón y $5 mil.
+Pagó $1 millón.
+Hay 1.000.000 de personas.
+Hay 2.000.000.000 de estrellas.
+Unos 2.500 euros, unos 25.000 dólares.
+El 50% de 1.234 es 617.
+Llame al +34 912 345 678 o al 91 234 56 78.
+Escriba a soporte.tecnico@example.com o a ventas-es@example.org.
+Visite https://www.example.com/es/ayuda o www.example.org.
+Son las 10:30 y hace 21°C, 1°C, 1 °F, -5°C.
+Hace 20℃ y 68℉.
+Una nota de ★★★★☆, o ★★★½.
+Espere ~10 minutos, ±2 grados.
+Yo ❤ Madrid, marque *67.
+x² + y³ = 10⁻⁶ y z⁴.
+π≈3,14, α y Ω.
+1920×1080, 6÷2, x≤3, y≥4, a≠b, √2, ∞, 5‰, ∑.
+y/o, él/ella, km/h, mg/kg.
+C++, 1500+20.
+555-123-4567 y 978-3-16-148410-0.
+El 2024-05-12 y el 12-05-2024.
+Entre 8-10 horas y 20-25 años, de 1990-2000.
+Cuesta -$500 y -€1.000.
+Un ¥ y un ₹ y un ₩: ¥500, ₹1.200, ₩10.000.
+Tiene 1,80 m y pesa 72,5 kg.
+La cuenta es de 1.234,56 €.
+La cuenta es de € 5,50.
+Unos 12.345.678 habitantes.
+Cuesta 3,5€ millones, unos 3,5 millones de euros.
+El 1er premio, el 3er lugar.
+Hay 1.000 y 1.0000 y 10.00.
+número 5 y Número 6.
+Cuesta 1€, 1$ y 1¢.
+Son 1.000.000.000.000 de granos.
+Es el año 2024, no 2.024.
+La tasa es -0,25%.
+Dijo: “no” (otra vez).

@@ -1,0 +1,102 @@
+#include "threadpool.h"
+
+#include <linux/futex.h>
+#include <pthread.h>
+#include <sched.h>
+#include <sys/syscall.h>
+#include <unistd.h>
+
+#include <chrono>
+#include <stdexcept>
+#include <string>
+
+namespace g4 {
+
+static void futex_wait(std::atomic<uint32_t> *a, uint32_t val) {
+    syscall(SYS_futex, (uint32_t *)a, FUTEX_WAIT_PRIVATE, val, nullptr, nullptr, 0);
+}
+static void futex_wake_all(std::atomic<uint32_t> *a) {
+    syscall(SYS_futex, (uint32_t *)a, FUTEX_WAKE_PRIVATE, INT32_MAX, nullptr, nullptr, 0);
+}
+static inline void cpu_relax() { asm volatile("yield" ::: "memory"); }
+
+static void pin(int cpu) {
+    cpu_set_t s; CPU_ZERO(&s); CPU_SET(cpu % std::thread::hardware_concurrency(), &s);
+    pthread_setaffinity_np(pthread_self(), sizeof s, &s);
+}
+
+ThreadPool::ThreadPool(int n, int first_cpu) : first_cpu_(first_cpu), n_(n) {
+    // gen_ holds the job's thread count in 4 bits (see worker()): 16 would carry into the job
+    // counter, no worker would take part and run() would wait forever
+    if (n < 1 || n > 15) throw std::runtime_error("thread pool: 1..15 threads, not " + std::to_string(n));
+    for (int i = 1; i < n; i++) threads_.emplace_back([this, i] { worker(i); });
+}
+
+ThreadPool::~ThreadPool() {
+    stop_.store(true);
+    gen_.store(((gen_.load() >> 4) + 1) << 4);
+    futex_wake_all(&gen_);
+    for (auto &t : threads_) t.join();
+}
+
+// gen_ packs (job counter << 4) | nth, so that a worker learns from one atomic value both that
+// a new job exists and whether it takes part: a worker that does not take part never reads
+// job_ / job_n_, which the next run() may already be rewriting.
+void ThreadPool::worker(int id) {
+    pin(first_cpu_ + id);
+    uint32_t seen = 0;
+    for (;;) {
+        // spin for a while (~2 ms), then sleep
+        auto t0 = std::chrono::steady_clock::now();
+        int spins = 0;
+        uint32_t g;
+        while ((g = gen_.load(std::memory_order_acquire)) == seen) {
+            cpu_relax();
+            if (++spins == 1024) {
+                spins = 0;
+                if (std::chrono::steady_clock::now() - t0 > std::chrono::milliseconds(2)) {
+                    sleepers_.fetch_add(1);
+                    if (gen_.load(std::memory_order_acquire) == seen) futex_wait(&gen_, seen);
+                    sleepers_.fetch_sub(1);
+                }
+            }
+        }
+        seen = g;
+        if (stop_.load()) return;
+        const int n = (int)(g & 15);
+        if (id < n) {
+            (*job_)(id, n);
+            done_.fetch_add(1, std::memory_order_acq_rel);
+        }
+    }
+}
+
+void ThreadPool::run(int nth, const std::function<void(int, int)> &fn) {
+    thread_local bool pinned = false;
+    if (!pinned) { pin(first_cpu_); pinned = true; }
+    if (nth > n_) nth = n_;
+    if (nth <= 1) { job_n_ = 1; fn(0, 1); return; }
+    job_ = &fn;
+    job_n_ = nth;
+    done_.store(0, std::memory_order_relaxed);
+    bar_count_.store(0, std::memory_order_relaxed);
+    const uint32_t cur = gen_.load(std::memory_order_relaxed);
+    gen_.store((((cur >> 4) + 1) << 4) | (uint32_t)nth);  // seq_cst: must not reorder with the sleepers_ load below
+    if (sleepers_.load() > 0) futex_wake_all(&gen_);
+    fn(0, nth);
+    while (done_.load(std::memory_order_acquire) != nth - 1) cpu_relax();
+}
+
+void ThreadPool::barrier() {
+    int n = job_n_;
+    if (n <= 1) return;
+    uint32_t g = bar_gen_.load(std::memory_order_acquire);
+    if (bar_count_.fetch_add(1, std::memory_order_acq_rel) == n - 1) {
+        bar_count_.store(0, std::memory_order_relaxed);
+        bar_gen_.fetch_add(1, std::memory_order_acq_rel);
+    } else {
+        while (bar_gen_.load(std::memory_order_acquire) == g) cpu_relax();
+    }
+}
+
+}  // namespace g4

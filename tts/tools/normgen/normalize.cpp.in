@@ -1,0 +1,1983 @@
+// Text normalization: a port of xn-ptts `Normalize::for_lang(lang).apply(text)` with
+// `Rules::DEFAULT`, for the five languages of the Phonon checkpoints (German, English, French,
+// Spanish, Portuguese). xn-ptts (https://github.com/gradium-ai/xn-ptts) is MIT OR Apache-2.0;
+// this port is used under the Apache License 2.0 (NOTICE). References are to `ptts/src/`:
+// `preprocess.rs` (the `Lang` methods, the character pass, StringAppender, spell_symbols,
+// strip_closing_quote) and `preprocess/rewrite.rs` + `preprocess/rewrite/*.rs` (word rules).
+//
+// The reference has fifteen languages. The other ten (Arabic, Hindi, Korean, Polish, Swedish,
+// Finnish, Norwegian, Italian, Dutch, Japanese) are not ported: their branches are left out where
+// they occur, which is marked "(other languages)" where the structure keeps a place for them.
+// For the five, the default rules that can fire are numbers, currency, dashed-digits, emails and
+// urls, abbreviations and elongations (English only), plus the multi-word spans
+// currency::scaled, numbers::digit_run, numbers::ending_in and abbreviations::ranks (English).
+// codes, local-dates, currency::unit_after, the Hindi and Japanese spans and the "numbered"
+// reading decline every word of these five (they need letter names, units, or the tables of the
+// other languages); phones, times and dates are off by default.
+//
+// Unicode semantics. The Rust code uses `char::is_whitespace`, `is_control`, `is_alphabetic`,
+// `is_alphanumeric` and `str::to_uppercase`. The tables below were dumped from the very rustc
+// (1.100.0) that built the reference tool, by iterating over every char, so they are exact, not
+// approximations. Elsewhere:
+//  - `to_uppercase` is only used to look a URL label up among the (ASCII) top-level domains, so
+//    only the chars whose full uppercase is pure ASCII matter: ASCII itself and the 11 listed in
+//    kUpperToAscii (dumped the same way). Any other char makes the lookup fail, as it does in Rust.
+//    It also capitalizes the number sign ("N°" as "Numéro"), whose first letter is ASCII.
+//  - `is_uppercase` / `is_lowercase` are only asked of a label that passed that lookup, whose
+//    chars are then ASCII or from kUpperToAscii (all lowercase).
+//  - `to_lowercase` (numbers::ending_in) is compared with ASCII words; the only non-ASCII char
+//    whose lowercase is ASCII is the Kelvin sign (to "k"), which no compared word holds, so an
+//    ASCII case-insensitive comparison of an all-ASCII word is exact.
+// Invalid UTF-8 input is decoded as U+FFFD per maximal invalid subsequence, as Rust's
+// `String::from_utf8_lossy` does (the reference only accepts valid UTF-8, so this cannot be
+// compared against it).
+#include "normalize.h"
+
+#include <algorithm>
+#include <cstdint>
+#include <cstring>
+#include <optional>
+#include <string>
+#include <string_view>
+#include <unordered_map>
+#include <utility>
+#include <vector>
+
+namespace p40 {
+namespace {
+
+using sv = std::string_view;
+using u32vec = std::vector<char32_t>;
+
+// ---------------------------------------------------------------------------------------------
+// UTF-8
+
+void put_utf8(std::string &out, char32_t c) {
+    if (c < 0x80) {
+        out += (char)c;
+    } else if (c < 0x800) {
+        out += (char)(0xC0 | (c >> 6));
+        out += (char)(0x80 | (c & 0x3F));
+    } else if (c < 0x10000) {
+        out += (char)(0xE0 | (c >> 12));
+        out += (char)(0x80 | ((c >> 6) & 0x3F));
+        out += (char)(0x80 | (c & 0x3F));
+    } else {
+        out += (char)(0xF0 | (c >> 18));
+        out += (char)(0x80 | ((c >> 12) & 0x3F));
+        out += (char)(0x80 | ((c >> 6) & 0x3F));
+        out += (char)(0x80 | (c & 0x3F));
+    }
+}
+
+// Lossy decode: each maximal invalid subsequence becomes one U+FFFD (Unicode 3.9 / Rust's
+// `from_utf8_lossy`).
+u32vec decode_lossy(sv s) {
+    u32vec out;
+    out.reserve(s.size());
+    size_t i = 0, n = s.size();
+    auto byte = [&](size_t k) { return (unsigned char)s[k]; };
+    while (i < n) {
+        unsigned char b = byte(i);
+        if (b < 0x80) {
+            out.push_back(b);
+            i++;
+            continue;
+        }
+        int len = 0;
+        unsigned char lo = 0x80, hi = 0xBF;
+        char32_t c = 0;
+        if (b >= 0xC2 && b <= 0xDF) {
+            len = 2, c = b & 0x1F;
+        } else if (b >= 0xE0 && b <= 0xEF) {
+            len = 3, c = b & 0x0F;
+            if (b == 0xE0) lo = 0xA0;
+            if (b == 0xED) hi = 0x9F;
+        } else if (b >= 0xF0 && b <= 0xF4) {
+            len = 4, c = b & 0x07;
+            if (b == 0xF0) lo = 0x90;
+            if (b == 0xF4) hi = 0x8F;
+        } else {
+            out.push_back(0xFFFD);
+            i++;
+            continue;
+        }
+        size_t k = i + 1;
+        bool ok = true;
+        for (int j = 1; j < len; j++, k++) {
+            if (k >= n) {
+                ok = false;
+                break;
+            }
+            unsigned char t = byte(k);
+            unsigned char l = j == 1 ? lo : 0x80, h = j == 1 ? hi : 0xBF;
+            if (t < l || t > h) {
+                ok = false;
+                break;
+            }
+            c = (c << 6) | (t & 0x3F);
+        }
+        if (ok) {
+            out.push_back(c);
+            i += len;
+        } else {
+            out.push_back(0xFFFD);
+            i = k;  // the valid prefix is the maximal subpart; the failing byte starts over
+        }
+    }
+    return out;
+}
+
+// Decode the (valid) UTF-8 char at byte `i` of `s`, and advance `i` past it.
+char32_t next_char(sv s, size_t &i) {
+    unsigned char b = (unsigned char)s[i];
+    int len = b < 0x80 ? 1 : b < 0xE0 ? 2 : b < 0xF0 ? 3 : 4;
+    if (i + len > s.size()) len = (int)(s.size() - i);
+    char32_t c = len == 1 ? b : len == 2 ? (b & 0x1F) : len == 3 ? (b & 0x0F) : (b & 0x07);
+    for (int j = 1; j < len; j++) c = (c << 6) | ((unsigned char)s[i + j] & 0x3F);
+    i += len;
+    return c;
+}
+
+// The last char of non-empty valid UTF-8 `s`, and its byte length.
+char32_t last_char(sv s, size_t &len) {
+    size_t k = s.size() - 1;
+    while (k > 0 && ((unsigned char)s[k] & 0xC0) == 0x80) k--;
+    len = s.size() - k;
+    size_t i = k;
+    return next_char(s, i);
+}
+
+char32_t first_char(sv s, size_t &len) {
+    size_t i = 0;
+    char32_t c = next_char(s, i);
+    len = i;
+    return c;
+}
+
+std::string encode(const u32vec &v) {
+    std::string out;
+    out.reserve(v.size());
+    for (char32_t c : v) put_utf8(out, c);
+    return out;
+}
+
+size_t char_count(sv s) {
+    size_t n = 0;
+    for (unsigned char b : s) n += (b & 0xC0) != 0x80;
+    return n;
+}
+
+// ---------------------------------------------------------------------------------------------
+// Unicode properties, exact for rustc 1.100.0 (see the top of the file).
+
+@@UNICODE@@
+
+bool in_ranges(const uint32_t (*r)[2], size_t n, char32_t c) {
+    size_t lo = 0, hi = n;
+    while (lo < hi) {
+        size_t mid = (lo + hi) / 2;
+        if (c < r[mid][0]) {
+            hi = mid;
+        } else if (c > r[mid][1]) {
+            lo = mid + 1;
+        } else {
+            return true;
+        }
+    }
+    return false;
+}
+
+#define RANGES(t) t, sizeof(t) / sizeof(t[0])
+bool is_whitespace(char32_t c) { return in_ranges(RANGES(kWhitespace), c); }
+bool is_control(char32_t c) { return in_ranges(RANGES(kControl), c); }
+bool is_alphabetic(char32_t c) { return in_ranges(RANGES(kAlphabetic), c); }
+bool is_alphanumeric(char32_t c) {
+    return in_ranges(RANGES(kAlphabetic), c) || in_ranges(RANGES(kNumeric), c);
+}
+#undef RANGES
+
+bool is_ascii_digit(char32_t c) { return c >= '0' && c <= '9'; }
+bool is_ascii_upper(char32_t c) { return c >= 'A' && c <= 'Z'; }
+bool is_ascii_lower(char32_t c) { return c >= 'a' && c <= 'z'; }
+bool is_ascii_alpha(char32_t c) { return is_ascii_upper(c) || is_ascii_lower(c); }
+bool is_ascii_alnum(char32_t c) { return is_ascii_alpha(c) || is_ascii_digit(c); }
+bool is_ascii_punct(char32_t c) {
+    return (c >= 0x21 && c <= 0x2F) || (c >= 0x3A && c <= 0x40) || (c >= 0x5B && c <= 0x60) ||
+           (c >= 0x7B && c <= 0x7E);
+}
+char ascii_upper(char c) { return (c >= 'a' && c <= 'z') ? (char)(c - 32) : c; }
+char ascii_lower(char c) { return (c >= 'A' && c <= 'Z') ? (char)(c + 32) : c; }
+
+bool eq_ignore_ascii_case(sv a, sv b) {
+    if (a.size() != b.size()) return false;
+    for (size_t i = 0; i < a.size(); i++)
+        if (ascii_lower(a[i]) != ascii_lower(b[i])) return false;
+    return true;
+}
+
+// ---------------------------------------------------------------------------------------------
+// Tables of the character pass, copied from the Rust source.
+
+// preprocess.rs FOLDS: letters with a diacritic the tokenizer has no piece for, each followed by
+// the letter it folds to.
+const char *const kFolds =
+    "@@FOLDS@@";
+
+// preprocess.rs `unaccented`: the first pair in FOLDS whose letter is `c`. `Lang::fold` is
+// `unaccented` for all five languages (other languages keep some letters).
+std::optional<char32_t> unaccented(char32_t c) {
+    if (c < 0xCC) return std::nullopt;
+    static const std::unordered_map<char32_t, char32_t> map = [] {
+        std::unordered_map<char32_t, char32_t> m;
+        u32vec v = decode_lossy(kFolds);
+        for (size_t i = 0; i + 1 < v.size(); i += 2) m.emplace(v[i], v[i + 1]);  // first wins
+        return m;
+    }();
+    auto it = map.find(c);
+    if (it == map.end()) return std::nullopt;
+    return it->second;
+}
+
+// preprocess.rs `native_digit`.
+std::optional<char32_t> native_digit(char32_t c) {
+    char32_t zero;
+    if (c >= U'٠' && c <= U'٩') {
+        zero = U'٠';
+    } else if (c >= U'۰' && c <= U'۹') {
+        zero = U'۰';
+    } else if (c >= U'०' && c <= U'९') {
+        zero = U'०';
+    } else if (c >= U'０' && c <= U'９') {
+        zero = U'０';
+    } else {
+        return std::nullopt;
+    }
+    return (char32_t)('0' + (c - zero));
+}
+
+// preprocess.rs `fullwidth`.
+std::optional<char32_t> fullwidth(char32_t c) {
+    if ((c >= U'Ａ' && c <= U'Ｚ') || (c >= U'ａ' && c <= U'ｚ') || c == U'＄' || c == U'％' ||
+        c == U'＋' || c == U'＝' || c == U'＠' || c == U'／' || c == U'＃' || c == U'＆' ||
+        c == U'＊' || c == U'－')
+        return (char32_t)(c - 0xFEE0);
+    if (c == U'￥') return U'¥';
+    if (c == U'￦') return U'₩';
+    return std::nullopt;
+}
+
+// preprocess.rs `subscript`.
+std::optional<char32_t> subscript(char32_t c) {
+    if (c >= U'₀' && c <= U'₉') return (char32_t)('0' + (c - U'₀'));
+    switch (c) {
+    case U'₊': return U'+';
+    case U'₋': return U'-';
+    case U'ₐ': return U'a';
+    case U'ₑ': return U'e';
+    case U'ₒ': return U'o';
+    case U'ₓ': return U'x';
+    case U'ₕ': return U'h';
+    case U'ₖ': return U'k';
+    case U'ₗ': return U'l';
+    case U'ₘ': return U'm';
+    case U'ₙ': return U'n';
+    case U'ₚ': return U'p';
+    case U'ₛ': return U's';
+    case U'ₜ': return U't';
+    case U'ᵢ': return U'i';
+    case U'ⱼ': return U'j';
+    default: return std::nullopt;
+    }
+}
+
+// preprocess.rs `superscript`.
+std::optional<char32_t> superscript(char32_t c) {
+    switch (c) {
+    case U'⁰': return U'0';
+    case U'¹': return U'1';
+    case U'²': return U'2';
+    case U'³': return U'3';
+    case U'⁻': return U'-';
+    case U'⁺': return U'+';
+    case U'ⁿ': return U'n';
+    default: break;
+    }
+    if (c >= U'⁴' && c <= U'⁹') return (char32_t)('4' + (c - U'⁴'));
+    return std::nullopt;
+}
+
+// preprocess.rs `is_emoji`.
+bool is_emoji(char32_t c) {
+    return (c >= 0x1F000 && c <= 0x1FAFF) || (c >= 0x2600 && c <= 0x27BF) ||
+           (c >= 0x2B00 && c <= 0x2BFF) || c == 0xFE0F || c == 0x200D;
+}
+
+// preprocess.rs `is_double_quote`.
+bool is_double_quote(char32_t c) {
+    switch (c) {
+    case U'»': case U'«': case U'‹': case U'›': case U'“': case U'”': case U'„': case U'‟':
+    case U'″': case U'‶': case U'⹂': case U'❝': case U'❞': case U'❠': case U'〝': case U'〞':
+    case U'〟': case U'＂':
+        return true;
+    default:
+        return false;
+    }
+}
+
+// preprocess.rs `is_single_quote`.
+bool is_single_quote(char32_t c) {
+    switch (c) {
+    case U'‘': case U'’': case U'‚': case U'‛': case U'′': case U'‵': case U'❛': case U'❜':
+    case U'❟': case U'＇': case U'ʼ': case U'ʻ': case U'ʹ': case U'´': case U'`':
+        return true;
+    default:
+        return false;
+    }
+}
+
+// ---------------------------------------------------------------------------------------------
+// preprocess.rs: `Lang` and its methods, for the five languages. Each switch lists the five;
+// the other languages' rows of the Rust source are not ported.
+
+// preprocess.rs SpecialChars: the spoken forms of `@`, `+`, `=` and of the separators inside
+// emails and URLs.
+struct SpecialChars {
+    const char *at, *plus, *equals, *colon, *slash, *dash, *dot, *underscore;
+};
+
+const SpecialChars &special_chars(Lang lang) {
+    static const SpecialChars en{"at",    "plus",  "equals", "colon",
+                                 "slash", "dash",  "dot",    "underscore"};
+    static const SpecialChars fr{"arobaze", "plus",  "égal",  "deux-points",
+                                 "slash",   "tiret", "point", "underscore"};
+    static const SpecialChars de{"ät",    "Plus",        "Gleich", "Doppelpunkt",
+                                 "Slash", "Bindestrich", "Punkt",  "Unterstrich"};
+    static const SpecialChars es{"arroba", "mas",   "igual", "dos-puntos",
+                                 "slash",  "guion", "punto", "guion bajo"};
+    static const SpecialChars pt{"arroba", "mais",  "igual", "dois-pontos",
+                                 "slash",  "hifen", "ponto", "underscore"};
+    switch (lang) {
+    case Lang::En: return en;
+    case Lang::Fr: return fr;
+    case Lang::De: return de;
+    case Lang::Es: return es;
+    case Lang::Pt: return pt;
+    }
+    return de;
+}
+
+// `Lang::about`: "~5".
+const char *about(Lang lang) {
+    switch (lang) {
+    case Lang::En: return "about";
+    case Lang::Fr: return "environ";
+    case Lang::De: return "etwa";
+    case Lang::Es: case Lang::Pt: return "aproximadamente";
+    }
+    return "";
+}
+
+// `Lang::plus_minus`: "±".
+const char *plus_minus(Lang lang) {
+    switch (lang) {
+    case Lang::En: return "plus or minus";
+    case Lang::Fr: return "plus ou moins";
+    case Lang::De: return "plus minus";
+    case Lang::Es: return "más o menos";
+    case Lang::Pt: return "mais ou menos";
+    }
+    return "";
+}
+
+// `Lang::love`: "❤".
+const char *love(Lang lang) {
+    switch (lang) {
+    case Lang::En: return "love";
+    case Lang::Fr: return "aime";
+    case Lang::De: return "liebe";
+    case Lang::Es: case Lang::Pt: return "amo";
+    }
+    return "";
+}
+
+// `Lang::star`: the "*" of "*67".
+const char *star(Lang lang) {
+    switch (lang) {
+    case Lang::En: return "star";
+    case Lang::Fr: return "étoile";
+    case Lang::De: return "Stern";
+    case Lang::Es: case Lang::Pt: return "asterisco";
+    }
+    return "";
+}
+
+// `Lang::ampersand` and `Lang::spells_number_sign` are None and false in the five languages,
+// which keep `&` and `#` for the model to read (other languages).
+
+// `Lang::celsius` and `Lang::fahrenheit`: the same word in the five languages.
+const char *const kCelsius = "Celsius";
+const char *const kFahrenheit = "Fahrenheit";
+
+// `Lang::number_sign`: the word "n°" abbreviates.
+const char *number_sign(Lang lang) {
+    switch (lang) {
+    case Lang::En: return "number";
+    case Lang::Fr: return "numéro";
+    case Lang::De: return "Nummer";
+    case Lang::Es: case Lang::Pt: return "número";
+    }
+    return "";
+}
+
+// `Lang::degrees`.
+const char *degrees(Lang lang, bool one) {
+    switch (lang) {
+    case Lang::En: return one ? "degree" : "degrees";
+    case Lang::Fr: return one ? "degré" : "degrés";
+    case Lang::De: return "Grad";
+    case Lang::Es: return one ? "grado" : "grados";
+    case Lang::Pt: return one ? "grau" : "graus";
+    }
+    return "";
+}
+
+// The `i`th of the `|`-separated words of `row`, if it has that many.
+std::optional<std::string> nth_word(sv row, size_t i) {
+    for (size_t k = 0; k < i; k++) {
+        size_t bar = row.find('|');
+        if (bar == sv::npos) return std::nullopt;
+        row.remove_prefix(bar + 1);
+    }
+    return std::string(row.substr(0, row.find('|')));
+}
+
+// `Lang::symbol`: the spoken form of one of "×÷≤≥≠≈√∞∑‰", each language's row reading them in
+// that order.
+std::optional<std::string> symbol(Lang lang, char32_t c) {
+    static const char32_t kSymbols[] = U"×÷≤≥≠≈√∞∑‰";
+    size_t i = 0;
+    while (kSymbols[i] && kSymbols[i] != c) i++;
+    if (!kSymbols[i] || c == 0) return std::nullopt;
+    const char *row = "";
+    switch (lang) {
+    case Lang::En:
+        row = "times|divided by|less than or equal to|greater than or equal to|is not equal to|"
+              "approximately|square root of|infinity|sigma|per mille";
+        break;
+    case Lang::Fr:
+        row = "fois|divisé par|inférieur ou égal à|supérieur ou égal à|différent de|environ|"
+              "racine carrée de|infini|sigma|pour mille";
+        break;
+    case Lang::De:
+        row = "mal|geteilt durch|kleiner oder gleich|größer oder gleich|ungleich|ungefähr|"
+              "Wurzel aus|unendlich|Sigma|Promille";
+        break;
+    case Lang::Es:
+        row = "por|dividido entre|menor o igual que|mayor o igual que|distinto de|aproximadamente|"
+              "raíz cuadrada de|infinito|sigma|por mil";
+        break;
+    case Lang::Pt:
+        row = "vezes|dividido por|menor ou igual a|maior ou igual a|diferente de|aproximadamente|"
+              "raiz quadrada de|infinito|sigma|por mil";
+        break;
+    }
+    return nth_word(row, i);
+}
+
+// `Lang::stars`: "★★★☆☆" read as `n` stars, out of `of` when some are empty.
+std::string stars(Lang lang, const std::string &n, std::optional<size_t> of) {
+    const std::string o = of ? std::to_string(*of) : "";
+    switch (lang) {
+    case Lang::En: return of ? n + " out of " + o + " stars" : n + " stars";
+    case Lang::Fr: return of ? n + " étoiles sur " + o : n + " étoiles";
+    case Lang::De: return of ? n + " von " + o + " Sternen" : n + " Sterne";
+    case Lang::Es: return of ? n + " de " + o + " estrellas" : n + " estrellas";
+    case Lang::Pt: return of ? n + " de " + o + " estrelas" : n + " estrelas";
+    }
+    return n;
+}
+
+// `Lang::power`: a superscript after a letter, a digit or ")".
+std::string power(Lang lang, const std::string &n) {
+    switch (lang) {
+    case Lang::En:
+        if (n == "2") return "squared";
+        if (n == "3") return "cubed";
+        return "to the power of " + n;
+    case Lang::Fr:
+        if (n == "2") return "au carré";
+        if (n == "3") return "au cube";
+        return "puissance " + n;
+    case Lang::De: return "hoch " + n;
+    case Lang::Es:
+        if (n == "2") return "al cuadrado";
+        if (n == "3") return "al cubo";
+        return "elevado a " + n;
+    case Lang::Pt:
+        if (n == "2") return "ao quadrado";
+        if (n == "3") return "ao cubo";
+        return "elevado a " + n;
+    }
+    return n;
+}
+
+// `Lang::greek`: the name, the same in the five languages, with its first letter capitalized in
+// German.
+std::optional<std::string> greek(Lang lang, char32_t c) {
+    size_t i;
+    if (c >= U'α' && c <= U'ρ') {
+        i = (size_t)(c - U'α');
+    } else if (c == U'ς') {
+        i = 17;
+    } else if (c >= U'σ' && c <= U'ω') {
+        i = (size_t)(c - U'α') - 1;
+    } else if (c >= U'Α' && c <= U'Ρ') {
+        i = (size_t)(c - U'Α');
+    } else if (c >= U'Σ' && c <= U'Ω') {
+        i = (size_t)(c - U'Α') - 1;
+    } else {
+        return std::nullopt;
+    }
+    auto name = nth_word(
+        "alpha|beta|gamma|delta|epsilon|zeta|eta|theta|iota|kappa|lambda|mu|nu|xi|omicron|pi|rho|"
+        "sigma|tau|upsilon|phi|chi|psi|omega",
+        i);
+    if (name && lang == Lang::De) (*name)[0] = ascii_upper((*name)[0]);
+    return name;
+}
+
+// `Lang::decimal_separator`.
+const char *decimal_separator(Lang lang) {
+    switch (lang) {
+    case Lang::En: return "point";
+    case Lang::Fr: return "virgule";
+    case Lang::De: return "Komma";
+    case Lang::Es: return "coma";
+    case Lang::Pt: return "vírgula";
+    }
+    return "";
+}
+
+// ---------------------------------------------------------------------------------------------
+// Tables of the word rules, copied from the Rust source.
+
+// rewrite/currency.rs `Currency` (the ones the five languages can reach), `SYMBOLS` and
+// `is_symbol`.
+enum class Cur { Dollar, Euro, Pound, Yen, Cent, Real, Rupee, Won };
+
+std::optional<Cur> currency_from_symbol(char32_t c) {
+    switch (c) {
+    case U'$': return Cur::Dollar;
+    case U'€': return Cur::Euro;
+    case U'£': return Cur::Pound;
+    case U'¥': return Cur::Yen;
+    case U'¢': return Cur::Cent;
+    case U'₹': return Cur::Rupee;
+    case U'₩': return Cur::Won;
+    default: return std::nullopt;
+    }
+}
+
+bool is_currency_symbol(char32_t c) { return currency_from_symbol(c).has_value(); }
+
+// `Currency::name`: the singular and the plural (the five languages have a name for each
+// currency they reach). `Currency::from_unit` has no units in these languages, so
+// currency::unit_after never fires (other languages).
+std::pair<const char *, const char *> currency_name(Cur c, Lang lang) {
+    switch (c) {
+    case Cur::Dollar:
+        switch (lang) {
+        case Lang::En: case Lang::Fr: return {"dollar", "dollars"};
+        case Lang::De: return {"Dollar", "Dollar"};
+        case Lang::Es: case Lang::Pt: return {"dólar", "dólares"};
+        }
+        break;
+    case Cur::Euro:
+        if (lang == Lang::De) return {"Euro", "Euro"};
+        return {"euro", "euros"};
+    case Cur::Pound:
+        switch (lang) {
+        case Lang::En: return {"pound", "pounds"};
+        case Lang::Fr: return {"livre", "livres"};
+        case Lang::De: return {"Pfund", "Pfund"};
+        case Lang::Es: case Lang::Pt: return {"libra", "libras"};
+        }
+        break;
+    case Cur::Yen:
+        switch (lang) {
+        case Lang::De: return {"Yen", "Yen"};
+        case Lang::En: return {"yen", "yen"};
+        case Lang::Fr: return {"yen", "yens"};
+        case Lang::Es: return {"yen", "yenes"};
+        case Lang::Pt: return {"iene", "ienes"};
+        }
+        break;
+    case Cur::Cent:
+        switch (lang) {
+        case Lang::En: case Lang::Fr: return {"cent", "cents"};
+        case Lang::De: return {"Cent", "Cent"};
+        case Lang::Es: case Lang::Pt: return {"centavo", "centavos"};
+        }
+        break;
+    case Cur::Real: return {"real", "reais"};
+    case Cur::Rupee:
+        switch (lang) {
+        case Lang::En: return {"rupee", "rupees"};
+        case Lang::Fr: return {"roupie", "roupies"};
+        case Lang::De: return {"Rupie", "Rupien"};
+        case Lang::Es: case Lang::Pt: return {"rupia", "rupias"};
+        }
+        break;
+    case Cur::Won: return {"won", "won"};
+    }
+    return {"", ""};
+}
+
+// `Currency::name_for`: always the plural in the five languages, but "1¢" takes the singular.
+const char *currency_name_for(Cur c, Lang lang, sv amount) {
+    auto [one, many] = currency_name(c, lang);
+    return c == Cur::Cent && amount == "1" ? one : many;
+}
+
+// rewrite.rs PUNCTUATION.
+bool is_punctuation(char32_t c) {
+    switch (c) {
+    case U'!': case U'?': case U'.': case U':': case U',': case U';': case U'…': case U'।':
+    case U'॥': case U'،': case U'؟': case U'؛': case U'。': case U'、': case U'！': case U'？':
+    case U'，':
+        return true;
+    default:
+        return false;
+    }
+}
+
+// rewrite/tlds.rs TLDS: IANA's list, uppercase and sorted.
+const char *const kTlds[] = {
+@@TLDS@@
+};
+
+// The non-ASCII chars whose full uppercase (`char::to_uppercase`) is all ASCII, all of them
+// lowercase letters.
+struct UpperToAscii {
+    char32_t c;
+    const char *upper;
+};
+const UpperToAscii kUpperToAscii[] = {
+@@UPPER@@
+};
+
+const char *upper_to_ascii(char32_t c) {
+    for (const auto &u : kUpperToAscii)
+        if (u.c == c) return u.upper;
+    return nullptr;
+}
+
+// rewrite/tlds.rs `is_tld`.
+bool is_tld(sv label) {
+    std::string up;
+    size_t i = 0;
+    while (i < label.size()) {
+        char32_t c = next_char(label, i);
+        if (c < 0x80) {
+            up += ascii_upper((char)c);
+        } else if (const char *u = upper_to_ascii(c)) {
+            up += u;
+        } else {
+            return false;  // its uppercase is not ASCII, and every TLD is
+        }
+    }
+    auto less = [](const char *a, const std::string &b) { return sv(a) < sv(b); };
+    auto it = std::lower_bound(std::begin(kTlds), std::end(kTlds), up, less);
+    return it != std::end(kTlds) && sv(*it) == sv(up);
+}
+
+// preprocess.rs SLASH_UNITS.
+const char *const kSlashUnits[] = {
+    "km", "kg", "mg", "ml", "mL", "dL", "mol", "kJ", "kW", "kWh", "Hz", "min", "hr", "hrs", "sec",
+    "ft", "lb", "lbs", "oz", "mi", "mph", "kph", "yd", "cm", "mm", "yr", "wk", "mo", "kcal", "rpm",
+};
+
+// ---------------------------------------------------------------------------------------------
+// String helpers (rewrite.rs).
+
+std::string join(const std::vector<std::string> &v, sv sep) {
+    std::string out;
+    for (size_t i = 0; i < v.size(); i++) {
+        if (i) out += sep;
+        out += v[i];
+    }
+    return out;
+}
+
+// `str::split(c)`: always at least one part.
+std::vector<sv> split(sv s, char c) {
+    std::vector<sv> out;
+    size_t start = 0;
+    for (;;) {
+        size_t p = s.find(c, start);
+        if (p == sv::npos) {
+            out.push_back(s.substr(start));
+            return out;
+        }
+        out.push_back(s.substr(start, p - start));
+        start = p + 1;
+    }
+}
+
+bool starts_with(sv s, sv p) { return s.size() >= p.size() && s.substr(0, p.size()) == p; }
+bool ends_with(sv s, sv p) { return s.size() >= p.size() && s.substr(s.size() - p.size()) == p; }
+
+// rewrite.rs `split_suffix`: `word` without its trailing punctuation, and that punctuation.
+std::pair<sv, sv> split_suffix(sv word) {
+    sv body = word;
+    while (!body.empty()) {
+        size_t len;
+        char32_t c = last_char(body, len);
+        if (!is_punctuation(c)) break;
+        body.remove_suffix(len);
+    }
+    return {body, word.substr(body.size())};
+}
+
+// rewrite.rs `suffix`: whether `rest` is all sentence punctuation.
+bool is_suffix(sv rest) {
+    size_t i = 0;
+    while (i < rest.size())
+        if (!is_punctuation(next_char(rest, i))) return false;
+    return true;
+}
+
+// rewrite.rs `all_digits`.
+bool all_digits(sv s) {
+    if (s.empty()) return false;
+    for (char c : s)
+        if (c < '0' || c > '9') return false;
+    return true;
+}
+
+// rewrite.rs `spell_short`.
+std::string spell_short(sv w) {
+    if (w == "www" || w == "WWW") return "W-W-W";
+    if (w.size() == 2 && (unsigned char)w[0] < 0x80 && (unsigned char)w[1] < 0x80) {
+        std::string s;
+        s += ascii_upper(w[0]);
+        s += '-';
+        s += ascii_upper(w[1]);
+        return s;
+    }
+    return std::string(w);
+}
+
+// ---------------------------------------------------------------------------------------------
+// rewrite/numbers.rs
+
+// `spell`: each char a word of its own, the digits by their names in the language, dashes
+// dropped.
+std::string spell(sv s, Lang lang) {
+    static const char *const en[10] = {"zero", "one", "two",   "three", "four",
+                                       "five", "six", "seven", "eight", "nine"};
+    static const char *const fr[10] = {"zéro", "un",  "deux", "trois", "quatre",
+                                       "cinq", "six", "sept", "huit",  "neuf"};
+    static const char *const de[10] = {"null", "eins",  "zwei",   "drei", "vier",
+                                       "fünf", "sechs", "sieben", "acht", "neun"};
+    static const char *const es[10] = {"cero",  "uno",  "dos",   "tres", "cuatro",
+                                       "cinco", "seis", "siete", "ocho", "nueve"};
+    static const char *const pt[10] = {"zero",  "um",   "dois", "três", "quatro",
+                                       "cinco", "seis", "sete", "oito", "nove"};
+    const char *const *words = de;
+    switch (lang) {
+    case Lang::En: words = en; break;
+    case Lang::Fr: words = fr; break;
+    case Lang::De: words = de; break;
+    case Lang::Es: words = es; break;
+    case Lang::Pt: words = pt; break;
+    }
+    std::vector<std::string> out;
+    size_t i = 0;
+    while (i < s.size()) {
+        size_t start = i;
+        char32_t c = next_char(s, i);
+        if (c == '-') continue;
+        if (is_ascii_digit(c))
+            out.push_back(words[c - '0']);
+        else
+            out.push_back(std::string(s.substr(start, i - start)));
+    }
+    return join(out, " ");
+}
+
+// `range`: "20-25" as "20 to 25", "2024-25" as "2024 to 25".
+std::optional<std::string> range(sv body, Lang lang) {
+    size_t dash = body.find('-');
+    if (dash == sv::npos) return std::nullopt;
+    sv from = body.substr(0, dash), to = body.substr(dash + 1);
+    // German ranges start from a single digit too.
+    const size_t shortest = lang == Lang::De ? 1 : 2;
+    auto small = [&](sv s) {
+        return s.size() >= shortest && s.size() <= 3 && all_digits(s) &&
+               (s.size() == 1 || s[0] != '0');
+    };
+    auto year = [](sv s) {
+        return s.size() == 4 && all_digits(s) && (starts_with(s, "1") || starts_with(s, "20"));
+    };
+    bool ok;
+    if (small(from) && small(to)) {
+        ok = std::stoul(std::string(from)) < std::stoul(std::string(to));
+    } else if (from.size() == 4 && to.size() == 4) {
+        ok = year(from) && year(to) && from < to;
+    } else if (from.size() == 4 && to.size() == 2) {
+        // The five languages have no ten-year limit (other languages).
+        ok = year(from) && all_digits(to) && from.substr(2) < to;
+    } else {
+        ok = false;
+    }
+    if (!ok) return std::nullopt;
+    const char *word = "";
+    switch (lang) {
+    case Lang::En: word = "to"; break;
+    case Lang::Fr: word = "à"; break;
+    case Lang::De: word = "bis"; break;
+    case Lang::Es: case Lang::Pt: word = "a"; break;
+    }
+    return std::string(from) + " " + word + " " + std::string(to);
+}
+
+// `scale_words`: `n` of the scale `scale`, 0 a milliard, 1 a million, 2 a thousand, with the
+// form the count takes in the language.
+std::string scale_words(int64_t n, int scale, Lang lang) {
+    static const char *const one[5][3] = {
+        {"eine Milliarde", "eine Million", "ein Tausend"},  // De
+        {"1 billion", "1 million", "1 thousand"},           // En
+        {"1 milliard", "1 million", "mille"},               // Fr
+        {"1 mil millones", "1 millón", "mil"},              // Es
+        {"1 bilhão", "1 milhão", "mil"},                    // Pt
+    };
+    static const char *const many[5][3] = {
+        {"Milliarden", "Millionen", "Tausend"},
+        {"billion", "million", "thousand"},
+        {"milliards", "millions", "mille"},
+        {"mil millones", "millones", "mil"},
+        {"bilhões", "milhões", "mil"},
+    };
+    const int l = (int)lang;
+    if (n == 1) return one[l][scale];
+    return std::to_string(n) + " " + many[l][scale];
+}
+
+// `thousands`: groups of a thousand, each with its scale word.
+std::string thousands(int64_t value, Lang lang) {
+    std::vector<std::string> parts;
+    const int64_t divs[3] = {1000000000LL, 1000000LL, 1000LL};
+    for (int scale = 0; scale < 3; scale++) {
+        int64_t n = (value / divs[scale]) % 1000;
+        if (n != 0) parts.push_back(scale_words(n, scale, lang));
+    }
+    if (value % 1000 != 0) parts.push_back(std::to_string(value % 1000));
+    return join(parts, " ");
+}
+
+// `minus`.
+const char *minus(Lang lang) {
+    switch (lang) {
+    case Lang::Fr: return "moins";
+    case Lang::Es: case Lang::Pt: return "menos";
+    case Lang::En: case Lang::De: return "minus";
+    }
+    return "minus";
+}
+
+// `number_words`: what `numbers` reads `word` as, and the trailing punctuation it carries
+// through. English groups thousands with commas and marks decimals with a dot; French does
+// neither group (once the character pass has joined the groups it spaces) and marks decimals
+// with a comma; German, Spanish and Portuguese mark decimals with a comma and may group with
+// dots, but a dot only groups when every group after the first has three digits.
+std::optional<std::pair<std::string, sv>> number_words(sv word, Lang lang) {
+    if (word.size() >= 2 && word[0] == '0' && word[1] >= '0' && word[1] <= '9') return std::nullopt;
+    char group = 0;  // 0: no group separator
+    char point = ',';
+    if (lang == Lang::En) {
+        group = ',', point = '.';
+    } else if (lang == Lang::Fr) {
+        group = 0, point = ',';
+    } else {
+        sv int_part = word;
+        size_t comma = word.rfind(',');
+        if (comma != sv::npos) int_part = word.substr(0, comma);
+        bool grouped = false;
+        if (int_part.find('.') != sv::npos) {
+            grouped = true;
+            auto groups = split(int_part, '.');
+            for (size_t i = 1; i < groups.size(); i++)
+                if (groups[i].size() != 3) grouped = false;
+        }
+        group = grouped ? '.' : 0;
+    }
+    bool negative = false;
+    sv rest = word;
+    if (!rest.empty() && rest[0] == '-') {
+        negative = true;
+        rest.remove_prefix(1);
+    }
+    size_t end = 0;
+    while (end < rest.size() && ((rest[end] >= '0' && rest[end] <= '9') ||
+                                 (group && rest[end] == group)))
+        end++;
+    sv int_digits = rest.substr(0, end);
+    while (group && !int_digits.empty() && int_digits.back() == group) int_digits.remove_suffix(1);
+    if (int_digits.empty()) return std::nullopt;
+    rest = rest.substr(int_digits.size());
+    std::optional<sv> decimal;
+    if (!rest.empty() && rest[0] == point) {
+        sv after = rest.substr(1);
+        size_t n = 0;
+        while (n < after.size() && after[n] >= '0' && after[n] <= '9') n++;
+        if (n > 0) {
+            decimal = after.substr(0, n);
+            rest = after.substr(n);
+        }
+    }
+    if (!is_suffix(rest)) return std::nullopt;
+    // `digits.parse::<i64>()`, then values of 10^12 or more are declined: a value that overflows
+    // i64 is declined as well, so only the length past the leading zeros matters.
+    std::string digits;
+    for (char c : int_digits)
+        if (c >= '0' && c <= '9') digits += c;
+    size_t nz = digits.find_first_not_of('0');
+    if (nz == std::string::npos) nz = digits.size();
+    if (digits.size() - nz > 12) return std::nullopt;
+    int64_t value = 0;
+    for (size_t i = nz; i < digits.size(); i++) value = value * 10 + (digits[i] - '0');
+    if (value >= 1000000000000LL) return std::nullopt;
+    std::string words;
+    if (value < 1000 || (value >= 1900 && value < 2100))
+        words = std::to_string(value);
+    else
+        words = thousands(value, lang);
+    if (decimal) words = words + " " + decimal_separator(lang) + " " + std::string(*decimal);
+    if (negative) words = std::string(minus(lang)) + " " + words;
+    return std::make_pair(words, rest);
+}
+
+// `numbers`: large numbers with their scale words, ranges, codes with a leading zero, and the
+// Spanish ordinals "1.er" and "3.er".
+std::optional<std::string> numbers(sv word, Lang lang) {
+    auto [body, end] = split_suffix(word);
+    if (body.size() >= 2 && body[0] == '0' && all_digits(body))
+        return spell(body, lang) + std::string(end);
+    // `is_identifier` is false in the five languages, and Korean and Arabic have their own
+    // readings here (other languages).
+    if (auto r = range(body, lang)) return *r + std::string(end);
+    if (lang == Lang::Es && ends_with(body, "er")) {
+        sv n = body.substr(0, body.size() - 2);
+        if (ends_with(n, ".")) n.remove_suffix(1);
+        if (n == "1") return "primer" + std::string(end);
+        if (n == "3") return "tercer" + std::string(end);
+    }
+    if (auto nw = number_words(word, lang)) return nw->first + std::string(nw->second);
+    size_t dash = word.find('-');
+    if (dash == sv::npos) return std::nullopt;
+    sv head = word.substr(0, dash), tail = word.substr(dash);
+    sv after = tail.substr(1);
+    if (after.empty()) return std::nullopt;
+    size_t len;
+    if (!is_alphabetic(first_char(after, len))) return std::nullopt;
+    auto nw = number_words(head, lang);
+    if (!nw || !nw->second.empty()) return std::nullopt;
+    return nw->first + std::string(tail);
+}
+
+using Words = std::vector<sv>;
+using Span = std::optional<std::pair<std::string, size_t>>;
+
+// `digit_run`: three groups of digits or more (not all years), or two with a leading plus or a
+// leading zero, read digit by digit.
+Span digit_run(const Words &words, size_t at, Lang lang) {
+    auto group = [](sv s) {
+        if (s.size() < 1 || s.size() > 8) return false;
+        bool digit = false;
+        for (char c : s) {
+            if (c >= '0' && c <= '9')
+                digit = true;
+            else if (!(c >= 'A' && c <= 'Z'))
+                return false;
+        }
+        return digit;
+    };
+    if (at >= words.size()) return std::nullopt;
+    bool plus = starts_with(words[at], "+");
+    std::vector<sv> bodies;
+    sv end;
+    for (size_t k = at; k < words.size(); k++) {
+        auto [body, suffix] = split_suffix(words[k]);
+        if (bodies.empty() && plus) body = body.substr(1);
+        if (!group(body)) break;
+        bodies.push_back(body);
+        if (!suffix.empty()) {
+            end = suffix;
+            break;
+        }
+    }
+    bool years = true;
+    for (sv b : bodies)
+        if (!(b.size() == 4 && (b.substr(0, 2) == "19" || b.substr(0, 2) == "20"))) years = false;
+    bool long_run = bodies.size() >= 3 && !years;
+    bool zero = false;
+    for (sv b : bodies)
+        if (starts_with(b, "0")) zero = true;
+    if (!long_run && !(bodies.size() == 2 && (plus || zero))) return std::nullopt;
+    std::vector<std::string> spelled;
+    for (sv b : bodies) spelled.push_back(spell(b, lang));
+    std::string s = join(spelled, ", ");
+    if (plus) s = std::string(special_chars(lang).plus) + " " + s;
+    return std::make_pair(s + std::string(end), bodies.size());
+}
+
+// `ending_in`: "ending in -1234" read digit by digit. `prev.to_lowercase()` is compared with
+// ASCII words: see the top of the file.
+Span ending_in(const std::optional<std::string> &prev, const Words &words, size_t at, Lang lang) {
+    if (!prev) return std::nullopt;
+    if (!(eq_ignore_ascii_case(*prev, "ending") || eq_ignore_ascii_case(*prev, "ends") ||
+          eq_ignore_ascii_case(*prev, "ended")))
+        return std::nullopt;
+    if (at >= words.size() || words[at] != "in") return std::nullopt;
+    if (at + 1 >= words.size()) return std::nullopt;
+    auto [body, end] = split_suffix(words[at + 1]);
+    if (!starts_with(body, "-")) return std::nullopt;
+    sv code = body.substr(1);
+    bool digit = false;
+    for (char c : code) {
+        if (c >= '0' && c <= '9')
+            digit = true;
+        else if (!((c >= 'A' && c <= 'Z') || c == '-'))
+            return std::nullopt;
+    }
+    if (!digit) return std::nullopt;
+    return std::make_pair("in " + spell(code, lang) + std::string(end), (size_t)2);
+}
+
+// ---------------------------------------------------------------------------------------------
+// rewrite/currency.rs
+
+// `split_symbol`: the currency of a symbol that leads or trails `word`, and the amount; in
+// Portuguese also the "R$" of the real.
+std::optional<std::pair<Cur, sv>> split_symbol(sv word, Lang lang) {
+    if (lang == Lang::Pt && starts_with(word, "R$")) return std::make_pair(Cur::Real, word.substr(2));
+    // The rupee's "Rs" and the Japanese and Korean units after the amount (other languages).
+    if (word.empty()) return std::nullopt;
+    size_t len;
+    char32_t c = first_char(word, len);
+    if (auto cur = currency_from_symbol(c)) return std::make_pair(*cur, word.substr(len));
+    c = last_char(word, len);
+    if (auto cur = currency_from_symbol(c))
+        return std::make_pair(*cur, word.substr(0, word.size() - len));
+    return std::nullopt;
+}
+
+// `with_name`: `amount` followed by the currency's `name`. Scale words are nouns, so in French,
+// Spanish and Portuguese a currency right after one takes a linking "de" ("2 millions de
+// dollars"), elided before a vowel in French ("2 millions d'euros").
+std::string with_name(const std::string &amount, const char *name, Lang lang) {
+    static const char *const fr[] = {"million", "millions", "milliard", "milliards", nullptr};
+    static const char *const es[] = {"millón", "millones", nullptr};
+    static const char *const pt[] = {"milhão", "milhões", "bilhão", "bilhões", nullptr};
+    const char *const *nouns = nullptr;
+    if (lang == Lang::Fr) nouns = fr;
+    if (lang == Lang::Es) nouns = es;
+    if (lang == Lang::Pt) nouns = pt;
+    bool noun = false;
+    for (const char *const *n = nouns; n && *n; n++)
+        if (ends_with(amount, *n)) noun = true;
+    if (!noun) return amount + " " + name;
+    sv nm(name);
+    if (lang == Lang::Fr && !nm.empty() &&
+        (std::strchr("aeiou", nm[0]) != nullptr || starts_with(nm, "é")))
+        return amount + " d'" + name;
+    return amount + " de " + name;
+}
+
+// `split_scale`: an English amount with a scale suffix, "3.2m", "3bn".
+std::optional<std::pair<sv, const char *>> split_scale(sv amount, Lang lang) {
+    if (lang != Lang::En) return std::nullopt;
+    static const char *const suffixes[][2] = {
+        {"thousand", "thousand"}, {"million", "million"}, {"billion", "billion"},
+        {"trillion", "trillion"}, {"bn", "billion"},      {"BN", "billion"},
+        {"mn", "million"},        {"tn", "trillion"},     {"k", "thousand"},
+        {"K", "thousand"},        {"m", "million"},       {"M", "million"},
+        {"b", "billion"},         {"B", "billion"},
+    };
+    for (const auto &s : suffixes) {
+        if (!ends_with(amount, s[0])) continue;
+        sv number = amount.substr(0, amount.size() - std::strlen(s[0]));
+        if (!number.empty() && is_ascii_digit((unsigned char)number.back()))
+            return std::make_pair(number, s[1]);
+    }
+    return std::nullopt;
+}
+
+// `scale_word`: the scale words an amount can be followed by.
+bool scale_word(sv word, Lang lang) {
+    static const char *const en[] = {"thousand", "million", "billion", "trillion", nullptr};
+    static const char *const fr[] = {"mille", "million", "millions", "milliard", "milliards",
+                                     nullptr};
+    static const char *const de[] = {"Tausend",    "Million",    "Millionen",
+                                     "Milliarde",  "Milliarden", nullptr};
+    static const char *const es[] = {"mil", "millón", "millones", nullptr};
+    static const char *const pt[] = {"mil", "milhão", "milhões", "bilhão", "bilhões", nullptr};
+    const char *const *words = de;
+    switch (lang) {
+    case Lang::En: words = en; break;
+    case Lang::Fr: words = fr; break;
+    case Lang::De: words = de; break;
+    case Lang::Es: words = es; break;
+    case Lang::Pt: words = pt; break;
+    }
+    for (const char *const *w = words; *w; w++)
+        if (word == *w) return true;
+    return false;
+}
+
+// `with_scale`: "2 million dollars" (the Hindi fractions are other languages).
+std::optional<std::string> with_scale(sv amount, sv scale, Cur cur, Lang lang) {
+    auto nw = number_words(amount, lang);
+    if (!nw || !nw->second.empty()) return std::nullopt;
+    return with_name(nw->first + " " + std::string(scale), currency_name(cur, lang).second, lang);
+}
+
+// `with_cents`: an amount with exactly two decimals read as whole units and cents, in English
+// ("1,234.56") and French ("1234,56"); the other three languages read it as a decimal.
+std::optional<std::string> with_cents(sv amount, Cur cur, Lang lang) {
+    // Whole units grouped by `group`: a first group of up to three digits, then groups of three.
+    auto grouped = [](sv whole, char group) {
+        auto parts = split(whole, group);
+        for (size_t i = 0; i < parts.size(); i++) {
+            if (!all_digits(parts[i])) return false;
+            if (i == 0 ? parts[i].size() > 3 : parts[i].size() != 3) return false;
+        }
+        return true;
+    };
+    sv whole, cents;
+    if (lang == Lang::En) {
+        size_t p = amount.rfind('.');
+        if (p == sv::npos) return std::nullopt;
+        whole = amount.substr(0, p), cents = amount.substr(p + 1);
+        if (!grouped(whole, ',')) return std::nullopt;
+    } else if (lang == Lang::Fr) {
+        size_t p = amount.rfind(',');
+        if (p == sv::npos) return std::nullopt;
+        whole = amount.substr(0, p), cents = amount.substr(p + 1);
+        if (!all_digits(whole)) return std::nullopt;
+    } else {
+        return std::nullopt;
+    }
+    if (cents.size() != 2 || !all_digits(cents)) return std::nullopt;
+    std::string digits;
+    for (char c : whole)
+        if (c >= '0' && c <= '9') digits += c;
+    auto nw = number_words(whole, lang);
+    if (!nw) return std::nullopt;
+    const std::string &whole_words = nw->first;
+    // One unit is singular here even where the whole amount is always plural.
+    const char *name =
+        digits == "1" ? currency_name(cur, lang).first : currency_name_for(cur, lang, digits);
+    std::string units = with_name(whole_words, name, lang);
+    if (cents == "00") return units;
+    if (cents[0] == '0') cents.remove_prefix(1);
+    const char *and_word = lang == Lang::Fr ? "et" : "and";
+    const char *cent = lang == Lang::Fr && cur == Cur::Euro ? "centimes" : "cents";
+    std::string spoken = std::string(cents) + " " + cent;
+    if (whole_words == "0") return spoken;
+    return units + " " + and_word + " " + spoken;
+}
+
+// `currency`: a number with a currency symbol before or after it, read as `numbers` reads the
+// number, followed by the currency's name.
+std::optional<std::string> currency(sv word, Lang lang) {
+    auto [body, suffix] = split_suffix(word);
+    // "-$500" reads as "$-500" does.
+    if (starts_with(body, "-")) {
+        sv b = body.substr(1);
+        size_t len = 0;
+        bool symbol = false;
+        if (!b.empty() && is_currency_symbol(first_char(b, len))) {
+            symbol = true;
+        } else if (lang == Lang::Pt && starts_with(b, "R$")) {
+            symbol = true;
+            len = 2;
+        }
+        if (symbol) {
+            std::string w = std::string(b.substr(0, len)) + "-" + std::string(b.substr(len)) +
+                            std::string(suffix);
+            return currency(w, lang);
+        }
+    }
+    auto ss = split_symbol(body, lang);
+    if (!ss) return std::nullopt;
+    auto [cur, amount] = *ss;
+    if (auto sc = split_scale(amount, lang)) {
+        auto spoken = with_scale(sc->first, sc->second, cur, lang);
+        if (!spoken) return std::nullopt;
+        return *spoken + std::string(suffix);
+    }
+    if (cur != Cur::Cent) {
+        if (auto spoken = with_cents(amount, cur, lang)) return *spoken + std::string(suffix);
+    }
+    auto nw = number_words(amount, lang);
+    if (!nw) return std::nullopt;
+    return with_name(nw->first, currency_name_for(cur, lang, amount), lang) + std::string(suffix);
+}
+
+// `scaled`: "$2 million" as "2 million dollars".
+Span scaled(const Words &words, size_t at, Lang lang) {
+    if (at + 1 >= words.size()) return std::nullopt;
+    sv word = words[at];
+    auto [scale, suffix] = split_suffix(words[at + 1]);
+    auto ss = split_symbol(word, lang);
+    if (!ss) return std::nullopt;
+    if (lang == Lang::Pt && scale == "bi") scale = ss->second == "1" ? "bilhão" : "bilhões";
+    else if (lang == Lang::Pt && scale == "mi") scale = ss->second == "1" ? "milhão" : "milhões";
+    if (!scale_word(scale, lang)) return std::nullopt;
+    auto spoken = with_scale(ss->second, scale, ss->first, lang);
+    if (!spoken) return std::nullopt;
+    return std::make_pair(*spoken + std::string(suffix), (size_t)2);
+}
+
+// ---------------------------------------------------------------------------------------------
+// rewrite/dashed_digits.rs
+
+std::optional<std::string> dashed_digits(sv word, Lang lang) {
+    auto [body, suffix] = split_suffix(word);
+    size_t seps = 0;
+    for (char c : body) {
+        if (c == '-' || c == '_')
+            seps++;
+        else if (!(c >= '0' && c <= '9'))
+            return std::nullopt;
+    }
+    if (seps < 2) return std::nullopt;
+    // `groups`: None when a separator is leading, trailing or doubled.
+    std::vector<std::pair<sv, char>> groups;
+    size_t start = 0;
+    for (size_t i = 0; i < body.size(); i++) {
+        if (body[i] != '-' && body[i] != '_') continue;
+        if (i == start) return std::nullopt;
+        groups.push_back({body.substr(start, i - start), body[i]});
+        start = i + 1;
+    }
+    if (start == body.size()) return std::nullopt;
+    groups.push_back({body.substr(start), 0});
+    // `looks_like_date`, only for a dashed sequence.
+    auto day_month = [](sv x, sv y) {
+        if (x.size() > 2 || y.size() > 2) return false;
+        unsigned a = std::stoul(std::string(x)), b = std::stoul(std::string(y));
+        return (a >= 1 && a <= 31 && b >= 1 && b <= 12) || (a >= 1 && a <= 12 && b >= 1 && b <= 31);
+    };
+    if (body.find('_') == sv::npos && groups.size() == 3) {
+        sv a = groups[0].first, b = groups[1].first, c = groups[2].first;
+        if ((a.size() == 4 && day_month(b, c)) ||
+            ((c.size() == 4 || c.size() == 2) && day_month(a, b)))
+            return std::nullopt;
+    }
+    std::vector<std::string> words;
+    for (auto &[g, sep] : groups) {
+        if (g.size() >= 4) {
+            for (size_t i = 0; i < g.size(); i++) words.push_back(std::string(1, g[i]));
+        } else {
+            words.push_back(std::string(g));
+        }
+        if (sep == '_') words.push_back(special_chars(lang).underscore);
+    }
+    return join(words, " ") + std::string(suffix);
+}
+
+// ---------------------------------------------------------------------------------------------
+// rewrite/emails.rs
+
+// `speak` of emails.rs: the pieces of `part`, each separator `spoken` has a word for replaced
+// by that word.
+template <class F>
+void speak_separators(sv part, std::vector<std::string> &words, F spoken) {
+    size_t start = 0;
+    for (size_t i = 0; i < part.size(); i++) {
+        if (const char *w = spoken(part[i])) {
+            if (start < i) words.push_back(std::string(part.substr(start, i - start)));
+            words.push_back(w);
+            start = i + 1;
+        }
+    }
+    if (start < part.size()) words.push_back(std::string(part.substr(start)));
+}
+
+// `label`: the domain label `s` starts with (ASCII letters, digits and dashes), and the rest.
+std::optional<std::pair<sv, sv>> email_label(sv s) {
+    size_t n = 0;
+    while (n < s.size() && ((unsigned char)s[n] < 0x80 && (is_ascii_alnum(s[n]) || s[n] == '-')))
+        n++;
+    if (n == 0) return std::nullopt;
+    return std::make_pair(s.substr(0, n), s.substr(n));
+}
+
+// `letters::names` is None in the five languages, which read the address with their separator
+// words rather than spell it (other languages).
+std::optional<std::string> emails(sv word, Lang lang) {
+    size_t at = word.find('@');
+    if (at == sv::npos) return std::nullopt;
+    sv user = word.substr(0, at), rest = word.substr(at + 1);
+    if (user.empty()) return std::nullopt;
+    for (char c : user)
+        if (!((unsigned char)c < 0x80 && (is_ascii_alnum(c) || c == '-' || c == '_' || c == '.' ||
+                                          c == '+')))
+            return std::nullopt;
+    auto first = email_label(rest);
+    if (!first) return std::nullopt;
+    std::vector<sv> labels{first->first};
+    rest = first->second;
+    while (starts_with(rest, ".")) {
+        auto l = email_label(rest.substr(1));
+        if (!l) break;
+        labels.push_back(l->first);
+        rest = l->second;
+    }
+    if (!is_suffix(rest)) return std::nullopt;
+    if (labels.size() < 2) return std::nullopt;
+    sv suffix = rest;
+    sv tld = labels.back();
+    const SpecialChars &sc = special_chars(lang);
+    std::vector<std::string> words;
+    speak_separators(user, words, [&sc](char c) -> const char * {
+        switch (c) {
+        case '-': return sc.dash;
+        case '.': return sc.dot;
+        case '+': return sc.plus;
+        case '_': return sc.underscore;
+        default: return nullptr;
+        }
+    });
+    words.push_back(sc.at);
+    for (size_t i = 0; i + 1 < labels.size(); i++) {
+        if (i > 0) words.push_back(sc.dot);
+        speak_separators(labels[i], words,
+                         [&sc](char c) -> const char * { return c == '-' ? sc.dash : nullptr; });
+    }
+    words.push_back(sc.dot);
+    return join(words, " ") + " " + spell_short(tld) + std::string(suffix);
+}
+
+// ---------------------------------------------------------------------------------------------
+// rewrite/urls.rs
+
+// `run`: the run of chars `s` starts with that `keep` accepts, and the rest; None when empty.
+template <class F>
+std::optional<std::pair<sv, sv>> run(sv s, F keep) {
+    size_t i = 0;
+    while (i < s.size()) {
+        size_t k = i;
+        if (!keep(next_char(s, k))) break;
+        i = k;
+    }
+    if (i == 0) return std::nullopt;
+    return std::make_pair(s.substr(0, i), s.substr(i));
+}
+
+// `speak` of urls.rs: dashes and slashes spoken, each ASCII digit a word of its own, and
+// two-letter words spelled out.
+void speak_url(sv part, const SpecialChars &sc, std::vector<std::string> &words) {
+    size_t start = 0;
+    for (size_t i = 0; i < part.size(); i++) {
+        char c = part[i];
+        std::string word;
+        if (c == '-')
+            word = sc.dash;
+        else if (c == '/')
+            word = sc.slash;
+        else if (c >= '0' && c <= '9')
+            word = std::string(1, c);
+        else
+            continue;
+        if (start < i) words.push_back(spell_short(part.substr(start, i - start)));
+        words.push_back(word);
+        start = i + 1;
+    }
+    if (start < part.size()) words.push_back(spell_short(part.substr(start)));
+}
+
+std::optional<std::string> urls(sv word, Lang lang) {
+    const SpecialChars &sc = special_chars(lang);
+    std::vector<std::string> words;
+    sv rest = word;
+    if (starts_with(word, "https://")) {
+        words.push_back("H-T-T-P-S");
+        rest = word.substr(8);
+    } else if (starts_with(word, "http://")) {
+        words.push_back("H-T-T-P");
+        rest = word.substr(7);
+    }
+    bool schemed = !words.empty();
+    if (schemed) {
+        words.push_back(sc.colon);
+        words.push_back(sc.slash);
+        words.push_back(sc.slash);
+    }
+    auto label_char = [](char32_t c) { return is_alphanumeric(c) || c == '-'; };
+    auto first = run(rest, label_char);
+    if (!first) return std::nullopt;
+    std::vector<sv> labels{first->first};
+    rest = first->second;
+    while (starts_with(rest, ".")) {
+        auto l = run(rest.substr(1), label_char);
+        if (!l) break;
+        labels.push_back(l->first);
+        rest = l->second;
+    }
+    std::optional<sv> path;
+    if (auto p = run(rest, [](char32_t c) { return is_alphanumeric(c) || c == '-' || c == '/'; })) {
+        path = p->first;
+        rest = p->second;
+    }
+    if (!is_suffix(rest)) return std::nullopt;
+    sv suffix = rest;
+    sv tld = labels.back();
+    if (labels.size() < 2 || !is_tld(tld)) return std::nullopt;
+    // A TLD's chars are ASCII or lowercase letters from kUpperToAscii here.
+    bool upper = false, lower = false;
+    size_t i = 0;
+    while (i < tld.size()) {
+        char32_t c = next_char(tld, i);
+        if (is_ascii_upper(c)) upper = true;
+        if (is_ascii_lower(c) || upper_to_ascii(c)) lower = true;
+    }
+    if (upper && lower && !schemed && !eq_ignore_ascii_case(labels[0], "www")) return std::nullopt;
+    // `letters::names` is None in the five languages (other languages spell the address).
+    for (size_t k = 0; k < labels.size(); k++) {
+        if (k > 0) words.push_back(sc.dot);
+        speak_url(labels[k], sc, words);
+    }
+    if (path) speak_url(*path, sc, words);
+    return join(words, " ") + std::string(suffix);
+}
+
+// ---------------------------------------------------------------------------------------------
+// rewrite/abbreviations.rs and rewrite/elongations.rs (English only)
+
+// abbreviations.rs EN.
+const char *const kAbbreviationsEn[][2] = {
+    {"Lt", "Lieutenant"},       {"Lt.", "Lieutenant"},        {"Col.", "Colonel"},
+    {"Sgt.", "Sergeant"},       {"Sgt", "Sergeant"},          {"Capt.", "Captain"},
+    {"Cpl.", "Corporal"},       {"Gen.", "General"},          {"Adm.", "Admiral"},
+    {"Sen.", "Senator"},        {"Sens.", "Senators"},        {"Rep.", "Representative"},
+    {"Reps.", "Representatives"}, {"Gov.", "Governor"},       {"Pres.", "President"},
+    {"Det.", "Detective"},      {"Insp.", "Inspector"},       {"Supt.", "Superintendent"},
+    {"Ft.", "Fort"},            {"Mt.", "Mount"},             {"Jan.", "January"},
+    {"Feb.", "February"},       {"Mar.", "March"},            {"Apr.", "April"},
+    {"Jun.", "June"},           {"Jul.", "July"},             {"Aug.", "August"},
+    {"Sep.", "September"},      {"Sept.", "September"},       {"Oct.", "October"},
+    {"Nov.", "November"},       {"Dec.", "December"},         {"Mon.", "Monday"},
+    {"Tue.", "Tuesday"},        {"Tues.", "Tuesday"},         {"Wed.", "Wednesday"},
+    {"Thu.", "Thursday"},       {"Thur.", "Thursday"},        {"Thurs.", "Thursday"},
+    {"Fri.", "Friday"},         {"Sat.", "Saturday"},         {"Sun.", "Sunday"},
+    {"vol.", "volume"},         {"Vol.", "Volume"},           {"ed.", "edition"},
+    {"approx.", "approximately"}, {"Approx.", "Approximately"}, {"dept.", "department"},
+    {"Dept.", "Department"},    {"vs.", "versus"},            {"w/", "with"},
+    {"W/", "With"},             {"w/o", "without"},           {"W/o", "Without"},
+};
+
+std::optional<std::string> abbreviations(sv word, Lang lang) {
+    if (lang != Lang::En) return std::nullopt;
+    auto [body, suffix] = split_suffix(word);
+    sv abbreviation = body;
+    if (starts_with(suffix, ".")) {
+        abbreviation = word.substr(0, body.size() + 1);
+        suffix.remove_prefix(1);
+    }
+    for (const auto &a : kAbbreviationsEn)
+        if (abbreviation == a[0]) return std::string(a[1]) + std::string(suffix);
+    return std::nullopt;
+}
+
+// `ranks`: "Lt Col" as "Lieutenant Colonel".
+Span ranks(const Words &words, size_t at, Lang lang) {
+    if (lang != Lang::En || at + 1 >= words.size()) return std::nullopt;
+    auto [rank, suffix] = split_suffix(words[at + 1]);
+    if (words[at] != "Lt" || rank != "Col") return std::nullopt;
+    return std::make_pair("Lieutenant Colonel" + std::string(suffix), (size_t)2);
+}
+
+// `elongations`: "sooo" as "so". Every char of the word is checked to be an ASCII letter first,
+// so its bytes are its chars.
+std::optional<std::string> elongations(sv word, Lang lang) {
+    if (lang != Lang::En) return std::nullopt;
+    auto [body, suffix] = split_suffix(word);
+    bool all_upper = true;
+    for (char c : body) {
+        if (!is_ascii_alpha((unsigned char)c)) return std::nullopt;
+        if (!is_ascii_upper((unsigned char)c)) all_upper = false;
+    }
+    if (all_upper) return std::nullopt;
+    auto stretched = [](char c) { return sv("aeiouyhw").find(ascii_lower(c)) != sv::npos; };
+    const size_t n = body.size();
+    bool any = false;
+    for (size_t i = 0; i + 2 < n; i++)
+        if (body[i] == body[i + 1] && body[i + 1] == body[i + 2] && stretched(body[i])) any = true;
+    if (!any) return std::nullopt;
+    std::string out;
+    for (size_t i = 0; i < n; i++) {
+        const char c = body[i];
+        const bool run = i >= 1 && body[i - 1] == c && stretched(c);
+        const size_t lo = i >= 2 ? i - 2 : 0, hi = std::min(i + 3, n);
+        bool long_run = false;
+        for (size_t k = lo; k + 3 <= hi; k++)
+            if (body[k] == c && body[k + 1] == c && body[k + 2] == c) long_run = true;
+        if (!(run && long_run)) out += c;
+    }
+    return out + std::string(suffix);
+}
+
+// ---------------------------------------------------------------------------------------------
+// rewrite.rs: the rules and the word loop.
+
+// `rewrite_word` and `claim` with the default rules, in the order of RULES: numbers, currency,
+// dashed-digits, codes (which declines every word of the five languages), emails, urls,
+// abbreviations, elongations, local-dates (which declines them as well). The dotted
+// abbreviations `claim` declines first, and the words Japanese and Korean read inside, are other
+// languages.
+std::optional<std::string> rewrite_word(sv word, Lang lang) {
+    if (auto r = numbers(word, lang)) return r;
+    if (auto r = currency(word, lang)) return r;
+    if (auto r = dashed_digits(word, lang)) return r;
+    if (auto r = emails(word, lang)) return r;
+    if (auto r = urls(word, lang)) return r;
+    if (auto r = abbreviations(word, lang)) return r;
+    if (auto r = elongations(word, lang)) return r;
+    return std::nullopt;
+}
+
+// ---------------------------------------------------------------------------------------------
+// preprocess.rs: StringAppender.
+
+constexpr char32_t kNone = 0xFFFFFFFF;  // an absent char (end of input, no previous char)
+
+struct Appender {
+    u32vec buf;
+
+    bool keeps(char32_t last) const {
+        switch (last) {
+        case '"': case '\'': case '@': case '+': case '%': case '#': case '&':
+            return true;
+        case '$':
+            return buf.size() >= 2 && is_ascii_digit(buf[buf.size() - 2]);
+        default:
+            return false;
+        }
+    }
+
+    void push(char32_t c) {
+        if (c == '.' || c == ',') {
+            while (!buf.empty() && (is_whitespace(buf.back()) ||
+                                    (is_ascii_punct(buf.back()) && !keeps(buf.back()))))
+                buf.pop_back();
+        }
+        buf.push_back(c);
+    }
+
+    void push_str(sv s) {
+        size_t i = 0;
+        while (i < s.size()) push(next_char(s, i));
+    }
+
+    bool last_is_whitespace() const { return !buf.empty() && is_whitespace(buf.back()); }
+
+    void push_whitespace() {
+        if (!last_is_whitespace() && !buf.empty()) push(' ');
+    }
+
+    void pop_whitespace() {
+        while (last_is_whitespace()) buf.pop_back();
+    }
+
+    void push_spoken(sv word) {
+        push_whitespace();
+        push_str(word);
+        push_whitespace();
+    }
+
+    // Whether the text, its trailing whitespace aside, ends with a "1" that is a number of its
+    // own (not the end of "21" or "1.1"): "1°" is one degree.
+    bool ends_with_one() const {
+        size_t len = 0;
+        for (size_t k = buf.size(); k-- > 0;) {
+            if (!is_whitespace(buf[k])) {
+                len = k + 1;
+                break;
+            }
+        }
+        if (len == 0 || buf[len - 1] != '1') return false;
+        if (len >= 2) {
+            char32_t p = buf[len - 2];
+            if (is_ascii_digit(p) || p == '.' || p == ',') return false;
+        }
+        return true;
+    }
+
+    bool ends_with_n() const {
+        size_t n = buf.size();
+        if (n > 0 && buf[n - 1] == '.') n--;
+        if (n == 0 || (buf[n - 1] != 'n' && buf[n - 1] != 'N')) return false;
+        return !(n >= 2 && is_alphanumeric(buf[n - 2]));
+    }
+
+    bool ends_with_spaced_digit() const {
+        if (!last_is_whitespace()) return false;
+        for (size_t k = buf.size(); k-- > 0;)
+            if (!is_whitespace(buf[k])) return is_ascii_digit(buf[k]);
+        return false;
+    }
+
+    // `thousands_lead`: how many digits (one to three, not starting with zero) the number the
+    // text ends with has, when it is a word of its own that does not follow another number.
+    std::optional<size_t> thousands_lead() const {
+        size_t n = 0;
+        while (n < buf.size() && is_ascii_digit(buf[buf.size() - 1 - n])) n++;
+        const size_t before = buf.size() - n;
+        if (n < 1 || n > 3 || buf[before] == '0') return std::nullopt;
+        if (before > 0) {
+            char32_t l = buf[before - 1];
+            if (is_alphanumeric(l) || l == ',' || l == '.' || l == '+') return std::nullopt;
+        }
+        for (size_t k = before; k-- > 0;) {
+            if (is_whitespace(buf[k])) continue;
+            if (is_ascii_digit(buf[k])) return std::nullopt;
+            break;
+        }
+        return n;
+    }
+
+    bool ends_with_plain_number() const {
+        bool any = false;
+        for (size_t k = buf.size(); k-- > 0;) {
+            if (is_whitespace(buf[k])) break;
+            if (!is_ascii_digit(buf[k])) return false;
+            any = true;
+        }
+        return any;
+    }
+
+    std::string into_string() {
+        pop_whitespace();
+        return encode(buf);
+    }
+};
+
+// preprocess.rs `thousands_groups`: how many groups of exactly three digits, each but the first
+// after a whitespace, the 64 chars of `in` from `from` on start with; 0 when more digits follow
+// one of them.
+size_t thousands_groups(const u32vec &in, size_t from) {
+    const size_t m = std::min(in.size() - from, (size_t)64);
+    size_t n = 0, i = 0;
+    for (;;) {
+        size_t d = 0;
+        while (i + d < m && is_ascii_digit(in[from + i + d])) d++;
+        if (d == 0) return n;
+        if (d != 3) return 0;
+        n++;
+        i += 3;
+        if (!(i < m && is_whitespace(in[from + i]))) return n;
+        i += 1;
+    }
+}
+
+// ---------------------------------------------------------------------------------------------
+// preprocess.rs: spell_symbols and its helpers.
+
+// `split_slash`: `word` with each slash a space, when every part is a word of two letters or
+// more and not a unit.
+std::optional<std::string> split_slash(sv word) {
+    sv body = word;
+    while (!body.empty() && is_ascii_punct((unsigned char)body.back()) && body.back() != '/')
+        body.remove_suffix(1);
+    auto parts = split(body, '/');
+    if (parts.size() <= 1) return std::nullopt;
+    for (sv p : parts) {
+        if (char_count(p) < 2) return std::nullopt;
+        size_t i = 0;
+        while (i < p.size())
+            if (!is_alphabetic(next_char(p, i))) return std::nullopt;
+        for (const char *u : kSlashUnits)
+            if (p == u) return std::nullopt;
+    }
+    std::string out;
+    for (size_t k = 0; k < parts.size(); k++) {
+        if (k) out += ' ';
+        out += parts[k];
+    }
+    return out + std::string(word.substr(body.size()));
+}
+
+std::string rewrite_each(sv text, Lang lang) {
+    std::vector<std::string> out;
+    for (sv w : split(text, ' ')) {
+        auto r = rewrite_word(w, lang);
+        out.push_back(r ? *r : std::string(w));
+    }
+    return join(out, " ");
+}
+
+// `spell_symbols`: the `@` and `+` of a word no rule claimed spelled out, and the pieces given
+// their own turn at the rules; a slash between words read as a pause.
+std::string spell_symbols(sv word, Lang lang) {
+    if (auto text = split_slash(word)) return rewrite_each(*text, lang);
+    if (word.find('@') == sv::npos && word.find('+') == sv::npos) return std::string(word);
+    const SpecialChars &sc = special_chars(lang);
+    Appender res;
+    size_t i = 0;
+    while (i < word.size()) {
+        char32_t c = next_char(word, i);
+        if (c == '@')
+            res.push_spoken(sc.at);
+        else if (c == '+')
+            res.push_spoken(sc.plus);
+        else
+            res.push(c);
+    }
+    std::string text = res.into_string();
+    return rewrite_each(text, lang);
+}
+
+// rewrite.rs `rewrite_text`. `numbered` is false in the five languages, and of the spans only
+// currency::scaled, numbers::digit_run, numbers::ending_in and abbreviations::ranks can claim
+// their words (unit_after, the Hindi, local-date and Japanese spans are other languages).
+std::string rewrite_text(sv text, Lang lang) {
+    Words words = split(text, ' ');
+    std::vector<std::string> out;
+    out.reserve(words.size());
+    size_t i = 0;
+    while (i < words.size()) {
+        std::optional<std::string> prev;
+        if (!out.empty()) prev = out.back();
+        Span span = scaled(words, i, lang);
+        if (!span) span = digit_run(words, i, lang);
+        if (!span) span = ending_in(prev, words, i, lang);
+        if (!span) span = ranks(words, i, lang);
+        if (span) {
+            out.push_back(span->first);
+            i += span->second;
+            continue;
+        }
+        auto r = rewrite_word(words[i], lang);
+        out.push_back(r ? *r : spell_symbols(words[i], lang));
+        i++;
+    }
+    return join(out, " ");
+}
+
+// preprocess.rs `strip_closing_quote`.
+std::string strip_closing_quote(sv text) {
+    while (!text.empty() && text.back() == '"') text.remove_suffix(1);
+    if (!text.empty() && text.back() == '\'') {
+        sv rest = text.substr(0, text.size() - 1);
+        if (!rest.empty() && rest.back() != 0 && std::strchr(".!?,;", rest.back()) != nullptr)
+            return std::string(rest);
+    }
+    return std::string(text);
+}
+
+}  // namespace
+
+bool parse_lang(const std::string &code, Lang &out) {
+    for (Lang l : {Lang::De, Lang::En, Lang::Fr, Lang::Es, Lang::Pt}) {
+        if (code == lang_code(l)) {
+            out = l;
+            return true;
+        }
+    }
+    return false;
+}
+
+const char *lang_code(Lang lang) {
+    switch (lang) {
+    case Lang::De: return "de";
+    case Lang::En: return "en";
+    case Lang::Fr: return "fr";
+    case Lang::Es: return "es";
+    case Lang::Pt: return "pt";
+    }
+    return "";
+}
+
+// preprocess.rs `normalize_text(input, lang, Rules::DEFAULT)`: the character pass, then the word
+// rules, then the closing quote. The arms are in the order of the Rust `match`; those only other
+// languages take are left out where they stand (the Korean minus and `=`, the minus sign `−`, the
+// Hindi `|`, `&` and `#` spelled out, the Japanese `~`, the Finnish `:`, the Finnish, Swedish,
+// Norwegian and Polish thousands, and the Japanese character spacing at the end).
+std::string normalize_text(const std::string &utf8_text, Lang lang) {
+    const u32vec in = decode_lossy(utf8_text);
+    const size_t n = in.size();
+    auto at = [&](size_t k) { return k < n ? in[k] : kNone; };
+    Appender res;
+    char32_t prev = kNone;
+    // Where the digits of a French number joined across a thousands space end, so that a further
+    // group joins too: "1 000 000".
+    size_t grouped = 0;
+    size_t i = 0;
+    while (i < n) {
+        const char32_t c = in[i++];
+        const char32_t peek = at(i);
+        if (is_double_quote(c)) {
+            res.push('"');
+        } else if (is_single_quote(c)) {
+            res.push('\'');
+        } else if (c == U'‐' || c == U'‑' || c == U'‒' || c == U'―') {
+            res.push('-');
+        } else if (c == U'★' || c == U'☆') {
+            size_t full = c == U'★', empty = c == U'☆';
+            while (at(i) == U'★' || at(i) == U'☆') {
+                full += at(i) == U'★';
+                empty += at(i) == U'☆';
+                i++;
+            }
+            bool half = at(i) == U'½';
+            if (half) i++;
+            std::string count = std::to_string(full);
+            if (half) count += lang == Lang::En ? ".5" : ",5";
+            std::optional<size_t> of;
+            if (empty > 0) of = full + empty + half;
+            res.push_spoken(stars(lang, count, of));
+        } else if ((c == U'°' || c == U'º') && res.ends_with_n()) {
+            if (!res.buf.empty() && res.buf.back() == '.') res.buf.pop_back();
+            bool capital = false;
+            if (!res.buf.empty()) {
+                capital = res.buf.back() == 'N';
+                res.buf.pop_back();
+            }
+            std::string word = number_sign(lang);
+            if (capital) word[0] = ascii_upper(word[0]);  // an ASCII letter in the five
+            res.push_spoken(word);
+        } else if (c == U'°' || c == U'℃' || c == U'℉') {
+            res.push_spoken(degrees(lang, res.ends_with_one()));
+            const char *scale = nullptr;
+            if (c == U'℃' || (c == U'°' && (peek == 'C' || peek == U'م')))
+                scale = kCelsius;
+            else if (c == U'℉' || (c == U'°' && (peek == 'F' || peek == U'ف')))
+                scale = kFahrenheit;
+            char32_t after = at(c == U'°' ? i + 1 : i);
+            if (scale && !(after != kNone && is_ascii_alnum(after))) {
+                if (c == U'°') i++;
+                res.push_str(scale);
+            }
+        } else if (auto d = native_digit(c)) {
+            res.push(*d);
+        } else if (c == U'٫') {
+            res.push('.');
+        } else if (c == U'٬') {
+            res.push(',');
+        } else if (c == U'٪') {
+            res.push('%');
+        } else if (c == 0x200E || c == 0x200F || c == 0x061C || (c >= 0x202A && c <= 0x202E) ||
+                   (c >= 0x2066 && c <= 0x2069) || c == 0xFEFF) {
+            // Bidirectional and byte-order marks say nothing aloud. The minus sign U+2212 is
+            // only folded in the languages the serving stack does not read, so not here.
+        } else if (auto f = fullwidth(c)) {
+            res.push(*f);
+        } else if (auto u = unaccented(c)) {
+            res.push(*u);
+        } else if (auto s = subscript(c)) {
+            res.push(*s);
+        } else if (auto s0 = superscript(c)) {
+            std::string num(1, (char)*s0);
+            while (auto d2 = superscript(at(i))) {
+                num += (char)*d2;
+                i++;
+            }
+            if (prev != kNone && (is_alphanumeric(prev) || prev == ')'))
+                res.push_spoken(power(lang, num));
+            else
+                res.push_str(num);
+        } else if (auto g = greek(lang, c)) {
+            res.push_spoken(*g);
+        } else if (auto sym = symbol(lang, c)) {
+            res.push_spoken(*sym);
+        } else if (c == U'±') {
+            res.push_spoken(plus_minus(lang));
+        } else if (c == U'❤' || c == U'♥') {
+            if (at(i) == 0xFE0F) i++;
+            res.push_spoken(love(lang));
+        } else if (c == '~' && is_ascii_digit(peek)) {
+            res.push_spoken(about(lang));
+        } else if (c == '*' && (prev == kNone || is_whitespace(prev)) && is_ascii_digit(peek)) {
+            res.push_spoken(star(lang));
+        } else if (c == U'–' && res.ends_with_plain_number() && is_ascii_digit(peek)) {
+            res.push('-');
+        } else if (c == U'–' || c == '*' || c == U'—' || c == '[' || c == ']' || c == '{' ||
+                   c == '}') {
+            res.push_whitespace();
+        } else if (c == U'•' || c == U'‣' || c == U'◦' || c == U'·' || c == U'→' || c == U'←' ||
+                   c == U'↑' || c == U'↓' || c == U'➡' || c == U'➜') {
+            res.push_whitespace();
+        } else if (is_currency_symbol(c) && res.ends_with_spaced_digit() && !is_ascii_digit(peek)) {
+            // "250 €": the symbol joins the number before it.
+            res.pop_whitespace();
+            res.push(c);
+        } else if (is_currency_symbol(c) && !(prev != kNone && is_ascii_alpha(prev)) &&
+                   peek != kNone && is_whitespace(peek) && is_ascii_digit(at(i + 1)) && [&] {
+                       // `spaced_amount_follows`: the digits do not run into a dash.
+                       size_t k = i + 1;
+                       while (k < n && is_ascii_digit(in[k])) k++;
+                       return at(k) != '-';
+                   }()) {
+            // "€ 5,50": the symbol joins the number after it.
+            res.push(c);
+            i++;
+        } else if (lang == Lang::Fr && is_whitespace(c) &&
+                   (res.buf.size() == grouped || [&] {
+                       auto lead = res.thousands_lead();
+                       return lead && (*lead < 3 || thousands_groups(in, i) == 1);
+                   }()) &&
+                   thousands_groups(in, i) > 0) {
+            // "40 000": French groups thousands with a space, which goes, so that the numbers
+            // rule reads one number.
+            grouped = res.buf.size() + 3;
+        } else if (lang == Lang::Pt && is_whitespace(c) && res.buf.size() >= 2 &&
+                   res.buf[res.buf.size() - 2] == 'R' && res.buf.back() == '$' &&
+                   is_ascii_digit(peek) && [&] {
+                       size_t k = i;
+                       while (k < n && is_ascii_digit(in[k])) k++;
+                       return at(k) != '-';
+                   }()) {
+            // "R$ 40": the space after the real's sign goes.
+        } else if (c == U'…') {
+            res.push('.');
+        } else if (c == '=') {
+            res.push_spoken(special_chars(lang).equals);
+        } else if (c == ':' && prev != kNone && !is_whitespace(prev) && peek != kNone &&
+                   !is_whitespace(peek)) {
+            res.push(':');
+        } else if (c == ';' || c == ':' || c == '(' || c == ')') {
+            res.pop_whitespace();
+            res.push(',');
+            res.push_whitespace();
+        } else if (is_emoji(c) || is_control(c) || is_whitespace(c)) {
+            res.push_whitespace();
+        } else {
+            res.push(c);
+        }
+        prev = c;
+    }
+    const std::string text = res.into_string();
+    return strip_closing_quote(rewrite_text(text, lang));
+}
+
+#include "unicode_upper.inc"
+
+bool uni_is_whitespace(char32_t c) { return is_whitespace(c); }
+bool uni_is_alphanumeric(char32_t c) { return is_alphanumeric(c); }
+std::u32string uni_to_upper(char32_t c) {
+    size_t lo = 0, hi = sizeof(kUpper) / sizeof(kUpper[0]);
+    while (lo < hi) {
+        size_t mid = (lo + hi) / 2;
+        if (kUpper[mid].c < (uint32_t)c) lo = mid + 1;
+        else if (kUpper[mid].c > (uint32_t)c) hi = mid;
+        else { std::u32string o; for (int k = 0; k < kUpper[mid].n; k++) o += (char32_t)kUpper[mid].u[k]; return o; }
+    }
+    return std::u32string(1, c);
+}
+
+}  // namespace p40

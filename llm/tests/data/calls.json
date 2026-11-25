@@ -1,0 +1,6 @@
+[
+ {"name": "set_timer", "arguments": {"minutes": 5, "label": "Tee"}},
+ {"name": "lights", "arguments": {"rooms": ["Küche", "Bad"], "on": true, "level": 0.5, "opts": {"fade": 2}}},
+ {"name": "get_time", "arguments": {}},
+ {"name": "lights", "arguments": {"rooms": [], "on": false, "level": null}}
+]

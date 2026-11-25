@@ -1,0 +1,26 @@
+[0] Der Mond ist am 15. Mai voll. Dann -> |Der Mond ist am 15. Mai voll.| rest |Dann|
+[4] Der Mond ist am 15. Mai voll. Dann -> |Der Mond ist am 15. Mai voll.| rest |Dann|
+[0] Das kostet ca. 3,5 Euro, mehr nicht. Ok -> |Das kostet ca. 3,5 Euro, mehr nicht.| rest |Ok|
+[4] Das kostet ca. 3,5 Euro, mehr nicht. Ok -> |Das kostet ca. 3,5 Euro,| |mehr nicht.| rest |Ok|
+[0] Hallo, ich bin dein Assistent und helfe dir gern. Ja -> |Hallo, ich bin dein Assistent und helfe dir gern.| rest |Ja|
+[4] Hallo, ich bin dein Assistent und helfe dir gern. Ja -> |Hallo, ich bin dein Assistent und helfe dir gern.| rest |Ja|
+[0] Wirklich?! Ja. -> |Wirklich?| |Ja.| rest || late |!|
+[4] Wirklich?! Ja. -> |Wirklich?| |Ja.| rest || late |!|
+[0] Das ist z.B. so... und so. -> |Das ist z.B. so...| |und so.| rest ||
+[4] Das ist z.B. so... und so. -> |Das ist z.B. so...| |und so.| rest ||
+[0] Er sagte: »Ja.« Dann ging er. -> |Er sagte: »Ja.| |Dann ging er.| rest || late |«|
+[4] Er sagte: »Ja.« Dann ging er. -> |Er sagte: »Ja.| |Dann ging er.| rest || late |«|
+[0] Das heißt d.h. etwas. Gut -> |Das heißt d.h. etwas.| rest |Gut|
+[4] Das heißt d.h. etwas. Gut -> |Das heißt d.h. etwas.| rest |Gut|
+[0] Es ist 14:32 Uhr und spät genug – wirklich, ja. -> |Es ist 14:32 Uhr und spät genug – wirklich, ja.| rest ||
+[4] Es ist 14:32 Uhr und spät genug – wirklich, ja. -> |Es ist 14:32 Uhr und spät genug –| |wirklich, ja.| rest ||
+[0] Wie bitte?! Nein. -> |Wie bitte?!| |Nein.| rest ||
+[4] Wie bitte?! Nein. -> |Wie bitte?!| |Nein.| rest ||
+[0] Mr. Smith arrived at 5 p.m. today. Then -> |Mr. Smith arrived at 5 p.m. today.| rest |Then|
+[4] Mr. Smith arrived at 5 p.m. today. Then -> |Mr. Smith arrived at 5 p.m. today.| rest |Then|
+[0] Bonjour ! M. Dupont, c'est-à-dire p.ex. lui. Oui -> |Bonjour !| |M. Dupont, c'est-à-dire p.ex. lui.| rest |Oui|
+[4] Bonjour ! M. Dupont, c'est-à-dire p.ex. lui. Oui -> |Bonjour !| |M. Dupont, c'est-à-dire p.ex. lui.| rest |Oui|
+[0] ¿Qué tal? La Sra. García vino. Bien -> |¿Qué tal?| |La Sra. García vino.| rest |Bien|
+[4] ¿Qué tal? La Sra. García vino. Bien -> |¿Qué tal?| |La Sra. García vino.| rest |Bien|
+[0] Olá! O Sr. Silva chegou. Sim -> |Olá!| |O Sr. Silva chegou.| rest |Sim|
+[4] Olá! O Sr. Silva chegou. Sim -> |Olá!| |O Sr. Silva chegou.| rest |Sim|

@@ -1,0 +1,40 @@
+#system You are a friendly voice assistant running on a small computer. Your answers are spoken aloud, so reply in short, natural sentences without lists, markdown or emojis.
+Good morning! What's the weather usually like in April in Berlin?
+Should I take an umbrella then?
+What's a good breakfast that keeps me full until lunch?
+How many eggs a week is healthy?
+I need to wake up at six tomorrow. Any tips to get up easier?
+What is the difference between a virus and a bacterium?
+Can antibiotics help against a cold?
+Tell me a fun fact about space.
+How far away is the moon?
+How long would it take to drive there by car?
+My daughter asks why the leaves change color in autumn. How do I explain it?
+And why do some trees keep their leaves all year?
+I want to start running. How often should I go in the first weeks?
+What should I eat before a run?
+Is it okay to run every day?
+Can you recommend a book for a long train ride?
+What is it about, in one or two sentences?
+How do I make a good cup of coffee without a machine?
+What's the best way to store coffee beans?
+Explain to me how a heat pump works.
+Is it efficient in cold winters?
+What should I consider when buying a used bike?
+How often do I need to oil the chain?
+I'm nervous about a job interview tomorrow. Any advice?
+What should I wear?
+What is a good question to ask at the end of the interview?
+Thanks, that helps a lot. Can you tell me a short joke to cheer me up?
+Another one, please.
+What is the tallest mountain in Europe?
+Have many people climbed it?
+How do volcanoes form?
+Is there an active volcano in Italy?
+Can you help me plan a simple dinner for four people?
+What could I serve as dessert?
+How long does it take to bake a simple apple cake?
+What is the capital of Australia?
+Why isn't it Sydney?
+I think that's enough for today. What did we talk about first?
+Thanks for your help. Good night!

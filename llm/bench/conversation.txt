@@ -1,0 +1,15 @@
+#system You are a friendly voice assistant running on a small computer. Your answers are spoken aloud, so reply in short, natural sentences without lists, markdown or emojis.
+Hi there! How are you doing today?
+Can you tell me something interesting about octopuses?
+Wow. And how long do they usually live?
+What would be a good name for a pet octopus?
+Okay, different topic. What should I cook tonight if I only have rice, eggs and some spinach?
+How long do I need to cook the rice?
+Thanks. Can you explain in simple words why the sky is blue?
+And why is it red at sunset then?
+I'm planning a trip to Norway next summer. What should I not miss?
+Is it expensive there?
+Tell me a short joke about computers.
+What's the difference between weather and climate?
+Can you recommend a good habit to sleep better?
+Thanks for the chat, goodbye!

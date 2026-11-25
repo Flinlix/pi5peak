@@ -1,0 +1,19 @@
+# Decision log
+
+One record per decision: context, decision, the measurement behind it, alternatives rejected.
+
+| # | Decision |
+|---|---|
+| 0001 | [Baseline: llama.cpp v0 numbers on this Pi](0001-baseline.md) |
+| 0002 | [Own engine, specialized on Gemma 4 E2B](0002-own-engine.md) |
+| 0003 | [MTP speculative decoding, exact](0003-mtp-speculative-decoding.md) |
+| 0004 | [Own weight file and system-prompt KV snapshots](0004-weight-file-and-snapshots.md) |
+| 0005 | [2-bit LM-head screen, exact rescoring](0005-two-bit-lm-screen.md) |
+| 0006 | [Shared-head attention, hybrid threads, live pipeline (partials, eager)](0006-attention-threads-and-live-pipeline.md) |
+| 0007 | [Socket server; fixes from an independent review](0007-server-and-review-fixes.md) |
+| 0008 | [Experiments measured and dropped](0008-rejected-experiments.md) |
+| 0009 | [Exact speculative sampling with one-hot MTP drafts](0009-speculative-sampling.md) |
+| 0010 | [Normalized eager matching, cache repaired after the reply](0010-normalized-eager-with-repair.md) |
+| 0011 | [Stale speculative replies verified as drafts; 64 drafter clusters](0011-stale-speculation-as-drafts.md) |
+| 0012 | [Tool calling and injection (llama-cpp-conversation semantics, Gemma 4 format)](0012-tool-calling.md) |
+| 0013 | [Yielded calls spend max_calls, as registry calls do](0013-yield-under-max-calls.md) |
