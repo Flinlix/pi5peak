@@ -7,6 +7,7 @@
 #include <cstdint>
 #include <memory>
 #include <string>
+#include <utility>
 #include <vector>
 
 #include "kernels.h"
@@ -31,7 +32,10 @@ public:
     // state [1536] (target post-norm, or the previous step's h_out). Returns the draft token
     // and writes the next h to h_out.
     // *conf (optional) gets the draft's softmax probability among the head's candidates.
-    int32_t step(int32_t t, const float *h, int pos0, float *h_out, float *conf = nullptr);
+    // *topk (optional) gets the k most probable candidates, (probability, token), best first
+    // (for tree drafting; the first is the returned token).
+    int32_t step(int32_t t, const float *h, int pos0, float *h_out, float *conf = nullptr,
+                 std::vector<std::pair<float, int32_t>> *topk = nullptr, int k = 0);
 
 private:
     struct Layer {

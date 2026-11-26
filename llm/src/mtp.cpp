@@ -255,7 +255,8 @@ Drafter::Drafter(const WeightFile &w, const Model &target) : target_(target) {
     init_scratch();
 }
 
-int32_t Drafter::step(int32_t t, const float *h, int pos0, float *h_out, float *conf) {
+int32_t Drafter::step(int32_t t, const float *h, int pos0, float *h_out, float *conf,
+                      std::vector<std::pair<float, int32_t>> *topk, int k) {
     const float eps = 1e-6f;
     ThreadPool *pool = pool_;
     const int nth = pool ? nth_ : 1;
@@ -380,12 +381,21 @@ int32_t Drafter::step(int32_t t, const float *h, int pos0, float *h_out, float *
         if (tid == 0) {
             float b = -INFINITY;
             for (int i = 0; i < nth; i++) if (tbest_[i].first > b) { b = tbest_[i].first; result = tbest_[i].second; }
-            if (conf) {
+            if (conf || (topk && k > 0)) {
                 const int nc = NC * 128;
-                for (int k = 0; k < nc; k++) cand_[k] -= b;
+                for (int c = 0; c < nc; c++) cand_[c] -= b;
                 vec_exp_inplace(cand_.data(), nc);
-                float sum = 0; for (int k = 0; k < nc; k++) sum += cand_[k];
-                *conf = 1.f / sum;
+                float sum = 0; for (int c = 0; c < nc; c++) sum += cand_[c];
+                if (conf) *conf = 1.f / sum;
+                if (topk && k > 0) {
+                    const int kk = std::min(k, nc);
+                    std::vector<int> idx(nc);
+                    for (int c = 0; c < nc; c++) idx[c] = c;
+                    std::partial_sort(idx.begin(), idx.begin() + kk, idx.end(), [&](int a, int b2) { return cand_[a] > cand_[b2]; });
+                    topk->clear();
+                    for (int c = 0; c < kk; c++)
+                        topk->push_back({cand_[idx[c]] / sum, ordering_[(size_t)top[idx[c] / 128] * 128 + idx[c] % 128]});
+                }
             }
         }
     };

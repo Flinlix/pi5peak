@@ -49,6 +49,10 @@ build/prof_one: tests/prof_one.cpp $(OBJ)
 	$(CXX) $(CXXFLAGS) $^ -o $@
 # microbenchmarks behind numbers in the decisions (run by hand: build/gemv_bw THREADS, build/gemm_bw THREADS,
 # build/draft_time models/gemma4-e2b.g4w)
+# tree drafting against the chain (decision 0014): build/tree_probe models/gemma4-e2b.g4w
+# bench/tree_probe_system.txt bench/tree_probe_questions.txt
+build/tree_probe: tests/tree_probe.cpp $(OBJ)
+	$(CXX) $(CXXFLAGS) $^ -o $@
 build/draft_time: tests/draft_time.cpp $(OBJ)
 	$(CXX) $(CXXFLAGS) $^ -o $@
 build/gemm_bw: tests/gemm_bw.cpp $(OBJ)

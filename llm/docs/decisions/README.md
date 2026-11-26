@@ -17,3 +17,4 @@ One record per decision: context, decision, the measurement behind it, alternati
 | 0011 | [Stale speculative replies verified as drafts; 64 drafter clusters](0011-stale-speculation-as-drafts.md) |
 | 0012 | [Tool calling and injection (llama-cpp-conversation semantics, Gemma 4 format)](0012-tool-calling.md) |
 | 0013 | [Yielded calls spend max_calls, as registry calls do](0013-yield-under-max-calls.md) |
+| 0014 | [Tree drafting rejected: its extra verify rows cost more than they gain](0014-tree-drafting-rejected.md) |
