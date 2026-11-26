@@ -237,7 +237,8 @@ bool Utterance::begin_chunk() {
     if (ci_ >= chunks_.size()) return false;
     const Chunk &c = chunks_[ci_];
     st_.len = 0;
-    st_.reserve(kVoiceRows + (int)c.tokens.size() + c.frame_budget + 1);
+    // an incomplete text has no budget yet: room for 1024 frames (82 s) until extend(final)
+    st_.reserve(kVoiceRows + (int)c.tokens.size() + (partial_ ? 1024 : c.frame_budget) + 1);
     for (int l = 0; l < kFlowLayers; l++) {
         memcpy(st_.K[l].data(), s_.voice_.K[l].data(), (size_t)kVoiceRows * kD * 4);
         memcpy(st_.V[l].data(), s_.voice_.V[l].data(), (size_t)kVoiceRows * kD * 4);
@@ -247,7 +248,7 @@ bool Utterance::begin_chunk() {
     s_.lm_->prefill_text(st_, c.tokens);
     stats.ms_prefill += std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - t0).count();
     mimi_.reset();
-    have_latent_ = false; countdown_ = -1; fade_n_ = 0; frame_ = 0;
+    have_latent_ = have_h_ = false; countdown_ = -1; fade_n_ = 0; frame_ = 0;
     return true;
 }
 
@@ -261,11 +262,13 @@ int Utterance::next(float *pcm) {
         if (frame_ >= c.frame_budget || countdown_ == 0) { in_chunk_ = false; ci_++; continue; }
         float h[kD], z[kLatent];
         auto p0 = std::chrono::steady_clock::now();
-        s_.lm_->step(st_, have_latent_ ? latent_ : nullptr, h);
+        if (have_h_) { memcpy(h, h_, sizeof h); have_h_ = false; }   // extend() made this step
+        else s_.lm_->step(st_, have_latent_ ? latent_ : nullptr, h);
         auto p1 = std::chrono::steady_clock::now();
         noise_.fill(z, kLatent);
         float eos = s_.head_->sample(h, z, latent_);
         have_latent_ = true;
+        if (partial_ || !made_.empty()) made_.insert(made_.end(), latent_, latent_ + kLatent);
         auto p2 = std::chrono::steady_clock::now();
         mimi_.decode(latent_, pcm);
         auto p3 = std::chrono::steady_clock::now();
@@ -275,11 +278,58 @@ int Utterance::next(float *pcm) {
         for (; fade_n_ < 480; fade_n_++) pcm[fade_n_] *= 0.5f - 0.5f * std::cos((float)M_PI * fade_n_ / 480.f);
         stats.frames++;
         frame_++;
-        // EosPolicy: the EOS frame is emitted, then frames_after_eos more
+        // EosPolicy: the EOS frame is emitted, then frames_after_eos more (not while the text is
+        // incomplete: the model would end at the end of what it has seen)
         if (countdown_ > 0) countdown_--;
-        else if (countdown_ < 0 && eos > 4.0f) countdown_ = c.frames_after_eos;
+        else if (countdown_ < 0 && eos > 4.0f && !partial_) countdown_ = c.frames_after_eos;
         return kFrameSamples;
     }
+}
+
+// prepare_text_prompt without the full stop: the text goes on
+static std::string prepare_partial(const std::string &text) {
+    std::string t = prepare_text_prompt(text, nullptr);
+    if (!t.empty() && t.back() == '.' && (text.empty() || trim(text).back() != '.')) t.pop_back();
+    return t;
+}
+
+std::unique_ptr<Utterance> Synth::start_partial(const std::string &text, Noise &noise) const {
+    if (!have_voice_) throw std::runtime_error("synthesize: no voice set");
+    Chunk c;
+    c.text = text;
+    c.tokens = tok_->encode(prepare_partial(text));
+    c.frame_budget = 1 << 20;   // until extend(final) gives the real one
+    auto u = std::unique_ptr<Utterance>(new Utterance(*this, {c}, noise));
+    u->partial_ = true;
+    u->stats.chunks = 1;
+    return u;
+}
+
+void Utterance::extend(const std::string &text, bool final) {
+    Chunk &c = chunks_[0];
+    const std::vector<int32_t> old = c.tokens;   // the text in the state, if the chunk has begun
+    c.text = text;
+    if (final) {
+        c.tokens = s_.tok_->encode(prepare_text_prompt(text, &c.frames_after_eos));
+        c.frame_budget = frame_budget((int)c.tokens.size());
+        partial_ = false;
+    } else {
+        c.tokens = s_.tok_->encode(prepare_partial(text));
+    }
+    if (!in_chunk_) return;   // not begun yet: begin_chunk() prefills the new text
+    // the rows from the first text token that changed on are made again: the rest of the text,
+    // then the frames made so far as the model's own inputs (BOS, then latents 0..k-1), in one
+    // batched pass that also makes the next step (its input latent k-1): next() takes its output.
+    // The voice and the text before the change stay (a row depends only on the rows before it).
+    const int k = (int)made_.size() / kLatent;
+    size_t same = 0;
+    while (same < old.size() && same < c.tokens.size() && old[same] == c.tokens[same]) same++;
+    auto t0 = std::chrono::steady_clock::now();
+    st_.len = kVoiceRows + (int)same;
+    st_.reserve(kVoiceRows + (int)c.tokens.size() + std::max(k, partial_ ? 1024 : c.frame_budget) + 1);
+    s_.lm_->prefill_text_frames(st_, c.tokens.data() + same, (int)(c.tokens.size() - same), made_.data(), k + 1, h_);
+    have_h_ = true;
+    stats.ms_prefill += std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - t0).count();
 }
 
 std::unique_ptr<Utterance> Synth::start(const std::string &text, Noise &noise) const {

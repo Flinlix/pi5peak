@@ -401,11 +401,26 @@ void FlowLM::prefill_text(FlowState &st, const std::vector<int32_t> &ids) const 
     forward(st, rows.data(), (int)ids.size(), nullptr);
 }
 
-void FlowLM::step(FlowState &st, const float *latent, float *h) const {
-    float x[kD];
+void FlowLM::frame_input(const float *latent, float *x) const {
     const float *l = latent ? latent : w_.bos.data();
     for (int o = 0; o < kD; o++) x[o] = dot(l, &w_.input_linear[o * kLatent], kLatent) + w_.cond[o];
+}
+
+void FlowLM::step(FlowState &st, const float *latent, float *h) const {
+    float x[kD];
+    frame_input(latent, x);
     forward(st, x, 1, h);
+}
+
+void FlowLM::prefill_text_frames(FlowState &st, const int32_t *ids, int n_ids, const float *latents, int n_frames, float *h) const {
+    if (n_ids + n_frames == 0) return;
+    std::vector<float> rows((size_t)(n_ids + n_frames) * kD);
+    for (int i = 0; i < n_ids; i++) {
+        if (ids[i] < 0 || ids[i] >= 4001) throw std::runtime_error("token id out of range");
+        memcpy(&rows[(size_t)i * kD], &w_.text_emb[(size_t)ids[i] * kD], kD * 4);
+    }
+    for (int f = 0; f < n_frames; f++) frame_input(f == 0 ? nullptr : latents + (size_t)(f - 1) * kLatent, &rows[(size_t)(n_ids + f) * kD]);
+    forward(st, rows.data(), n_ids + n_frames, h);
 }
 
 // ---------------------------------------------------------------- flow head

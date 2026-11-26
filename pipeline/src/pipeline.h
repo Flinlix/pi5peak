@@ -47,6 +47,9 @@ struct Config {
     bool prerender = true;              // TTS renders the speculated first sentence's first frames
     int prerender_frames = 4;
     int first_clause_words = 0;         // TTS may start at the first clause of this many words (0: first sentence)
+    // the first sentence of a reply is spoken from its first this many words on and extended as
+    // the rest arrives, each frame made shortly before it plays (0: from its end; decision 0014)
+    int incremental_words = 4;
     int preroll_ms = 300;               // audio before the press that goes into the utterance
     // end of speech while the button is held: after this much silence the transcript is computed
     // at once and the LLM speculates on it until speech resumes or the button is released (0: off)
@@ -80,6 +83,7 @@ struct TurnStats {
     int underruns = 0;                  // the playback ran dry while the reply went on
     int n_tool_calls = 0;
     bool eos_final = false;             // the end-of-speech transcript served as the final
+    int incremental_words = 0;          // the first sentence's speech began on this many of its words (0: when complete)
     std::string stop;
 };
 
@@ -125,7 +129,8 @@ private:
         bool lost = false;              // audio of this press was dropped past the backlog's limit
     };
     struct Span { std::string text; int64_t start = 0, end = -1, cur = 0; };
-    struct TtsItem { int turn; std::string text; bool end; };
+    // grow: the first sentence so far, incomplete (the next item that is not grow completes it)
+    struct TtsItem { int turn; std::string text; bool end; bool grow = false; };
     void orch_loop();
     void tts_loop();
     void listen_step();
@@ -138,7 +143,10 @@ private:
     bool speakable(const std::string &text) const;
     // the TTS engine of a language (its model folder, the pool as configured, its normalizer)
     std::unique_ptr<p40::Synth> make_tts(const std::string &language) const;
-    void tts_push(int turn, const std::string &text, bool end);
+    void tts_push(int turn, const std::string &text, bool end, bool grow = false);
+    void speak_growing(const TtsItem &first);
+    // ends_first: the turn's first block ends the wait of the LLM (and the boost)
+    bool put_audio(int turn, size_t span, bool boost, const float *pcm, int n, bool ends_first = true);
     std::string heard_text();
     double since_release() const;
 
@@ -198,6 +206,7 @@ private:
     Clock::time_point t_tts_first_{};
     bool pre_hit_ = false;
     bool first_done_ = false;           // the turn's first chunk reached the sink (under tm_)
+    int drop_growing_ = -1;             // the turn whose growing first sentence failed: its later versions are dropped (TTS thread)
 
     std::thread orch_, tts_thread_;
 };

@@ -1,6 +1,8 @@
 // Persistent pinned thread pool. A job runs the same function on n threads (SPMD,
 // like an OpenMP parallel region); inside it threads synchronize with barrier().
-// Idle workers spin briefly, then sleep on a futex so an idle voice pipeline burns no CPU.
+// A worker spins for 2 ms after the last job it took part in, then sleeps on its own futex, and
+// is woken only for a job it takes part in: an idle voice pipeline burns no CPU, and a worker
+// left out of the jobs (the LLM decoding on 3 of 4 threads) leaves its core to others (decision 0016).
 #pragma once
 #include <atomic>
 #include <cstdint>
@@ -31,7 +33,9 @@ private:
     alignas(64) std::atomic<int> done_{0};
     alignas(64) std::atomic<int> bar_count_{0};
     alignas(64) std::atomic<uint32_t> bar_gen_{0};
-    alignas(64) std::atomic<int> sleepers_{0};
+    alignas(64) std::atomic<uint32_t> sleeping_{0};   // bit i: worker i sleeps on wake_[i]
+    struct alignas(64) Wake { std::atomic<uint32_t> v{0}; };
+    Wake wake_[16];
     std::atomic<bool> stop_{false};
 };
 

@@ -22,5 +22,7 @@ The `turn` event: `turn` (its number since the daemon started, from 1), `transcr
 `heard`, `interrupted`, `stop` (`end`, `interrupted`, `token_limit`, ...), `tool_calls`,
 `audio_s`, `partials`, `spec_tokens` (answer tokens ready at the release), `prerender_hit`,
 `eos_final` (the transcript computed at the end of speech served as the final one),
+`incremental_words` (the words of the first sentence its speech began on; `0` if it began once
+the sentence was complete),
 `underruns` (times the playback ran dry), and `ms_from_release` with `stt`, `first_text`,
 `first_sentence`, `tts_first`, `audible` (the first audio) and `done`.

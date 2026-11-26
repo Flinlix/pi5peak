@@ -61,11 +61,29 @@ static std::vector<g4::ToolSpec> bench_tools() {
     return v;
 }
 
+// NullSink that also keeps the turn's audio as written (bench --save: listening checks)
+class SavingSink : public NullSink {
+public:
+    explicit SavingSink(double delay_ms) : NullSink(delay_ms) {}
+    bool write(const float *pcm, int n) override {
+        if (!NullSink::write(pcm, n)) return false;
+        std::lock_guard<std::mutex> l(m_);
+        pcm_.insert(pcm_.end(), pcm, pcm + n);
+        return true;
+    }
+    void start_turn() override { NullSink::start_turn(); std::lock_guard<std::mutex> l(m_); pcm_.clear(); }
+    std::vector<float> take() { std::lock_guard<std::mutex> l(m_); std::vector<float> v; v.swap(pcm_); return v; }
+private:
+    std::mutex m_;
+    std::vector<float> pcm_;
+};
+
 int bench(int argc, char **argv) {
     Config cfg;
     cfg.system_prompt = kDefaultSystem;
     cfg.max_reply_tokens = 120;
     double delay_ms = 0, interrupt_ms = -1, gap_ms = 800;
+    std::string save_dir;
     std::vector<std::string> files;
     for (int i = 0; i < argc; i++) {
         std::string a = argv[i];
@@ -81,6 +99,8 @@ int bench(int argc, char **argv) {
         else if (a == "--eos") cfg.eos_ms = std::stoi(next());
         else if (a == "--eos-final") cfg.eos_final = true;
         else if (a == "--clause") cfg.first_clause_words = std::stoi(next());
+        else if (a == "--incremental") cfg.incremental_words = std::stoi(next());
+        else if (a == "--save") save_dir = next();
         else if (a == "--no-boost") cfg.tts_boost = false;
         else if (a == "--tts-threads") { cfg.tts_threads = std::stoi(next()); cfg.tts_first_cpu = 4 - cfg.tts_threads; }
         else if (a == "--llm-decode") cfg.llm_threads_decode = cfg.llm_threads_verify = cfg.llm_threads_draft = std::stoi(next());
@@ -103,7 +123,7 @@ int bench(int argc, char **argv) {
     // would be ignored and the header would print a thread count that did not run
     if (cfg.tts_boost && (cfg.tts_threads != Config().tts_threads || cfg.tts_first_cpu != Config().tts_first_cpu))
         throw std::runtime_error("--tts-threads needs --no-boost (the boost runs its own pool of 4)");
-    NullSink sink(delay_ms);
+    SavingSink sink(delay_ms);
     Pipeline p(cfg, sink);
     fprintf(stderr, "load %.0f ms\n", p.load_ms);
     std::mutex m; std::condition_variable cv;
@@ -114,6 +134,7 @@ int bench(int argc, char **argv) {
     printf("turn\taudio_s\tpartials\tstt_ms\tfirst_text_ms\tfirst_sentence_ms\ttts_first_ms\tTTFA_ms\tspec_tok\tprerender\tunderruns\tstop\ttranscript\treply\n");
     const std::string tts = cfg.tts_boost ? "tts boost (4 threads for the first chunk, then 1)" : "tts threads " + std::to_string(cfg.tts_threads);
     fprintf(stderr, "partial %d ms, eos %d ms%s, speculate %d, prerender %d, %s, llm decode %d\n", cfg.partial_ms, cfg.eos_ms, cfg.eos_final ? " (final)" : "", cfg.speculate, cfg.prerender, tts.c_str(), cfg.llm_threads_decode);
+    fprintf(stderr, "incremental first sentence from %d words\n", cfg.incremental_words);
     for (size_t q = 0; q < files.size(); q++) {
         std::vector<float> a;
         int sr = stt::read_wav(files[q], a);
@@ -150,9 +171,13 @@ int bench(int argc, char **argv) {
             t = turns[n_before];
         }
         printf("%d\t%.2f\t%d\t%.0f\t%.0f\t%.0f\t%.0f\t%.0f\t%d\t%s\t%d\t%s\t%s\t%s\n", t.turn, t.audio_s, t.partials, t.stt_ms, t.first_text_ms, t.first_sentence_ms,
-               t.tts_first_ms, t.audible_ms, t.spec_tokens, t.prerender_hit ? "hit" : t.eos_final ? "eos" : "-", t.underruns, (t.interrupted ? "interrupted:" + t.heard : t.stop).c_str(),
+               t.tts_first_ms, t.audible_ms, t.spec_tokens, t.prerender_hit ? "hit" : t.eos_final ? "eos" : t.incremental_words ? ("inc" + std::to_string(t.incremental_words)).c_str() : "-", t.underruns, (t.interrupted ? "interrupted:" + t.heard : t.stop).c_str(),
                t.transcript.c_str(), t.reply.c_str());
         fflush(stdout);
+        if (!save_dir.empty()) {   // the reply as it was played (its gaps left out)
+            char name[32]; snprintf(name, sizeof name, "/turn%02d.wav", t.turn);
+            p40::write_wav(save_dir + name, sink.take(), Sink::kRate);
+        }
         if (interrupt_ms >= 0) {   // the barge-in turn (silence: no speech)
             std::unique_lock<std::mutex> l(m);
             cv.wait_for(l, std::chrono::seconds(30), [&] { return turns.size() > n_before + 1; });
@@ -181,7 +206,7 @@ int main(int argc, char **argv) {
     try {
         if (argc < 2) { fprintf(stderr, "usage: pi5peak serve [--socket PATH] | pi5peak bench [options] q.wav ... | pi5peak --version\n"
                                 "bench options: --system FILE --partial MS --no-spec --no-prerender --delay MS --max N --interrupt MS\n"
-                                "  --tools --gap MS --eos MS --eos-final --clause N --no-boost --tts-threads N --llm-decode N\n"
+                                "  --tools --gap MS --eos MS --eos-final --clause N --incremental N --save DIR --no-boost --tts-threads N --llm-decode N\n"
                                 "  --lang L --voice FILE\n"); return 2; }
         std::string cmd = argv[1];
         if (cmd == "--version") { printf("pi5peak %s\n", PI5PEAK_VERSION); return 0; }

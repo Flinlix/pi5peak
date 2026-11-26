@@ -48,6 +48,7 @@ void check_config(const Config &c) {
     range("spec_tokens", c.spec_tokens, 0, big);
     range("prerender_frames", c.prerender_frames, 0, big);
     range("first_clause_words", c.first_clause_words, 0, big);
+    range("incremental_words", c.incremental_words, 0, big);
     // the transcriber takes at most 60 s, and the pre-roll goes into each utterance
     range("preroll_ms", c.preroll_ms, 0, 60000);
     range("eos_ms", c.eos_ms, 0, big);
@@ -449,8 +450,8 @@ void Pipeline::speculate_inner(const std::string &partial, int64_t stop_at) {
     if (s != pre_text_ && s != pre_request_) { pre_request_ = s; tcv_.notify_all(); }
 }
 
-void Pipeline::tts_push(int turn, const std::string &text, bool end) {
-    { std::lock_guard<std::mutex> l(tm_); tq_.push_back({turn, text, end}); }
+void Pipeline::tts_push(int turn, const std::string &text, bool end, bool grow) {
+    { std::lock_guard<std::mutex> l(tm_); tq_.push_back({turn, text, end, grow}); }
     tcv_.notify_all();
 }
 
@@ -507,6 +508,7 @@ void Pipeline::do_reply(const std::vector<float> &tail, bool lost, Clock::time_p
     }
     SentenceSplitter split;
     split.first_clause_words = cfg_.first_clause_words;
+    std::string grown;   // the sentence in progress as far as TTS has it while it is incomplete
     auto on_text = [&](const std::string &piece) {
         if (ts.first_text_ms < 0) ts.first_text_ms = since_release();
         ts.reply += piece;
@@ -516,7 +518,9 @@ void Pipeline::do_reply(const std::vector<float> &tail, bool lost, Clock::time_p
             if (on_sentence) on_sentence(s);
             late_.emplace_back();
             tts_push(turn, s, false);
-            if (first && cfg_.tts_boost) {
+            const bool was_grown = !grown.empty();
+            grown.clear();
+            if (first && cfg_.tts_boost && !was_grown) {
                 // the LLM waits here while TTS renders the first chunk on all cores
                 std::unique_lock<std::mutex> l(tm_);
                 tcv_.wait_for(l, std::chrono::milliseconds(400), [&] { return first_done_ || tts_cancel_.load(); });
@@ -526,6 +530,30 @@ void Pipeline::do_reply(const std::vector<float> &tail, bool lost, Clock::time_p
         // of it (truncate_last_reply matches the heard text against the reply's tokens)
         const std::string late = split.take_late();
         if (!late.empty() && !late_.empty()) late_.back() += late;
+        // the sentence in progress, up to its last complete word: from incremental_words words and
+        // kGrowStartBytes bytes on (about 1.2 s of speech, time for the LLM's next words; 4 short
+        // words were 0.6 s, and the speech waited for text) TTS is handed each longer version.
+        // It speaks the first sentence from then on, a later one only if the audio queued before
+        // it runs short (decision 0014).
+        constexpr size_t kGrowStartBytes = 24;
+        if (cfg_.incremental_words > 0) {
+            const std::string &p = split.pending();
+            const size_t cut = p.find_last_of(" \n");
+            const std::string g = cut == std::string::npos ? "" : trim(p.substr(0, cut));
+            int words = 0;
+            for (size_t i = 0; i < g.size(); i++) words += (i == 0 || g[i - 1] == ' ' || g[i - 1] == '\n') && g[i] != ' ' && g[i] != '\n';
+            if (words >= cfg_.incremental_words && g.size() >= kGrowStartBytes && g != grown) {
+                const bool start = grown.empty() && ts.first_sentence_ms < 0;   // of the first sentence
+                if (start) ts.incremental_words = words;
+                grown = g;
+                tts_push(turn, g, false, true);
+                if (start && cfg_.tts_boost) {
+                    // the LLM waits while TTS renders the first frames on all cores
+                    std::unique_lock<std::mutex> l(tm_);
+                    tcv_.wait_for(l, std::chrono::milliseconds(400), [&] { return first_done_ || tts_cancel_.load(); });
+                }
+            }
+        }
     };
     g4::ReplyStats r = llm_->reply(final, on_text, &reply_cancel_);
     ts.spec_tokens = r.n_spec_tokens;
@@ -620,6 +648,26 @@ std::string Pipeline::heard_text() {
 
 // ---------------------------------------------------------------- TTS thread
 
+// Audio of span si of the turn to the sink; false once a press or a newer reply took over or the
+// sink refused it. The turn's first block ends the boost (TTS back to one core, the LLM goes on).
+bool Pipeline::put_audio(int turn, size_t si, bool boost, const float *x, int n, bool ends_first) {
+    if (tts_cancel_ || turn != tts_turn_.load()) return false;   // a press or a newer reply
+    {
+        std::lock_guard<std::mutex> l(tm_);
+        if (t_tts_first_ == Clock::time_point{}) t_tts_first_ = Clock::now();
+    }
+    const bool w = sink_.write(x, n);
+    std::lock_guard<std::mutex> l(tm_);
+    if (!first_done_ && ends_first) {   // the first chunk is out (or refused)
+        first_done_ = true;
+        if (boost) tts_->set_threads(1);
+        tcv_.notify_all();
+    }
+    if (!w) return false;
+    if (si < spans_.size()) spans_[si].cur += n;
+    return true;
+}
+
 // A sentence with nothing to say once normalized (e.g. only an emoji) is skipped, not an error.
 bool Pipeline::speakable(const std::string &text) const {
     try {
@@ -627,6 +675,120 @@ bool Pipeline::speakable(const std::string &text) const {
     } catch (const std::exception &) {
         return true;   // the failure is the one to report
     }
+}
+
+// A sentence of the reply while it is incomplete (decision 0014): its speech starts on the words it
+// has and goes on as they come; a later sentence only once the audio queued before it runs short.
+// The first sentence's first kBoostFrames frames are made on all cores while the LLM waits (as
+// the first chunk of decision 0002), which gives the audio a lead. Then, while
+// the LLM decodes, a frame takes about 65 ms on the TTS core (80 ms of audio) and an extension
+// (the rows of all frames made so far again) 40 to 130 ms, so the utterance is extended only when
+// its speech comes near the end of the text it has: its position is estimated at kBytesPerFrame
+// bytes of normalized text a frame (fast speech), and within kMarginBytes of the end it is
+// extended to the newest text. The completed sentence (the next item that is not grow) is taken
+// at once, and the rest renders as any sentence. If no text came by the time the speech reaches
+// kLastBytes before its end, it waits for more (the reply's text outruns speech about three
+// times, so it waits only if the LLM stops).
+void Pipeline::speak_growing(const TtsItem &first) {
+    // speech position: kBytesPerFrame bytes of the normalized text a frame (fast speech: 1.15 to
+    // 1.67 were measured); extended when it comes within kMarginBytes of the text's end, waits for
+    // text within kLastBytes of it
+    constexpr double kBytesPerFrame = 1.7;
+    constexpr int kMarginBytes = 20, kLastBytes = 6;
+    constexpr int kBoostFrames = 4;   // made on all cores while the LLM waits (a buffer for the extensions)
+    auto norm = [&](const std::string &t) { return tts_->normalize ? tts_->normalize(t) : t; };
+    auto spoken = [&](const p40::Utterance &u) { return (int)(u.stats.frames * kBytesPerFrame); };
+    auto cancelled = [&] { return tts_cancel_ || first.turn != tts_turn_.load(); };
+    std::string text = first.text;   // the newest text of the sentence
+    bool complete = false;
+    size_t si = 0;
+    // under tm_: the newest text from the queue; an end item (the reply stopped without
+    // completing it, only after a press) leaves the text as it is, complete
+    auto take = [&] {
+        while (!complete && !tq_.empty() && tq_.front().turn == first.turn) {
+            const TtsItem &f = tq_.front();
+            if (f.end) { complete = true; break; }
+            text = f.text; complete = !f.grow;
+            tq_.pop_front();
+        }
+        if (si < spans_.size()) spans_[si].text = text;
+    };
+    bool boost = false, later = false;
+    {
+        std::lock_guard<std::mutex> l(tm_);
+        pre_.reset(); pre_text_.clear(); pre_pcm_.clear(); pre_request_.clear();   // a speculation's, no use now
+        spans_.push_back({text, sink_.written(), -1, 0});
+        si = spans_.size() - 1;
+        take();
+        later = first_done_;
+        boost = cfg_.tts_boost && !first_done_;
+    }
+    // a later sentence (the first one's audio is out): taken whole if it completes before the
+    // audio queued ahead of it falls below kGrowQueue (a start on one core takes about 100 ms)
+    if (later) {
+        constexpr int64_t kGrowQueue = Sink::kRate / 2;
+        std::unique_lock<std::mutex> l(tm_);
+        while (!complete && !cancelled() && sink_.written() - sink_.played() > kGrowQueue) {
+            tcv_.wait_for(l, std::chrono::milliseconds(10));
+            take();
+        }
+    }
+    // the boost ends (TTS on one core, the LLM goes on) after kBoostFrames frames, or at the end
+    auto end_boost = [&] {
+        std::lock_guard<std::mutex> l(tm_);
+        if (boost) tts_->set_threads(1);
+        boost = false;
+        if (!first_done_) { first_done_ = true; tcv_.notify_all(); }
+    };
+    if (boost) tts_->set_threads(4);
+    bool ok = true;
+    std::vector<float> buf(1920);
+    try {
+        std::unique_ptr<p40::Utterance> u;
+        std::string have;   // the utterance's text (normalized) while it is partial
+        // nothing to say yet (e.g. only an emoji): wait for more text
+        for (;;) {
+            if (cancelled()) { ok = false; break; }
+            if (complete) { u = tts_->start(text, noise_); break; }
+            have = norm(text);
+            if (!p40::prepare_text_prompt(have, nullptr).empty()) { u = tts_->start_partial(have, noise_); break; }
+            std::unique_lock<std::mutex> l(tm_);
+            tcv_.wait_for(l, std::chrono::milliseconds(10));
+            take();
+        }
+        bool partial = ok && !complete;
+        std::string in_u = have;   // the text the utterance has
+        while (ok) {
+            if (partial) {
+                std::unique_lock<std::mutex> l(tm_);
+                for (;;) {
+                    take();
+                    if (complete || cancelled()) break;
+                    const int at = spoken(*u), end = (int)have.size();
+                    if (at < end - kMarginBytes) break;                 // far enough from its end
+                    const std::string now = norm(text);
+                    if (now.size() > have.size()) { have = now; break; }  // more text: extend
+                    if (at < end - kLastBytes) break;                   // not at its end yet
+                    tcv_.wait_for(l, std::chrono::milliseconds(10));    // wait for text
+                }
+            }
+            if (cancelled()) { ok = false; break; }
+            if (partial && complete) { u->extend(norm(text), true); partial = false; }
+            else if (partial && have != in_u) { u->extend(have, false); in_u = have; }
+            const int n = u->next(buf.data());
+            if (n == 0) break;
+            ok = put_audio(first.turn, si, false, buf.data(), n, false);
+            if (boost && u->stats.frames >= kBoostFrames) end_boost();
+        }
+    } catch (const std::exception &e) {
+        ok = true;   // the sentence ends at what it wrote, as in tts_loop
+        if (on_error && speakable(text)) on_error(std::string("tts: ") + e.what());
+        std::lock_guard<std::mutex> l(tm_);
+        if (!complete) drop_growing_ = first.turn;   // its later versions are not spoken again
+    }
+    end_boost();
+    std::lock_guard<std::mutex> l(tm_);
+    if (ok && si < spans_.size()) spans_[si].end = spans_[si].start + spans_[si].cur;
 }
 
 void Pipeline::tts_loop() {
@@ -697,6 +859,11 @@ void Pipeline::tts_loop() {
             continue;
         }
         if (item.end) { tts_done_turn_ = item.turn; continue; }
+        if (item.turn == drop_growing_) {   // the rest of a growing sentence that failed
+            if (!item.grow) drop_growing_ = -1;
+            continue;
+        }
+        if (item.grow) { speak_growing(item); continue; }
         std::unique_ptr<p40::Utterance> u;
         std::vector<float> head;
         size_t si = 0;
@@ -713,23 +880,7 @@ void Pipeline::tts_loop() {
         try {
             if (boost) tts_->set_threads(4);
             if (!u) u = tts_->start(item.text, noise_);
-            auto put = [&](const float *x, int n) {
-                if (tts_cancel_ || item.turn != tts_turn_.load()) return false;   // a press or a newer reply
-                {
-                    std::lock_guard<std::mutex> l(tm_);
-                    if (t_tts_first_ == Clock::time_point{}) t_tts_first_ = Clock::now();
-                }
-                const bool w = sink_.write(x, n);
-                std::lock_guard<std::mutex> l(tm_);
-                if (!first_done_) {   // the first chunk is out (or refused): TTS back to one core, the LLM goes on
-                    first_done_ = true;
-                    if (boost) tts_->set_threads(1);
-                    tcv_.notify_all();
-                }
-                if (!w) return false;
-                if (si < spans_.size()) spans_[si].cur += n;
-                return true;
-            };
+            auto put = [&](const float *x, int n) { return put_audio(item.turn, si, boost, x, n); };
             ok = head.empty() || put(head.data(), (int)head.size());
             while (ok) {
                 int n = u->next(buf.data());

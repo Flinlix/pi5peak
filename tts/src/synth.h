@@ -61,11 +61,21 @@ class Synth;
 class Utterance {
 public:
     int next(float *pcm /*[1920]*/);
+    // Incremental text (an utterance from Synth::start_partial): the text grew (normalized, the
+    // whole text so far). The frames made so far stay, the flow state from the first changed
+    // text token on is made again (that text, then those frames, in one batched pass that also
+    // makes the next frame's step; exact), and the next frame continues from them; the decoder
+    // state is kept, so the audio has no seam. final: the text is complete (it gets its full
+    // stop and the end-of-speech policy; before, the model's end-of-speech signal is ignored).
+    // Costs about 1.5 ms per frame made on one core (decision 0005).
+    void extend(const std::string &text, bool final);
     SynthStats stats;
 private:
     friend class Synth;
     Utterance(const Synth &s, std::vector<Chunk> ch, Noise &noise);
     bool begin_chunk();
+    bool partial_ = false;              // the text is still incomplete (start_partial)
+    std::vector<float> made_;           // the latents made so far (partial utterances)
     const Synth &s_;
     std::vector<Chunk> chunks_;
     Noise &noise_;
@@ -75,11 +85,16 @@ private:
     bool in_chunk_ = false, have_latent_ = false;
     int countdown_ = -1, fade_n_ = 0, frame_ = 0;
     float latent_[kLatent];
+    float h_[kD];                       // the next step's output, made by extend() (have_h_)
+    bool have_h_ = false;
 };
 
 class Synth {
 public:
     std::unique_ptr<Utterance> start(const std::string &text, Noise &noise) const;
+    // An utterance of text that is not complete yet (normalized; no full stop added): extend()
+    // it as the text grows (speech that starts before its sentence is complete, decision 0005).
+    std::unique_ptr<Utterance> start_partial(const std::string &text, Noise &noise) const;
     // first_cpu: the pool's worker threads run on cores first_cpu + 1.. (the caller is thread 0,
     // not pinned here); a negative first_cpu leaves the workers unpinned
     Synth(const std::string &model_dir, int threads = 4, bool flow_q8 = true, float duration_delta = 0.f, int first_cpu = 0);

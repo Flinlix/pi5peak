@@ -6,15 +6,16 @@ and speaks German, English, French, Spanish and Portuguese, each with a native s
 Speech recognition (parakeet-tdt-0.6b-v3), the language model (Gemma 4 E2B) and speech synthesis
 (Phonon 40m, one model per language) are engines written in C++ for the Pi 5's Cortex-A76 and run
 in one process that owns the microphone, the loudspeaker and the button and plans the four cores
-between them. It starts to answer **about 1.2 s after the push-to-talk button is released**
-(median on the benchmark; 0.24 to 0.45 s when the answer was prepared while the button was held),
-2.2 times sooner than the same models in their reference runtimes, each tuned, run one after
-another. Python configures it and adds what
+between them. It starts to answer **about 0.43 s after the push-to-talk button is released**
+(median on the benchmark), 6.4 times sooner than the same models in their reference runtimes,
+each tuned, run one after another: its speech starts on the first words of the answer and goes
+on as the language model writes the rest. Python configures it and adds what
 is particular to a use case: the system prompt, the tools, the devices and the voice.
 
 While the button is held, everything that can be done is done: the speech is transcribed as it
 comes, the model reads each transcript and drafts its answer, and the first sentence of that
-draft is synthesized. A press at any moment stops the answer at once and listens again; what
+draft is synthesized. After the release the answer is spoken from its first words on, and each
+sentence grows as the model writes it, in one utterance without a seam. A press at any moment stops the answer at once and listens again; what
 the listener did not hear of the answer is cut from the model's context.
 <!-- end: lead -->
 
@@ -28,33 +29,37 @@ each part (`*/docs/decisions/`).
 A voice assistant feels slow when it waits for each stage to finish before the next begins.
 Run one after another on the Pi, each tuned and with the whole CPU (onnx-asr, llama.cpp with
 Gemma 4's own drafter, xn-ptts), the same question waits 2.7 s for the first audio. pi5peak
-overlaps the stages and does the work before the button is released, with engines written for
-this one machine:
+overlaps the stages, speaks before a sentence is complete and does the work before the button is
+released, with engines written for this one machine:
 
 | | median time to first audio |
 |---|---|
 | the same models in their reference runtimes, each tuned, one after another: onnx-asr int8, llama.cpp with the MTP drafter (the same QAT Q4_0 weights, prompt cache), xn-ptts q8 | 2732 ms |
 | the same untuned (llama.cpp Q4_K_M without a drafter) | 2880 ms |
-| pi5peak with its language model starting only at the release | 1409 ms |
-| **pi5peak** (two runs: 1220 and 1221 ms) | **1220 ms** |
-| pi5peak with the benchmark's tools (four runs: 1133 to 1295 ms) | 1151 ms |
-| a turn whose answer was already audio at the release (see below; 8 of 60 turns) | 236 to 447 ms |
+| pi5peak, each sentence spoken only once it is complete (`--incremental 0`; two runs: 1003 and 1009 ms) | 1006 ms |
+| pi5peak with its language model starting only at the release | 715 ms |
+| **pi5peak** (two runs: 434 and 421 ms) | **428 ms** |
+| pi5peak with the benchmark's tools | 504 ms |
 
 15 German questions of one conversation, spoken in real time and released 300 ms after the end
 of speech, the same prompt for all, on an 8 GB Pi 5 (`pipeline/results/`, pipeline decisions
-0008 and 0011; on 4 GB the first audio comes about 0.4 s later). Most of the gain is the engines
-(2.7 s to 1.4 s), above all the language model: about 130 ms per token in llama.cpp with its
-drafter on these answers, 60 to 70 ms in pi5peak's. The work while the button is held gives the
-rest, and the most in a turn whose answer is ready at the release.
+0008, 0011 and 0014; on 4 GB the first audio came about 0.4 s later, measured before the
+incremental start, decision 0007). The engines give the most (2.7 s to 1.4 s with each stage
+waiting for the one before, decision 0011), above all the language model: about 130 ms per token
+in llama.cpp with its drafter on these answers, 60 to 70 ms in pi5peak's. Speaking from the first
+words of the answer instead of its first complete sentence gives the next most (1.0 s to 0.43 s),
+and the work while the button is held the rest.
 
 While the button is held, the assistant transcribes the question so far and the language model
 starts to answer it (a speculative reply); once the reply's first sentence is complete, it is
 turned into audio. At the release the final transcript decides: if it is the same text, the
 reply is kept, and if its first sentence is already audio, that plays as soon as the final
-transcript confirms it (236 to 447 ms); otherwise the generation goes on from the words drafted
-so far. If the user said something else, the reply is dropped and the model answers the whole
-question. How far the reply gets depends on the pause before the release: with 300 ms the first
-sentence was audio in time in 8 of the 60 turns.
+transcript confirms it; otherwise the generation goes on from the words drafted so far. If the
+user said something else, the reply is dropped and the model answers the whole question. Either
+way the speech starts once the reply has its first four words (and about a second of speech): the
+speech model's state follows the text as it grows, exactly, so the sentence sounds as one spoken
+whole (pipeline decision 0014, tts decision 0005); a later sentence starts the same way if the
+one before it has nearly played.
 
 Quality is kept, not traded:
 
@@ -66,7 +71,9 @@ Quality is kept, not traded:
   reply is the one the model alone gives, only sooner.
 - **Speech synthesis** prepares the text exactly as Phonon's reference runtime does
   (normalization, tokens, chunks) and starts a sentence's audio in 32 ms on four cores (the
-  reference runtime: 115 ms), then streams it chunk by chunk.
+  reference runtime: 115 ms), then streams it chunk by chunk. Started on a sentence's first words
+  and extended as the rest comes, it sounds the same as the whole sentence (a blind listening
+  test of seven pairs).
 - **Memory** stays at 2.6 GiB over a 200-turn conversation with interruptions and tools.
 <!-- end: why -->
 

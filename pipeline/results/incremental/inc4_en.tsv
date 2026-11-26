@@ -1,0 +1,17 @@
+turn	audio_s	partials	stt_ms	first_text_ms	first_sentence_ms	tts_first_ms	TTFA_ms	spec_tok	prerender	underruns	stop	transcript	reply
+1	1.94	3	201	201	645	335	335	5	inc4	0	end	Hello, who are you actually?	Hello, I am a friendly voice assistant. I am a large language model trained by Google.
+2	2.02	3	167	167	1868	443	443	0	inc4	0	end	What can you tell me about the moon?	The moon is Earth's only natural satellite and it is the fifth largest moon in the solar system. It is the only other celestial body in the solar system that has its own atmosphere, although it is very thin. The moon is responsible for causing tides on Earth and it has many craters on its surface.
+3	1.98	3	313	313	1602	344	344	4	inc4	0	end	How far away is it from the Earth?	The moon is approximately three hundred eighty eight thousand kilometers away from the Earth.
+4	2.26	3	149	386	2053	414	414	0	inc4	0	end	Why do we only ever see one side of it?	We only ever see one side of the moon because the moon is tidally locked with Earth, meaning it always shows the same side to us.
+5	1.76	2	160	160	2257	187	187	4	inc4	0	end	What time is it right now?	I do not have access to the current time, but you can check a clock or your device for the current time.
+6	2.28	3	195	195	760	222	222	6	inc4	0	end	Please set a timer for five minutes.	I am sorry, but I do not have the capability to set timers.
+7	1.50	2	111	111	1559	350	350	2	inc4	0	end	What should I cook tonight?	You could try making some pasta or perhaps a simple stir-fry for dinner tonight.
+8	2.36	3	151	151	2793	431	431	1	inc4	0	end	Do you have a quick recipe for pasta?	A quick pasta recipe involves boiling your favorite pasta according to the package directions and then tossing it with a simple sauce made from olive oil, garlic, and some herbs.
+9	2.14	3	191	191	2616	456	456	0	inc4	0	end	How long do I have to cook the pasta?	The cooking time for pasta depends on the type of pasta, but generally you should cook it for the time specified on the package directions.
+10	1.48	2	181	181	940	563	563	0	inc4	0	end	Tell me a short joke.	Why did the scarecrow win an award? Because he was outstanding in his field.
+11	1.68	2	121	121	2485	293	293	0	inc4	0	end	Why is the sky blue?	The sky is blue because of a phenomenon called Rayleigh scattering, where the atmosphere scatters shorter wavelengths of light, like blue, more than longer wavelengths.
+12	2.58	4	170	373	2317	401	401	0	inc4	0	end	What is the difference between weather and climate?	Weather refers to the short-term atmospheric conditions in a specific location, while climate describes the long-term patterns of weather in a region.
+13	1.58	2	111	111	2745	265	265	2	inc4	0	end	How can I sleep better?	You can improve your sleep by establishing a regular sleep schedule, creating a relaxing bedtime routine, and making sure your bedroom is dark, cool, and quiet.
+14	2.14	3	257	257	473	423	423	3	inc4	0	end	What is the capital of Australia?	The capital of Australia is Canberra.
+15	1.80	2	126	413	413	413	413	0	hit	0	end	Thanks. That was all for today.	You are very welcome. Have a wonderful day.
+MEDIAN stt 167 ms, first text 191 ms, first sentence 1868 ms, tts first 401 ms, TTFA 401 ms (speculation hits 8/15, pre-render hits 1)

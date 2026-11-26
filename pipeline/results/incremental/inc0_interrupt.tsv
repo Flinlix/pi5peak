@@ -1,0 +1,8 @@
+turn	audio_s	partials	stt_ms	first_text_ms	first_sentence_ms	tts_first_ms	TTFA_ms	spec_tok	prerender	underruns	stop	transcript	reply
+1	2.34	3	183	183	1612	1655	1655	0	-	0	interrupted:Der	Was kannst du mir über den Mond erzählen?	Der Mond ist der natürliche Satellit der Erde und der einzige natürliche Satellit unseres Planeten. Er ist der nächste Nachbar der
+3	2.32	3	173	173	2300	2483	2483	7	-	0	interrupted:Der	Wie weit ist er von der Erde entfernt?	Der Mond ist unser natürlicher Satellit und befindet sich im Durchschnitt etwa dreihundert und siebenundzwanzig Millionen Kilometern von der Erde entfernt.
+5	2.48	3	158	376	1397	1430	1430	0	-	0	interrupted:Man	Warum sieht man immer nur eine Seite von ihm?	Man sieht immer nur eine Seite des Mondes, weil der Mond nur eine Seite der Erde beleuchtet.
+7	1.72	2	117	117	1225	1260	1260	4	-	0	interrupted:Ich	Wie spät ist es gerade?	Ich kann Ihnen die genaue Uhrzeit nicht sagen da ich keinen Zugriff auf Echtzeitinformationen habe.
+9	2.44	3	171	171	171	173	173	7	hit	0	interrupted:Ich	Stell bitte einen Timer auf 5 Minuten.	Ich kann leider keine Timer stellen.
+11	1.98	3	154	309	1098	1127	1127	0	-	0	interrupted:Ich	Was sollte ich heute Abend kochen?	Ich kann dir viele verschiedene Ideen für heute Abend kochen geben.
+MEDIAN stt 164 ms, first text 178 ms, first sentence 1311 ms, tts first 1345 ms, TTFA 1345 ms (speculation hits 3/6, pre-render hits 1)

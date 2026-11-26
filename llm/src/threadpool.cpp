@@ -35,29 +35,34 @@ ThreadPool::ThreadPool(int n, int first_cpu) : first_cpu_(first_cpu), n_(n) {
 ThreadPool::~ThreadPool() {
     stop_.store(true);
     gen_.store(((gen_.load() >> 4) + 1) << 4);
-    futex_wake_all(&gen_);
+    for (int i = 1; i < n_; i++) { wake_[i].v.fetch_add(1); futex_wake_all(&wake_[i].v); }
     for (auto &t : threads_) t.join();
 }
 
 // gen_ packs (job counter << 4) | nth, so that a worker learns from one atomic value both that
 // a new job exists and whether it takes part: a worker that does not take part never reads
 // job_ / job_n_, which the next run() may already be rewriting.
+// A sleeping worker is woken only for a job it takes part in (run() wakes the sleepers among
+// 1..nth-1): the order is seq_cst on both sides (the worker sets its sleeping_ bit, then reads
+// gen_; run() writes gen_, then reads sleeping_), so either the worker sees the job or run()
+// sees the bit, and a wake between the worker's read of wake_[id] and its futex_wait makes that
+// wait return at once.
 void ThreadPool::worker(int id) {
     pin(first_cpu_ + id);
     uint32_t seen = 0;
+    auto last = std::chrono::steady_clock::now();   // the end of the last job it took part in
     for (;;) {
-        // spin for a while (~2 ms), then sleep
-        auto t0 = std::chrono::steady_clock::now();
         int spins = 0;
         uint32_t g;
         while ((g = gen_.load(std::memory_order_acquire)) == seen) {
             cpu_relax();
             if (++spins == 1024) {
                 spins = 0;
-                if (std::chrono::steady_clock::now() - t0 > std::chrono::milliseconds(2)) {
-                    sleepers_.fetch_add(1);
-                    if (gen_.load(std::memory_order_acquire) == seen) futex_wait(&gen_, seen);
-                    sleepers_.fetch_sub(1);
+                if (std::chrono::steady_clock::now() - last > std::chrono::milliseconds(2)) {
+                    const uint32_t w = wake_[id].v.load();
+                    sleeping_.fetch_or(1u << id);
+                    if (gen_.load() == seen) futex_wait(&wake_[id].v, w);
+                    sleeping_.fetch_and(~(1u << id));
                 }
             }
         }
@@ -67,6 +72,7 @@ void ThreadPool::worker(int id) {
         if (id < n) {
             (*job_)(id, n);
             done_.fetch_add(1, std::memory_order_acq_rel);
+            last = std::chrono::steady_clock::now();
         }
     }
 }
@@ -81,8 +87,12 @@ void ThreadPool::run(int nth, const std::function<void(int, int)> &fn) {
     done_.store(0, std::memory_order_relaxed);
     bar_count_.store(0, std::memory_order_relaxed);
     const uint32_t cur = gen_.load(std::memory_order_relaxed);
-    gen_.store((((cur >> 4) + 1) << 4) | (uint32_t)nth);  // seq_cst: must not reorder with the sleepers_ load below
-    if (sleepers_.load() > 0) futex_wake_all(&gen_);
+    gen_.store((((cur >> 4) + 1) << 4) | (uint32_t)nth);  // seq_cst: must not reorder with the sleeping_ load below
+    for (uint32_t m = sleeping_.load() & ((1u << nth) - 2); m; m &= m - 1) {
+        const int i = __builtin_ctz(m);
+        wake_[i].v.fetch_add(1);
+        futex_wake_all(&wake_[i].v);
+    }
     fn(0, nth);
     while (done_.load(std::memory_order_acquire) != nth - 1) cpu_relax();
 }

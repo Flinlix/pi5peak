@@ -22,8 +22,8 @@ part of `make test`: they need each part's `scripts/setup-reference.sh` first. N
 | `tests/version_check.py` | `CITATION.cff` states the version of `pyproject.toml` |
 | ruff, mypy (strict) | the Python package, the web UI server and the examples |
 | `stt`: `make test` | the thread pool; the incremental mel spectrogram equals the offline one |
-| `tts`: `make test` | the thread pool; the text normalization of each language equals the reference's (`tests/norm_expected_<lang>.txt`) |
-| `llm`: `make test tools-check tool-test` | the cache equals the chat template's render after every kind of turn; tool declarations and calls as the template writes them; tool turns with the real model |
+| `tts`: `make test` | the thread pool; an utterance extended to a longer text goes on bit for bit as the text and its frames give step by step (`tests/incremental_test.cpp`); the text normalization of each language equals the reference's (`tests/norm_expected_<lang>.txt`) |
+| `llm`: `make test tools-check tool-test` | the thread pool (jobs on every thread count; a worker left out of the jobs sleeps); the cache equals the chat template's render after every kind of turn; tool declarations and calls as the template writes them; tool turns with the real model |
 | `pipeline/tests/split_test` | the sentence splitter, against `tests/split_expected.txt` |
 | `pipeline/tests/engines_test.py` | speech recognition gives the recorded transcripts of the 15 questions; speech synthesis the recorded samples on 1 and 4 threads |
 | `pipeline/tests/adapter_test.py` | the package end to end: a tool turn, a voice switch |

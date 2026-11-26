@@ -55,6 +55,8 @@ build/tree_probe: tests/tree_probe.cpp $(OBJ)
 	$(CXX) $(CXXFLAGS) $^ -o $@
 build/draft_time: tests/draft_time.cpp $(OBJ)
 	$(CXX) $(CXXFLAGS) $^ -o $@
+build/pool_test: tests/pool_test.cpp build/obj/threadpool.o
+	$(CXX) $(CXXFLAGS) $^ -o $@
 build/gemm_bw: tests/gemm_bw.cpp $(OBJ)
 	$(CXX) $(CXXFLAGS) $^ -o $@
 build/gemv_bw: tests/gemv_bw.cpp $(OBJ)
@@ -62,7 +64,8 @@ build/gemv_bw: tests/gemv_bw.cpp $(OBJ)
 bench-kernels: build/draft_time build/gemm_bw build/gemv_bw
 
 # needs models/gemma4-e2b.g4w; tokenizer check against llama.cpp needs `make ref`
-test: build/session_test build/tok_dump
+test: build/session_test build/tok_dump build/pool_test
+	timeout 120 ./build/pool_test
 	./build/session_test models/gemma4-e2b.g4w
 
 # reference tools linked against llama.cpp (validation only)
