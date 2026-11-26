@@ -36,7 +36,7 @@ with the failure `tool_limit_reached` itself, without a `tool_call` event), `too
 (above 0, default 60), `max_reply_tokens` (1 to 3072: the reply's room is kept free in the
 4096-token context, next to the system prompt and the question), `cut_mark` (after the heard part of an
 interrupted reply in the context; default `" …"`, `""` for none), `partial_ms`, `eos_ms`,
-`eos_final`, `speculate`, `prerender`, `incremental_words` (default 4, `0`: off), `preroll_ms`
+`eos_final`, `speculate`, `prerender`, `incremental_words` (default 4, `0`: off), `trim_leading_silence` (default true), `preroll_ms`
 (0 to 60000), `mlock`, and the devices:
 
 - `playback`: `{"device", "channels", "period_ms", "periods"}`; absent: the reply's audio
@@ -68,7 +68,7 @@ nothing behind: a corrected config may follow on the same connection.
 | `sentence` (`text`) | a reply sentence going to TTS |
 | `tool_call` (`id`, `name`, `arguments`) | run the tool, answer with `tool_result` (policies `registry` and `yield` alike; a press answers it `not_run`, no result within `tool_timeout_s` answers it `tool_timeout`) |
 | `audio_out` (`rate`, `pcm` B64 s16le mono) | reply audio, when no playback device is configured |
-| `turn` (`turn`: its number since the daemon started, from 1; `transcript`, `reply`, `heard`, `interrupted`, `stop`, `ms_from_release`: stt, first_text, first_sentence, tts_first, audible, done; `audio_s`, `partials`, `spec_tokens`, `prerender_hit`, `eos_final`, `incremental_words`, `tool_calls`, `underruns`) | a turn ended |
+| `turn` (`turn`: its number since the daemon started, from 1; `transcript`, `reply`, `heard`, `interrupted`, `stop`, `ms_from_release`: stt, first_text, first_sentence, tts_first, audible, done; `audio_s`, `partials`, `spec_tokens`, `prerender_hit`, `eos_final`, `incremental_words`, `silence_trimmed_ms`, `tool_calls`, `underruns`) | a turn ended |
 | `voice` (`voice`, `language`) | the voice now in use and its language (after a `voice` message) |
 | `error` (`message`, `request`) | something failed, with its cause; `request` (the type of the message that failed, e.g. `config`) is there when the error answers a message, and absent for an error of the running pipeline (STT, TTS, a device) |
 

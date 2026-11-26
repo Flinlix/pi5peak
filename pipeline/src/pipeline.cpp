@@ -496,6 +496,7 @@ void Pipeline::do_reply(const std::vector<float> &tail, bool lost, Clock::time_p
                 t_tts_first_ = Clock::time_point{};
                 pre_hit_ = false;
                 first_done_ = false;
+                trimmed_ms_ = 0;
             }
             tts_turn_ = turn;
             tts_cancel_ = false;
@@ -600,6 +601,7 @@ void Pipeline::do_reply(const std::vector<float> &tail, bool lost, Clock::time_p
         std::lock_guard<std::mutex> l(tm_);
         if (t_tts_first_ != Clock::time_point{}) ts.tts_first_ms = std::chrono::duration<double, std::milli>(t_tts_first_ - rel_).count();
         ts.prerender_hit = pre_hit_;
+        ts.silence_trimmed_ms = trimmed_ms_;
     }
     ts.underruns = sink_.underruns();
     ts.done_ms = since_release();
@@ -652,6 +654,28 @@ std::string Pipeline::heard_text() {
 // sink refused it. The turn's first block ends the boost (TTS back to one core, the LLM goes on).
 bool Pipeline::put_audio(int turn, size_t si, bool boost, const float *x, int n, bool ends_first) {
     if (tts_cancel_ || turn != tts_turn_.load()) return false;   // a press or a newer reply
+    if (cfg_.trim_leading_silence && gated_turn_ != turn) {
+        // the reply's first samples are held until its speech begins: the first 10 ms above
+        // -60 dBFS (the model's silence is near -80, a soft onset rises through -70); the audio
+        // starts 30 ms before it, and at the latest after 400 ms (decision 0015)
+        constexpr size_t kWin = 240, kPre = 720, kMax = 9600;
+        if (gate_turn_ != turn) { gate_.clear(); gate_turn_ = turn; }
+        gate_.insert(gate_.end(), x, x + n);
+        size_t onset = std::string::npos;
+        for (size_t i = 0; i + kWin <= gate_.size() && onset == std::string::npos; i += kWin) {
+            double e = 0;
+            for (size_t j = i; j < i + kWin; j++) e += (double)gate_[j] * gate_[j];
+            if (e / kWin > 1e-6) onset = i;
+        }
+        if (onset == std::string::npos && gate_.size() < kMax) return true;   // held
+        const size_t start = std::min(onset == std::string::npos ? kMax : (onset > kPre ? onset - kPre : 0), gate_.size());
+        gated_turn_ = turn;
+        std::vector<float> rest(gate_.begin() + (long)start, gate_.end());
+        gate_.clear();
+        { std::lock_guard<std::mutex> l(tm_); trimmed_ms_ = start / 24.0; }
+        if (rest.empty()) return true;
+        return put_audio(turn, si, boost, rest.data(), (int)rest.size(), ends_first);
+    }
     {
         std::lock_guard<std::mutex> l(tm_);
         if (t_tts_first_ == Clock::time_point{}) t_tts_first_ = Clock::now();
@@ -666,6 +690,16 @@ bool Pipeline::put_audio(int turn, size_t si, bool boost, const float *x, int n,
     if (!w) return false;
     if (si < spans_.size()) spans_[si].cur += n;
     return true;
+}
+
+// A sentence ended while its samples were held for the speech's onset (none came, e.g. a very
+// short one): they are played as they are.
+void Pipeline::flush_gate(int turn, size_t si) {
+    if (!cfg_.trim_leading_silence || gated_turn_ == turn || gate_turn_ != turn || gate_.empty()) return;
+    gated_turn_ = turn;
+    std::vector<float> held;
+    held.swap(gate_);
+    put_audio(turn, si, false, held.data(), (int)held.size(), true);
 }
 
 // A sentence with nothing to say once normalized (e.g. only an emoji) is skipped, not an error.
@@ -786,6 +820,7 @@ void Pipeline::speak_growing(const TtsItem &first) {
         std::lock_guard<std::mutex> l(tm_);
         if (!complete) drop_growing_ = first.turn;   // its later versions are not spoken again
     }
+    if (ok) flush_gate(first.turn, si);
     end_boost();
     std::lock_guard<std::mutex> l(tm_);
     if (ok && si < spans_.size()) spans_[si].end = spans_[si].start + spans_[si].cur;
@@ -893,6 +928,7 @@ void Pipeline::tts_loop() {
             ok = true;
             if (on_error && speakable(item.text)) on_error(std::string("tts: ") + e.what());
         }
+        if (ok) flush_gate(item.turn, si);
         std::lock_guard<std::mutex> l(tm_);
         if (!first_done_) {   // nothing was written: the LLM goes on, and a boost ends
             first_done_ = true;

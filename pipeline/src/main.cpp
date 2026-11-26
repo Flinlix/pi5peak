@@ -92,6 +92,7 @@ int bench(int argc, char **argv) {
         else if (a == "--partial") cfg.partial_ms = std::stoi(next());
         else if (a == "--no-spec") cfg.speculate = false;
         else if (a == "--no-prerender") cfg.prerender = false;
+        else if (a == "--no-trim") cfg.trim_leading_silence = false;
         else if (a == "--delay") delay_ms = std::stod(next());
         else if (a == "--max") cfg.max_reply_tokens = std::stoi(next());
         else if (a == "--interrupt") interrupt_ms = std::stod(next());
@@ -184,15 +185,16 @@ int bench(int argc, char **argv) {
         }
         std::this_thread::sleep_for(std::chrono::milliseconds((int)gap_ms));
     }
-    std::vector<double> stt, ft, fs, tf, au;
+    std::vector<double> stt, ft, fs, tf, au, trim;
     int hits = 0, pre = 0;
     for (auto &t : turns) {
         if (t.transcript.empty()) continue;
+        trim.push_back(t.silence_trimmed_ms);
         stt.push_back(t.stt_ms); ft.push_back(t.first_text_ms); fs.push_back(t.first_sentence_ms); tf.push_back(t.tts_first_ms); au.push_back(t.audible_ms);
         hits += t.spec_tokens > 0; pre += t.prerender_hit;
     }
-    printf("MEDIAN stt %.0f ms, first text %.0f ms, first sentence %.0f ms, tts first %.0f ms, TTFA %.0f ms (speculation hits %d/%zu, pre-render hits %d)\n",
-           median(stt), median(ft), median(fs), median(tf), median(au), hits, stt.size(), pre);
+    printf("MEDIAN stt %.0f ms, first text %.0f ms, first sentence %.0f ms, tts first %.0f ms, TTFA %.0f ms (speculation hits %d/%zu, pre-render hits %d; silence trimmed %.0f ms)\n",
+           median(stt), median(ft), median(fs), median(tf), median(au), hits, stt.size(), pre, median(trim));
     return 0;
 }
 
@@ -206,7 +208,7 @@ int main(int argc, char **argv) {
     try {
         if (argc < 2) { fprintf(stderr, "usage: pi5peak serve [--socket PATH] | pi5peak bench [options] q.wav ... | pi5peak --version\n"
                                 "bench options: --system FILE --partial MS --no-spec --no-prerender --delay MS --max N --interrupt MS\n"
-                                "  --tools --gap MS --eos MS --eos-final --clause N --incremental N --save DIR --no-boost --tts-threads N --llm-decode N\n"
+                                "  --tools --gap MS --eos MS --eos-final --clause N --incremental N --save DIR --no-trim --no-boost --tts-threads N --llm-decode N\n"
                                 "  --lang L --voice FILE\n"); return 2; }
         std::string cmd = argv[1];
         if (cmd == "--version") { printf("pi5peak %s\n", PI5PEAK_VERSION); return 0; }

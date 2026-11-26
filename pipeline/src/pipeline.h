@@ -63,6 +63,9 @@ struct Config {
     // the first chunk of a reply is rendered on all four cores while the LLM waits (its next
     // tokens are not needed until the first chunk has played); then TTS runs on core 3 alone
     bool tts_boost = true;
+    // the reply's audio starts 30 ms before its speech: the silence the speech model makes before
+    // the first words (100 to 170 ms) is not played, at most 400 ms of it (decision 0015)
+    bool trim_leading_silence = true;
     bool mlock = false;
 };
 
@@ -84,6 +87,7 @@ struct TurnStats {
     int n_tool_calls = 0;
     bool eos_final = false;             // the end-of-speech transcript served as the final
     int incremental_words = 0;          // the first sentence's speech began on this many of its words (0: when complete)
+    double silence_trimmed_ms = 0;      // the leading silence not played
     std::string stop;
 };
 
@@ -147,6 +151,7 @@ private:
     void speak_growing(const TtsItem &first);
     // ends_first: the turn's first block ends the wait of the LLM (and the boost)
     bool put_audio(int turn, size_t span, bool boost, const float *pcm, int n, bool ends_first = true);
+    void flush_gate(int turn, size_t span);
     std::string heard_text();
     double since_release() const;
 
@@ -206,6 +211,11 @@ private:
     Clock::time_point t_tts_first_{};
     bool pre_hit_ = false;
     bool first_done_ = false;           // the turn's first chunk reached the sink (under tm_)
+    // the reply's first samples, held until its speech begins (trim_leading_silence; TTS thread)
+    std::vector<float> gate_;
+    int gate_turn_ = -1;                // the turn gate_ holds samples of
+    int gated_turn_ = -1;               // the turn whose leading silence is dealt with
+    double trimmed_ms_ = 0;             // under tm_
     int drop_growing_ = -1;             // the turn whose growing first sentence failed: its later versions are dropped (TTS thread)
 
     std::thread orch_, tts_thread_;

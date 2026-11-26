@@ -217,7 +217,7 @@ Json turn_json(const TurnStats &t) {
     put(ms, "tts_first", N(t.tts_first_ms)); put(ms, "audible", N(t.audible_ms)); put(ms, "done", N(t.done_ms));
     put(o, "ms_from_release", ms);
     put(o, "audio_s", N(t.audio_s)); put(o, "partials", N(t.partials, true)); put(o, "spec_tokens", N(t.spec_tokens, true));
-    put(o, "prerender_hit", B(t.prerender_hit)); put(o, "eos_final", B(t.eos_final)); put(o, "incremental_words", N(t.incremental_words, true)); put(o, "tool_calls", N(t.n_tool_calls, true));
+    put(o, "prerender_hit", B(t.prerender_hit)); put(o, "eos_final", B(t.eos_final)); put(o, "incremental_words", N(t.incremental_words, true)); put(o, "silence_trimmed_ms", N(t.silence_trimmed_ms)); put(o, "tool_calls", N(t.n_tool_calls, true));
     put(o, "underruns", N(t.underruns, true));
     return o;
 }
@@ -290,7 +290,7 @@ int serve_main(const std::string &socket_path) {
     auto configure = [&](const Json &m) {
         const Keys k{m, "config"};
         k.only({"type", "stt_model", "llm_model", "tts_models", "voice", "language", "tts_normalize", "system_prompt", "max_reply_tokens",
-                "cut_mark", "partial_ms", "eos_ms", "eos_final", "speculate", "prerender", "incremental_words", "preroll_ms", "mlock", "tools",
+                "cut_mark", "partial_ms", "eos_ms", "eos_final", "speculate", "prerender", "incremental_words", "trim_leading_silence", "preroll_ms", "mlock", "tools",
                 "tool_policy", "max_calls", "tool_timeout_s", "playback", "capture", "button"});
         Config cfg;
         cfg.stt_model = k.str("stt_model", cfg.stt_model);
@@ -308,6 +308,7 @@ int serve_main(const std::string &socket_path) {
         cfg.speculate = k.flag("speculate", cfg.speculate);
         cfg.prerender = k.flag("prerender", cfg.prerender);
         cfg.incremental_words = k.integer("incremental_words", cfg.incremental_words);
+        cfg.trim_leading_silence = k.flag("trim_leading_silence", cfg.trim_leading_silence);
         cfg.preroll_ms = k.integer("preroll_ms", cfg.preroll_ms);
         cfg.mlock = k.flag("mlock", cfg.mlock);
         cfg.tools = k.tools("tools");

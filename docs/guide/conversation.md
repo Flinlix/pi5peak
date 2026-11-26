@@ -35,6 +35,7 @@ none), so the model sees that it was interrupted. The `turn` event reports `inte
 | `eos_ms` | `200` | silence after which the transcript is computed while the button is held (`0`: off) |
 | `speculate` | `true` | the model drafts its answer while the button is held |
 | `prerender` | `true` | the first sentence of the draft is synthesized while the button is held |
+| `trim_leading_silence` | `true` | the silence the speech model makes before the answer's first words (100 to 170 ms) is not played |
 | `incremental_words` | `4` | the answer's first sentence is spoken once it has this many words and extended as the rest comes (`0`: once it is complete) |
 | `preroll_ms` | `300` | audio before the press that belongs to the utterance |
 | `cut_mark` | `" …"` | after the heard part of an interrupted answer |
