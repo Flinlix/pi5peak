@@ -1,0 +1,18 @@
+# STT onnx-asr int8 2 threads; LLM llama-server -t 2 -tb 4 -md ../llm/models/mtp-gemma-4-E2B-it-Q4_0.gguf --spec-type draft-mtp --spec-draft-n-max 3 -fa on; TTS xn-ptts q8_0 4 threads
+turn	stt_ms	llm_first_sentence_ms	tts_first_ms	TTFA_ms	transcript	reply
+1	301	1018	120	1439	Hallo, wer bist du eigentlich?	Hallo, ich bin ein freundlicher Sprachassistent. Ich wurde entwickelt, um dir bei deinen Fragen und Aufgaben zu helfen.
+2	299	3028	145	3472	Was kannst du mir über den Mond erzählen?	Der Mond ist der natürliche Satellit der Erde und der einzige natürliche Satellit unseres Planeten. Er hat keine eigene Atmosphäre und ist daher sehr kalt. Der Mond hat eine Oberfläche, die von Kratern und Bergen geprägt ist. Er ist bekannt für seine dramatischen Mondlandschaften.
+3	293	4064	135	4492	Wie weit ist er von der Erde entfernt?	Der Mond befindet sich im Durchschnitt etwa dreihundert und siebenundzwanzig Millionen Kilometern von der Erde entfernt. Diese Entfernung ändert sich jedoch je nach Umlaufbahn des Mondes.
+4	296	2375	123	2794	Warum sieht man immer nur eine Seite von ihm?	Man sieht immer nur eine Seite des Mondes, weil der Mond nur eine Seite der Erde beleuchtet. Die andere Seite ist dunkel und nicht sichtbar.
+5	219	1341	119	1679	Wie spät ist es gerade?	Als Sprachassistent habe ich keinen Zugriff auf die aktuelle Uhrzeit. Du kannst die Uhrzeit auf deinem Gerät überprüfen.
+6	308	1422	120	1850	Stell bitte einen Timer auf 5 Minuten.	Ich kann leider keinen Timer für dich stellen. Ich bin ein Sprachassistent und habe keine Funktionen zur Zeitsteuerung.
+7	248	1415	113	1776	Was sollte ich heute Abend kochen?	Ich könnte dir einige Vorschläge machen. Du könntest vielleicht eine einfache Pasta mit Tomatensauce oder ein leckiges Hähnchengericht zubereiten. Wenn du Lust auf etwas Vegetarisches hast, wäre ein Gemüsecurry eine gute Idee.
+8	273	2335	123	2732	Hast du ein schnelles Rezept für Nudeln?	Ich kann dir ein schnelles Rezept für einfache Spaghetti mit Tomatensauce vorschlagen. Du brauchst nur passierte Tomaten, Knoblauch, etwas Öl und Nudeln. Alles zusammen kochen und würzen, und du hast in kurzer Zeit ein leckiges Gericht.
+9	265	5028	134	5427	Wie lange muss ich die Nudeln kochen?	Die Kochzeit für Nudeln hängt von der Art der Nudeln ab, aber in der Regel dauert es etwa acht bis zehn Minuten, bis sie al dente sind. Achte auf die Anweisungen auf der Packung für die genaue Zeit.
+10	253	2387	111	2752	Erzähl mir einen kurzen Witz!	Warum hat der Koch keine Lust auf den Salat? Weil er sich nicht gut fühlen will.
+11	233	2791	121	3145	Warum ist der Himmel blau?	Der Himmel ist blau, weil das Sonnenlicht durch die Erdatmosphäre gestreut wird. Diese Streuung sorgt dafür, dass wir das blaue Licht sehen können.
+12	336	2851	136	3323	Was ist der Unterschied zwischen Wetter und Klima?	Das Wetter beschreibt die kurzfristige atmosphärische Verfassung an einem bestimmten Ort zu einem bestimmten Zeitpunkt. Das Klima hingegen ist das langfristige Muster des Wetters über einen längeren Zeitraum.
+13	231	2178	131	2540	Wie kann ich besser schlafen?	Um besser schlafen zu können, versuche, eine regelmäßige Schlafroutine einzuhalten. Achte darauf, dass dein Schlafzimmer dunkel, ruhig und kühl ist. Vermeide Koffein und schwere Mahlzeiten am Abend.
+14	294	1040	111	1445	Was ist die Hauptstadt von Australien?	Die Hauptstadt von Australien ist Canberra.
+15	264	1080	106	1449	Danke, das war alles für heute.	Gern geschehen. Ich wünsche dir einen schönen Abend und eine gute Nacht.
+MEDIAN TTFA_v1 2732 ms (STT 273, LLM first sentence 2335, TTS 121)

@@ -1,0 +1,7 @@
+quant	threads	median_ms	min_ms	max_ms
+int8	2	273	219	336
+int8	3	281	246	318
+int8	4	303	270	343
+fp32	2	766	628	922
+fp32	3	674	599	805
+fp32	4	676	600	779

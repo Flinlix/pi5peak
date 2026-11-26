@@ -38,8 +38,11 @@ dispatches its events.
 
 | | median |
 |---|---|
+| baseline v1: onnx-asr int8, llama.cpp with the MTP drafter (QAT Q4_0), xn-ptts q8, each tuned, one after another, no tools (`results/baseline_v1/`, decision 0011) | 2732 ms |
 | baseline v0: onnx-asr int8, llama.cpp Q4_K_M, xn-ptts, one after another (`results/baseline_v0.tsv`) | 2880 ms |
-| no LLM prefill or speculation while the button is held (`results/bench_v7_nospec.tsv`) | 1303 ms |
+| pi5peak without tools, the LLM starting only at the release (`results/baseline_v1/pi5peak_notools_nospec.tsv`) | 1409 ms |
+| pi5peak without tools, two runs (`results/baseline_v1/pi5peak_notools_1.tsv`, `_2`) | 1220 ms |
+| no LLM prefill or speculation while the button is held, `--tools` (`results/bench_v7_nospec.tsv`) | 1303 ms |
 | pi5peak, four runs (`results/bench_v7.tsv`, `_run2`, `_run3`, `_run4`) | **1151 ms** (runs 1133 to 1295) |
 | a turn whose first sentence was pre-rendered while the button was held | 236 to 447 ms |
 

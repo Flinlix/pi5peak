@@ -1,0 +1,81 @@
+{
+ "quant": "int8",
+ "threads": 2,
+ "turns": [
+  {
+   "wav": "q00.wav",
+   "text": "Hallo, wer bist du eigentlich?",
+   "ms": 301.1432480000167
+  },
+  {
+   "wav": "q01.wav",
+   "text": "Was kannst du mir über den Mond erzählen?",
+   "ms": 298.64985199998273
+  },
+  {
+   "wav": "q02.wav",
+   "text": "Wie weit ist er von der Erde entfernt?",
+   "ms": 293.42850300002965
+  },
+  {
+   "wav": "q03.wav",
+   "text": "Warum sieht man immer nur eine Seite von ihm?",
+   "ms": 295.83458700000165
+  },
+  {
+   "wav": "q04.wav",
+   "text": "Wie spät ist es gerade?",
+   "ms": 218.6453940000206
+  },
+  {
+   "wav": "q05.wav",
+   "text": "Stell bitte einen Timer auf 5 Minuten.",
+   "ms": 308.48474900000156
+  },
+  {
+   "wav": "q06.wav",
+   "text": "Was sollte ich heute Abend kochen?",
+   "ms": 247.91868599999134
+  },
+  {
+   "wav": "q07.wav",
+   "text": "Hast du ein schnelles Rezept für Nudeln?",
+   "ms": 273.4207579999861
+  },
+  {
+   "wav": "q08.wav",
+   "text": "Wie lange muss ich die Nudeln kochen?",
+   "ms": 264.7750090000045
+  },
+  {
+   "wav": "q09.wav",
+   "text": "Erzähl mir einen kurzen Witz!",
+   "ms": 253.15303000002132
+  },
+  {
+   "wav": "q10.wav",
+   "text": "Warum ist der Himmel blau?",
+   "ms": 233.15683300000956
+  },
+  {
+   "wav": "q11.wav",
+   "text": "Was ist der Unterschied zwischen Wetter und Klima?",
+   "ms": 336.36153499998045
+  },
+  {
+   "wav": "q12.wav",
+   "text": "Wie kann ich besser schlafen?",
+   "ms": 231.46489600003406
+  },
+  {
+   "wav": "q13.wav",
+   "text": "Was ist die Hauptstadt von Australien?",
+   "ms": 293.67885900001056
+  },
+  {
+   "wav": "q14.wav",
+   "text": "Danke, das war alles für heute.",
+   "ms": 263.7680729999943
+  }
+ ]
+}

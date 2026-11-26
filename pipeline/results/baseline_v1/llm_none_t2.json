@@ -1,0 +1,191 @@
+{
+ "name": "none_t2",
+ "server_args": [
+  "-t",
+  "2",
+  "-tb",
+  "4"
+ ],
+ "turns": [
+  {
+   "turn": 1,
+   "question": "Hallo, wer bist du eigentlich?",
+   "first_token_ms": 280.3045400000883,
+   "first_sentence_ms": 1690.9110220001367,
+   "prompt_n": 12,
+   "cache_n": 47,
+   "draft_n": null,
+   "draft_accepted": null,
+   "reply": "Hallo, ich bin ein freundlicher Sprachassistent. Ich wurde entwickelt, um dir bei deinen Fragen und Aufgaben zu helfen.",
+   "first_sentence": "Hallo, ich bin ein freundlicher Sprachassistent."
+  },
+  {
+   "turn": 2,
+   "question": "Was kannst du mir über den Mond erzählen?",
+   "first_token_ms": 352.66170499994587,
+   "first_sentence_ms": 3191.802028999973,
+   "prompt_n": 19,
+   "cache_n": 84,
+   "draft_n": null,
+   "draft_accepted": null,
+   "reply": "Der Mond ist der natürliche Satellit der Erde und der einzige natürliche Satellit unseres Planeten. Er hat keine eigene Atmosphäre und ist daher sehr kalt. Der Mond hat eine Oberfläche, die von Kratern und Bergen geprägt ist. Er ist bekannt für seine dramatischen Mondlandschaften.",
+   "first_sentence": "Der Mond ist der natürliche Satellit der Erde und der einzige natürliche Satellit unseres Planeten."
+  },
+  {
+   "turn": 3,
+   "question": "Wie weit ist er von der Erde entfernt?",
+   "first_token_ms": 363.22905600013655,
+   "first_sentence_ms": 3805.835780000052,
+   "prompt_n": 19,
+   "cache_n": 162,
+   "draft_n": null,
+   "draft_accepted": null,
+   "reply": "Der Mond befindet sich im Durchschnitt etwa dreihundert und siebenundzwanzig Millionen Kilometern von der Erde entfernt. Diese Entfernung ändert sich jedoch je nach Umlaufbahn des Mondes.",
+   "first_sentence": "Der Mond befindet sich im Durchschnitt etwa dreihundert und siebenundzwanzig Millionen Kilometern von der Erde entfernt."
+  },
+  {
+   "turn": 4,
+   "question": "Warum sieht man immer nur eine Seite von ihm?",
+   "first_token_ms": 374.57864099997096,
+   "first_sentence_ms": 3465.0394329999017,
+   "prompt_n": 20,
+   "cache_n": 221,
+   "draft_n": null,
+   "draft_accepted": null,
+   "reply": "Man sieht immer nur eine Seite des Mondes, weil der Mond nur eine Seite der Erde beleuchtet. Die andere Seite ist dunkel und nicht sichtbar.",
+   "first_sentence": "Man sieht immer nur eine Seite des Mondes, weil der Mond nur eine Seite der Erde beleuchtet."
+  },
+  {
+   "turn": 5,
+   "question": "Wie spät ist es gerade?",
+   "first_token_ms": 330.34130700002606,
+   "first_sentence_ms": 2337.4418040000364,
+   "prompt_n": 16,
+   "cache_n": 272,
+   "draft_n": null,
+   "draft_accepted": null,
+   "reply": "Als Sprachassistent habe ich keinen Zugriff auf die aktuelle Uhrzeit. Du kannst die Uhrzeit auf deinem Gerät überprüfen.",
+   "first_sentence": "Als Sprachassistent habe ich keinen Zugriff auf die aktuelle Uhrzeit."
+  },
+  {
+   "turn": 6,
+   "question": "Stell bitte einen Timer auf 5 Minuten.",
+   "first_token_ms": 391.3253530001839,
+   "first_sentence_ms": 1712.6062870001988,
+   "prompt_n": 20,
+   "cache_n": 312,
+   "draft_n": null,
+   "draft_accepted": null,
+   "reply": "Ich kann leider keinen Timer für dich stellen. Ich bin ein Sprachassistent und habe keine Funktionen zur Zeitsteuerung.",
+   "first_sentence": "Ich kann leider keinen Timer für dich stellen."
+  },
+  {
+   "turn": 7,
+   "question": "Was sollte ich heute Abend kochen?",
+   "first_token_ms": 376.9065029998728,
+   "first_sentence_ms": 1454.4845460000033,
+   "prompt_n": 18,
+   "cache_n": 355,
+   "draft_n": null,
+   "draft_accepted": null,
+   "reply": "Ich könnte dir einige Vorschläge machen. Du könntest vielleicht eine einfache Pasta mit Tomatensauce oder ein leckiges Hähnchengericht zubereiten. Wenn du Lust auf etwas Vegetarisches hast, wäre ein Gemüsecurry eine gute Idee.",
+   "first_sentence": "Ich könnte dir einige Vorschläge machen."
+  },
+  {
+   "turn": 8,
+   "question": "Hast du ein schnelles Rezept für Nudeln?",
+   "first_token_ms": 427.57819700000255,
+   "first_sentence_ms": 3195.2284270000746,
+   "prompt_n": 21,
+   "cache_n": 425,
+   "draft_n": null,
+   "draft_accepted": null,
+   "reply": "Ich kann dir ein schnelles Rezept für einfache Spaghetti mit Tomatensauce vorschlagen. Du brauchst nur passierte Tomaten, Knoblauch, etwas Öl und Nudeln. Alles zusammen kochen und würzen, und du hast in kurzer Zeit ein leckiges Gericht.",
+   "first_sentence": "Ich kann dir ein schnelles Rezept für einfache Spaghetti mit Tomatensauce vorschlagen."
+  },
+  {
+   "turn": 9,
+   "question": "Wie lange muss ich die Nudeln kochen?",
+   "first_token_ms": 440.2629329999854,
+   "first_sentence_ms": 6042.4919800000225,
+   "prompt_n": 21,
+   "cache_n": 505,
+   "draft_n": null,
+   "draft_accepted": null,
+   "reply": "Die Kochzeit für Nudeln hängt von der Art der Nudeln ab, aber in der Regel dauert es etwa acht bis zehn Minuten, bis sie al dente sind. Achte auf die Anweisungen auf der Packung für die genaue Zeit.",
+   "first_sentence": "Die Kochzeit für Nudeln hängt von der Art der Nudeln ab, aber in der Regel dauert es etwa acht bis zehn Minuten, bis sie al dente sind."
+  },
+  {
+   "turn": 10,
+   "question": "Erzähl mir einen kurzen Witz!",
+   "first_token_ms": 423.55853899994145,
+   "first_sentence_ms": 2158.7498680000863,
+   "prompt_n": 19,
+   "cache_n": 579,
+   "draft_n": null,
+   "draft_accepted": null,
+   "reply": "Warum hat der Koch seine Nudeln nicht gekocht? Weil er keine Zeit hatte.",
+   "first_sentence": "Warum hat der Koch seine Nudeln nicht gekocht?"
+  },
+  {
+   "turn": 11,
+   "question": "Warum ist der Himmel blau?",
+   "first_token_ms": 368.38334300000497,
+   "first_sentence_ms": 2719.3185939997875,
+   "prompt_n": 16,
+   "cache_n": 616,
+   "draft_n": null,
+   "draft_accepted": null,
+   "reply": "Der Himmel ist blau, weil die Atmosphäre der Erde das Sonnenlicht streut. Dieses Streuen wird als Rayleigh-Streuung bezeichnet und lässt das blaue Licht stärker zurückbleiben als andere Farben.",
+   "first_sentence": "Der Himmel ist blau, weil die Atmosphäre der Erde das Sonnenlicht streut."
+  },
+  {
+   "turn": 12,
+   "question": "Was ist der Unterschied zwischen Wetter und Klima?",
+   "first_token_ms": 429.2851130001054,
+   "first_sentence_ms": 3763.4830320000674,
+   "prompt_n": 19,
+   "cache_n": 673,
+   "draft_n": null,
+   "draft_accepted": null,
+   "reply": "Das Wetter beschreibt die kurzfristige atmosphärische Verfassung an einem bestimmten Ort zu einem bestimmten Zeitpunkt. Das Klima hingegen ist das langfristige Muster des Wetters über einen längeren Zeitraum.",
+   "first_sentence": "Das Wetter beschreibt die kurzfristige atmosphärische Verfassung an einem bestimmten Ort zu einem bestimmten Zeitpunkt."
+  },
+  {
+   "turn": 13,
+   "question": "Wie kann ich besser schlafen?",
+   "first_token_ms": 396.3730289999603,
+   "first_sentence_ms": 3300.100489999977,
+   "prompt_n": 17,
+   "cache_n": 731,
+   "draft_n": null,
+   "draft_accepted": null,
+   "reply": "Um besser schlafen zu können, versuche, eine regelmäßige Schlafroutine einzuhalten. Achte darauf, dass dein Schlafzimmer dunkel, ruhig und kühl ist. Vermeide Koffein und schwere Mahlzeiten am Abend.",
+   "first_sentence": "Um besser schlafen zu können, versuche, eine regelmäßige Schlafroutine einzuhalten."
+  },
+  {
+   "turn": 14,
+   "question": "Was ist die Hauptstadt von Australien?",
+   "first_token_ms": 401.750285999924,
+   "first_sentence_ms": 1368.176276999975,
+   "prompt_n": 17,
+   "cache_n": 796,
+   "draft_n": null,
+   "draft_accepted": null,
+   "reply": "Die Hauptstadt von Australien ist Canberra.",
+   "first_sentence": "Die Hauptstadt von Australien ist Canberra."
+  },
+  {
+   "turn": 15,
+   "question": "Danke, das war alles für heute.",
+   "first_token_ms": 420.75252199992974,
+   "first_sentence_ms": 1068.7867679998817,
+   "prompt_n": 18,
+   "cache_n": 820,
+   "draft_n": null,
+   "draft_accepted": null,
+   "reply": "Gern geschehen. Ich wünsche dir einen schönen Abend und eine gute Nacht.",
+   "first_sentence": "Gern geschehen."
+  }
+ ]
+}

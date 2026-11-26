@@ -20,11 +20,22 @@ the prompt:
 
 | | median time to first audio |
 |---|---|
-| the stages one after another (onnx-asr int8, llama.cpp Q4_K_M, xn-ptts) | 2880 ms |
-| pi5peak without the language model's work while the button is held (STT partials still run) | 1303 ms |
-| **pi5peak** (four runs: 1295, 1133, 1135, 1138 ms) | **1151 ms** over all 60 turns |
+| the same models in their reference runtimes, each tuned, one after another (baseline v1, without tools) | 2732 ms |
+| the same untuned (baseline v0: llama.cpp Q4_K_M without a drafter, default threads) | 2880 ms |
+| pi5peak without tools, its language model starting only at the release (`--no-spec --no-prerender`) | 1409 ms |
+| pi5peak without tools (`bench bench/audio/q*.wav`, two runs: 1220, 1221 ms) | 1220 ms |
+| pi5peak without the language model's work while the button is held, with `--tools` (STT partials still run) | 1303 ms |
+| **pi5peak** with `--tools` (four runs: 1295, 1133, 1135, 1138 ms) | **1151 ms** over all 60 turns |
 | with the prompt under which the model calls tools | 1149 ms (the tool turns: 872 and 934 ms) |
 | a turn whose answer was already audio at the release (see below; 8 of the 60 turns) | 236 to 447 ms |
+
+The baseline v1 (`pipeline/tools/baseline_v1.py`, pipeline decision 0011) runs each stage at the
+best of the settings tried on these questions: onnx-asr int8 on 2 threads (273 ms), llama-server
+with the same QAT Q4_0 weights, Gemma 4's MTP drafter (3 tokens drafted), flash attention, the
+full sliding-window cache and the prompt cache across turns (first sentence 2335 ms), and xn-ptts
+q8 on 4 threads (121 ms to the first audio). Like for like (the same prompt, no tools) pi5peak is
+2.2 times sooner; most of it is its engines (2732 to 1409 ms), the rest the work while the button
+is held.
 
 The last row is a turn whose question was complete while the button was held: the model had
 answered the partial transcript, the reply's first sentence was audio before the release, and it
