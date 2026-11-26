@@ -31,3 +31,12 @@ The kernel's exactness against its scalar reference and its speed hot and stream
 Done later: the 4-token tail tile (M=50 pads to 52 instead of 56; `i8_tile<4>` in the final
 build, decision 0002). Not done / ideas: the 2-3 % thread pool spin, the
 attention core (~23 ms at 50 frames, mostly overhead), float FFT for the mel.
+
+Measured again 2026-11-26 (`STT_PROF=1 STT_REPS=6 pk enc`, a 2.5 s benchmark question, 32
+frames, 4 threads): encoder 136 ms, of it the int8 feed-forward GEMMs 78.6 ms (59 %), q/k/v 13.0,
+conv pointwise 14.2, attention core 9.2, subsampling 7.3, attention out 6.1, the rest 4.6 ms. The
+GEMMs run near the sdot peak (no i8mm on the A76), so they are the floor. The subsampling of the
+frames a partial already had cannot be reused: the features are normalized over the whole
+utterance, so every frame's input changes when audio is added. The attention core is at most
+9 ms of the about 155 ms to the final transcript; not worth the change.
+
