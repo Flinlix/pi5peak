@@ -1,7 +1,7 @@
 # 0014: A sentence is spoken from its first words on and extended as it grows
 
-Date: 2026-11-26. Status: accepted (measured; the owner's listening check of tts decision 0005,
-a second one of the pipeline's own audio pending).
+Date: 2026-11-26. Status: accepted (measured; the owner's listening checks: tts decision 0005, and
+the pipeline's own audio below).
 
 After the release, the first audio waited for the reply's first sentence to be complete: about
 14 tokens at about 68 ms each, 78 % of the time to first audio (decision 0012). TTS can now
@@ -94,8 +94,11 @@ and the later sentences) of the two settings transcribed
 by the speech recognizer gives the same words in 6 of 7 long first sentences; in turn 3 the
 number "dreihundert und siebenundzwanzigtausend" comes out as "300 und 27.000" instead of
 "327.000", at the point where the language model wrote the long word token by token and the
-speech came near the end of its text. The same seven turns were sent to the owner as blind
-pairs (`tts/build/listen_pipeline/`).
+speech came near the end of its text. The same seven turns went to the owner as blind pairs
+(`tts/build/listen_pipeline/`: the first 6 s of each reply, both settings in random order). The
+owner heard the pause in turn 3 (pair 2: "the first one has a pause between the numbers", the
+incremental one) and accepted it ("that is acceptable"); in the other six pairs they could not
+tell the two apart.
 
 Consequences: `incremental_words = 4` is the default (protocol key `incremental_words`, bench
 `--incremental N`); the turn reports `incremental_words` (the words of the first sentence its
