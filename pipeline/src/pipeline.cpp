@@ -352,6 +352,13 @@ void Pipeline::push_audio(const std::vector<float> &a, bool lost) {
     pushed_ += n;
 }
 
+// The speaker stopped (eos_ms of silence after speech) and no end-of-speech transcript is made
+// for that end yet.
+bool Pipeline::eos_pending() const {
+    return cfg_.eos_ms > 0 && vad_.any_speech() && vad_.silence_samples() >= (int64_t)cfg_.eos_ms * 16 &&
+           eos_at_ != vad_.speech_end();
+}
+
 void Pipeline::listen_step() {
     drain_audio();
     // a partial that fails for a cause other than a cancel would fail again on every step: it is
@@ -423,8 +430,13 @@ void Pipeline::speculate_inner(const std::string &partial, int64_t stop_at) {
     if (llm_->speculation_finished() || llm_->speculated_tokens() >= cfg_.spec_tokens) return;
     llm_->speculate(partial, cfg_.spec_tokens, [&] {
         if (spec_stop_) return true;
-        std::lock_guard<std::mutex> l(m_);
-        return pushed_ + (int64_t)audio_q_.size() >= stop_at;
+        // the audio goes to the STT stream and the VAD between the forwards, so an end of speech
+        // is seen while the speculation runs (not only when the next partial is due, up to
+        // partial_ms later): the speculation then stops for the end-of-speech transcript, unless
+        // this partial already has all of the speech (then its speculation is the one to keep)
+        drain_audio();
+        if (eos_pending() && partial_at_ < vad_.speech_end()) return true;
+        return pushed_ >= stop_at;
     });
     if (!cfg_.prerender) return;
     // the first chunk exactly as the live reply will cut it

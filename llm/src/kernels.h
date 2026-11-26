@@ -41,6 +41,9 @@ struct ActQ {
     float *d = nullptr;
     float *d8 = nullptr;
     int32_t *sum = nullptr;  // per block: sum of the int8 values (2-bit screen correction), optional
+    // per block, with sum: the 2-bit screen's two factors, 2 d8 and -3 d8 sum, made once here
+    // instead of for every row group of the screen (the same float expressions: bitwise equal)
+    float *d2 = nullptr, *c3 = nullptr;
 };
 
 // Repack GGUF Q4_0 rows (N x K) into a Q4Mat (allocates).

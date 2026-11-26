@@ -5,7 +5,8 @@
 // The verify cost of a forward with n rows is timed at the conversation's positions. From
 // both it gives each policy's time to decode the first sentence of every reply, and all of it.
 //
-// usage: tree_probe model.g4w system.txt questions.txt [max_reply]
+// usage: tree_probe model.g4w system.txt questions.txt [max_reply] [verify_threads]
+// (verify_threads: the threads a verify forward is timed on, default 3 as in the pipeline)
 #include <algorithm>
 #include <chrono>
 #include <cstdio>
@@ -39,6 +40,7 @@ struct Policy {
 int main(int argc, char **argv) {
     if (argc < 4) { fprintf(stderr, "usage: tree_probe model.g4w system.txt questions.txt [max_reply]\n"); return 2; }
     const int max_reply = argc > 4 ? atoi(argv[4]) : 120;
+    const int vth = argc > 5 ? atoi(argv[5]) : 3;
     ThreadPool pool(4);
     ModelOptions mo;
     Model m(argv[1], pool, mo);
@@ -176,7 +178,7 @@ int main(int argc, char **argv) {
             double best = 1e9;
             for (int r = 0; r < 7; r++) {
                 double t0 = now_ms();
-                m.forward(tt.data(), n, base, n, out, 4);
+                m.forward(tt.data(), n, base, n, out, vth);
                 best = std::min(best, now_ms() - t0);
             }
             vcost[n] = best;
@@ -186,7 +188,7 @@ int main(int argc, char **argv) {
         for (int r = 0; r < 50; r++) dr.step(1000, h.data(), base, h2.data());
         vcost[0] = (now_ms() - t0) / 50;
     }
-    printf("verify cost (ms) by rows:");
+    printf("verify cost (ms) by rows on %d threads:", vth);
     for (int n = 1; n <= kMaxOut; n++) printf(" %d:%.1f", n, vcost[n]);
     printf("; one drafter step %.2f ms\n\n", vcost[0]);
 

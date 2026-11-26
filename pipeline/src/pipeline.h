@@ -133,6 +133,7 @@ private:
     void speculate(const std::string &partial, int64_t stop_at);
     void speculate_inner(const std::string &partial, int64_t stop_at);
     void drain_audio();
+    bool eos_pending() const;
     void push_audio(const std::vector<float> &a, bool lost);
     bool speakable(const std::string &text) const;
     // the TTS engine of a language (its model folder, the pool as configured, its normalizer)

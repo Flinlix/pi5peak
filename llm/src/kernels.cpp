@@ -90,6 +90,7 @@ void quantize_act(const float *x, int K, ActQ &a) {
         if (a.sum) {
             int8x16_t q0 = vld1q_s8(q), q1 = vld1q_s8(q + 16);
             a.sum[b] = vaddlvq_s8(q0) + vaddlvq_s8(q1);
+            if (a.d2) { a.d2[b] = 2.f * d; a.c3[b] = -3.f * d * (float)a.sum[b]; }
         }
     }
 }
@@ -266,10 +267,10 @@ static inline void gemm_q2_tile(const uint8_t *w, int nb, const ActQ *x, float *
             s0 = vdotq_laneq_s32(s0, a3, xl, 3); s0 = vdotq_laneq_s32(s0, b3, xh, 3);
             s0 = vsraq_n_s32(s0, s1, 2);
             s0 = vsraq_n_s32(s0, s2, 4);
-            // sum (2q-3) x = 2 sum q x - 3 sum x  ->  dw*d*(2 isum) + dw*(-3 d sum)
-            const float d = x[t].d8[b];
-            acc[t] = vfmaq_f32(acc[t], vcvtq_f32_s32(s0), vmulq_n_f32(dw, 2.f * d));
-            acc[t] = vfmaq_n_f32(acc[t], dw, -3.f * d * (float)x[t].sum[b]);
+            // sum (2q-3) x = 2 sum q x - 3 sum x  ->  dw*d*(2 isum) + dw*(-3 d sum); the two
+            // factors come precomputed (quantize_act)
+            acc[t] = vfmaq_f32(acc[t], vcvtq_f32_s32(s0), vmulq_n_f32(dw, x[t].d2[b]));
+            acc[t] = vfmaq_n_f32(acc[t], dw, x[t].c3[b]);
         }
     }
     for (int t = 0; t < MT; t++) vst1q_f32(Y + (size_t)t * ldy + 4 * g, acc[t]);

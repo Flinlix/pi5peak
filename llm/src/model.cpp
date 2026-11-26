@@ -45,6 +45,7 @@ struct Model::Scratch {
     std::vector<int8_t> aq;
     std::vector<float> ad, ad8;
     std::vector<int32_t> asum;
+    std::vector<float> ad2, ac3;
     std::vector<ActQ> act;
     std::vector<float> rope_cs;            // [B][2 types][2 (cos,sin)][128]
     std::vector<std::vector<float>> scores; // per thread
@@ -60,8 +61,12 @@ struct Model::Scratch {
         ple.resize((size_t)B * kLayers * kPle); pleproj.resize((size_t)B * kLayers * kPle);
         g256.resize((size_t)B * kPle);
         aq.resize((size_t)B * kMaxK); ad.resize((size_t)B * kMaxK / 32); ad8.resize((size_t)B * kMaxK / 32); asum.resize((size_t)B * kMaxK / 32);
+        ad2.resize((size_t)B * kMaxK / 32); ac3.resize((size_t)B * kMaxK / 32);
         act.resize(B);
-        for (int t = 0; t < B; t++) act[t] = ActQ{aq.data() + (size_t)t * kMaxK, ad.data() + (size_t)t * kMaxK / 32, ad8.data() + (size_t)t * kMaxK / 32, asum.data() + (size_t)t * kMaxK / 32};
+        for (int t = 0; t < B; t++) {
+            const size_t o = (size_t)t * kMaxK / 32;
+            act[t] = ActQ{aq.data() + (size_t)t * kMaxK, ad.data() + o, ad8.data() + o, asum.data() + o, ad2.data() + o, ac3.data() + o};
+        }
         rope_cs.resize((size_t)B * 2 * 2 * 128);
         scores.resize(nthreads); for (auto &s : scores) s.resize((size_t)(ctx + 16) * kHeads);
         const int maxc = ctx / 256 + 2;
@@ -350,11 +355,22 @@ void Model::forward_chunk(const int32_t *toks, int n, int pos0, int n_out, Candi
         // memory-bound single-token GEMVs may use fewer threads than the compute-bound parts
         // threads that stream weights for a matmul over nt_rows tokens (measured, tests/gemm_bw.cpp):
         // 1-2 tokens saturate DRAM with 2 threads, up to 4 tokens with 3, more need all
-        auto wsplit = [&](int groups, int nt_rows, int &a, int &b) {
+        auto threads_for = [&](int nt_rows) {
             int g = nth;
             if (opt_.gemv_threads > 0) g = nt_rows <= 2 ? opt_.gemv_threads : nt_rows <= 4 ? opt_.gemv_threads + 1 : nth;
-            if (g > nth) g = nth;
-            if (tid < g) split(groups, tid, g, a, b); else a = b = 0;
+            return std::min(g, nth);
+        };
+        // fn(a, b) for this thread's row groups of a weight matrix. 1-2 rows (decode) and prefill
+        // batches: one contiguous range per thread. 3 to kMaxOut rows (a speculative verify):
+        // chunks of 16 row groups dealt round-robin, so the threads' reads form one roughly
+        // sequential stream (contiguous thirds cost about 7 % at 3 threads). Every row group is
+        // computed by one thread with the same code either way, so the result is bitwise the same.
+        auto wrun = [&](int groups, int nt_rows, auto &&fn) {
+            const int g = threads_for(nt_rows);
+            if (tid >= g) return;
+            if (nt_rows < 3 || nt_rows > kMaxOut) { int a, b; split(groups, tid, g, a, b); fn(a, b); return; }
+            constexpr int kChunkGroups = 16;
+            for (int c = tid * kChunkGroups; c < groups; c += g * kChunkGroups) fn(c, std::min(groups, c + kChunkGroups));
         };
         // ---- embeddings + PLE inputs
         for (int t = tid; t < n; t += nth) {
@@ -398,9 +414,10 @@ void Model::forward_chunk(const int32_t *toks, int n, int pos0, int n_out, Candi
                 quantize_act(h, kEmbd, S.act[t]);
             }
             pool_.barrier();
-            wsplit(L.wqkv.N / 4, nt, ta, tb);
-            if (nt == 1) gemv_q4(L.wqkv, S.act[t0], S.qkv.data() + (size_t)t0 * 5120, ta, tb);
-            else gemm_q4(L.wqkv, &S.act[t0], nt, S.qkv.data() + (size_t)t0 * 5120, 5120, ta, tb);
+            wrun(L.wqkv.N / 4, nt, [&](int a, int b) {
+                if (nt == 1) gemv_q4(L.wqkv, S.act[t0], S.qkv.data() + (size_t)t0 * 5120, a, b);
+                else gemm_q4(L.wqkv, &S.act[t0], nt, S.qkv.data() + (size_t)t0 * 5120, 5120, a, b);
+            });
             pool_.barrier();
             ph(1);
             (void)qkv_dim;
@@ -433,9 +450,10 @@ void Model::forward_chunk(const int32_t *toks, int n, int pos0, int n_out, Candi
             pool_.barrier();
             for (int t = t0 + tid; t < n; t += nth) quantize_act(S.attn.data() + (size_t)t * 4096, qdim, S.act[t]);
             pool_.barrier();
-            wsplit(L.wo.N / 4, nt, ta, tb);
-            if (nt == 1) gemv_q4(L.wo, S.act[t0], S.tmp.data() + (size_t)t0 * kEmbd, ta, tb);
-            else gemm_q4(L.wo, &S.act[t0], nt, S.tmp.data() + (size_t)t0 * kEmbd, kEmbd, ta, tb);
+            wrun(L.wo.N / 4, nt, [&](int a, int b) {
+                if (nt == 1) gemv_q4(L.wo, S.act[t0], S.tmp.data() + (size_t)t0 * kEmbd, a, b);
+                else gemm_q4(L.wo, &S.act[t0], nt, S.tmp.data() + (size_t)t0 * kEmbd, kEmbd, a, b);
+            });
             pool_.barrier();
             ph(3);
             for (int t = t0 + tid; t < n; t += nth) {
@@ -449,23 +467,25 @@ void Model::forward_chunk(const int32_t *toks, int n, int pos0, int n_out, Candi
             // FFN
             const int fd = ffn_dim(l);
             float *G = S.ffg.data(), *U = S.ffu.data();
-            wsplit(fd / 4, nt, ta, tb);
-            if (nt == 1) {
-                gemv_q4(L.wgate, S.act[t0], G, ta, tb);
-                gemv_q4(L.wup, S.act[t0], U, ta, tb);
-                gelu_tanh_mul(G + 4 * ta, U + 4 * ta, G + 4 * ta, 4 * (tb - ta));
-            } else {
-                gemm_q4(L.wgate, &S.act[t0], nt, G, fd, ta, tb);
-                gemm_q4(L.wup, &S.act[t0], nt, U, fd, ta, tb);
-                for (int t = 0; t < nt; t++) gelu_tanh_mul(G + (size_t)t * fd + 4 * ta, U + (size_t)t * fd + 4 * ta, G + (size_t)t * fd + 4 * ta, 4 * (tb - ta));
-            }
+            wrun(fd / 4, nt, [&](int a, int b) {
+                if (nt == 1) {
+                    gemv_q4(L.wgate, S.act[t0], G, a, b);
+                    gemv_q4(L.wup, S.act[t0], U, a, b);
+                    gelu_tanh_mul(G + 4 * a, U + 4 * a, G + 4 * a, 4 * (b - a));
+                } else {
+                    gemm_q4(L.wgate, &S.act[t0], nt, G, fd, a, b);
+                    gemm_q4(L.wup, &S.act[t0], nt, U, fd, a, b);
+                    for (int t = 0; t < nt; t++) gelu_tanh_mul(G + (size_t)t * fd + 4 * a, U + (size_t)t * fd + 4 * a, G + (size_t)t * fd + 4 * a, 4 * (b - a));
+                }
+            });
             pool_.barrier();
             for (int t = tid; t < nt; t += nth) quantize_act(G + (size_t)t * fd, fd, S.act[t0 + t]);
             pool_.barrier();
             ph(4);
-            wsplit(L.wdown.N / 4, nt, ta, tb);
-            if (nt == 1) gemv_q4(L.wdown, S.act[t0], S.tmp.data() + (size_t)t0 * kEmbd, ta, tb);
-            else gemm_q4(L.wdown, &S.act[t0], nt, S.tmp.data() + (size_t)t0 * kEmbd, kEmbd, ta, tb);
+            wrun(L.wdown.N / 4, nt, [&](int a, int b) {
+                if (nt == 1) gemv_q4(L.wdown, S.act[t0], S.tmp.data() + (size_t)t0 * kEmbd, a, b);
+                else gemm_q4(L.wdown, &S.act[t0], nt, S.tmp.data() + (size_t)t0 * kEmbd, kEmbd, a, b);
+            });
             pool_.barrier();
             ph(5);
             for (int t = t0 + tid; t < n; t += nth) {
@@ -476,9 +496,10 @@ void Model::forward_chunk(const int32_t *toks, int n, int pos0, int n_out, Candi
             }
             pool_.barrier();
             // per-layer embedding block
-            wsplit(kPle / 4, nt, ta, tb);
-            if (nt == 1) gemv_q4(L.winp_gate, S.act[t0], S.g256.data() + (size_t)t0 * kPle, ta, tb);
-            else gemm_q4(L.winp_gate, &S.act[t0], nt, S.g256.data() + (size_t)t0 * kPle, kPle, ta, tb);
+            wrun(kPle / 4, nt, [&](int a, int b) {
+                if (nt == 1) gemv_q4(L.winp_gate, S.act[t0], S.g256.data() + (size_t)t0 * kPle, a, b);
+                else gemm_q4(L.winp_gate, &S.act[t0], nt, S.g256.data() + (size_t)t0 * kPle, kPle, a, b);
+            });
             pool_.barrier();
             for (int t = t0 + tid; t < n; t += nth) {
                 float *g = S.g256.data() + (size_t)t * kPle;
@@ -486,9 +507,10 @@ void Model::forward_chunk(const int32_t *toks, int n, int pos0, int n_out, Candi
                 quantize_act(g, kPle, S.act[t]);
             }
             pool_.barrier();
-            wsplit(kEmbd / 4, nt, ta, tb);
-            if (nt == 1) gemv_q4(L.wproj, S.act[t0], S.tmp.data() + (size_t)t0 * kEmbd, ta, tb);
-            else gemm_q4(L.wproj, &S.act[t0], nt, S.tmp.data() + (size_t)t0 * kEmbd, kEmbd, ta, tb);
+            wrun(kEmbd / 4, nt, [&](int a, int b) {
+                if (nt == 1) gemv_q4(L.wproj, S.act[t0], S.tmp.data() + (size_t)t0 * kEmbd, a, b);
+                else gemm_q4(L.wproj, &S.act[t0], nt, S.tmp.data() + (size_t)t0 * kEmbd, kEmbd, a, b);
+            });
             pool_.barrier();
             for (int t = t0 + tid; t < n; t += nth) {
                 float *x = S.x.data() + (size_t)t * kEmbd, *p = S.tmp.data() + (size_t)t * kEmbd;
