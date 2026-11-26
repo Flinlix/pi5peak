@@ -12,7 +12,7 @@
 - **Non-commercial use only** while it speaks with the Phonon 40m models (CC BY-NC 4.0, see
   NOTICE).
 - **Raspberry Pi 5 only.** The engines are written for its Cortex-A76. 8 GB or more gives the
-  measured times; 4 GB works, with the first audio about 0.4 s later.
+  measured times; 4 GB works, with the first audio about 0.3 s later.
 - **One utterance is at most 60 s** (the speech recognizer's limit, the 300 ms pre-roll included):
   the audio past it is dropped with one `error` (`stt: the utterance is longer than the
   transcriber's 60 s: ...`), and the release answers the first 60 s.

@@ -78,9 +78,9 @@ peak memory stays at 2.4 to 2.5 GiB (2471 to 2592 MiB; pipeline decision 0009).
 ## On a 4 GB Pi 5
 
 With 3.6 GB available (what a 4 GB Pi 5 has after booting) everything runs, including the weight
-conversions; the median time to first audio was 1254 ms against 865 ms on 8 GB in the same hour
-(measured with the benchmark questions before decision 0008, and before the speech started on the first words, decision 0014), because the language model's weights are partly read again from the SD card during a reply
-(pipeline decision 0007).
+conversions; the median time to first audio was 752 ms against 424 ms on 8 GB in the same hour,
+because the language model's weights are partly read again from the SD card during a reply
+(12 544 pages against 241; pipeline decision 0007). No run had an underrun.
 
 ## The engines
 

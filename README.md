@@ -43,10 +43,10 @@ released, with engines written for this one machine:
 
 15 German questions of one conversation, spoken in real time and released 300 ms after the end
 of speech, the same prompt for all, on an 8 GB Pi 5 (`pipeline/results/`, pipeline decisions
-0008, 0011 and 0014; on 4 GB the first audio came about 0.4 s later, measured before the
-incremental start, decision 0007). The engines give the most (2.7 s to 1.4 s with each stage
-waiting for the one before, decision 0011), above all the language model: about 130 ms per token
-in llama.cpp with its drafter on these answers, 60 to 70 ms in pi5peak's. Speaking from the first
+0008, 0011 and 0014; on 4 GB the first audio comes about 0.3 s later, decision 0007). The
+engines give the most (2.7 s to 1.4 s with each stage waiting for the one before, decision
+0011), above all the language model: about 130 ms per token in llama.cpp with its drafter on
+these answers, 60 to 70 ms in pi5peak's. Speaking from the first
 words of the answer instead of its first complete sentence gives the next most (1.0 s to 0.43 s),
 and the work while the button is held the rest.
 
@@ -160,7 +160,7 @@ share it only on a trusted network.
 
 - **Raspberry Pi 5** with 4 GB or more. The engines are written for its Cortex-A76 (NEON and
   dot-product instructions); other boards are not supported. With 8 GB or more the times above
-  hold (measured on 8 GB); on 4 GB everything runs, and the first audio comes about 0.4 s later
+  hold (measured on 8 GB); on 4 GB everything runs, and the first audio comes about 0.3 s later
   (the model's weights are read again from the SD card; pipeline decision 0007).
 - **Audio:** any ALSA capture and playback device; measured with the ReSpeaker 4-mic USB array.
 - **Button:** any GPIO line (chip, line, pull, debounce, active level), or software push-to-talk.

@@ -84,7 +84,7 @@ echo "board: $model"
 case "$model" in *"Raspberry Pi 5"*) ;; *) echo "warning: built and measured on a Raspberry Pi 5 (Cortex-A76); other boards may not run the code" ;; esac
 mem_mb=$(awk '/MemTotal/ {print int($2 / 1024)}' /proc/meminfo)
 echo "memory: $mem_mb MB"
-[ "$mem_mb" -ge 7000 ] || echo "note: on a 4 GB Pi 5 the assistant runs, with the first audio about 0.4 s later than on 8 GB (pipeline decision 0007)"
+[ "$mem_mb" -ge 7000 ] || echo "note: on a 4 GB Pi 5 the assistant runs, with the first audio about 0.3 s later than on 8 GB (pipeline decision 0007)"
 free_gb=$(df -Pk "$ROOT" | awk 'NR == 2 {print int($4 / 1048576)}')
 echo "free disk: $free_gb GB"
 have_models() { [ -s llm/models/gemma4-e2b.g4w ] && [ -s stt/models/nemo/model_weights.ckpt ]; }

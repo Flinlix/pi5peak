@@ -1,4 +1,4 @@
-# 0007: The assistant runs on a 4 GB Pi 5, about 0.4 s slower to the first audio
+# 0007: The assistant runs on a 4 GB Pi 5, about 0.3 s slower to the first audio (0.4 s before decision 0014)
 
 Date: 2026-11-25. Status: measured.
 
@@ -34,3 +34,22 @@ sentence about 0.4 s; the speech engines and the turn logic are unaffected.
 Consequences: install.sh warns below 7 GB but goes on; the README says that 4 GB works and 8 GB
 gives the measured times. Not done: locking the LLM's hot weights in memory (`mlock`) on a 4 GB
 board, which could keep the first sentence fast at the cost of the page cache for the rest.
+
+## Measured again (2026-11-26, after decision 0014)
+
+The same method (a root process locked 3666 MB so that 3583 MB stayed available), `bench
+bench/audio/q*.wav` without tools, then the lock released and the same benchmark at once on 8 GB
+(`results/incremental/final_de_mem3600.tsv`, `final_de_mem8g.tsv`; both began with the weights
+partly out of memory):
+
+| | 3.6 GB available | 8 GB |
+|---|---|---|
+| median time to first audio | **752 ms** | **424 ms** |
+| mean, longest | 730 ms, 1919 ms | 522 ms, 1179 ms |
+| pages read back from disk during the benchmark | 12 544 | 241 |
+| loading the engines | 12197 ms | 8493 ms |
+| speculation hits, underruns | 4/15, 0 | 6/15, 0 |
+
+The first audio comes about 0.33 s later on 4 GB (0.4 s before decision 0014); the speech still
+never ran dry. The README and the documentation say about 0.3 s.
+
