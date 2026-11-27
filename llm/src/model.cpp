@@ -351,7 +351,7 @@ void Model::forward_chunk(const int32_t *toks, int n, int pos0, int n_out, Candi
     pool_.run(nth, [&](int tid, int nth) {
         double tp = prof && tid == 0 ? tnow() : 0;
         auto ph = [&](int k) { if (prof && tid == 0) { double t = tnow(); acc_ph[k] += t - tp; tp = t; } };
-        int ta, tb;
+        int ta = 0, tb = 0;
         // memory-bound single-token GEMVs may use fewer threads than the compute-bound parts
         // threads that stream weights for a matmul over nt_rows tokens (measured, tests/gemm_bw.cpp):
         // 1-2 tokens saturate DRAM with 2 threads, up to 4 tokens with 3, more need all
@@ -559,7 +559,10 @@ void Model::forward_chunk(const int32_t *toks, int n, int pos0, int n_out, Candi
             else gemm_q4(lm_screen_, &S.act[tl0], n_out, S.logits.data(), kVocab, ta, tb);
         }
         {
-            int ra, rb; split(kVocab, tid, nth, ra, rb);
+            // each thread scans the rows it computed itself, so no barrier is needed here
+            int ra, rb;
+            if (opt_.exact_head) split(kVocab, tid, nth, ra, rb);
+            else { ra = 4 * ta; rb = 4 * tb; }
             auto cmp = [](const std::pair<float, int32_t> &x, const std::pair<float, int32_t> &y) { return x.first > y.first; };
             for (int r = 0; r < n_out; r++) {
                 auto &tk = S.topk[tid * kMaxOut + r];
