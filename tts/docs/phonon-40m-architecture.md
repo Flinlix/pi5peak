@@ -4,6 +4,10 @@ This document specifies exactly what the reference runtime does to turn text int
 checkpoint in `tts/models/de/` (Phonon 40m, German, `model_id.sig 14a92014@100`). It is written so a
 from-scratch C++ engine can be built without reading the Rust code.
 
+Phonon 31M (`gradium/phonon-31m-en`, English, `model_id.sig 5f0a2aab@200`) is the same path with
+6 flow-LM layers instead of 9 (`flow_lm.num_layers`; everything else in `config.json` is the
+same, the Mimi decoder included); the engine counts the layers in the checkpoint (decision 0006).
+
 Sources (all read-only):
 
 - Rust reference runtime (`ptts` crate 0.7.1, https://github.com/gradium-ai/xn-ptts at commit

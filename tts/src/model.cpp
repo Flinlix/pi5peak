@@ -150,7 +150,11 @@ void Weights::load(const SafeTensors &st, float dd, bool q8) {
         cond.assign(512, 0.f);
         for (int o = 0; o < 512; o++) cond[o] = dot(&W[o * 16], &E[1 * 16], 16) + dot(&Wd[o * 128], e, 128);
     }
-    for (int l = 0; l < kFlowLayers; l++) {
+    flow_layers = 0;
+    while (flow_layers < kMaxFlowLayers && st.has(F + "transformer.layers." + std::to_string(flow_layers) + ".norm1.weight")) flow_layers++;
+    if (flow_layers == 0 || st.has(F + "transformer.layers." + std::to_string(flow_layers) + ".norm1.weight"))
+        throw std::runtime_error("checkpoint: the flow LM has " + std::string(flow_layers ? "more than 9" : "no") + " layers (Phonon 40m has 9, 31M 6)");
+    for (int l = 0; l < flow_layers; l++) {
         std::string p = F + "transformer.layers." + std::to_string(l) + ".";
         FlowLayerW &L_ = L[l];
         L_.n1w = need(st, p + "norm1.weight", 512); L_.n1b = need(st, p + "norm1.bias", 512);
@@ -239,7 +243,7 @@ void Weights::load(const SafeTensors &st, float dd, bool q8) {
 
 namespace {
 constexpr uint32_t kMagic = 0x57303450;  // "P40W"
-constexpr uint32_t kVersion = 1;
+constexpr uint32_t kVersion = 2;   // 2: the flow layer count and the source checkpoint follow the magic
 struct Writer {
     FILE *f;
     void raw(const void *p, size_t n) {
@@ -273,7 +277,7 @@ template <class Ar> void ser(Ar &ar, ConvTrW &c) { ar.i(c.cout); ar.i(c.cin); ar
 template <class Ar> void Weights::serialize(Ar &ar) {
     ar.b(flow_q8); ar.fl(duration_delta);
     ar.vec(text_emb); ar.vec(input_linear); ar.vec(bos); ar.vec(emb_mean); ar.vec(emb_std); ar.vec(spk_proj); ar.vec(cond);
-    for (auto &L_ : L) { ar.vec(L_.n1w); ar.vec(L_.n1b); ar.vec(L_.n2w); ar.vec(L_.n2b); ser(ar, L_.in_proj); ser(ar, L_.out_proj); ser(ar, L_.lin1); ser(ar, L_.lin2); }
+    for (int l = 0; l < flow_layers; l++) { FlowLayerW &L_ = L[l]; ar.vec(L_.n1w); ar.vec(L_.n1b); ar.vec(L_.n2w); ar.vec(L_.n2b); ser(ar, L_.in_proj); ser(ar, L_.out_proj); ser(ar, L_.lin1); ser(ar, L_.lin2); }
     ar.vec(out_norm_w); ar.vec(out_norm_b); ar.vec(out_eos_w); ar.fl(out_eos_b);
     ar.vec(t_emb);
     ser(ar, cond_embed); ser(ar, in_proj); ser(ar, ada_all); ser(ar, final_lin);
@@ -297,8 +301,10 @@ void Weights::save(const std::string &path) const {
     // as the weights.
     try {
         Writer w{f};
-        uint32_t hdr[2] = {kMagic, kVersion};
-        w.raw(hdr, 8);
+        uint32_t hdr[4] = {kMagic, kVersion, (uint32_t)flow_layers, 0};
+        w.raw(hdr, 16);
+        uint64_t src[2] = {source_size, source_hash};
+        w.raw(src, 16);
         const_cast<Weights *>(this)->serialize(w);
     } catch (...) {
         fclose(f);
@@ -325,6 +331,11 @@ void Weights::load_file(const std::string &path) {
     try {
         r.raw(hdr, 8);
         if (hdr[0] != kMagic || hdr[1] != kVersion) throw std::runtime_error("not a p40 weight file of version " + std::to_string(kVersion));
+        uint32_t n[2]; r.raw(n, 8);
+        if (n[0] < 1 || n[0] > (uint32_t)kMaxFlowLayers) throw std::runtime_error("bad flow layer count " + std::to_string(n[0]));
+        flow_layers = (int)n[0];
+        uint64_t src[2]; r.raw(src, 16);
+        source_size = src[0]; source_hash = src[1];
         serialize(r);
         char extra;
         if (fread(&extra, 1, 1, f) == 1) throw std::runtime_error("trailing data");
@@ -337,16 +348,16 @@ void Weights::load_file(const std::string &path) {
 
 // ---------------------------------------------------------------- flow LM
 
-void FlowState::reserve(int n) {
+void FlowState::reserve(int n, int layers) {
     if (n <= cap) return;
-    for (int l = 0; l < kFlowLayers; l++) { K[l].resize((size_t)n * kD); V[l].resize((size_t)n * kD); }
+    for (int l = 0; l < layers; l++) { K[l].resize((size_t)n * kD); V[l].resize((size_t)n * kD); }
     cap = n;
 }
 
 void FlowLM::forward(FlowState &st, const float *xin, int T, float *out) const {
-    st.reserve(st.len + T);
+    st.reserve(st.len + T, w_.flow_layers);
     std::vector<float> x(xin, xin + (size_t)T * kD), h((size_t)T * kD), qkv((size_t)T * 3 * kD), a((size_t)T * kD), f((size_t)T * kFF);
-    for (int l = 0; l < kFlowLayers; l++) {
+    for (int l = 0; l < w_.flow_layers; l++) {
         const FlowLayerW &L = w_.L[l];
         for (int t = 0; t < T; t++) layernorm(&x[t * kD], kD, L.n1w.data(), L.n1b.data(), 1e-5f, &h[t * kD]);
         L.in_proj.apply(h.data(), T, qkv.data(), c_);

@@ -1,4 +1,5 @@
-// Phonon 40m: flow-LM transformer + LSD flow head + Mimi decoder (see docs/phonon-40m-architecture.md).
+// Phonon 40m (and 31M, the same with 6 flow layers): flow-LM transformer + LSD flow head + Mimi
+// decoder (see docs/phonon-40m-architecture.md).
 #pragma once
 #include <atomic>
 #include <cstdint>
@@ -15,7 +16,7 @@ class ThreadPool;
 constexpr int kD = 512;        // model width (flow LM and Mimi)
 constexpr int kHeads = 8;
 constexpr int kHeadDim = 64;
-constexpr int kFlowLayers = 9;
+constexpr int kMaxFlowLayers = 9;  // 40m: 9 flow layers, 31M: 6 (Weights::flow_layers)
 constexpr int kFF = 2048;
 constexpr int kLatent = 32;
 constexpr int kVoiceRows = 125;
@@ -58,7 +59,8 @@ struct Weights {
     std::vector<float> bos, emb_mean, emb_std;  // [32]
     std::vector<float> spk_proj;      // [512][512]
     std::vector<float> cond;          // [512] summed conditioner vector
-    FlowLayerW L[kFlowLayers];
+    FlowLayerW L[kMaxFlowLayers];
+    int flow_layers = kMaxFlowLayers;   // the checkpoint's
     std::vector<float> out_norm_w, out_norm_b, out_eos_w;
     float out_eos_b = 0;
     // flow head (fp16 weights: exact for the bf16 checkpoint)
@@ -80,12 +82,15 @@ struct Weights {
     template <class Ar> void serialize(Ar &ar);
     bool flow_q8 = true;
     float duration_delta = 0;
+    // the checkpoint a weight file was converted from: its size and a hash of samples of its bytes
+    // (Synth converts it again when they differ, as when a language's model is replaced)
+    uint64_t source_size = 0, source_hash = 0;
 };
 
 struct FlowState {
-    std::vector<float> K[kFlowLayers], V[kFlowLayers];  // [cap][512], keys rotated
+    std::vector<float> K[kMaxFlowLayers], V[kMaxFlowLayers];  // [cap][512], keys rotated (the model's layers)
     int len = 0, cap = 0;
-    void reserve(int n);
+    void reserve(int n, int layers);
 };
 
 class FlowLM {

@@ -1,4 +1,4 @@
-# p40: a Phonon 40m text-to-speech engine for the Raspberry Pi 5
+# p40: a Phonon text-to-speech engine for the Raspberry Pi 5
 
 This is the TTS stage of an interruptible push-to-talk voice pipeline. Sentences of text
 come in, and streamed 24 kHz PCM goes out. A cancel can come at any moment.
@@ -19,10 +19,12 @@ come in, and streamed 24 kHz PCM goes out. A cancel can come at any moment.
 - **Target:** the Raspberry Pi 5 (measured on 8 GB; 4 GB supported, pipeline decision
   0007). It has 4x Cortex-A76 at 2.4 GHz with NEON, dotprod and fp16, and no i8mm, SVE or
   bf16.
-- **Models:** `gradium/phonon-40m-de` (German) and, since 2026-11-25, `-en`, `-fr`, `-es` and
-  `-pt` (the same architecture; `models/<lang>/`), with any voice file from
-  `gradium/phonon-voices` (default Jette, `4Mn9VfG2wsLLEzi5`). The weights are CC BY-NC
-  4.0 and gated on Hugging Face.
+- **Models:** `gradium/phonon-40m-de` (German) and, since 2026-11-25, `-fr`, `-es` and
+  `-pt`; English since 2026-11-27 `gradium/phonon-31m-en` (the owner's blind check: no
+  difference to `-en` of the 40m; decision 0006). The same architecture, the 31M with 6 flow
+  layers instead of 9 (`models/<lang>/`), with any voice file from `gradium/phonon-voices`
+  (default Jette, `4Mn9VfG2wsLLEzi5`). The 40m weights are CC BY-NC 4.0 and gated on Hugging
+  Face; the 31M is Apache 2.0.
 - **Quality floor:** at least as good as the reference runtime with its shipped q8
   weights. This is measured by comparison with the reference on fixed noise, by an ASR
   round trip, and by listening checks from the owner. Approximations must be measured.

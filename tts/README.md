@@ -1,20 +1,21 @@
-# p40: Phonon 40m speech synthesis for the Raspberry Pi 5
+# p40: Phonon speech synthesis for the Raspberry Pi 5
 
 A technical note on the speech synthesis part of [pi5peak](../README.md); the project's
 documentation is at https://flinlix.github.io/pi5peak/.
 
-p40 runs gradium/phonon-40m-de, -en, -fr, -es and -pt (one checkpoint per language, the same
-architecture: a flow language model, its flow head and the Mimi decoder) in C++ with no runtime
+p40 runs gradium/phonon-40m-de, -fr, -es and -pt and gradium/phonon-31m-en (one checkpoint per
+language, the same architecture: a flow language model, its flow head and the Mimi decoder; the
+31M has 6 flow layers instead of 9, decision 0006) in C++ with no runtime
 dependencies, sentence by sentence and frame by frame, with the 102 voices of
 the Phonon catalog. The text is prepared exactly as the reference runtime xn-ptts prepares it
 (normalization, tokens, chunks; decision 0001), and a sentence's first audio comes after 32 ms on
-four cores (the reference: 115 ms; decision 0002). The models are CC BY-NC 4.0:
-non-commercial use only.
+four cores (the reference: 115 ms; decision 0002). The 40m models are CC BY-NC 4.0
+(non-commercial use only), the 31M Apache 2.0.
 
 ## Build, run, test
 
 ```bash
-scripts/fetch-models.sh                  # the five gated checkpoints into models/<lang>/ (about 600 MB) and Jette
+scripts/fetch-models.sh                  # the five checkpoints into models/<lang>/ (about 600 MB) and Jette
 scripts/fetch-voices.sh                  # all 102 voices
 make                                     # build/p40, build/libp40.a (the library the pipeline links)
 build/p40 say -o out.wav "Hallo, wie geht es dir?"
@@ -22,11 +23,14 @@ make test                                # the thread pool; each language's norm
 make bench-kernels                       # the kernels' speeds
 ```
 
-The checkpoints are gated: the download needs a Hugging Face token and the terms accepted on
-each model page (https://huggingface.co/gradium/phonon-40m-de, `-en`, `-fr`, `-es`, `-pt`), and
-it stops at the first one that is not accepted; `scripts/fetch-models.sh de en` fetches only
-those languages. The first load of a checkpoint (a `say` in its language, or the pipeline)
-writes the converted weights to `models/<lang>/p40-q8-dd0.p40w`, which later loads read.
+The 40m checkpoints are gated: the download needs a Hugging Face token and the terms accepted on
+each model page (https://huggingface.co/gradium/phonon-40m-de, `-fr`, `-es`, `-pt`), and it stops
+at the first one that is not accepted; the English one (gradium/phonon-31m-en) is not gated;
+`scripts/fetch-models.sh de en` fetches only those languages, and a file already there that is
+not the pinned one (the 40m English of before 2026-11-27) is downloaded again. The first load of
+a checkpoint (a `say` in its language, or the pipeline) writes the converted weights to
+`models/<lang>/p40-q8-dd0.p40w`, which later loads read; a file converted from another checkpoint
+is converted again.
 
 `build/p40 say --lang en ...` normalizes the text in English (de, en, fr, es or pt; default de)
 and loads the checkpoint `models/<lang>`. `scripts/setup-reference.sh` builds xn-ptts and

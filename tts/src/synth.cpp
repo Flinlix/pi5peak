@@ -158,6 +158,25 @@ static std::string weight_file_name(const std::string &dir, bool q8, float dd) {
     return dir + b;
 }
 
+// The checkpoint a weight file stands for: its size and an FNV-1a hash of 65 samples of 4 KiB
+// spread over it (the start, which holds the tensor index, 63 between and the end), about 0.3 MB read.
+static uint64_t checkpoint_hash(const std::string &path, uint64_t &size) {
+    FILE *f = fopen(path.c_str(), "rb");
+    if (!f) throw std::runtime_error("cannot open " + path);
+    fseeko(f, 0, SEEK_END);
+    size = (uint64_t)ftello(f);
+    uint64_t h = 1469598103934665603ull;
+    std::vector<uint8_t> b(4096);
+    for (int i = 0; i <= 64; i++) {
+        const uint64_t off = size > b.size() ? (size - b.size()) / 64 * (uint64_t)i : 0;
+        fseeko(f, (off_t)off, SEEK_SET);
+        const size_t got = fread(b.data(), 1, b.size(), f);
+        for (size_t j = 0; j < got; j++) { h ^= b[j]; h *= 1099511628211ull; }
+    }
+    fclose(f);
+    return h;
+}
+
 void Synth::set_threads(int n) { threads_now_ = std::max(1, std::min(n, pool_threads_)); }
 
 Synth::Synth(const std::string &dir, int threads, bool flow_q8, float duration_delta, int first_cpu) {
@@ -167,15 +186,26 @@ Synth::Synth(const std::string &dir, int threads, bool flow_q8, float duration_d
     Ctx c{pool_.get(), threads, &threads_now_};   // every part reads the current count
     tok_ = std::make_unique<Tokenizer>(dir + "/tokenizer.json");
     const std::string wf = weight_file_name(dir, flow_q8, duration_delta);
+    const std::string ckpt = dir + "/model.safetensors";
+    uint64_t size = 0;
+    const uint64_t hash = checkpoint_hash(ckpt, size);
     bool loaded = false;
     if (FILE *f = fopen(wf.c_str(), "rb")) {
         fclose(f);
-        w_.load_file(wf);
-        loaded = true;
+        try {
+            w_.load_file(wf);
+            loaded = w_.source_size == size && w_.source_hash == hash;
+            if (!loaded) fprintf(stderr, "note: %s was converted from another checkpoint; converting %s again\n", wf.c_str(), ckpt.c_str());
+        } catch (const std::exception &e) {
+            fprintf(stderr, "note: %s; converting %s again\n", e.what(), ckpt.c_str());
+        }
     }
     if (!loaded) {
-        SafeTensors st(dir + "/model.safetensors");
+        w_ = Weights();
+        SafeTensors st(ckpt);
         w_.load(st, duration_delta, flow_q8);
+        w_.source_size = size;
+        w_.source_hash = hash;
         try { w_.save(wf); } catch (const std::exception &e) { fprintf(stderr, "note: weight file not written (%s)\n", e.what()); }
     }
     lm_ = std::make_unique<FlowLM>(w_, c);
@@ -200,11 +230,11 @@ void Synth::set_voice(const std::string &path) {
     char name[64]; snprintf(name, sizeof name, "/voice-%016llx.kv", (unsigned long long)h);
     const std::string cache = dir + name;
     voice_ = FlowState();
-    voice_.reserve(kVoiceRows);
+    voice_.reserve(kVoiceRows, w_.flow_layers);
     const size_t n = (size_t)kVoiceRows * kD;
     if (FILE *f = fopen(cache.c_str(), "rb")) {
         bool ok = true;
-        for (int l = 0; l < kFlowLayers && ok; l++)
+        for (int l = 0; l < w_.flow_layers && ok; l++)
             ok = fread(voice_.K[l].data(), 4, n, f) == n && fread(voice_.V[l].data(), 4, n, f) == n;
         char extra;
         ok = ok && fread(&extra, 1, 1, f) == 0;
@@ -220,7 +250,7 @@ void Synth::set_voice(const std::string &path) {
         std::string tmp = cache + ".tmp";
         if (FILE *f = fopen(tmp.c_str(), "wb")) {
             bool ok = true;
-            for (int l = 0; l < kFlowLayers; l++)
+            for (int l = 0; l < w_.flow_layers; l++)
                 ok = ok && fwrite(voice_.K[l].data(), 4, n, f) == n && fwrite(voice_.V[l].data(), 4, n, f) == n;
             if (fclose(f) == 0 && ok) rename(tmp.c_str(), cache.c_str());
             else remove(tmp.c_str());
@@ -238,8 +268,8 @@ bool Utterance::begin_chunk() {
     const Chunk &c = chunks_[ci_];
     st_.len = 0;
     // an incomplete text has no budget yet: room for 1024 frames (82 s) until extend(final)
-    st_.reserve(kVoiceRows + (int)c.tokens.size() + (partial_ ? 1024 : c.frame_budget) + 1);
-    for (int l = 0; l < kFlowLayers; l++) {
+    st_.reserve(kVoiceRows + (int)c.tokens.size() + (partial_ ? 1024 : c.frame_budget) + 1, s_.w_.flow_layers);
+    for (int l = 0; l < s_.w_.flow_layers; l++) {
         memcpy(st_.K[l].data(), s_.voice_.K[l].data(), (size_t)kVoiceRows * kD * 4);
         memcpy(st_.V[l].data(), s_.voice_.V[l].data(), (size_t)kVoiceRows * kD * 4);
     }
@@ -326,7 +356,7 @@ void Utterance::extend(const std::string &text, bool final) {
     while (same < old.size() && same < c.tokens.size() && old[same] == c.tokens[same]) same++;
     auto t0 = std::chrono::steady_clock::now();
     st_.len = kVoiceRows + (int)same;
-    st_.reserve(kVoiceRows + (int)c.tokens.size() + std::max(k, partial_ ? 1024 : c.frame_budget) + 1);
+    st_.reserve(kVoiceRows + (int)c.tokens.size() + std::max(k, partial_ ? 1024 : c.frame_budget) + 1, s_.w_.flow_layers);
     s_.lm_->prefill_text_frames(st_, c.tokens.data() + same, (int)(c.tokens.size() - same), made_.data(), k + 1, h_);
     have_h_ = true;
     stats.ms_prefill += std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - t0).count();
