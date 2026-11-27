@@ -57,6 +57,10 @@ build/screen_bound_probe: tests/screen_bound_probe.cpp $(OBJ)
 	$(CXX) $(CXXFLAGS) $^ -o $@
 build/tree_probe: tests/tree_probe.cpp $(OBJ)
 	$(CXX) $(CXXFLAGS) $^ -o $@
+# forward time by shape at a cache position, the pipeline's threads; --dump for bitwise checks:
+# build/fwd_bench models/gemma4-e2b.g4w 2400 15 1 2 3 4 5 12:5:4
+build/fwd_bench: tests/fwd_bench.cpp $(OBJ)
+	$(CXX) $(CXXFLAGS) $^ -o $@
 build/draft_time: tests/draft_time.cpp $(OBJ)
 	$(CXX) $(CXXFLAGS) $^ -o $@
 build/pool_test: tests/pool_test.cpp build/obj/threadpool.o
@@ -65,7 +69,7 @@ build/gemm_bw: tests/gemm_bw.cpp $(OBJ)
 	$(CXX) $(CXXFLAGS) $^ -o $@
 build/gemv_bw: tests/gemv_bw.cpp $(OBJ)
 	$(CXX) $(CXXFLAGS) $^ -o $@
-bench-kernels: build/draft_time build/gemm_bw build/gemv_bw
+bench-kernels: build/draft_time build/gemm_bw build/gemv_bw build/fwd_bench
 
 # needs models/gemma4-e2b.g4w; tokenizer check against llama.cpp needs `make ref`
 test: build/session_test build/tok_dump build/pool_test
