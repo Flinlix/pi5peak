@@ -9,8 +9,8 @@
   the question do ([voices](voices.md)).
 - **Tools in French, Spanish and Portuguese** are called less reliably than in German and
   English (Gemma 4 E2B; pipeline decision 0009).
-- **Non-commercial use only** while it speaks with the Phonon 40m models (CC BY-NC 4.0, see
-  NOTICE).
+- **Non-commercial use only** while it speaks with the Phonon 40m models, German, French,
+  Spanish and Portuguese (CC BY-NC 4.0, see NOTICE); English (Phonon 31M) is Apache 2.0.
 - **Raspberry Pi 5 only.** The engines are written for its Cortex-A76. 8 GB or more gives the
   measured times; 4 GB works, with the first audio about 0.3 s later.
 - **One utterance is at most 60 s** (the speech recognizer's limit, the 300 ms pre-roll included):

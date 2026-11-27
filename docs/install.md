@@ -13,8 +13,8 @@
 | packages | `build-essential`, `git`, `curl`, `ca-certificates`, `python3`, `python3-venv`, `python3-jinja2`, `libasound2-dev`, `alsa-utils`, `openssl` |
 | CPU governor | a systemd unit sets `performance` at boot; the clock is not raised |
 | groups | adds the user to `audio` (sound devices) and `gpio` (the button); they apply at the next login |
-| token | checks access to each gated speech synthesis model (one per language) before any download (only while one is not downloaded); `HF_TOKEN` wins over a stored token and is used for that run only; a token entered is stored once it is checked |
-| models | parakeet-tdt-0.6b-v3 (2.4 GB), Gemma 4 E2B QAT Q4_0 and its drafter (2.9 GB), Phonon 40m for each language (de, en, fr, es, pt, or those of `--languages`; 120 MB each) and the 102 voices, each from a fixed revision of its repository and checked by its SHA-256 |
+| token | checks access to each gated speech synthesis model (the 40m of German, French, Spanish and Portuguese) before any download (only while one is not downloaded); `HF_TOKEN` wins over a stored token and is used for that run only; a token entered is stored once it is checked |
+| models | parakeet-tdt-0.6b-v3 (2.4 GB), Gemma 4 E2B QAT Q4_0 and its drafter (2.9 GB), Phonon 40m for de, fr, es and pt and Phonon 31M for en (or those of `--languages`; 100 to 120 MB each) and the 102 voices, each from a fixed revision of its repository and checked by its SHA-256 |
 | Python | the package `pi5peak` in `.venv`, installed editable so it finds the daemon in the checkout |
 | build | the three engines and the daemon `pipeline/build/pi5peak` |
 | weights | converts the language model's weights once (1 to 2 minutes) and each speech synthesis model's (a few seconds each); the speech recognizer writes its own on first use |

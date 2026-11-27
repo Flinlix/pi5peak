@@ -24,7 +24,7 @@ UTF-8.
 Config keys (all optional; `null` counts as absent; paths are relative to the daemon's working
 folder, `pipeline/` when the Python package starts it): `stt_model` (default `../stt/models/nemo`),
 `llm_model` (default `../llm/models/gemma4-e2b.g4w`), `tts_models` (the
-folder with one Phonon 40m checkpoint per language, `<tts_models>/<language>`; default
+folder with one Phonon checkpoint per language, `<tts_models>/<language>`; default
 `../tts/models`), `voice` (default `../tts/models/voices/4Mn9VfG2wsLLEzi5.safetensors`, Jette),
 `language` (the voice's: `de` by default, `en`, `fr`, `es`, `pt`; its
 model and its text normalization), `tts_normalize` (`auto`: as `language`, or `none`), `system_prompt`, `tools` (specs: name, description,

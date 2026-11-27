@@ -11,7 +11,7 @@ from typing import TypedDict
 from ._paths import default_voice_dir
 
 LANGUAGES = ("de", "en", "fr", "es", "pt")
-"""The languages the assistant speaks: one Phonon 40m model each (``tts/models/<language>``)."""
+"""The languages the assistant speaks: one Phonon model each (``tts/models/<language>``)."""
 
 
 class Voice(TypedDict, total=False):

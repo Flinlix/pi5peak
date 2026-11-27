@@ -25,13 +25,14 @@ Hugging Face; each one is used under its own license:
   ggml-org/gemma-4-E2B-it-GGUF and the MTP drafter
   google/gemma-4-E2B-it-qat-q4_0-unquantized-assistant:
   Apache License 2.0, https://www.apache.org/licenses/LICENSE-2.0
-- gradium/phonon-40m-de, gradium/phonon-40m-en, gradium/phonon-40m-fr,
-  gradium/phonon-40m-es and gradium/phonon-40m-pt (speech synthesis, one model
-  per language) by Gradium, https://huggingface.co/gradium/phonon-40m-de and
-  the pages of the others: CC BY-NC 4.0,
-  https://creativecommons.org/licenses/by-nc/4.0/. They allow non-commercial
-  use only, so the assistant as a whole may be used non-commercially only
-  while it speaks with them.
+- gradium/phonon-40m-de, gradium/phonon-40m-fr, gradium/phonon-40m-es and
+  gradium/phonon-40m-pt (speech synthesis, one model per language) by Gradium,
+  https://huggingface.co/gradium/phonon-40m-de and the pages of the others:
+  CC BY-NC 4.0, https://creativecommons.org/licenses/by-nc/4.0/. They allow
+  non-commercial use only, so the assistant as a whole may be used
+  non-commercially only while it speaks with them.
+- gradium/phonon-31m-en (speech synthesis, English) by Gradium,
+  https://huggingface.co/gradium/phonon-31m-en: Apache License 2.0
 - gradium/phonon-voices (the voice catalog) by Gradium,
   https://huggingface.co/gradium/phonon-voices: Apache License 2.0
 
@@ -59,7 +60,8 @@ Third-party material in this repository
 - pipeline/bench/audio/ holds speech synthesized with gradium/phonon-40m-de
   (voice "Henrik", yyS1KYWs6mXoEw7D of gradium/phonon-voices), and
   pipeline/bench/audio_en/, audio_fr/, audio_es/ and audio_pt/ speech
-  synthesized with gradium/phonon-40m-en, -fr, -es and -pt (voices "Easton"
+  synthesized with gradium/phonon-40m-en (CC BY-NC 4.0, English until
+  2026-11-27), -fr, -es and -pt (voices "Easton"
   LMDIYE0Oa377Qh6Z, "Augustin" Tek4tJXiX6_yvXq7, "Marcos" jvPx8j8zLGQ3utZz and
   "Davi" NuUr_x5V90hSHzCJ), by pipeline/tools/render_questions.py; the audio
   was resampled from 24 kHz to 16 kHz, its silence before and after the speech

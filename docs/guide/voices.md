@@ -1,7 +1,7 @@
 # Voices and languages
 
 The Phonon catalog has 102 voices in five languages; the installer downloads them all. Each
-language has its own native speech model (Phonon 40m DE, EN, FR, ES and PT, in
+language has its own native speech model (Phonon 40m DE, FR, ES and PT and Phonon 31M EN, in
 `tts/models/<language>/`), and a voice speaks its own language with that language's model and
 its text normalization (numbers, amounts, dates and symbols read out as the reference runtime
 does).

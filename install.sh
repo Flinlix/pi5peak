@@ -25,15 +25,16 @@
 #
 # Needs: internet, ~14 GB free disk (~11 GB stay), sudo, and a Hugging Face read token with
 # access to the gated TTS models gradium/phonon-40m-<lang> of the chosen languages (accept the
-# terms on each page, https://huggingface.co/gradium/phonon-40m-de and -en, -fr, -es, -pt,
-# first; the models are CC BY-NC 4.0, non-commercial use only). The token is taken from
+# terms on each page, https://huggingface.co/gradium/phonon-40m-de and -fr, -es, -pt, first;
+# those models are CC BY-NC 4.0, non-commercial use only; English is Phonon 31M,
+# gradium/phonon-31m-en, Apache-2.0, not gated). The token is taken from
 # $HF_TOKEN (for this run only, not stored), else from ~/.cache/huggingface/token, else asked
-# for (and then stored there once it is checked); it is only needed while a TTS model is not
-# downloaded yet.
+# for (and then stored there once it is checked); it is only needed while a gated TTS model is
+# not downloaded yet.
 #
 # Steps: packages, CPU governor "performance" at boot (no overclocking), audio/gpio groups,
 # token check, models (STT parakeet-tdt-0.6b-v3, LLM Gemma 4 E2B QAT Q4_0 + MTP drafter, TTS
-# Phonon 40m, one per language, + voices), build, weight conversion, check (one spoken question
+# Phonon 40m, one per language, 31M for English, + voices), build, weight conversion, check (one spoken question
 # end to end).
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")" && pwd)"
@@ -132,10 +133,11 @@ step "Hugging Face token (the TTS models are gated)"
 TOKEN_FILE="$HOME/.cache/huggingface/token"
 missing=""
 for l in $LANGS; do
+    [ "$l" != en ] || continue   # Phonon 31M English is not gated
     for f in config.json tokenizer.json model.safetensors; do [ -s "tts/models/$l/$f" ] || { missing="$missing $l"; break; }; done
 done
 if [ -z "$missing" ]; then
-    echo "the TTS models are downloaded ($LANGS); no token needed"
+    echo "the gated TTS models are downloaded ($LANGS); no token needed"
 else
     # HF_TOKEN first, so a token set for this run wins over a stored one
     tok="${HF_TOKEN:-}" from="the token in HF_TOKEN"
@@ -174,7 +176,7 @@ stt/scripts/fetch-models.sh
 rm -f stt/models/parakeet-tdt-0.6b-v3.nemo   # unpacked into stt/models/nemo; the archive is not needed
 step "models: LLM (Gemma 4 E2B QAT Q4_0 + MTP drafter, 2.9 GB)"
 llm/scripts/fetch-models.sh
-step "models: TTS (Phonon 40m, one per language: $LANGS; voices)"
+step "models: TTS (one per language: $LANGS; Phonon 40m, 31M for English; voices)"
 # shellcheck disable=SC2086  # one argument per language
 tts/scripts/fetch-models.sh $LANGS
 if [ "$VOICES" = all ]; then tts/scripts/fetch-voices.sh; fi

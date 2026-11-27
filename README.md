@@ -4,7 +4,7 @@
 A voice assistant that runs **entirely on a Raspberry Pi 5, in 2.6 GiB, so a 4 GB Pi is enough**,
 and speaks German, English, French, Spanish and Portuguese, each with a native speech model.
 Speech recognition (parakeet-tdt-0.6b-v3), the language model (Gemma 4 E2B) and speech synthesis
-(Phonon 40m, one model per language) are engines written in C++ for the Pi 5's Cortex-A76 and run
+(Phonon, one model per language: 31M for English, 40m for the others) are engines written in C++ for the Pi 5's Cortex-A76 and run
 in one process that owns the microphone, the loudspeaker and the button and plans the four cores
 between them. It starts to speak **about 0.44 s after the push-to-talk button is released**
 (median on the benchmark), 6.5 times sooner than the same models in their reference runtimes,
@@ -82,12 +82,12 @@ On a Raspberry Pi 5 with 4 GB or more, Raspberry Pi OS (Debian trixie, 64-bit) a
 of free disk:
 
 1. Accept the terms of the speech synthesis models, one per language, on
-   https://huggingface.co/gradium/phonon-40m-de, [-en](https://huggingface.co/gradium/phonon-40m-en),
-   [-fr](https://huggingface.co/gradium/phonon-40m-fr), [-es](https://huggingface.co/gradium/phonon-40m-es)
-   and [-pt](https://huggingface.co/gradium/phonon-40m-pt) (or only German and those you pass to
-   `./install.sh --languages`), and create a read token on https://huggingface.co/settings/tokens.
-   The models are CC BY-NC 4.0: the assistant may be used non-commercially only while it speaks
-   with them.
+   https://huggingface.co/gradium/phonon-40m-de, [-fr](https://huggingface.co/gradium/phonon-40m-fr),
+   [-es](https://huggingface.co/gradium/phonon-40m-es) and [-pt](https://huggingface.co/gradium/phonon-40m-pt)
+   (or only German and those you pass to `./install.sh --languages`), and create a read token on
+   https://huggingface.co/settings/tokens. These models are CC BY-NC 4.0: the assistant may be
+   used non-commercially only while it speaks with them. English is
+   [Phonon 31M](https://huggingface.co/gradium/phonon-31m-en) (Apache 2.0), which is not gated.
 2. Get the repository and run the installer:
 
 ```bash
@@ -169,7 +169,7 @@ share it only on a trusted network.
 |---|---|
 | `stt/` | parakeet-tdt-0.6b-v3 in C++: exact re-encodes of the growing utterance, int8 encoder |
 | `llm/` | Gemma 4 E2B in C++: KV cache kept across turns, partial prefill while the user speaks, replies drafted to the partial question while the user speaks, MTP speculative decoding, tool calls as in llama-cpp-conversation |
-| `tts/` | Phonon 40m in C++: one model per language (de, en, fr, es, pt), chunk-by-chunk synthesis, 102 voices, each language's text normalization exactly as the reference runtime's |
+| `tts/` | Phonon 40m and 31M in C++: one model per language (de, en, fr, es, pt), chunk-by-chunk synthesis, 102 voices, each language's text normalization exactly as the reference runtime's |
 | `pipeline/` | the daemon `pi5peak` that joins them, the socket protocol, the Python package, the web UI and the end-to-end benchmark |
 
 The engines are independent libraries; only `pipeline/` uses them. `make` builds everything,
@@ -199,8 +199,9 @@ part's `scripts/setup-reference.sh`.
 The code is licensed under the [Apache License 2.0](https://github.com/Flinlix/pi5peak/blob/main/LICENSE), developed at LMU Munich; see
 [NOTICE](https://github.com/Flinlix/pi5peak/blob/main/NOTICE) for the attribution and the third-party material, which keeps its own
 licenses. The models are downloaded under their own licenses: parakeet CC BY 4.0, Gemma 4
-Apache 2.0, the Phonon voices Apache 2.0, and the five Phonon 40m models (de, en, fr, es, pt)
-**CC BY-NC 4.0, which allows non-commercial use only**. The benchmark audio in
-`pipeline/bench/audio*/` was synthesized with them and is CC BY-NC 4.0 as well. If you use this
+Apache 2.0, the Phonon voices and Phonon 31M (English) Apache 2.0, and the four Phonon 40m models
+(de, fr, es, pt) **CC BY-NC 4.0, which allows non-commercial use only**. The benchmark audio in
+`pipeline/bench/audio*/` was synthesized with the 40m models (English too) and is CC BY-NC 4.0 as
+well. If you use this
 work, please cite it ([CITATION.cff](https://github.com/Flinlix/pi5peak/blob/main/CITATION.cff)).
 <!-- end: license -->

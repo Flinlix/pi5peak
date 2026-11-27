@@ -1,6 +1,6 @@
 # 0018: The cross-check with the owner's GPU stack, and a Pi 5 survey
 
-Date: 2026-11-27. Status: measured; three owner decisions open (below).
+Date: 2026-11-27. Status: measured; the owner's decisions on the survey below.
 
 The owner's other assistant runs on one RTX 3090 (hand-written C++/CUDA, the same rules: exact
 tricks only, every decision a record). Its records were read for what could apply here; each
@@ -25,27 +25,29 @@ From two research passes of the GPU stack (2026-11-27); checked here where it co
   13.81, 13.92 and 12.25 GB/s on 1, 2 and 4 threads, as in llm decision 0006 (13.64, 13.82 on
   1, 2). Nothing to switch on.
 - **An NVMe HAT for the cold start:** the SD card gives 95 MB/s; a cold start reads 2.0 GB
-  (decision 0017). The owner's hardware decision.
+  (decision 0017). The owner: not now.
 - **Phonon 31M English** (Apache-2.0; the 40m models are CC BY-NC 4.0): the same architecture as
   the 40m with 6 flow layers instead of 9 and the same codec. In a scratch copy of the TTS engine
   with 6 layers, the 20 sentences of the English benchmark replies (voice Zoey, the same seed): the
   speech recognizer heard 0 of their 321 words wrong (the 40m: 1); first audio on 4 threads
   35 ms against 49 (median), a frame on 1 thread 30.9 against 32.5 ms (the codec, the same in
-  both, is most of a frame). The owner keeps the 40m if it sounds better: blind pairs
-  (`tts/build/listen_31m/`) are with the owner. (`results/survey/phonon31m/`: the sentences, the
+  both, is most of a frame). The owner kept the 40m only if it sounded better; in seven
+  blind pairs (`tts/build/listen_31m/`) they heard no difference, so English speaks with the 31M
+  (tts decision 0006). (`results/survey/phonon31m/`: the sentences, the
   times, the transcripts.)
 - **Google's LiteRT-LM weights of E2B** (`litert-community/gemma-4-E2B-it-litert-lm`,
-  `gemma-4-E2B-it.litertlm`; `results/survey/litert_e2b_decode_inventory.txt`): the text decoder's `decode` graph holds 742 MiB of weights, all with
-  one symmetric scale per row: 2 bits for the MLPs of the 20 layers whose MLP is 12288 wide and for
-  the LM head (1535 M weights), 4 bits for attention and the 15 narrower MLPs (703 M), 8 bits for
-  the per-layer embedding gate and projection (41 M). This engine reads about 1.20 GB of weights a
-  token (the layers 1056 MB, the 2-bit screen 126 MB, the per-layer projection 15 MB; its `.g4w`
-  index), theirs 778 MB, so at the DRAM roofline their weights would decode about a third
-  faster. They are a different quantization of the model, below the 4-bit floor (2 bits for most of the weights, the LM head
-  without rescoring), so their quality would have to be measured against QAT Q4_0 first; that
-  needs a loader and a kernel for 2 bits per row. The owner's decision. Their card's own Pi 5
-  figure is 7.6 tokens/s decode (4 threads); this engine decodes about 10.4 tokens/s on 2 threads
-  before drafting (llm decision 0005).
+  `gemma-4-E2B-it.litertlm`; `results/survey/litert_e2b_decode_inventory.txt`): the text decoder's
+  `decode` graph holds 742 MiB of weights, all with one symmetric scale per row: 2 bits for the
+  MLPs of the 20 layers whose MLP is 12288 wide and for the LM head (1535 M weights), 4 bits for
+  attention and the 15 narrower MLPs (703 M), 8 bits for the per-layer embedding gate and
+  projection (41 M). This engine reads about 1.20 GB of weights a token (the layers 1056 MB, the
+  2-bit screen 126 MB, the per-layer projection 15 MB; its `.g4w` index), theirs 778 MB, so at the
+  DRAM roofline their weights would decode about a third faster. They are a different quantization
+  of the model, below the 4-bit floor (2 bits for most of the weights, the LM head without
+  rescoring), so their quality would have to be measured against QAT Q4_0 first; that needs a
+  loader and a kernel for 2 bits per row. The owner: no (the 4-bit floor stays). Their card's own
+  Pi 5 figure is 7.6 tokens/s decode (4 threads); this engine decodes about 10.4 tokens/s on 2
+  threads before drafting (llm decision 0005).
 - Not probed here (the survey found them slower or not applicable on this CPU): the VideoCore
   VII GPU, Hailo-10H and AX8850 HATs, T-MAC, bitnet.cpp, MNN, ExecuTorch, MLC, PowerInfer-2.
   Nothing published was found faster than this pipeline on a Pi 5.
