@@ -49,6 +49,13 @@ frames on all cores and the rule by bytes (1, `inc4_boost_r1`). A speculated fir
 pre-rendered while the button was held is still used when the reply's first sentence arrives
 whole at once (the speculation hit); a pre-render is dropped once the sentence grows.
 
+Dropping the 24 bytes when the first words were drafted while the button was held (the LLM is
+ahead then) would gain nothing (2026-11-27, `results/prerender/removed_lead_r1`, `_r2`): a draft
+at the release has 2 to 7 tokens; with 5 to 7 it already has the words and bytes, and the speech
+begins 44 to 82 ms after the final transcript (the boosted first frames and the silence before
+the words); with 2 to 4 it has fewer than 4 words. The bytes delay only turns without a draft,
+where the LLM is not ahead.
+
 ## Measured
 
 `bench` on the 15 questions of each language (the prompt of decision 0011, no tools unless
