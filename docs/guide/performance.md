@@ -18,33 +18,37 @@ the prompt:
 ./build/pi5peak bench --system bench/tools_system.txt --tools bench/audio/q*.wav
 ```
 
-| | median time to first audio |
-|---|---|
-| the same models in their reference runtimes, each tuned, one after another (baseline v1, without tools) | 2732 ms |
-| the same untuned (baseline v0: llama.cpp Q4_K_M without a drafter, default threads) | 2880 ms |
-| pi5peak without tools, each sentence spoken only once it is complete (`--incremental 0`, two runs: 1003, 1009 ms) | 1006 ms |
-| the same, its language model starting only at the release (`--no-spec --no-prerender`, before decision 0016; pipeline decision 0011) | 1409 ms |
-| pi5peak without tools, its language model starting only at the release (`--no-spec`) | 715 ms |
-| **pi5peak** without tools (`bench bench/audio/q*.wav`, two runs: 434, 421 ms) | **428 ms** |
-| pi5peak with `--tools` | 504 ms |
-| with the prompt under which the model calls tools | 568 ms (the tool turns: 841 and 831 ms; before: 872 and 934 ms) |
+Time to speech is when the voice is heard: the time to the first audio sample plus the first
+10 ms above -40 dBFS in the turn's audio (`bench --save DIR`). The speech model begins every
+utterance with 120 to 200 ms of silence, the reference runtime too (its median 180 ms); pi5peak
+does not play it (pipeline decision 0015).
+
+| | median time to speech | to the first audio sample |
+|---|---|---|
+| the same models in their reference runtimes, each tuned, one after another (baseline v1, without tools) | 2872 ms | 2732 ms |
+| the same untuned (baseline v0: llama.cpp Q4_K_M without a drafter, default threads) | | 2880 ms |
+| pi5peak's engines with each sentence waiting until it is complete and the language model starting at the release (decision 0011) | | 1409 ms |
+| pi5peak without tools, each sentence spoken only once it is complete (`--incremental 0`, before decision 0015) | | 1006 ms |
+| pi5peak without tools, its language model starting only at the release (`--no-spec`) | 762 ms | 732 ms |
+| **pi5peak** without tools (`bench bench/audio/q*.wav`, two runs: 453, 434 ms) | **444 ms** | 409 ms (413, 404) |
+| pi5peak with `--tools` | 511 ms | 471 ms |
+| with the prompt under which the model calls tools | 582 ms | 552 ms (the tool turns: 840 and 759 ms) |
 
 The baseline v1 (`pipeline/tools/baseline_v1.py`, pipeline decision 0011) runs each stage at the
 best of the settings tried on these questions: onnx-asr int8 on 2 threads (273 ms), llama-server
 with the same QAT Q4_0 weights, Gemma 4's MTP drafter (3 tokens drafted), flash attention, the
 full sliding-window cache and the prompt cache across turns (first sentence 2335 ms), and xn-ptts
-q8 on 4 threads (121 ms to the first audio). With the same prompt and no tools pi5peak is 6.4
-times sooner. Most of it is its engines (2732 to 1409 ms, with each sentence waiting until it is
-complete and the language model starting at the release), then speaking from the answer's first
-words (pipeline decision 0014): the speech starts once the reply has four words and about a
-second of speech, and the speech model's state follows the text as it grows; the reference
-runtime can only synthesize a complete sentence, so the baseline waits for one. The work while
-the button is held gives the rest (715 to 428 ms).
+q8 on 4 threads (121 ms to the first audio). With the same prompt and no tools pi5peak speaks 6.5
+times sooner. Most of it is its engines (2732 to 1409 ms to the first sample), then speaking from
+the answer's first words (pipeline decision 0014): the speech starts once the reply has four words
+and about a second of speech, and the speech model's state follows the text as it grows; the
+reference runtime can only synthesize a complete sentence, so the baseline waits for one. The work
+while the button is held gives the rest (762 to 444 ms).
 
-Over the 30 turns of the two runs the time ranges from 155 to 1137 ms (the longest when the
-answer's first words are slow to come). With 300 ms between the end of speech and the release the
-model has about 100 ms to draft before the release, so a draft is ready in 7 to 10 of the 15
-turns. How the benchmark was corrected to this condition: pipeline decision 0008. Over a
+Over the 30 turns of the two runs the first sample comes 161 to 1260 ms after the release (the
+longest when the answer's first words are slow to come). With 300 ms between the end of speech and
+the release the model has about 100 ms to draft before the release, so a draft is ready in 7 to
+10 of the 15 turns. How the benchmark was corrected to this condition: pipeline decision 0008. Over a
 200-turn conversation with interruptions the time to first audio does not drift and the daemon
 stays at 2.6 GiB (a peak of 2632 MiB; decision 0005).
 
@@ -60,19 +64,20 @@ run each, without tools. For English with Zoey:
     --system bench/system_en.txt bench/audio_en/q*.wav
 ```
 
-| language | median time to first audio | before speaking from the first words (pipeline decision 0009) |
-|---|---|---|
-| German (two runs) | 434 and 421 ms | 1044 to 1243 ms |
-| English (Zoey) | 444 ms | 1465 ms |
-| French (Noémie) | 581 ms | 1050 ms |
-| Spanish (Noa) | 444 ms | 732 ms |
-| Portuguese (Manuela-Lu) | 484 ms | 1015 ms |
+| language | median time to speech | to the first audio sample | the first sample before speaking from the first words (pipeline decision 0009) |
+|---|---|---|---|
+| German (two runs) | 453 and 434 ms | 413 and 404 ms | 1044 to 1243 ms |
+| English (Zoey) | 485 ms | 444 ms | 1465 ms |
+| French (Noémie) | 628 ms | 598 ms | 1050 ms |
+| Spanish (Noa) | 494 ms | 464 ms | 732 ms |
+| Portuguese (Manuela-Lu) | 551 ms | 511 ms | 1015 ms |
 
-No run had an underrun (`pipeline/results/incremental/`, pipeline decision 0014). Before, the
-time to first audio differed with how long the language model took to finish the first sentence
-of its answer (English answers open with long sentences); now it is the time to the answer's
-first four words and about a second of speech, much the same in every language. Speech synthesis
-is as fast in every language (its first chunk after a whole sentence 30 to 40 ms). A switch to a voice of another language loads its model in well under 0.1 s; the
+The playback never ran dry, except in German's turn 3 (once, in one of the two runs), where the
+language model writes the number "384.400" digit by digit and the speech waits for it
+(`pipeline/results/final2/`, pipeline decision 0014). Before, the time to first audio differed
+with how long the language model took to finish the first sentence of its answer (English answers
+open with long sentences); now it is the time to the answer's first four words and about a
+second of speech, much the same in every language. Speech synthesis is as fast in every language (its first chunk after a whole sentence 30 to 40 ms). A switch to a voice of another language loads its model in well under 0.1 s; the
 peak memory stays at 2.4 to 2.5 GiB (2471 to 2592 MiB; pipeline decision 0009).
 
 ## On a 4 GB Pi 5

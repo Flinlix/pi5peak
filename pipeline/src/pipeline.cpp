@@ -14,6 +14,12 @@
 namespace vp {
 
 namespace {
+// The reply's first frames are made on all cores while the LLM waits (decision 0002) until
+// kBoostLead of audio is queued, at most kBoostFrames frames: a lead for the frames that follow on
+// one core (65 ms each while the LLM decodes) and a growing sentence's extensions; counted in
+// audio, because the silence before the first words is not played (decision 0015)
+constexpr int64_t kBoostLead = Sink::kRate / 4;
+constexpr int kBoostFrames = 8;
 double ms_since(Clock::time_point t) { return std::chrono::duration<double, std::milli>(Clock::now() - t).count(); }
 void pin_self(int cpu) {
     cpu_set_t s; CPU_ZERO(&s); CPU_SET(cpu, &s);
@@ -713,11 +719,6 @@ void Pipeline::speak_growing(const TtsItem &first) {
     // text within kLastBytes of it
     constexpr double kBytesPerFrame = 1.7;
     constexpr int kMarginBytes = 20, kLastBytes = 6;
-    // made on all cores while the LLM waits, until kBoostLead of audio is queued (a lead for the
-    // extensions; counted in audio, because the leading silence is not played, decision 0015),
-    // at most kBoostFrames frames
-    constexpr int64_t kBoostLead = Sink::kRate / 4;
-    constexpr int kBoostFrames = 8;
     auto norm = [&](const std::string &t) { return tts_->normalize ? tts_->normalize(t) : t; };
     auto spoken = [&](const p40::Utterance &u) { return (int)(u.stats.frames * kBytesPerFrame); };
     auto cancelled = [&] { return tts_cancel_ || first.turn != tts_turn_.load(); };
@@ -873,11 +874,17 @@ void Pipeline::tts_loop() {
         try {
             if (boost) tts_->set_threads(4);
             u = tts_->start(item.text, noise_);
-            auto put = [&](const float *x, int n) { return put_audio(item.turn, si, boost, x, n); };
+            // with the boost, its end (and the LLM's wait) comes with the lead, not the first block
+            auto put = [&](const float *x, int n) { return put_audio(item.turn, si, boost, x, n, !boost); };
             while (ok) {
                 int n = u->next(buf.data());
                 if (n == 0) break;
                 ok = put(buf.data(), n);
+                if (boost && (sink_.written() - sink_.played() >= kBoostLead || u->stats.frames >= kBoostFrames)) {
+                    std::lock_guard<std::mutex> l(tm_);
+                    if (!first_done_) { first_done_ = true; tts_->set_threads(1); tcv_.notify_all(); }
+                    boost = false;
+                }
             }
         } catch (const std::exception &e) {
             // the sentence ends at what it wrote (nothing, if it did not start), so that the heard
@@ -887,9 +894,9 @@ void Pipeline::tts_loop() {
         }
         if (ok) flush_gate(item.turn, si);
         std::lock_guard<std::mutex> l(tm_);
-        if (!first_done_) {   // nothing was written: the LLM goes on, and a boost ends
+        if (boost) tts_->set_threads(1);   // a boost that ended with the sentence
+        if (!first_done_) {   // the LLM goes on
             first_done_ = true;
-            if (boost) tts_->set_threads(1);
             tcv_.notify_all();
         }
         if (ok && si < spans_.size()) spans_[si].end = spans_[si].start + spans_[si].cur;

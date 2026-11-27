@@ -47,7 +47,9 @@ about 250 ms; with the silence not played, four frames left about 100 ms, and tu
 ran dry once to three times (`results/prerender/removed_r1.tsv`). So the boost now lasts until
 250 ms of audio are queued (at most 8 frames, about 30 ms more of the LLM's wait): no underrun
 but the one of decision 0014's long number (`removed_lead_r1`, `_r2`: median 428 and 424 ms,
-mean 517 and 524 ms).
+mean 517 and 524 ms). The same holds for a first sentence that is complete at once (a short
+answer, a tool turn: "Es ist momentan 14:32 Uhr." ran dry once in `results/final2` before it):
+its boost also lasts until 250 ms are queued, no longer only until its first block.
 
 ## Listening
 

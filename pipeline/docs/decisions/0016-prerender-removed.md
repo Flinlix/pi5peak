@@ -26,3 +26,23 @@ The owner chose to remove it rather than to switch it off: the code, the `preren
 `prerender_frames` settings, the turn's `prerender_hit`, the bench's `--no-prerender` (its
 pre-render column is now `start`: `inc4` or `eos`). A config that sets `prerender` is refused as
 an unknown key, as every unknown key is.
+
+## The build after decisions 0014 to 0016
+
+`results/final2/` (`bench --save`, one run at a time; time to speech as in decision 0015):
+
+| | median time to speech | to the first sample | mean to the first sample | underruns in 15 turns |
+|---|---|---|---|---|
+| German (`de_r1`, `de_r2`) | 453, 434 ms | 413, 404 ms | 510, 514 ms | 1, 0 |
+| German, `--tools` (`de_tools`) | 511 ms | 471 ms | 482 ms | 0 |
+| German, the prompt that calls tools (`de_toolprompt`; tool turns 840, 759 ms) | 582 ms | 552 ms | 549 ms | 2 |
+| German, `--no-spec` (`de_nospec`) | 762 ms | 732 ms | 749 ms | 0 |
+| English (`en`) | 485 ms | 444 ms | 450 ms | 0 |
+| French (`fr`) | 628 ms | 598 ms | 567 ms | 0 |
+| Spanish (`es`) | 494 ms | 464 ms | 521 ms | 0 |
+| Portuguese (`pt`) | 551 ms | 511 ms | 535 ms | 0 |
+
+The underruns are all turn 3, the number of decision 0014. Against the baseline's 2872 ms to
+speech (decision 0015) pi5peak speaks 6.5 times sooner (444 ms, the median of the two German
+runs); the README, the documentation, the citation and the package description say so.
+
