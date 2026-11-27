@@ -23,8 +23,8 @@ the prompt:
 | the same models in their reference runtimes, each tuned, one after another (baseline v1, without tools) | 2732 ms |
 | the same untuned (baseline v0: llama.cpp Q4_K_M without a drafter, default threads) | 2880 ms |
 | pi5peak without tools, each sentence spoken only once it is complete (`--incremental 0`, two runs: 1003, 1009 ms) | 1006 ms |
-| the same, its language model starting only at the release (`--no-spec --no-prerender`, pipeline decision 0011) | 1409 ms |
-| pi5peak without tools, its language model starting only at the release (`--no-spec --no-prerender`) | 715 ms |
+| the same, its language model starting only at the release (`--no-spec --no-prerender`, before decision 0016; pipeline decision 0011) | 1409 ms |
+| pi5peak without tools, its language model starting only at the release (`--no-spec`) | 715 ms |
 | **pi5peak** without tools (`bench bench/audio/q*.wav`, two runs: 434, 421 ms) | **428 ms** |
 | pi5peak with `--tools` | 504 ms |
 | with the prompt under which the model calls tools | 568 ms (the tool turns: 841 and 831 ms; before: 872 and 934 ms) |

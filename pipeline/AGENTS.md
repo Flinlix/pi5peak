@@ -37,8 +37,9 @@ The full plan, as approved by the owner, is `docs/plan.md`.
 - **The engines stay independent.** They do not reference one another; only `pipeline/`
   depends on them, as libraries with their own public headers.
 - **Process as little as possible after release.** Everything that can be done while
-  the user speaks is done then: STT chunks, LLM partial prefill and speculation, and
-  TTS pre-rendering of the speculated first sentence.
+  the user speaks is done then: STT chunks, LLM partial prefill and speculation. (TTS
+  pre-rendering of the speculated first sentence was done too until it cost more than it
+  gained: decision 0016.)
 - **Stream every chunk as soon as nothing can change it.**
 - **What cannot be done is refused with its cause. Every loop ends.**
 - **Decisions are recorded** in `docs/decisions/` with the measurement behind them.

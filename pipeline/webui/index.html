@@ -313,7 +313,7 @@ function onEvent(ev, live) {
       } else if (ev.reply) c.body.textContent = ev.reply;
       const ms = ev.ms_from_release || {}, f = x => x >= 0 ? Math.round(x) + " ms" : "–";
       c.bot.appendChild(el("div", "stats", `audio ${f(ms.audible)} after release · STT ${f(ms.stt)} · first sentence ${f(ms.first_sentence)}` +
-        (ev.prerender_hit ? " · pre-rendered" : "") + (ev.interrupted ? " · interrupted" : "")));
+        (ev.interrupted ? " · interrupted" : "")));
       cur = null;
       break;
     }

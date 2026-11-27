@@ -21,7 +21,8 @@ thread (`speak_growing`):
 
 - starts the utterance with `start_partial` and makes its first 4 frames on all cores while the
   LLM waits (as the first chunk of decision 0002, about 16 ms a frame): the audio starts sooner
-  and has a lead of about 250 ms;
+  and has a lead of about 250 ms (since decision 0015: until 250 ms of audio are queued, at most
+  8 frames);
 - then, on core 3 while the LLM decodes, a frame takes about 65 ms (80 ms of audio), twice as
   long as with the LLM idle: the two share the DRAM (a sampling of the running threads found
   core 3 running only the TTS thread; llm decision 0016 removed the one other thread that spun

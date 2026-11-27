@@ -39,6 +39,16 @@ The baseline's time to speech is its time to first audio plus the onset of its a
 at the median (2732 + 180), against which the comparison is made from now on (pi5peak's speech
 then about 30 ms after its first sample).
 
+## The lead of the first frames
+
+The first frames of a growing first sentence are made on all cores while the LLM waits, to give
+the audio a lead for the extensions that follow on one core (decision 0014). Four frames gave
+about 250 ms; with the silence not played, four frames left about 100 ms, and turns 4, 11 and 12
+ran dry once to three times (`results/prerender/removed_r1.tsv`). So the boost now lasts until
+250 ms of audio are queued (at most 8 frames, about 30 ms more of the LLM's wait): no underrun
+but the one of decision 0014's long number (`removed_lead_r1`, `_r2`: median 428 and 424 ms,
+mean 517 and 524 ms).
+
 ## Listening
 
 Seven pairs (`tts/build/listen_trim/`): the first 4 s of seven replies with soft beginnings

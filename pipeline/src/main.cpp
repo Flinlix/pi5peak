@@ -5,7 +5,7 @@
 //                                              (press, audio, release) as one turn of a conversation;
 //                                              prints the time to first audio and its breakdown
 //   pi5peak --version
-// bench options: --system FILE  --partial MS (0: no partials)  --no-spec  --no-prerender
+// bench options: --system FILE  --partial MS (0: no partials)  --no-spec
 //   --delay MS (device output latency of the null sink)  --max N (reply tokens)
 //   --interrupt MS (press again MS after the first audio of each reply)  --tools (the registry
 //   policy with two test tools)  --gap MS (pause after each turn)  --eos MS (end-of-speech
@@ -91,7 +91,6 @@ int bench(int argc, char **argv) {
         if (a == "--system") cfg.system_prompt = read_text(next());
         else if (a == "--partial") cfg.partial_ms = std::stoi(next());
         else if (a == "--no-spec") cfg.speculate = false;
-        else if (a == "--no-prerender") cfg.prerender = false;
         else if (a == "--no-trim") cfg.trim_leading_silence = false;
         else if (a == "--delay") delay_ms = std::stod(next());
         else if (a == "--max") cfg.max_reply_tokens = std::stoi(next());
@@ -132,9 +131,9 @@ int bench(int argc, char **argv) {
     p.on_turn = [&](const TurnStats &t) { std::lock_guard<std::mutex> l(m); turns.push_back(t); cv.notify_all(); };
     p.on_error = [&](const std::string &e) { fprintf(stderr, "error: %s\n", e.c_str()); };
     p.start();
-    printf("turn\taudio_s\tpartials\tstt_ms\tfirst_text_ms\tfirst_sentence_ms\ttts_first_ms\tTTFA_ms\tspec_tok\tprerender\tunderruns\tstop\ttranscript\treply\n");
+    printf("turn\taudio_s\tpartials\tstt_ms\tfirst_text_ms\tfirst_sentence_ms\ttts_first_ms\tTTFA_ms\tspec_tok\tstart\tunderruns\tstop\ttranscript\treply\n");
     const std::string tts = cfg.tts_boost ? "tts boost (4 threads for the first chunk, then 1)" : "tts threads " + std::to_string(cfg.tts_threads);
-    fprintf(stderr, "partial %d ms, eos %d ms%s, speculate %d, prerender %d, %s, llm decode %d\n", cfg.partial_ms, cfg.eos_ms, cfg.eos_final ? " (final)" : "", cfg.speculate, cfg.prerender, tts.c_str(), cfg.llm_threads_decode);
+    fprintf(stderr, "partial %d ms, eos %d ms%s, speculate %d, %s, llm decode %d\n", cfg.partial_ms, cfg.eos_ms, cfg.eos_final ? " (final)" : "", cfg.speculate, tts.c_str(), cfg.llm_threads_decode);
     fprintf(stderr, "incremental first sentence from %d words\n", cfg.incremental_words);
     for (size_t q = 0; q < files.size(); q++) {
         std::vector<float> a;
@@ -172,7 +171,7 @@ int bench(int argc, char **argv) {
             t = turns[n_before];
         }
         printf("%d\t%.2f\t%d\t%.0f\t%.0f\t%.0f\t%.0f\t%.0f\t%d\t%s\t%d\t%s\t%s\t%s\n", t.turn, t.audio_s, t.partials, t.stt_ms, t.first_text_ms, t.first_sentence_ms,
-               t.tts_first_ms, t.audible_ms, t.spec_tokens, t.prerender_hit ? "hit" : t.eos_final ? "eos" : t.incremental_words ? ("inc" + std::to_string(t.incremental_words)).c_str() : "-", t.underruns, (t.interrupted ? "interrupted:" + t.heard : t.stop).c_str(),
+               t.tts_first_ms, t.audible_ms, t.spec_tokens, t.eos_final ? "eos" : t.incremental_words ? ("inc" + std::to_string(t.incremental_words)).c_str() : "-", t.underruns, (t.interrupted ? "interrupted:" + t.heard : t.stop).c_str(),
                t.transcript.c_str(), t.reply.c_str());
         fflush(stdout);
         if (!save_dir.empty()) {   // the reply as it was played (its gaps left out)
@@ -186,15 +185,15 @@ int bench(int argc, char **argv) {
         std::this_thread::sleep_for(std::chrono::milliseconds((int)gap_ms));
     }
     std::vector<double> stt, ft, fs, tf, au, trim;
-    int hits = 0, pre = 0;
+    int hits = 0;
     for (auto &t : turns) {
         if (t.transcript.empty()) continue;
         trim.push_back(t.silence_trimmed_ms);
         stt.push_back(t.stt_ms); ft.push_back(t.first_text_ms); fs.push_back(t.first_sentence_ms); tf.push_back(t.tts_first_ms); au.push_back(t.audible_ms);
-        hits += t.spec_tokens > 0; pre += t.prerender_hit;
+        hits += t.spec_tokens > 0;
     }
-    printf("MEDIAN stt %.0f ms, first text %.0f ms, first sentence %.0f ms, tts first %.0f ms, TTFA %.0f ms (speculation hits %d/%zu, pre-render hits %d; silence trimmed %.0f ms)\n",
-           median(stt), median(ft), median(fs), median(tf), median(au), hits, stt.size(), pre, median(trim));
+    printf("MEDIAN stt %.0f ms, first text %.0f ms, first sentence %.0f ms, tts first %.0f ms, TTFA %.0f ms (speculation hits %d/%zu; silence trimmed %.0f ms)\n",
+           median(stt), median(ft), median(fs), median(tf), median(au), hits, stt.size(), median(trim));
     return 0;
 }
 
@@ -207,7 +206,7 @@ namespace vp { int serve_main(const std::string &socket_path); }
 int main(int argc, char **argv) {
     try {
         if (argc < 2) { fprintf(stderr, "usage: pi5peak serve [--socket PATH] | pi5peak bench [options] q.wav ... | pi5peak --version\n"
-                                "bench options: --system FILE --partial MS --no-spec --no-prerender --delay MS --max N --interrupt MS\n"
+                                "bench options: --system FILE --partial MS --no-spec --delay MS --max N --interrupt MS\n"
                                 "  --tools --gap MS --eos MS --eos-final --clause N --incremental N --save DIR --no-trim --no-boost --tts-threads N --llm-decode N\n"
                                 "  --lang L --voice FILE\n"); return 2; }
         std::string cmd = argv[1];

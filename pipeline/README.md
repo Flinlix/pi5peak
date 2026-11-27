@@ -14,7 +14,7 @@ dispatches its events.
 ## How a turn runs
 
 - **While the button is held:** exact STT partials every 500 ms; the LLM prefills each and
-  speculates the reply; TTS pre-renders the speculated first sentence. 200 ms into a pause the
+  speculates the reply. 200 ms into a pause the
   transcript is computed at once and speculation runs through the pause. A speculated tool call
   is written but runs only after the release. An utterance stops at the recognizer's 60 s, the
   pre-roll included: the rest is dropped with one `error`, and the release answers the first
@@ -33,7 +33,7 @@ dispatches its events.
 | thread | runs | cores |
 |---|---|---|
 | pipeline | STT, then the LLM (prefill, speculation, the reply) | STT on all four; the LLM on 0 to 2 during a reply |
-| TTS | sentence by sentence (growing while incomplete), the pre-render while the button is held | core 3; all four for the first frames |
+| TTS | sentence by sentence (growing while incomplete) | core 3; all four for the first frames |
 | sink | the ALSA writer (drops on a press) | |
 | capture, button | ALSA capture, the GPIO line's events | |
 

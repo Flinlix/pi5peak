@@ -56,8 +56,8 @@ struct SynthStats {
 class Synth;
 
 // One text being spoken, frame by frame: next() produces the next 80 ms (1920 samples) or 0 when
-// the text is done. Owns its flow-LM cache and Mimi state, so several may exist at once (one being
-// played, one pre-rendered); they share the Synth's weights and threads and must not run at once.
+// the text is done. Owns its flow-LM cache and Mimi state, so several may exist at once; they
+// share the Synth's weights and threads and must not run at once.
 class Utterance {
 public:
     int next(float *pcm /*[1920]*/);

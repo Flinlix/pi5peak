@@ -56,7 +56,8 @@ repositories until 2026-11-24 and are now one, each part in its directory.)
      cached context was measured far outside the quality floor: stt decision 0001), and
      computes the transcript at once when the speaker stops (energy VAD).
    - The LLM prefills each partial and speculates the first sentence, as it does today.
-   - TTS pre-renders the first audio frames of that speculated sentence.
+   - TTS pre-renders the first audio frames of that speculated sentence (removed 2026-11-27: with
+     speech from the first words it cost more than it gained, pipeline decision 0016).
 2. **On release:** STT encodes the whole utterance once (int8, ~150-250 ms for a 3-4 s
    question; stt decisions 0002-0003).
    - If the final matches the last partial, the reply and its first audio are already
@@ -122,7 +123,8 @@ Tools follow llama-cpp-conversation:
 0. Repos, `AGENTS.md` files, setup scripts, references and baselines, test data.
 1. TTS engine: correct first, then fast at first audio.
 2. STT engine: correct first, then chunked streaming.
-3. Pipeline: one process, the core plan, interruption, pre-rendered first audio, tools
+3. Pipeline: one process, the core plan, interruption, pre-rendered first audio (later removed,
+   decision 0016), tools
    and injection, the adapter.
 4. Iterate end to end on TTFA.
 

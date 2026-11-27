@@ -1,6 +1,6 @@
 // The push-to-talk turn: STT while the button is held (partials, LLM partial prefill and
-// speculation, TTS pre-rendering of the speculated first sentence), and on release the final
-// transcript, the streamed reply and its audio sentence by sentence. A press at any moment
+// speculation), and on release the final transcript, the streamed reply and its audio sentence
+// by sentence, each spoken from its first words while it grows. A press at any moment
 // drops playback, stops generation and synthesis, cuts the unheard reply from the LLM context
 // and starts listening. See docs/plan.md and docs/decisions.
 #pragma once
@@ -44,8 +44,6 @@ struct Config {
     int partial_ms = 500;               // STT partial (exact re-encode) after this much new audio; 0: none
     bool speculate = true;              // LLM prefill + speculative reply to each partial
     int spec_tokens = 48;
-    bool prerender = true;              // TTS renders the speculated first sentence's first frames
-    int prerender_frames = 4;
     int first_clause_words = 0;         // TTS may start at the first clause of this many words (0: first sentence)
     // the first sentence of a reply is spoken from its first this many words on and extended as
     // the rest arrives, each frame made shortly before it plays (0: from its end; decision 0014)
@@ -81,7 +79,6 @@ struct TurnStats {
     int partials = 0;
     double partial_ms_total = 0;
     int spec_tokens = 0;                // reply tokens that were ready at release (speculation hit)
-    bool prerender_hit = false;
     bool interrupted = false;
     int underruns = 0;                  // the playback ran dry while the reply went on
     int n_tool_calls = 0;
@@ -104,9 +101,8 @@ public:
     // a new conversation (system prompt and tools; the LLM's tool policy stays)
     void begin(const std::string &system_prompt, const std::vector<g4::ToolSpec> &tools);
     // another voice (a .safetensors from the voice catalog), in `language` ("" keeps the current
-    // one): the TTS thread switches before its next sentence (a pre-rendered sentence is dropped;
-    // another language loads its model, then frees the old one); on_voice reports it, on_error a
-    // failure. Throws at once for a language without a model in tts_models.
+    // one): the TTS thread switches before its next sentence (another language loads its model,
+    // then frees the old one); on_voice reports it, on_error a failure. Throws at once for a language without a model in tts_models.
     void set_voice(const std::string &voice_safetensors, const std::string &language = "");
     // a press while a tool call waits for its result ends the wait (the call is "not run")
     const std::atomic<bool> &interrupted() const { return reply_cancel_; }
@@ -200,16 +196,11 @@ private:
     std::mutex tm_;
     std::condition_variable tcv_;
     std::deque<TtsItem> tq_;
-    std::string pre_request_;           // sentence to pre-render (pipeline thread -> TTS thread)
     std::string voice_request_;         // voice to switch to (any thread -> TTS thread)
     std::string lang_request_;          // its language ("" for the current one)
-    std::unique_ptr<p40::Utterance> pre_;
-    std::string pre_text_;
-    std::vector<float> pre_pcm_;
     std::atomic<int> tts_turn_{0}, tts_done_turn_{-1};
     std::vector<Span> spans_;           // under tm_
     Clock::time_point t_tts_first_{};
-    bool pre_hit_ = false;
     bool first_done_ = false;           // the turn's first chunk reached the sink (under tm_)
     // the reply's first samples, held until its speech begins (trim_leading_silence; TTS thread)
     std::vector<float> gate_;
