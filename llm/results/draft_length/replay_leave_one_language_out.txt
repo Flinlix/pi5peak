@@ -1,0 +1,65 @@
+=== de (fitted on the other four)
+policy                                         first sentences    replies  tok/fwd drafts/fwd
+conf 0.5, at most 3 (0003, in use)                16.06 s  +0.0%   50.21 s  +0.0%     1.57       1.14
+conf 0.4, at most 3                               15.85 s  -1.3%   49.52 s  -1.4%     1.63       1.40
+conf 0.6, at most 3                               16.44 s  +2.3%   50.51 s  +0.6%     1.53       0.94
+conf 0.5, at most 4                               16.08 s  +0.1%   50.42 s  +0.4%     1.59       1.23
+conf 0.5, at most 2                               15.96 s  -0.6%   50.43 s  +0.4%     1.51       0.96
+expected tokens per ms, at most 3                 16.21 s  +0.9%   50.12 s  -0.2%     1.63       1.74
+expected tokens per ms, at most 4                 16.22 s  +1.0%   50.09 s  -0.2%     1.63       1.75
+expected tokens per ms, at most 5                 16.22 s  +1.0%   50.11 s  -0.2%     1.63       1.75
+expected tokens per ms, at most 7                 16.22 s  +1.0%   50.12 s  -0.2%     1.63       1.75
+expected tokens per ms, at most 5, a x 0.8        16.06 s  +0.0%   50.16 s  -0.1%     1.61       1.61
+expected tokens per ms, at most 5, a x 1.2        15.91 s  -1.0%   49.87 s  -0.7%     1.67       1.90
+=== en (fitted on the other four)
+policy                                         first sentences    replies  tok/fwd drafts/fwd
+conf 0.5, at most 3 (0003, in use)                20.18 s  +0.0%   23.81 s  +0.0%     1.90       1.69
+conf 0.4, at most 3                               19.67 s  -2.5%   23.33 s  -2.0%     2.01       2.07
+conf 0.6, at most 3                               20.12 s  -0.3%   23.82 s  +0.1%     1.85       1.44
+conf 0.5, at most 4                               20.43 s  +1.2%   24.03 s  +0.9%     1.95       1.91
+conf 0.5, at most 2                               19.70 s  -2.4%   23.66 s  -0.6%     1.79       1.37
+expected tokens per ms, at most 3                 19.42 s  -3.7%   23.01 s  -3.3%     1.97       1.99
+expected tokens per ms, at most 4                 19.28 s  -4.4%   22.89 s  -3.8%     1.99       2.02
+expected tokens per ms, at most 5                 19.35 s  -4.1%   22.96 s  -3.6%     1.99       2.03
+expected tokens per ms, at most 7                 19.35 s  -4.1%   22.96 s  -3.5%     1.99       2.03
+expected tokens per ms, at most 5, a x 0.8        19.30 s  -4.4%   23.05 s  -3.2%     1.93       1.80
+expected tokens per ms, at most 5, a x 1.2        19.52 s  -3.2%   23.03 s  -3.3%     2.02       2.16
+=== fr (fitted on the other four)
+policy                                         first sentences    replies  tok/fwd drafts/fwd
+conf 0.5, at most 3 (0003, in use)                15.12 s  +0.0%   36.66 s  +0.0%     1.80       1.60
+conf 0.4, at most 3                               15.01 s  -0.7%   36.72 s  +0.2%     1.86       1.92
+conf 0.6, at most 3                               15.18 s  +0.4%   36.83 s  +0.5%     1.73       1.27
+conf 0.5, at most 4                               15.45 s  +2.2%   37.31 s  +1.8%     1.84       1.82
+conf 0.5, at most 2                               15.08 s  -0.2%   36.71 s  +0.2%     1.68       1.24
+expected tokens per ms, at most 3                 14.61 s  -3.4%   35.97 s  -1.9%     1.83       1.87
+expected tokens per ms, at most 4                 14.45 s  -4.4%   35.87 s  -2.2%     1.84       1.89
+expected tokens per ms, at most 5                 14.52 s  -4.0%   35.94 s  -2.0%     1.84       1.90
+expected tokens per ms, at most 7                 14.52 s  -3.9%   35.94 s  -2.0%     1.84       1.90
+expected tokens per ms, at most 5, a x 0.8        14.89 s  -1.5%   36.12 s  -1.5%     1.80       1.75
+expected tokens per ms, at most 5, a x 1.2        14.79 s  -2.2%   36.64 s  -0.1%     1.87       2.17
+=== es (fitted on the other four)
+policy                                         first sentences    replies  tok/fwd drafts/fwd
+conf 0.5, at most 3 (0003, in use)                14.53 s  +0.0%   29.68 s  +0.0%     1.60       1.31
+conf 0.4, at most 3                               14.44 s  -0.6%   29.61 s  -0.2%     1.68       1.74
+conf 0.6, at most 3                               15.03 s  +3.5%   30.26 s  +2.0%     1.53       1.03
+conf 0.5, at most 4                               14.51 s  -0.1%   29.94 s  +0.9%     1.63       1.45
+conf 0.5, at most 2                               14.35 s  -1.2%   29.14 s  -1.8%     1.56       1.07
+expected tokens per ms, at most 3                 13.97 s  -3.8%   28.54 s  -3.8%     1.70       1.74
+expected tokens per ms, at most 4                 13.80 s  -5.0%   28.43 s  -4.2%     1.71       1.76
+expected tokens per ms, at most 5                 13.81 s  -4.9%   28.43 s  -4.2%     1.71       1.76
+expected tokens per ms, at most 7                 13.81 s  -4.9%   28.43 s  -4.2%     1.71       1.76
+expected tokens per ms, at most 5, a x 0.8        14.04 s  -3.3%   28.57 s  -3.7%     1.68       1.62
+expected tokens per ms, at most 5, a x 1.2        14.05 s  -3.2%   29.11 s  -1.9%     1.73       2.07
+=== pt (fitted on the other four)
+policy                                         first sentences    replies  tok/fwd drafts/fwd
+conf 0.5, at most 3 (0003, in use)                13.93 s  +0.0%   31.46 s  +0.0%     1.69       1.33
+conf 0.4, at most 3                               13.57 s  -2.6%   31.50 s  +0.1%     1.75       1.69
+conf 0.6, at most 3                               13.97 s  +0.3%   32.41 s  +3.0%     1.59       1.02
+conf 0.5, at most 4                               14.19 s  +1.9%   31.96 s  +1.6%     1.71       1.48
+conf 0.5, at most 2                               14.02 s  +0.7%   31.43 s  -0.1%     1.61       1.07
+expected tokens per ms, at most 3                 13.22 s  -5.1%   30.98 s  -1.5%     1.75       1.78
+expected tokens per ms, at most 4                 13.18 s  -5.4%   30.99 s  -1.5%     1.76       1.81
+expected tokens per ms, at most 5                 13.20 s  -5.2%   31.02 s  -1.4%     1.76       1.81
+expected tokens per ms, at most 7                 13.21 s  -5.2%   31.02 s  -1.4%     1.76       1.81
+expected tokens per ms, at most 5, a x 0.8        13.27 s  -4.7%   31.01 s  -1.4%     1.72       1.63
+expected tokens per ms, at most 5, a x 1.2        13.37 s  -4.0%   30.86 s  -1.9%     1.81       2.03

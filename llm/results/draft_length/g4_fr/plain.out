@@ -1,0 +1,19 @@
+startup: load 11 ms, system prompt 32 ms (snapshot), total 43 ms, mtp off
+turn	q_tok	prefill_ms	ttft_ms	ttfs_ms	first_sent_tok	ms_per_tok	accepted	reply
+0	14	206	206	961	9	97.4	0/0	spec 0	Bonjour, je suis un assistant vocal sympathique. Je suis un programme informatique conçu pour vous aider avec vos questions et vos tâches.
+1	15	142	142	983	10	96.4	0/0	spec 0	La Lune est le satellite naturel de la Terre. Elle est la seule autre planète de notre système solaire. La Lune est connue pour ses cratères et ses mers. Elle influence également les marées sur Terre.
+2	15	157	157	2123	20	103.4	0/0	spec 0	La distance moyenne entre la Terre et la Lune est d'environ trois cent cinquante mille kilomètres. Cette distance varie légèrement en fonction de la phase de la Lune.
+3	17	155	155	2217	22	101.9	0/0	spec 0	Nous ne voyons qu'une seule face de la Lune parce que la Lune tourne sur elle-même. Chaque côté de la Lune est éclairé à un moment donné.
+4	14	140	140	1481	15	99.1	0/0	spec 0	Je n'ai pas accès à l'heure actuelle en temps réel. Pour connaître l'heure exacte, je vous conseille de consulter votre horloge ou votre téléphone.
+5	20	173	173	1420	14	99.0	0/0	spec 0	Je suis désolé, je ne peux pas mettre de minuteur. Je suis un assistant vocal et je n'ai pas la capacité de gérer des fonctions de minuteur.
+6	19	171	171	1322	13	100.0	0/0	spec 0	Vous pourriez essayer de faire des pâtes avec une sauce tomate. C'est un plat simple et délicieux. Une autre idée serait de préparer un poulet rôti avec des légumes.
+7	15	155	155	2083	20	107.0	0/0	spec 0	Pour une recette rapide de pâtes, vous pouvez faire une sauce tomate avec des légumes surgelés. Faites cuire les pâtes selon les instructions du paquet et mélangez-les avec la sauce. Vous pouvez ajouter un peu de parmesan pour la garniture.
+8	18	229	229	1666	14	117.9	0/0	spec 0	Le temps de cuisson des pâtes dépend du type de pâtes. Généralement, vous devez suivre les instructions indiquées sur le paquet. Pour la plupart des pâtes sèches, cela prend environ huit à dix minutes.
+9	15	202	202	1892	16	114.8	0/0	spec 0	Pourquoi les plongeurs plongent-ils toujours en arrière et jamais en avant ? Parce que s'ils plongeaient en avant, ils tomberaient dans le bateau.
+10	13	192	192	2034	18	107.2	0/0	spec 0	Le ciel est bleu à cause de la diffusion de la lumière par l'atmosphère terrestre. Les molécules d'air dispersent la lumière du soleil, et la lumière bleue est plus dispersée que les autres couleurs.
+11	17	168	168	2311	23	99.9	0/0	spec 0	La météo concerne les conditions atmosphériques à court terme, comme le temps qu'il fera aujourd'hui. Le climat, en revanche, décrit les conditions météorologiques moyennes sur une longue période, sur plusieurs années.
+12	12	160	160	1846	16	110.1	0/0	spec 0	Pour mieux dormir, essayez de maintenir un horaire de sommeil régulier. Évitez les repas lourds et la caféine avant de vous coucher. Créez une ambiance calme et sombre dans votre chambre.
+13	15	198	198	1167	10	119.4	0/0	spec 0	La capitale de l'Australie est Canberra.
+14	16	178	178	595	5	108.8	0/0	spec 0	Je vous en prie. N'hésitez pas si vous avez d'autres questions plus tard. Bonne journée.
+P90 ttfs 2217 ms, max 2311 ms, stale drafts accepted 0/0
+MEDIAN ttft 171 ms  ttfs 1666 ms  (mean ttfs 1607, accepted 0/0, tokens in cache 893)

@@ -51,6 +51,10 @@ build/prof_one: tests/prof_one.cpp $(OBJ)
 # build/draft_time models/gemma4-e2b.g4w)
 # tree drafting against the chain (decision 0014): build/tree_probe models/gemma4-e2b.g4w
 # bench/tree_probe_system.txt bench/tree_probe_questions.txt
+# a provably exact LM-head screen (decision 0018): build/screen_bound_probe models/gemma4-e2b.g4w
+# STATES.f32 (final hidden states from a research build's G4_DUMP_H)
+build/screen_bound_probe: tests/screen_bound_probe.cpp $(OBJ)
+	$(CXX) $(CXXFLAGS) $^ -o $@
 build/tree_probe: tests/tree_probe.cpp $(OBJ)
 	$(CXX) $(CXXFLAGS) $^ -o $@
 build/draft_time: tests/draft_time.cpp $(OBJ)

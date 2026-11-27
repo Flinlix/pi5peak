@@ -5,8 +5,10 @@
 // The verify cost of a forward with n rows is timed at the conversation's positions. From
 // both it gives each policy's time to decode the first sentence of every reply, and all of it.
 //
-// usage: tree_probe model.g4w system.txt questions.txt [max_reply] [verify_threads]
-// (verify_threads: the threads a verify forward is timed on, default 3 as in the pipeline)
+// usage: tree_probe model.g4w system.txt questions.txt [max_reply] [verify_threads] [chain_log]
+// (verify_threads: the threads a verify forward is timed on, default 3 as in the pipeline;
+// chain_log: a file for the drafter's chain of 7 at every token, its confidences and how deep
+// it follows the reply, so that any chain policy can be replayed from it, decision 0017)
 #include <algorithm>
 #include <chrono>
 #include <cstdio>
@@ -41,6 +43,8 @@ int main(int argc, char **argv) {
     if (argc < 4) { fprintf(stderr, "usage: tree_probe model.g4w system.txt questions.txt [max_reply]\n"); return 2; }
     const int max_reply = argc > 4 ? atoi(argv[4]) : 120;
     const int vth = argc > 5 ? atoi(argv[5]) : 3;
+    FILE *clog = argc > 6 ? fopen(argv[6], "w") : nullptr;
+    if (argc > 6 && !clog) { perror(argv[6]); return 2; }
     ThreadPool pool(4);
     ModelOptions mo;
     Model m(argv[1], pool, mo);
@@ -56,7 +60,7 @@ int main(int argc, char **argv) {
 
     const std::vector<Policy> pol = {
         {"chain3 p0.5 (now)", false, 3, 0.5f, 1}, {"chain3", false, 3, 0.f, 1}, {"chain5 p0.3", false, 5, 0.3f, 1},
-        {"chain7 p0.3", false, 7, 0.3f, 1},
+        {"chain7 p0.3", false, 7, 0.3f, 1}, {"chain7", false, 7, 0.f, 1},
         {"tree3", true, 3, 0.f, 3}, {"tree4", true, 4, 0.f, 3}, {"tree5", true, 5, 0.f, 3}, {"tree7", true, 7, 0.f, 3},
         {"tree7 p0.05", true, 7, 0.05f, 3}, {"tree5 p0.1", true, 5, 0.1f, 3},
     };
@@ -65,6 +69,9 @@ int main(int argc, char **argv) {
     struct StepRec { std::vector<int> acc, size, steps; };
     std::vector<std::vector<StepRec>> rec(qs.size());
     std::vector<std::vector<int32_t>> replies(qs.size());
+    int full7 = -1;
+    for (int k = 0; k < (int)pol.size(); k++) if (pol[k].name == "chain7") full7 = k;
+    std::vector<std::vector<std::vector<float>>> confs(qs.size());   // chain7: per token, per draft
     std::vector<int> first_sentence_len(qs.size());
 
     std::vector<int32_t> cache = {BOS, TURN, SYSTEM, NL};
@@ -83,6 +90,7 @@ int main(int argc, char **argv) {
         int32_t t = out[0].top[0].second;
         memcpy(h.data(), m.hidden(0), kEmbd * sizeof(float));
         std::vector<std::vector<Tree>> trees(np);
+        auto &cf = confs[qi];
         std::vector<int32_t> &R = replies[qi];
         while ((int)R.size() < max_reply && t != END_TURN) {
             R.push_back(t);
@@ -93,10 +101,12 @@ int main(int argc, char **argv) {
                 if (!P.tree) {
                     hh = h;
                     int32_t last = t;
+                    if (k == full7) cf.emplace_back();
                     for (int d = 0; d < P.budget; d++) {
                         float conf = 1.f;
                         int32_t x = dr.step(last, hh.data(), pos, h2.data(), &conf);
                         tr.steps++;
+                        if (k == full7) cf.back().push_back(conf);
                         if (conf < P.p_min) break;
                         tr.nodes.push_back({(int)tr.nodes.size() - 1, x, d + 1});
                         hh.swap(h2);
@@ -166,6 +176,13 @@ int main(int argc, char **argv) {
                 rec[qi][k].steps.push_back(tr.steps);
             }
         }
+        if (clog)
+            for (size_t i = 0; i < R.size(); i++) {
+                // turn, token index, reply length, first sentence length, depth the chain follows, confidences
+                fprintf(clog, "%zu\t%zu\t%zu\t%d\t%d", qi + 1, i, R.size(), fs, rec[qi][full7].acc[i]);
+                for (float c : cf[i]) fprintf(clog, "\t%.4f", c);
+                fprintf(clog, "\n");
+            }
         fprintf(stderr, "turn %zu: %zu tokens, first sentence %d: %s\n", qi + 1, R.size(), fs, txt.substr(0, 60).c_str());
     }
 
@@ -187,6 +204,12 @@ int main(int argc, char **argv) {
         double t0 = now_ms();
         for (int r = 0; r < 50; r++) dr.step(1000, h.data(), base, h2.data());
         vcost[0] = (now_ms() - t0) / 50;
+    }
+    if (clog) {
+        fprintf(clog, "#verify");
+        for (int n = 0; n <= kMaxOut; n++) fprintf(clog, "\t%.2f", vcost[n]);
+        fprintf(clog, "\n");
+        fclose(clog);
     }
     printf("verify cost (ms) by rows on %d threads:", vth);
     for (int n = 1; n <= kMaxOut; n++) printf(" %d:%.1f", n, vcost[n]);

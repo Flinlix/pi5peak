@@ -1,0 +1,7 @@
+decoding check, 4096 rows: screen within 8.6e-06, Q8 within 5.5e-06 of the kernels
+states 685; the screen's best 128 held the exact best in 685; float margin <= 0.005
+rows whose bound reaches the best rescored score (of 262144):
+greedy, row bound            median  262144  mean    256795  p90  262144  max  262144  (<= 128: 0 of 685)
+greedy, block bound          median  262144  mean    253464  p90  262144  max  262144  (<= 128: 0 of 685)
+top 64, row bound            median  262144  mean    262144  p90  262144  max  262144  (<= 128: 0 of 685)
+top 64, block bound          median  262144  mean    262144  p90  262144  max  262144  (<= 128: 0 of 685)
