@@ -434,12 +434,17 @@ bool Session::gen_start(const std::string &utext, bool spec, const std::atomic<b
     evict_if_needed((int)rest.size() + cfg_.max_reply_tokens + 8);
     gen_.st.n_prefilled = (int)rest.size();
     const int nd = std::min<int>((int)drafts.size(), kMaxOut - 1);
+    // with a stale reply (to an earlier text) as drafts, the question's last chunk and the drafts
+    // go through one forward pass, with logits for the question's last token and each draft
+    // (decision 0019): a rejected stale reply then costs its rows, not a pass of its own
+    std::vector<int32_t> chunk;
     if (nd == 0) {
         decode(rest, true, &gen_.cand, cancel);
     } else {
-        // verify a stale reply (to an earlier text) as drafts in the same pass
-        std::vector<int32_t> head(rest.begin(), rest.end() - 1);
-        decode(head, false, nullptr, cancel);
+        const int B = model_->options().max_batch;
+        const int n_chunk = std::min<int>((int)rest.size(), B - nd);
+        decode(std::vector<int32_t>(rest.begin(), rest.end() - n_chunk), false, nullptr, cancel);
+        chunk.assign(rest.end() - n_chunk, rest.end());
     }
     if (cancelled(cancel)) {
         // nothing asked: the question stays as far as it was decoded, like a partial
@@ -457,8 +462,12 @@ bool Session::gen_start(const std::string &utext, bool spec, const std::atomic<b
     std::vector<int32_t> vt = {rest.back()};
     vt.insert(vt.end(), drafts.begin(), drafts.begin() + nd);
     Candidates vc[kMaxOut];
+    std::vector<int32_t> pass(chunk.begin(), chunk.end() - 1);
+    pass.insert(pass.end(), vt.begin(), vt.end());
+    model_->forward(pass.data(), (int)pass.size(), (int)cache_.size(), (int)vt.size(), vc,
+                    th(pass.size() > vt.size() ? cfg_.threads_batch : cfg_.threads_verify));
+    cache_.insert(cache_.end(), chunk.begin(), chunk.end() - 1);
     const int pos = (int)cache_.size();
-    model_->forward(vt.data(), (int)vt.size(), pos, (int)vt.size(), vc, th(cfg_.threads_verify));
     int32_t bonus = -1;
     int a = accept_drafts(vc, vt, nd, bonus);
     gen_.st.n_stale_drafted = nd; gen_.st.n_stale_accepted = a;

@@ -1,6 +1,6 @@
 # 0011. A speculative reply to another text is verified as drafts; the drafter reads 64 clusters
 
-Date: 2026-11-24 (ideas from an independent "rethink" review)
+Date: 2026-11-24 (ideas from an independent "rethink" review). Since 2026-11-27 the stale tokens are verified in the question's last prefill pass, not in a pass of their own (decision 0019).
 
 ## Context
 
