@@ -23,3 +23,4 @@ One record per decision: context, decision, the measurement behind it, alternati
 | 0017 | [The draft length by expected tokens per ms rejected: faster in the replay, not in the pipeline](0017-expected-value-draft-length-rejected.md) |
 | 0018 | [A provably exact LM-head screen rejected: its bound reaches every row](0018-provably-exact-screen-rejected.md) |
 | 0019 | [Stale drafts are verified in the question's own prefill pass](0019-stale-drafts-in-the-prefill-pass.md) |
+| 0020 | [The normalized match is removed: every reply is conditioned on the exact final text](0020-normalized-match-removed.md) |

@@ -36,4 +36,4 @@ The table is the measurement run of this decision. The README cites the final re
 
 ## Note on exactness (correcting the README's wording)
 
-A *normalized* eager match (0010) delivers the greedy reply to the *partial's* text, not to the final's. The two differ only in punctuation and case, and the cache is repaired to the final text afterwards. Every other path (exact match, stale drafts, MTP, partial prefill) is exact with respect to the text being answered. `--exact-eager` turns normalized matching off; stale drafts then still recover most of the speed.
+A *normalized* eager match (0010) delivers the greedy reply to the *partial's* text, not to the final's. The two differ only in punctuation and case, and the cache is repaired to the final text afterwards. Every other path (exact match, stale drafts, MTP, partial prefill) is exact with respect to the text being answered. `--exact-eager` turned normalized matching off; stale drafts then still recover most of the speed. (The normalized match was removed on 2026-11-27, decision 0020: every path is now exact.)

@@ -75,7 +75,6 @@ static int run(int argc, char **argv) {
             else if (a == "--stt-norm") stt_norm = true;   // bench: partials lowercase without punctuation
             else if (a == "--stt-late") stt_late = true;   // bench: the last word appears only in the final
             else if (a == "--no-stale") cfg.stale_drafts = false;
-            else if (a == "--exact-eager") cfg.eager_normalized = false;
             else if (a == "--listen") listen = next();
             else if (a == "--system") system_prompt = next();
             else if (a == "--spec-budget") spec_budget = std::stoi(next());

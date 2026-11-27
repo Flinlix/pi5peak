@@ -42,15 +42,16 @@ int main(int argc, char **argv) {
     s.truncate_last_reply(keep);
     conv.push_back({"Tell me about the moon.", keep});
     check("truncate after decode-ahead", s, sys, conv);
-    // 3 eager + normalized match (repair) + truncate before the repair runs
+    // 3 speculation on the text without punctuation and case: its reply is verified as drafts
+    // for the final (decision 0010 removed), then truncated
     s.user_partial("what is the capital of");
     s.speculate("what is the capital of italy", 30, nullptr);
     r = s.reply("What is the capital of Italy?", nullptr, nullptr);
-    if (!r.repaired) { fails++; printf("FAIL expected a repaired reply\n"); }
+    if (r.n_stale_drafted == 0) { fails++; printf("FAIL expected stale drafts\n"); }
     keep = first_sentence(r.text);
     s.truncate_last_reply(keep);
     conv.push_back({"What is the capital of Italy?", keep});
-    check("eager repair + truncate before repair", s, sys, conv);
+    check("speculation on another spelling + truncate", s, sys, conv);
     // 4 eager exact match, truncation to nothing ("" spoken)
     s.user_partial("Name a color.");
     s.speculate("Name a color.", 30, nullptr);
@@ -66,14 +67,14 @@ int main(int argc, char **argv) {
     r = s.reply("Count to three.", nullptr, nullptr);
     conv.push_back({"Count to three.", r.text});
     check("cancel during prefill + interrupt", s, sys, conv);
-    // 6 eager repair, no truncation, then a new question before idle work
+    // 6 speculation on another spelling, no truncation, then a new question before idle work
     s.speculate("say yes", 30, nullptr);
     r = s.reply("Say yes!", nullptr, nullptr);
     std::string r6 = r.text;
     r = s.reply("And now say no.", nullptr, nullptr);
     conv.push_back({"Say yes!", r6});
     conv.push_back({"And now say no.", r.text});
-    check("repair flushed by the next question", s, sys, conv);
+    check("another spelling, then the next question", s, sys, conv);
     // 7 speculation on another question: its reply is verified as drafts (stale), then truncated
     s.user_partial("what is the capital of france");
     s.speculate("what is the capital of france", 30, nullptr);

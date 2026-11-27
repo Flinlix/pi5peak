@@ -39,7 +39,6 @@ struct SessionConfig {
     int spec_k_max = 3;      // max drafted tokens per step
     float spec_p_min = 0.5f; // stop drafting below this drafter confidence
     bool stale_drafts = true;     // a speculative reply to another text is verified as drafts for the new one
-    bool eager_normalized = true;  // a speculative reply also serves a final text that differs only in punctuation/case/spacing (cache repaired after)
     int threads_verify = 4;
     int threads_draft = 3;    // drafter steps (small, latency bound)
     int first_cpu = 0;        // the pool's threads run on cores first_cpu.. (the caller on first_cpu)
@@ -58,7 +57,6 @@ struct ReplyStats {
     int n_drafted = 0, n_accepted = 0;
     int n_delivered = 0;
     int n_spec_tokens = 0;   // tokens that were generated speculatively before the final text
-    bool repaired = false;   // answered a partial that differed in punctuation/case (the cache is repaired after)
     int n_stale_drafted = 0, n_stale_accepted = 0;  // stale speculative reply verified as drafts
     double t_prefill_ms = 0; // question handed over -> first token known
     double t_first_text_ms = 0;
@@ -95,10 +93,8 @@ public:
     ReplyStats reply(const std::string &text, const TextCallback &on_text, const std::atomic<bool> *cancel = nullptr);
     // Speculative pre-generation: answer `text` (a stable partial) into a buffer, up to
     // max_tokens or until should_stop() returns true (checked between steps). A later reply()
-    // with the same text delivers the buffer at once and goes on; with eager_normalized (the
-    // default) so does a text that differs only in punctuation, case or spacing, and the cache
-    // is repaired after. For any other text the buffer is dropped, and with stale_drafts its
-    // tokens are verified as drafts for the new reply.
+    // with the same text delivers the buffer at once and goes on. For any other text the buffer
+    // is dropped, and with stale_drafts its tokens are verified as drafts for the new reply.
     bool speculate(const std::string &text, int max_tokens, const std::function<bool()> &should_stop);
     bool speculating() const { return gen_.active && gen_.spec; }
     bool speculation_finished() const { return gen_.active && gen_.spec && gen_.done; }
@@ -128,14 +124,13 @@ public:
 
 private:
     struct Gen {
-        bool active = false, spec = false, done = false, has_content = false, repair = false;
+        bool active = false, spec = false, done = false, has_content = false;
         // tools
         bool in_call = false, waiting = false, withhold = false, after_result = false, in_thought = false;
         int call_start = -1, calls_left = 0, unreadable_run = 0, last_tool_end = 0;
         std::string call_text;
         std::vector<ToolCall> owed;
         char last_out = 0;
-        std::string final_text;
         std::string user_text, utf8_hold;
         ReplyStats st;
         double t0 = 0;
@@ -190,7 +185,6 @@ private:
     std::vector<std::string> last_reply_pieces_;
     std::vector<int32_t> last_reply_gen_;
     uint64_t rng_;
-    int repair_from_ = -1;        // >= 0: the work ahead rewrites the cache from here
     std::vector<int32_t> stale_;  // tokens of the last aborted speculation (drafts for the next one)
     std::thread prefault_;
     bool warm_locked_ = false;

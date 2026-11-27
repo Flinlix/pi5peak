@@ -1,6 +1,6 @@
 # 0010. Eager speculation also serves a final transcript that differs in punctuation or case; the cache is repaired after the reply
 
-Date: 2026-11-24
+Date: 2026-11-24. Superseded: removed on 2026-11-27 (decision 0020).
 
 ## Context
 

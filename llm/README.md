@@ -33,7 +33,7 @@ Raw outputs are in `results/final_*.txt`.
 
 - Decode runs at about 92 ms/token at position 100 and 101 ms/token at position 3000. That is the DRAM bandwidth roofline for 4.5-bit weights, and llama.cpp needs about 150 ms. With MTP speculative decoding the effective cost is about 60-70 ms/token.
 - Startup to ready (weights mmapped, system prompt from its KV snapshot) takes **12-40 ms** with a warm page cache. After a reboot, the first start is bound by reading about 1.3 GB of hot weights from the SD card at about 95 MB/s.
-- The output is exact: speculation (MTP), eager pre-generation, stale-speculation drafts, partial prefill and batching all give byte-identical replies. The LM head is screened in 2 bits and rescored exactly in Q8. One exception: a normalized eager match (a final that differs from the partial only in punctuation or case) delivers the reply to the partial's text, and the cache is repaired after; `--exact-eager` turns that off.
+- The output is exact: speculation (MTP), eager pre-generation, stale-speculation drafts, partial prefill and batching all give byte-identical replies. The LM head is screened in 2 bits and rescored exactly in Q8. Every reply is conditioned on the exact final text (the normalized match of decision 0010 was removed, decision 0020).
 
 The reasoning and measurements behind every choice are in [`docs/decisions/`](docs/decisions/README.md).
 
@@ -67,7 +67,7 @@ Client to engine:
 | message | meaning |
 |---|---|
 | `{"type":"system","text":"..."}` | start a conversation with this system prompt |
-| `{"type":"partial","text":"..."}` | STT partial transcript of the current utterance. It is prefilled, and with `--eager` it is answered speculatively: a final with the same text, or by default one that differs only in punctuation, case or spacing (`--exact-eager` turns that off), uses that reply |
+| `{"type":"partial","text":"..."}` | STT partial transcript of the current utterance. It is prefilled, and with `--eager` it is answered speculatively: a final with the same text uses that reply; for another text its tokens are verified as drafts |
 | `{"type":"final","text":"..."}` | final transcript: reply to it |
 | `{"type":"interrupt","spoken":"..."}` | barge-in: stop the reply now and keep only the spoken part (whitespace may differ; omit `spoken` to keep everything generated) |
 | `{"type":"reset"}` | begin again with the same system prompt |

@@ -17,10 +17,8 @@
 // protocol: the connection is closed, and so it is after 1 MiB without a newline. A malformed
 // JSON object gets an error and reading goes on.
 // While idle the engine decodes ahead of the next question and, with eager speculation,
-// answers the newest partial transcript into a buffer. A final with the same text uses it; by
-// default so does a final that differs only in punctuation, case or spacing (the cache is
-// repaired after the reply; --exact-eager turns that off). A buffer for another text becomes
-// drafts for the new reply.
+// answers the newest partial transcript into a buffer. A final with the same text uses it; a
+// buffer for another text becomes drafts for the new reply.
 #include <arpa/inet.h>
 #include <netinet/in.h>
 #include <netinet/tcp.h>
@@ -204,7 +202,7 @@ private:
                     cancel_.store(true);  // stop a running reply now
                 }
                 q_.push_back(c);
-                idle_cancel_.store(true);  // idle work (decode ahead, repair) yields to any message
+                idle_cancel_.store(true);  // idle work (decode ahead) yields to any message
                 cv_.notify_one();
             }
             if (open && buf.size() > kMaxLine) {

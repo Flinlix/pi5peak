@@ -32,22 +32,6 @@ std::string trim(const std::string &s) {
     size_t a = s.find_first_not_of(" \t\n\r"), b = s.find_last_not_of(" \t\n\r");
     return a == std::string::npos ? "" : s.substr(a, b - a + 1);
 }
-// lowercase ASCII letters, drop sentence punctuation (not inside numbers), collapse whitespace
-std::string normalize(const std::string &t) {
-    std::string o;
-    bool sp = false;
-    for (size_t i = 0; i < t.size(); i++) {
-        unsigned char c = (unsigned char)t[i];
-        if (strchr(".,!?;:\"'", c) && c) {
-            bool in_number = i > 0 && i + 1 < t.size() && std::isdigit((unsigned char)t[i - 1]) && std::isdigit((unsigned char)t[i + 1]);
-            if (!in_number) continue;
-        }
-        if (c == ' ' || c == '\n' || c == '\t' || c == '\r') { sp = !o.empty(); continue; }
-        if (sp) { o += ' '; sp = false; }
-        o += (char)std::tolower(c);
-    }
-    return o;
-}
 bool cancelled(const std::atomic<bool> *c) { return c && c->load(std::memory_order_relaxed); }
 const std::vector<int32_t> kCloseAndOpenUser = {END_TURN, NL, TURN, USER, NL};
 const std::vector<int32_t> kGenPrompt = {END_TURN, NL, TURN, MODEL, NL};
@@ -221,7 +205,6 @@ void Session::begin(const std::string &system_prompt, const std::vector<ToolSpec
     last_reply_start_ = last_reply_end_ = -1;
     user_text_start_ = -1;  // unusable until this begin succeeds
     stale_.clear();
-    repair_from_ = -1;
     std::vector<int32_t> t = {BOS};
     std::string sp = trim(system_prompt);
     if (!sp.empty() || !tools_.empty()) {
@@ -249,12 +232,6 @@ void Session::begin(const std::string &system_prompt, const std::vector<ToolSpec
 
 void Session::flush_pending(const std::atomic<bool> *cancel) {
     if (pending_.empty()) return;
-    if (repair_from_ >= 0) {
-        // a reply that answered a speculative partial: write the user turn again as the final
-        // text, then the reply (the work ahead holds both)
-        cut_to(repair_from_);
-        repair_from_ = -1;
-    }
     std::vector<int32_t> p;
     p.swap(pending_);
     // the new exchange begins at the <|turn> that opens the next user turn
@@ -814,15 +791,7 @@ bool Session::gen_step(const TextCallback &on_text, const std::atomic<bool> *can
 ReplyStats Session::gen_finish() {
     // tokens emitted but not yet decoded go first in the work ahead
     const std::vector<int32_t> &gen = gen_.gen;
-    if (gen_.repair) {
-        auto ut = tok_->encode_text(gen_.final_text);
-        repair_from_ = user_text_start_;
-        pending_ = ut;
-        pending_.insert(pending_.end(), kGenPrompt.begin(), kGenPrompt.end());
-        gen_.reply_start = user_text_start_ + (int)pending_.size();
-        pending_.insert(pending_.end(), gen.begin(), gen.end());
-        pending_.insert(pending_.end(), kCloseAndOpenUser.begin(), kCloseAndOpenUser.end());
-    } else {
+    {
         int decoded = (int)cache_.size() - gen_.reply_start;
         pending_.assign(gen.begin() + decoded, gen.end());
         pending_.insert(pending_.end(), kCloseAndOpenUser.begin(), kCloseAndOpenUser.end());
@@ -864,12 +833,8 @@ ReplyStats Session::reply(const std::string &text, const TextCallback &on_text, 
     // a new question: the previous reply can no longer be truncated (it was heard)
     last_reply_start_ = last_reply_end_ = -1;
     const bool exact = gen_.active && gen_.spec && gen_.user_text == utext;
-    const bool close = !exact && gen_.active && gen_.spec && cfg_.eager_normalized && !normalize(utext).empty() && normalize(gen_.user_text) == normalize(utext);
-    if (exact || close) {
-        // the speculative reply answered this text (exactly, or up to punctuation, case and
-        // spacing): hand over what it has, go on live. Not exact: the cache is repaired after the
-        // reply, so that it holds the final text.
-        if (close) { gen_.repair = true; gen_.final_text = utext; gen_.st.repaired = true; }
+    if (exact) {
+        // the speculative reply answered this text: hand over what it has, go on live
         gen_.spec = false;
         gen_.t0 = now_ms();
         gen_.st.n_spec_tokens = (int)gen_.buffered.size();
@@ -928,14 +893,7 @@ void Session::truncate_last_reply(const std::string &keep_text, const std::strin
     if (k == 0) while (!mark.empty() && ws(mark[0])) mark.erase(0, 1);   // nothing kept: no leading space
     if (cut && !mark.empty())
         for (int32_t t : tok_->encode_text(mark)) { gen.push_back(t); pieces.push_back(tok_->piece(t)); }
-    if (repair_from_ >= 0) {
-        // the repair has not run: the work ahead is [user text, generation prompt, reply, closing]
-        const int before = last_reply_start_ - repair_from_;
-        std::vector<int32_t> np(pending_.begin(), pending_.begin() + before);
-        np.insert(np.end(), gen.begin(), gen.end());
-        np.insert(np.end(), kCloseAndOpenUser.begin(), kCloseAndOpenUser.end());
-        pending_ = np;
-    } else {
+    {
         // the cache may hold more of the reply (and its closing), or less (work still ahead)
         int cs = (int)cache_.size();
         if (cs > last_reply_start_ + k) {
