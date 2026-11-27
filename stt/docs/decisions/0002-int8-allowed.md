@@ -37,3 +37,8 @@ Against fp32 (`results/ref_fp32_fleurs.jsonl`, a run stopped after all 862 Germa
 (onnx-asr int8 7.20 %); English own int8 5.54 %, onnx-asr fp32 5.27 % (67 utterances only).
 The own int8 encoder is at the fp32 level; the floor (no worse than onnx-asr int8) is met by
 about 2 points in both languages.
+
+The fp32 reference was completed on 2026-11-27 (all 647 English utterances): onnx-asr fp32
+5.19 % German, **5.41 % English**; the final build's own int8 5.22 % and 5.48 % on the same full
+sets. The test lists, the transcripts and the scoring, for scoring another engine of the same
+model on the same set: `results/fleurs/README.md`.
