@@ -1,6 +1,6 @@
 # 0013: The end-of-speech detector sees the audio while a speculation runs
 
-Date: 2026-11-26. Status: accepted (a correction; no gain at the benchmark's 300 ms pause).
+Date: 2026-11-26. Status: accepted (a correction; no gain at the benchmark's 300 ms pause). The end-of-speech transcript was removed on 2026-11-27 (decision 0019).
 
 The energy VAD was fed only between the steps of the pipeline thread. A speculation started on a
 partial runs until the next partial is due (`partial_ms`, 500 ms of new audio), so an end of

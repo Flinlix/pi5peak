@@ -56,7 +56,6 @@ void check_config(const Config &c) {
     range("incremental_words", c.incremental_words, 0, big);
     // the transcriber takes at most 60 s, and the pre-roll goes into each utterance
     range("preroll_ms", c.preroll_ms, 0, 60000);
-    range("eos_ms", c.eos_ms, 0, big);
     range("max_calls", c.tool_options.max_calls, 0, big);
     range("stt_threads", c.stt_threads, 1, 15);
     range("llm_threads_batch", c.llm_threads_batch, 1, 15);
@@ -102,6 +101,8 @@ Pipeline::Pipeline(const Config &cfg, Sink &sink) : cfg_(cfg), sink_(sink), nois
     sc.threads_verify = cfg_.llm_threads_verify;
     sc.threads_draft = cfg_.llm_threads_draft;
     sc.mlock = cfg_.mlock;
+    sc.eager_normalized = cfg_.spec_normalized;
+    sc.stale_drafts = cfg_.spec_stale_drafts;
     llm_ = std::make_unique<g4::Session>(sc);
     tts_ = make_tts(cfg_.language);
     // with the boost, tts_first_cpu is only where tts_loop pins the TTS thread itself: core 3 (the
@@ -176,10 +177,9 @@ void Pipeline::release() {
         audio_q_.clear();
         e.lost = queue_lost_;
         queue_lost_ = false;
-        // a running partial ends and the final follows; but an end-of-speech transcript that
-        // may serve as the final runs on. The stream of an earlier press (its final still being
-        // computed while this press waits in the queue) is not this release's to cancel.
-        if (stream_ && stream_seq_ == press_seq_ && !(cfg_.eos_final && eos_running_)) stream_->cancel();
+        // a running partial ends and the final follows. The stream of an earlier press (its final
+        // still being computed while this press waits in the queue) is not this release's to cancel.
+        if (stream_ && stream_seq_ == press_seq_) stream_->cancel();
         events_.push_back(std::move(e));
     }
     cv_.notify_all();
@@ -286,8 +286,6 @@ void Pipeline::orch_loop() {
                 capped_ = false;
                 pushed_ = partial_at_ = 0;
                 vad_.reset();
-                eos_at_ = -1;
-                eos_text_.clear();
                 cur_ = TurnStats();
                 cur_.turn = ++turn_;
             } else if (have && ev.kind == Ev::Release) {
@@ -354,13 +352,6 @@ void Pipeline::push_audio(const std::vector<float> &a, bool lost) {
     pushed_ += n;
 }
 
-// The speaker stopped (eos_ms of silence after speech) and no end-of-speech transcript is made
-// for that end yet.
-bool Pipeline::eos_pending() const {
-    return cfg_.eos_ms > 0 && vad_.any_speech() && vad_.silence_samples() >= (int64_t)cfg_.eos_ms * 16 &&
-           eos_at_ != vad_.speech_end();
-}
-
 void Pipeline::listen_step() {
     drain_audio();
     // a partial that fails for a cause other than a cancel would fail again on every step: it is
@@ -370,32 +361,6 @@ void Pipeline::listen_step() {
         if (on_error) on_error(std::string("stt partial: ") + e.what() + " (no more partials in this utterance)");
     };
     if (partials_off_) { stream_->step(false); return; }   // the complete log-mel frames still go ahead
-    if (cfg_.eos_ms > 0 && vad_.any_speech() && vad_.silence_samples() >= (int64_t)cfg_.eos_ms * 16) {
-        // the speaker stopped: the transcript now, then speculation through the silence
-        stream_->step(false);
-        if (eos_at_ != vad_.speech_end()) {
-            bool changed = false;
-            const int64_t at = vad_.speech_end();
-            struct Running { std::atomic<bool> &f; explicit Running(std::atomic<bool> &x) : f(x) { f = true; } ~Running() { f = false; } };
-            try {
-                Running r(eos_running_);
-                changed = stream_->partial_now();
-            } catch (const stt::Cancelled &) {
-                return;
-            } catch (const std::exception &e) {
-                failed(e);
-                return;
-            }
-            eos_at_ = at;
-            eos_text_ = stream_->partial();
-            partial_at_ = pushed_;
-            cur_.partials = stream_->stats.partials;
-            cur_.partial_ms_total = stream_->stats.ms_partials;
-            if (changed && on_partial && !eos_text_.empty()) on_partial(eos_text_);
-        }
-        if (!eos_text_.empty()) speculate(eos_text_, pushed_ + 1600);   // back every 100 ms of audio to check for speech
-        return;
-    }
     bool changed = false;
     const int before = stream_->stats.partials;
     try {
@@ -432,12 +397,9 @@ void Pipeline::speculate_inner(const std::string &partial, int64_t stop_at) {
     if (llm_->speculation_finished() || llm_->speculated_tokens() >= cfg_.spec_tokens) return;
     llm_->speculate(partial, cfg_.spec_tokens, [&] {
         if (spec_stop_) return true;
-        // the audio goes to the STT stream and the VAD between the forwards, so an end of speech
-        // is seen while the speculation runs (not only when the next partial is due, up to
-        // partial_ms later): the speculation then stops for the end-of-speech transcript, unless
-        // this partial already has all of the speech (then its speculation is the one to keep)
+        // the audio goes to the STT stream and the VAD between the forwards, so the next partial
+        // is due on time
         drain_audio();
-        if (eos_pending() && partial_at_ < vad_.speech_end()) return true;
         return pushed_ >= stop_at;
     });
 }
@@ -458,9 +420,6 @@ void Pipeline::do_reply(const std::vector<float> &tail, bool lost, Clock::time_p
         // no frame with speech energy (a tap of the button): no transcript (the model would
         // read something into silence, e.g. "Mm.")
         final.clear();
-    } else if (cfg_.eos_final && eos_at_ >= 0 && eos_at_ == vad_.speech_end() && !eos_text_.empty()) {
-        final = eos_text_;   // only silence since the end-of-speech transcript
-        ts.eos_final = true;
     } else {
         try {
             final = stream_->finish();
@@ -549,6 +508,9 @@ void Pipeline::do_reply(const std::vector<float> &tail, bool lost, Clock::time_p
     };
     g4::ReplyStats r = llm_->reply(final, on_text, &reply_cancel_);
     ts.spec_tokens = r.n_spec_tokens;
+    ts.spec_normalized = r.repaired;
+    ts.stale_drafted = r.n_stale_drafted;
+    ts.stale_accepted = r.n_stale_accepted;
     ts.n_tool_calls += (int)r.tool_calls.size();
     // the engine spends max_calls on yielded calls too and answers a call past it itself (llm
     // decision 0013): every call that stops here is one to hand over

@@ -1,0 +1,17 @@
+turn	audio_s	partials	stt_ms	first_text_ms	first_sentence_ms	tts_first_ms	TTFA_ms	spec_tok	start	underruns	stop	spec_norm	stale	transcript	reply
+1	2.26	3	143	268	399	518	518	0	-	0	end	0	0/0	Hola.¿ quién eres en realidad?	Hola. Soy un asistente de voz amable. Fui desarrollado para ayudarte con tus preguntas y tareas.
+2	2.22	3	170	170	864	667	667	3	inc6	0	end	0	0/6	¿Qué me puedes contar sobre la Luna?	La Luna es el satélite natural de la Tierra. Es el único satélite que tiene una atmósfera. La Luna orbita la Tierra y su gravedad afecta las mareas oceánicas.
+3	2.18	3	134	134	2177	477	477	2	inc4	0	end	0	2/5	¿A qué distancia está de la Tierra?	La distancia promedio entre la Tierra y la Luna es de aproximadamente trescientos sesenta y siete mil kilómetros. Esta distancia varía ligeramente debido a la órbita elíptica de la Luna.
+4	2.30	3	182	182	1006	355	355	4	inc5	0	end	0	0/5	¿Por qué siempre vemos solo una cara?	Siempre vemos solo una cara de la Luna porque la Luna orbita la Tierra. Solo una parte de la Luna está orientada hacia nosotros en cualquier momento.
+5	1.68	2	122	122	766	184	184	7	inc5	0	end	0	5/5	¿Qué hora es ahora mismo?	Lo siento, no tengo acceso a la hora actual en tiempo real. Te recomiendo consultar un reloj.
+6	3.12	4	185	437	437	478	478	0	-	0	end	0	5/6	Pon un temporizador de 5 minutos, por favor.	No puedo poner temporizadores. Soy un asistente de voz y no tengo esa capacidad.
+7	2.14	3	158	158	1527	640	640	1	inc4	0	end	0	0/3	¿Qué debería cocinar esta noche?	Podrías considerar preparar una paella o unasaña. Son platos deliciosos y muy populares.
+8	2.40	3	155	341	464	504	504	0	-	0	end	0	0/4	¿Tienes una receta rápida de pasta?	Claro. Puedes hacer una pasta rápida con salsa de tomate y queso. Cocina la pasta según las instrucciones del paquete y mientras se cuece, calienta una salsa de tomate con ajo y orégano. Mezcla la pasta con la salsa y añade queso rallado al gusto.
+9	2.48	3	154	411	1053	473	473	0	inc5	0	end	0	7/7	¿Cuánto tiempo tengo que cocer la pasta?	El tiempo de cocción de la pasta depende del tipo de pasta. Generalmente, debes seguir las instrucciones del paquete, pero suele ser entre ocho y diez minutos para la mayoría de las pastas secas.
+10	1.92	3	144	357	1900	1276	1276	0	inc5	0	end	0	0/5	Cuéntame un chiste corto.	¿Qué le dice un semáforo a otro semáforo? No me mires, que me estoy cambiando.
+11	1.74	2	133	133	1181	336	336	4	inc6	0	end	0	0/6	¿Por qué el cielo es azul?	El cielo es azul debido a la dispersión de la luz solar por la atmósfera. Las moléculas de aire dispersan la luz azul más que las otras, lo que hace que veamos el cielo de ese color.
+12	2.92	4	212	212	955	396	396	5	inc6	0	end	0	5/6	¿Cuál es la diferencia entre el tiempo y el clima?	El tiempo se refiere a las condiciones atmosféricas en un momento específico. El clima es el promedio del tiempo a largo plazo en una región.
+13	1.90	2	127	326	1211	858	858	0	inc4	0	end	0	0/4	¿Cómo puedo dormir mejor?	Intenta mantener un horario de sueño regular. Evita las pantallas antes de acostarte y crea un ambiente tranquilo en tu dormitorio. También puedes probar técnicas de relajación como la meditación.
+14	2.14	3	264	264	671	466	466	1	inc5	0	end	0	1/6	¿Cuál es la capital de Australia?	La capital de Australia es Canberra.
+15	2.36	3	150	440	440	504	504	0	-	0	end	0	3/7	Gracias. Eso es todo por hoy.	De nada. Que tengas un buen día.
+MEDIAN stt 154 ms, first text 264 ms, first sentence 955 ms, tts first 478 ms, TTFA 478 ms (speculation hits 8/15; silence trimmed 150 ms)

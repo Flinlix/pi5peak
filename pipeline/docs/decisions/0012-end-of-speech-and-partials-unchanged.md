@@ -1,6 +1,6 @@
 # 0012: The end-of-speech final and the partial interval stay as they are
 
-Date: 2026-11-26. Status: measured, nothing changed.
+Date: 2026-11-26. Status: measured, nothing changed. The end-of-speech transcript was removed on 2026-11-27 (decision 0019).
 
 Where the time goes after the release (`results/baseline_v1/pi5peak_notools_1.tsv`, `_2`, 29
 turns, medians): the final transcript 158 ms, its text to the first text out 0 ms when the

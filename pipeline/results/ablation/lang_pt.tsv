@@ -1,0 +1,17 @@
+turn	audio_s	partials	stt_ms	first_text_ms	first_sentence_ms	tts_first_ms	TTFA_ms	spec_tok	start	underruns	stop	spec_norm	stale	transcript	reply
+1	2.24	3	148	398	814	471	471	0	inc5	0	end	0	7/7	Olá! Quem é você afinal?	Olá, eu sou um assistente de voz simpático. Eu fui desenvolvido para ajudar você com suas perguntas e tarefas.
+2	2.64	4	189	189	1031	831	831	0	inc6	0	end	0	0/5	O que você pode me contar sobre a Lua?	A Lua é o satélite natural da Terra. Ela orbita o nosso planeta e influencia as marés. A Lua tem uma superfície repleta de crateras e mares.
+3	2.40	3	159	315	2162	643	643	0	inc4	0	end	0	2/3	A que distância ela fica da Terra?	A distância média entre a Terra e a Lua é de aproximadamente 384.400 quilômetros. Essa distância varia um pouco dependendo da fase da Lua.
+4	2.58	4	159	159	1257	536	536	2	inc6	0	end	0	2/2	Porque sempre vemos só um lado dela.	Nós só vemos um lado da Lua porque a Lua orbita a Terra. À medida que ela se move, diferentes partes da sua superfície ficam visíveis para nós.
+5	1.84	2	120	120	1116	313	313	4	inc5	0	end	0	0/4	Que horas são agora?	Como eu sou um assistente de voz, eu não tenho acesso à hora atual em tempo real. Você pode verificar a hora no seu relógio.
+6	3.06	4	197	448	692	508	508	0	inc5	0	end	0	7/7	Coloque um timer de 5 minutos, por favor.	Eu não tenho a capacidade de configurar timers. Eu sou um assistente de voz e não posso controlar dispositivos.
+7	2.62	4	279	279	1318	439	439	5	inc4	0	end	0	5/5	O que eu deveria cozinhar hoje à noite?	Você poderia cozinhar um delicioso frango grelhado com legumes. É uma opção saborosa e saudável para o jantar.
+8	2.90	4	197	197	1319	530	530	0	inc5	0	end	0	0/7	Você tem uma receita rápida de macarrão?	Claro, você pode fazer um macarrão simples com molho de tomate. Cozinhe o macarrão e prepare um molho com tomate, alho e manjericão. É uma receita muito rápida e fácil.
+9	3.06	4	209	209	1060	274	274	9	inc6	0	end	0	3/3	Quanto tempo eu preciso cozinhar o macarrão?	O tempo de cozimento do macarrão depende do tipo de massa. Geralmente, você deve seguir as instruções da embalagem, mas a maioria dos macarrões leva de cinco a dez minutos para ficar pronta.
+10	2.14	3	140	140	477	570	570	3	-	0	end	0	2/2	Me conte uma piada curta.	Por que a parede estava triste? Porque ela tinha muitas frestas.
+11	1.80	2	118	325	1670	539	539	0	inc6	0	end	0	4/5	Por que o céu é azul?	O céu é azul por causa da forma como a luz do sol interage com a atmosfera da Terra. A luz se espalha e a cor azul é a que mais se reflete.
+12	2.60	4	290	290	3085	928	928	2	inc7	0	end	0	2/4	Qual é a diferença entre tempo e clima?	O tempo refere se o que está acontecendo no momento, enquanto o clima é o padrão do tempo em um local ao longo de um longo período.
+13	2.02	3	273	273	1521	547	547	2	inc4	0	end	0	2/4	Como posso dormir melhor?	Para dormir melhor, tente manter uma rotina de sono regular. Evite cafeína e refeições pesadas antes de dormir. Um ambiente escuro e fresco também ajuda muito.
+14	2.22	3	133	133	531	328	328	4	inc5	0	end	0	0/4	Qual é a capital da Austrália?	A capital da Austrália é Canberra.
+15	2.42	3	150	150	644	450	450	1	inc5	0	end	1	0/7	Obrigado. Isso é tudo por hoje.	Foi um prazer ajudar você hoje. Tenha uma ótima noite.
+MEDIAN stt 159 ms, first text 209 ms, first sentence 1116 ms, tts first 530 ms, TTFA 530 ms (speculation hits 9/15; silence trimmed 150 ms)

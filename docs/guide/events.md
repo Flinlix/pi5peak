@@ -21,7 +21,6 @@ stderr, or to the `log` function given to {class}`~pi5peak.Pi5peak`), and the ot
 The `turn` event: `turn` (its number since the daemon started, from 1), `transcript`, `reply`,
 `heard`, `interrupted`, `stop` (`end`, `interrupted`, `token_limit`, ...), `tool_calls`,
 `audio_s`, `partials`, `spec_tokens` (answer tokens ready at the release),
-`eos_final` (the transcript computed at the end of speech served as the final one),
 `incremental_words` (the words of the first sentence its speech began on; `0` if it began once
 the sentence was complete), `silence_trimmed_ms` (the silence before the first words that was
 not played),

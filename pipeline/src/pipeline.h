@@ -49,10 +49,6 @@ struct Config {
     // the rest arrives, each frame made shortly before it plays (0: from its end; decision 0014)
     int incremental_words = 4;
     int preroll_ms = 300;               // audio before the press that goes into the utterance
-    // end of speech while the button is held: after this much silence the transcript is computed
-    // at once and the LLM speculates on it until speech resumes or the button is released (0: off)
-    int eos_ms = 200;
-    bool eos_final = false;             // that transcript is the final if only silence followed (docs/decisions)
     // core plan (4 cores): STT on all four while it runs; during a reply the LLM on cores
     // 0-2 and TTS on core 3
     int stt_threads = 4;
@@ -65,6 +61,11 @@ struct Config {
     // the first words (100 to 170 ms) is not played, at most 400 ms of it (decision 0015)
     bool trim_leading_silence = true;
     bool mlock = false;
+    // the LLM's speculation (llm decisions 0010, 0011): a reply speculated on a partial also serves
+    // a final that differs only in punctuation or case; one speculated on another text is verified
+    // as drafts for the final's reply
+    bool spec_normalized = true;
+    bool spec_stale_drafts = true;
 };
 
 // Refuses a value out of range, naming its key (the Pipeline does this before it loads anything).
@@ -79,10 +80,11 @@ struct TurnStats {
     int partials = 0;
     double partial_ms_total = 0;
     int spec_tokens = 0;                // reply tokens that were ready at release (speculation hit)
+    bool spec_normalized = false;       // that speculation answered a partial differing in punctuation or case
+    int stale_drafted = 0, stale_accepted = 0;   // a speculation on another text verified as drafts
     bool interrupted = false;
     int underruns = 0;                  // the playback ran dry while the reply went on
     int n_tool_calls = 0;
-    bool eos_final = false;             // the end-of-speech transcript served as the final
     int incremental_words = 0;          // the first sentence's speech began on this many of its words (0: when complete)
     double silence_trimmed_ms = 0;      // the leading silence not played
     std::string stop;
@@ -138,7 +140,6 @@ private:
     void speculate(const std::string &partial, int64_t stop_at);
     void speculate_inner(const std::string &partial, int64_t stop_at);
     void drain_audio();
-    bool eos_pending() const;
     void push_audio(const std::vector<float> &a, bool lost);
     bool speakable(const std::string &text) const;
     // the TTS engine of a language (its model folder, the pool as configured, its normalizer)
@@ -181,9 +182,6 @@ private:
     int64_t pushed_ = 0, partial_at_ = 0;
     bool capped_ = false;               // the utterance reached kMaxUtterance (reported once)
     stt::EnergyVad vad_;
-    int64_t eos_at_ = -1;               // the speech end the end-of-speech transcript belongs to
-    std::string eos_text_;
-    std::atomic<bool> eos_running_{false};   // the end-of-speech transcript is being computed
     TurnStats cur_;
     std::vector<std::string> injects_;   // inject() while a turn runs: written after it
     std::unique_ptr<Event> begin_;      // begin() likewise

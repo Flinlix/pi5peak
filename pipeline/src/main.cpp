@@ -8,13 +8,13 @@
 // bench options: --system FILE  --partial MS (0: no partials)  --no-spec
 //   --delay MS (device output latency of the null sink)  --max N (reply tokens)
 //   --interrupt MS (press again MS after the first audio of each reply)  --tools (the registry
-//   policy with two test tools)  --gap MS (pause after each turn)  --eos MS (end-of-speech
-//   silence; 0: off)  --eos-final (its transcript serves as the final)  --clause N (TTS may start
+//   policy with two test tools)  --gap MS (pause after each turn)  --clause N (TTS may start
 //   at the first clause of N words)  --no-boost (no first chunk on all cores)  --tts-threads N
 //   (TTS threads, with --no-boost only)  --llm-decode N (LLM decode, verify and draft threads)
 //   --lang L (de, en, fr, es or pt: the TTS model and its normalization; the reply language is
 //   the prompt's, see --system)  --voice FILE (the reply voice, a .safetensors)  --mlock (lock
-//   the LLM's hot weights in memory)
+//   the LLM's hot weights in memory)  --no-normalized (a speculation serves only a final equal to
+//   its partial)  --no-stale (a missed speculation is not verified as drafts)
 #include <algorithm>
 #include <chrono>
 #include <condition_variable>
@@ -94,12 +94,12 @@ int bench(int argc, char **argv) {
         else if (a == "--no-spec") cfg.speculate = false;
         else if (a == "--no-trim") cfg.trim_leading_silence = false;
         else if (a == "--mlock") cfg.mlock = true;
+        else if (a == "--no-normalized") cfg.spec_normalized = false;
+        else if (a == "--no-stale") cfg.spec_stale_drafts = false;
         else if (a == "--delay") delay_ms = std::stod(next());
         else if (a == "--max") cfg.max_reply_tokens = std::stoi(next());
         else if (a == "--interrupt") interrupt_ms = std::stod(next());
         else if (a == "--gap") gap_ms = std::stod(next());
-        else if (a == "--eos") cfg.eos_ms = std::stoi(next());
-        else if (a == "--eos-final") cfg.eos_final = true;
         else if (a == "--clause") cfg.first_clause_words = std::stoi(next());
         else if (a == "--incremental") cfg.incremental_words = std::stoi(next());
         else if (a == "--save") save_dir = next();
@@ -133,9 +133,9 @@ int bench(int argc, char **argv) {
     p.on_turn = [&](const TurnStats &t) { std::lock_guard<std::mutex> l(m); turns.push_back(t); cv.notify_all(); };
     p.on_error = [&](const std::string &e) { fprintf(stderr, "error: %s\n", e.c_str()); };
     p.start();
-    printf("turn\taudio_s\tpartials\tstt_ms\tfirst_text_ms\tfirst_sentence_ms\ttts_first_ms\tTTFA_ms\tspec_tok\tstart\tunderruns\tstop\ttranscript\treply\n");
+    printf("turn\taudio_s\tpartials\tstt_ms\tfirst_text_ms\tfirst_sentence_ms\ttts_first_ms\tTTFA_ms\tspec_tok\tstart\tunderruns\tstop\tspec_norm\tstale\ttranscript\treply\n");
     const std::string tts = cfg.tts_boost ? "tts boost (4 threads for the first chunk, then 1)" : "tts threads " + std::to_string(cfg.tts_threads);
-    fprintf(stderr, "partial %d ms, eos %d ms%s, speculate %d, %s, llm decode %d\n", cfg.partial_ms, cfg.eos_ms, cfg.eos_final ? " (final)" : "", cfg.speculate, tts.c_str(), cfg.llm_threads_decode);
+    fprintf(stderr, "partial %d ms, speculate %d, %s, llm decode %d\n", cfg.partial_ms, cfg.speculate, tts.c_str(), cfg.llm_threads_decode);
     fprintf(stderr, "incremental first sentence from %d words\n", cfg.incremental_words);
     for (size_t q = 0; q < files.size(); q++) {
         std::vector<float> a;
@@ -172,9 +172,9 @@ int bench(int argc, char **argv) {
             cv.wait(l, [&] { return turns.size() > n_before; });
             t = turns[n_before];
         }
-        printf("%d\t%.2f\t%d\t%.0f\t%.0f\t%.0f\t%.0f\t%.0f\t%d\t%s\t%d\t%s\t%s\t%s\n", t.turn, t.audio_s, t.partials, t.stt_ms, t.first_text_ms, t.first_sentence_ms,
-               t.tts_first_ms, t.audible_ms, t.spec_tokens, t.eos_final ? "eos" : t.incremental_words ? ("inc" + std::to_string(t.incremental_words)).c_str() : "-", t.underruns, (t.interrupted ? "interrupted:" + t.heard : t.stop).c_str(),
-               t.transcript.c_str(), t.reply.c_str());
+        printf("%d\t%.2f\t%d\t%.0f\t%.0f\t%.0f\t%.0f\t%.0f\t%d\t%s\t%d\t%s\t%d\t%d/%d\t%s\t%s\n", t.turn, t.audio_s, t.partials, t.stt_ms, t.first_text_ms, t.first_sentence_ms,
+               t.tts_first_ms, t.audible_ms, t.spec_tokens, t.incremental_words ? ("inc" + std::to_string(t.incremental_words)).c_str() : "-", t.underruns, (t.interrupted ? "interrupted:" + t.heard : t.stop).c_str(),
+               (int)t.spec_normalized, t.stale_accepted, t.stale_drafted, t.transcript.c_str(), t.reply.c_str());
         fflush(stdout);
         if (!save_dir.empty()) {   // the reply as it was played (its gaps left out)
             char name[32]; snprintf(name, sizeof name, "/turn%02d.wav", t.turn);
@@ -209,8 +209,8 @@ int main(int argc, char **argv) {
     try {
         if (argc < 2) { fprintf(stderr, "usage: pi5peak serve [--socket PATH] | pi5peak bench [options] q.wav ... | pi5peak --version\n"
                                 "bench options: --system FILE --partial MS --no-spec --delay MS --max N --interrupt MS\n"
-                                "  --tools --gap MS --eos MS --eos-final --clause N --incremental N --save DIR --no-trim --no-boost --tts-threads N --llm-decode N\n"
-                                "  --lang L --voice FILE --mlock\n"); return 2; }
+                                "  --tools --gap MS --clause N --incremental N --save DIR --no-trim --no-boost --tts-threads N --llm-decode N\n"
+                                "  --lang L --voice FILE --mlock --no-normalized --no-stale\n"); return 2; }
         std::string cmd = argv[1];
         if (cmd == "--version") { printf("pi5peak %s\n", PI5PEAK_VERSION); return 0; }
         if (cmd == "bench") return bench(argc - 2, argv + 2);
