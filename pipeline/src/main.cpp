@@ -13,7 +13,8 @@
 //   at the first clause of N words)  --no-boost (no first chunk on all cores)  --tts-threads N
 //   (TTS threads, with --no-boost only)  --llm-decode N (LLM decode, verify and draft threads)
 //   --lang L (de, en, fr, es or pt: the TTS model and its normalization; the reply language is
-//   the prompt's, see --system)  --voice FILE (the reply voice, a .safetensors)
+//   the prompt's, see --system)  --voice FILE (the reply voice, a .safetensors)  --mlock (lock
+//   the LLM's hot weights in memory)
 #include <algorithm>
 #include <chrono>
 #include <condition_variable>
@@ -92,6 +93,7 @@ int bench(int argc, char **argv) {
         else if (a == "--partial") cfg.partial_ms = std::stoi(next());
         else if (a == "--no-spec") cfg.speculate = false;
         else if (a == "--no-trim") cfg.trim_leading_silence = false;
+        else if (a == "--mlock") cfg.mlock = true;
         else if (a == "--delay") delay_ms = std::stod(next());
         else if (a == "--max") cfg.max_reply_tokens = std::stoi(next());
         else if (a == "--interrupt") interrupt_ms = std::stod(next());
@@ -208,7 +210,7 @@ int main(int argc, char **argv) {
         if (argc < 2) { fprintf(stderr, "usage: pi5peak serve [--socket PATH] | pi5peak bench [options] q.wav ... | pi5peak --version\n"
                                 "bench options: --system FILE --partial MS --no-spec --delay MS --max N --interrupt MS\n"
                                 "  --tools --gap MS --eos MS --eos-final --clause N --incremental N --save DIR --no-trim --no-boost --tts-threads N --llm-decode N\n"
-                                "  --lang L --voice FILE\n"); return 2; }
+                                "  --lang L --voice FILE --mlock\n"); return 2; }
         std::string cmd = argv[1];
         if (cmd == "--version") { printf("pi5peak %s\n", PI5PEAK_VERSION); return 0; }
         if (cmd == "bench") return bench(argc - 2, argv + 2);

@@ -1,0 +1,20 @@
+# gemma-4-E2B-it.litertlm (litert-community/gemma-4-E2B-it-litert-lm), its text decoder (the TFLite model at byte 1725530112), the decode graph: weights by type (type 19: 2 bits, one symmetric scale per row)
+INT2?: 61 tensors, 366 MiB, 1535 M weights, 2.00 bits each
+    40 x [np.int32(12288), np.int32(1536)] er/layer_N/layer_N.post_qkv/mlp/gating_einsumN/btd,df->btf/dot_general
+    20 x [np.int32(1536), np.int32(12288)] ransformer/layer_N/layer_N.post_qkv/mlp/linear/btf,fd->btd/dot_general
+     1 x [np.int32(262144), np.int32(1536)] el.decode_softmax/transformer.decode_softmax/embedder.decode/composite
+INT4: 145 tensors, 335 MiB, 703 M weights, 4.00 bits each
+    30 x [np.int32(6144), np.int32(1536)] er/layer_N/layer_N.post_qkv/mlp/gating_einsumN/btd,df->btf/dot_general
+    28 x [np.int32(2048), np.int32(1536)] N/layer_N.pre_qkv/attn.pre_qkv/attn._pre_attention_fn/q_einsum/reshape
+    28 x [np.int32(1536), np.int32(2048)] layer_N.post_qkv/attn.post_qkv/attn_vec_einsum/btH,Hd->btd/dot_general
+    15 x [np.int32(1536), np.int32(6144)] ransformer/layer_N/layer_N.post_qkv/mlp/linear/btf,fd->btd/dot_general
+    12 x [np.int32(256), np.int32(1536)] N/layer_N.pre_qkv/attn.pre_qkv/attn._pre_attention_fn/k_einsum/reshape
+    12 x [np.int32(256), np.int32(1536)] N/layer_N.pre_qkv/attn.pre_qkv/attn._pre_attention_fn/v_einsum/reshape
+     7 x [np.int32(4096), np.int32(1536)] N/layer_N.pre_qkv/attn.pre_qkv/attn._pre_attention_fn/q_einsum/reshape
+     7 x [np.int32(1536), np.int32(4096)] layer_N.post_qkv/attn.post_qkv/attn_vec_einsum/btH,Hd->btd/dot_general
+     3 x [np.int32(512), np.int32(1536)] N/layer_N.pre_qkv/attn.pre_qkv/attn._pre_attention_fn/k_einsum/reshape
+     3 x [np.int32(512), np.int32(1536)] N/layer_N.pre_qkv/attn.pre_qkv/attn._pre_attention_fn/v_einsum/reshape
+INT8: 71 tensors, 39 MiB, 41 M weights, 8.00 bits each
+    35 x [np.int32(256), np.int32(1536)] er_N/layer_N.post_qkv/per_layer_embedding_gate/btd,dp->btp/dot_general
+    35 x [np.int32(1536), np.int32(256)] ayer_N.post_qkv/per_layer_embedding_projection/btp,pd->btd/dot_general
+     1 x [np.int32(8960), np.int32(1536)] embedder.projected_per_layer_inputs/per_layer_model_projection/reshape

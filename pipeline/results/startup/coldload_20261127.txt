@@ -1,0 +1,10 @@
+# coldload.sh: caches dropped, pi5peak bench --max 1 bench/audio/q00.wav, the disk's reads until "load"
+# the SD card alone: dd 1 GiB of the LLM file 95.0 MB/s; 4 threads pread, 256 MB each 90 MB/s
+none:                         load 23295 ms, read 2003 MB
+none:                         load 23311 ms, read 2002 MB
+readahead.py pread:           load 23214 ms, read 2098 MB
+readahead.py fadvise:         load 23496 ms, read 2015 MB
+none:                         load 23249 ms, read 2001 MB
+readahead.py pread:           load 23318 ms, read 2098 MB
+readahead.py fadvise:         load 23335 ms, read 2015 MB
+none:                         load 23378 ms, read 2002 MB

@@ -1,0 +1,5 @@
+locked 2884 MB; available now 3528 MB
+base_r1: load 23407 ms, locked 0 MB, read during the benchmark 545 MB; MEDIAN stt 159 ms, first text 250 ms, first sentence 1483 ms, tts first 536 ms, TTFA 536 ms (speculation hits 6/15; silence trimmed 150 ms)
+mlock_r1: load 23389 ms, locked 1135 MB, read during the benchmark 536 MB; MEDIAN stt 157 ms, first text 248 ms, first sentence 1434 ms, tts first 492 ms, TTFA 492 ms (speculation hits 6/15; silence trimmed 150 ms)
+mlock_r2: load 23495 ms, locked 1135 MB, read during the benchmark 536 MB; MEDIAN stt 161 ms, first text 252 ms, first sentence 1451 ms, tts first 498 ms, TTFA 498 ms (speculation hits 6/15; silence trimmed 150 ms)
+base_r2: load 23383 ms, locked 0 MB, read during the benchmark 536 MB; MEDIAN stt 156 ms, first text 212 ms, first sentence 1433 ms, tts first 498 ms, TTFA 498 ms (speculation hits 7/15; silence trimmed 150 ms)
