@@ -101,7 +101,6 @@ Pipeline::Pipeline(const Config &cfg, Sink &sink) : cfg_(cfg), sink_(sink), nois
     sc.threads_verify = cfg_.llm_threads_verify;
     sc.threads_draft = cfg_.llm_threads_draft;
     sc.mlock = cfg_.mlock;
-    sc.eager_normalized = cfg_.spec_normalized;
     sc.stale_drafts = cfg_.spec_stale_drafts;
     llm_ = std::make_unique<g4::Session>(sc);
     tts_ = make_tts(cfg_.language);
@@ -508,7 +507,6 @@ void Pipeline::do_reply(const std::vector<float> &tail, bool lost, Clock::time_p
     };
     g4::ReplyStats r = llm_->reply(final, on_text, &reply_cancel_);
     ts.spec_tokens = r.n_spec_tokens;
-    ts.spec_normalized = r.repaired;
     ts.stale_drafted = r.n_stale_drafted;
     ts.stale_accepted = r.n_stale_accepted;
     ts.n_tool_calls += (int)r.tool_calls.size();

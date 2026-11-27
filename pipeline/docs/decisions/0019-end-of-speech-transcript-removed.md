@@ -32,3 +32,10 @@ Consequences: the path is removed (the config keys `eos_ms` and `eos_final`, ref
 unknown keys; the turn's `eos_final`; bench `--eos`, `--eos-final`). The energy VAD stays (a
 press without speech gets no transcript), and the speculation still feeds the audio to the
 speech recognizer between its forwards (decision 0013), so the next partial is due on time.
+
+## The build after this and llm decisions 0019 and 0020
+
+`results/final3/` (`bench --save`, one run at a time; time to speech as in decision 0015): German
+speech at a median of 478 and 410 ms (first sample 448, 380 ms; mean 572, 512 ms), French 579 ms
+(first sample 539 ms; decision 0016's build: 628 ms); no underruns. The median of the two German
+runs, 444 ms, is the same as decision 0016's build (0.44 s, 6.5 times sooner than the baseline).

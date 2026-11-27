@@ -61,10 +61,8 @@ struct Config {
     // the first words (100 to 170 ms) is not played, at most 400 ms of it (decision 0015)
     bool trim_leading_silence = true;
     bool mlock = false;
-    // the LLM's speculation (llm decisions 0010, 0011): a reply speculated on a partial also serves
-    // a final that differs only in punctuation or case; one speculated on another text is verified
-    // as drafts for the final's reply
-    bool spec_normalized = true;
+    // a reply speculated on another text is verified as drafts for the final's reply (llm
+    // decisions 0011, 0019)
     bool spec_stale_drafts = true;
 };
 
@@ -80,7 +78,6 @@ struct TurnStats {
     int partials = 0;
     double partial_ms_total = 0;
     int spec_tokens = 0;                // reply tokens that were ready at release (speculation hit)
-    bool spec_normalized = false;       // that speculation answered a partial differing in punctuation or case
     int stale_drafted = 0, stale_accepted = 0;   // a speculation on another text verified as drafts
     bool interrupted = false;
     int underruns = 0;                  // the playback ran dry while the reply went on
