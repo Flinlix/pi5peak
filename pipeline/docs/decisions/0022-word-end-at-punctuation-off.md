@@ -1,6 +1,6 @@
 # 0022: A word before a comma counts as complete; measured, no gain, off by default
 
-Date: 2026-11-28. Status: accepted (the option, off; the owner's decision whether to keep it).
+Date: 2026-11-28. Status: removed (2026-11-28, the owner's decision).
 
 The speech of a reply starts at 4 complete words of 24 bytes (decision 0014). A word is
 complete when a space or a line break follows it, so "Ja, gern" holds one complete word until
@@ -19,3 +19,7 @@ Inside the spread. It changed no start in these replies: the bench's `start` col
 words the speech started on) is the same in every turn of all six runs. The transcripts and replies are the same.
 
 Consequences: `word_end_punct` stays, off by default; the bench takes `--punct-words`.
+
+## Removed
+
+`word_end_punct` and bench `--punct-words` are removed.

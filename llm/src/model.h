@@ -5,7 +5,6 @@
 #include <cstdint>
 #include <functional>
 #include <memory>
-#include <atomic>
 #include <string>
 #include <unordered_map>
 #include <utility>
@@ -60,14 +59,12 @@ public:
     ~Model();
     // Process tokens at positions pos0.. (writes KV). The last n_out tokens go through all
     // layers and their candidates are returned in out[0..n_out). n_out = 0: KV only, and only
-    // the 15 KV-owning layers run. With `abort`, it is read at every layer's end: when set, the
-    // pass stops there and returns false (KV rows from pos0 on are then partly written, as after
-    // rejected drafts: rewritten before they are read; hidden() and out are not valid).
+    // the 15 KV-owning layers run.
     // more (optional, n_out > 1): the LM head screens row 0 first and calls more(out[0]) on the
     // calling thread; only if it returns true are rows 1.. screened (else their candidates are
     // empty). Every row's candidates are bitwise those of a single pass.
     using MoreRows = std::function<bool(const Candidates &)>;
-    bool forward(const int32_t *toks, int n, int pos0, int n_out, Candidates *out, int nth, const MoreRows *more = nullptr, const std::atomic<bool> *abort = nullptr);
+    void forward(const int32_t *toks, int n, int pos0, int n_out, Candidates *out, int nth, const MoreRows *more = nullptr);
     // Remove cache positions [a, b) of n used; later rows move down by b-a, K re-rotated.
     void kv_remove(int a, int b, int n);
     // post-final-norm hidden state of output row r of the last forward (MTP input)
@@ -82,7 +79,7 @@ public:
     ModelOptions &options() { return opt_; }
 
 private:
-    bool forward_chunk(const int32_t *toks, int n, int pos0, int n_out, Candidates *out, int nth, const MoreRows *more, const std::atomic<bool> *abort);
+    void forward_chunk(const int32_t *toks, int n, int pos0, int n_out, Candidates *out, int nth, const MoreRows *more);
     bool more_rows_ = false;
     void load(const Gguf &g);
     void attention(int l, int t0, int nt, int pos0, int tid, int nth);

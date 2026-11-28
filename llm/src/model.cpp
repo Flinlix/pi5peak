@@ -319,16 +319,15 @@ void Model::load(const WeightFile &w) {
     out_norm_ = vec("out_norm");
 }
 
-bool Model::forward(const int32_t *toks, int n, int pos0, int n_out, Candidates *out, int nth, const MoreRows *more, const std::atomic<bool> *abort) {
+void Model::forward(const int32_t *toks, int n, int pos0, int n_out, Candidates *out, int nth, const MoreRows *more) {
     if (pos0 + n > opt_.ctx) throw std::runtime_error("context full");
     if (n_out > n || n_out > kMaxOut) throw std::runtime_error("forward: bad n_out");
     for (int i = 0; i < n; i += opt_.max_batch) {
         int m = std::min(opt_.max_batch, n - i);
         bool last = i + m == n;
         if (last && n_out > m) throw std::runtime_error("forward: n_out spans chunks");
-        if (!forward_chunk(toks + i, m, pos0 + i, last ? n_out : 0, last ? out : nullptr, nth, last ? more : nullptr, abort)) return false;
+        forward_chunk(toks + i, m, pos0 + i, last ? n_out : 0, last ? out : nullptr, nth, last ? more : nullptr);
     }
-    return true;
 }
 
 static inline void rope_apply(float *v, int hd, int nrot, const float *cs) {
@@ -342,7 +341,7 @@ static inline void rope_apply(float *v, int hd, int nrot, const float *cs) {
     }
 }
 
-bool Model::forward_chunk(const int32_t *toks, int n, int pos0, int n_out, Candidates *out, int nth, const MoreRows *more, const std::atomic<bool> *abort) {
+void Model::forward_chunk(const int32_t *toks, int n, int pos0, int n_out, Candidates *out, int nth, const MoreRows *more) {
     Scratch &S = *s_;
     const float eps = 1e-6f;
     const float emb_scale = sqrtf((float)kEmbd);
@@ -357,7 +356,6 @@ bool Model::forward_chunk(const int32_t *toks, int n, int pos0, int n_out, Candi
     static double acc_ph[16]; static int calls = 0;
     g_acc_ph = acc_ph; g_calls = &calls; calls++;
     auto tnow = [] { return std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now().time_since_epoch()).count(); };
-    bool aborted = false;
     // a forward of few tokens whose PLE rows are all kept skips the PLE projection (decision 0027)
     int slot[kMaxOut] = {};
     bool ple_hit = ple_cap_ > 0 && n <= kMaxOut;
@@ -539,11 +537,7 @@ bool Model::forward_chunk(const int32_t *toks, int n, int pos0, int n_out, Candi
                 rmsnorm(p, L.post_norm, p, kEmbd, eps);
                 for (int i = 0; i < kEmbd; i++) x[i] = (x[i] + p[i]) * L.out_scale;
             }
-            // an abort is seen by thread 0 before the layer's last barrier and by every thread
-            // after it (thread 0 writes it again only past the next layer's first barrier)
-            if (abort && tid == 0) aborted = abort->load(std::memory_order_relaxed);
             pool_.barrier();
-            if (aborted) return;
         }
         if (n_out == 0) { ph(7); return; }
         ph(7);
@@ -659,7 +653,6 @@ bool Model::forward_chunk(const int32_t *toks, int n, int pos0, int n_out, Candi
     } else if (ple_hit) {
         for (int t = 0; t < n; t++) ple_used_[slot[t]] = ++ple_clock_;
     }
-    return !aborted;
 }
 
 // Multi-query attention: the 8 query heads share one KV head, so every K/V row is loaded and

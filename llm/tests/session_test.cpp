@@ -3,9 +3,7 @@
 // next user turn once the work ahead has run.
 #include <atomic>
 #include <cstdio>
-#include <chrono>
 #include <string>
-#include <thread>
 #include <vector>
 #include "../src/session.h"
 using namespace g4;
@@ -109,31 +107,6 @@ int main(int argc, char **argv) {
     s.truncate_last_reply("", " …");
     conv.push_back({"Name a fruit.", "…"});
     check("cut mark: nothing heard", s, sys, conv);
-    // 7 speculative steps aborted at a layer's end (the release, pipeline decision 0021) are
-    // redone from the same state: the reply is the one without aborts
-    {
-        const std::string q = "Name three animals.";
-        s.begin(sys);
-        std::atomic<bool> ab{false}, quit{false};
-        std::thread flip([&] {
-            for (int i = 0; !quit; i++) {
-                std::this_thread::sleep_for(std::chrono::milliseconds(40 + 37 * (i % 4)));
-                ab = true;
-                std::this_thread::sleep_for(std::chrono::milliseconds(1));
-                ab = false;
-            }
-        });
-        int calls = 0;
-        for (; calls < 400 && !s.speculation_finished() && s.speculated_tokens() < 30; calls++) s.speculate(q, 30, nullptr, &ab);
-        quit = true;
-        flip.join();
-        const std::string with = s.reply(q, nullptr, nullptr).text;
-        s.begin(sys);
-        const std::string without = s.reply(q, nullptr, nullptr).text;
-        if (calls > 1 && with == without) printf("PASS aborted speculative steps (%d resumptions)\n", calls - 1);
-        else { fails++; printf("FAIL aborted speculative steps (%d resumptions)\n--- with ---\n%s\n--- without ---\n%s\n", calls - 1, with.c_str(), without.c_str()); }
-        check("aborted speculative steps: cache", s, sys, {{q, without}});
-    }
     printf(fails ? "%d FAILED\n" : "all passed\n", fails);
     return fails != 0;
 }

@@ -52,8 +52,6 @@ struct Config {
     // the rest arrives, each frame made shortly before it plays (0: from its end; decision 0014)
     int incremental_words = 4;
     int incremental_bytes = 24;         // and this many bytes of them (about 1.7 s of speech)
-    // a word followed by , ; or : right after a letter counts as complete (decision 0022)
-    bool word_end_punct = false;
     int preroll_ms = 300;               // audio before the press that goes into the utterance
     // core plan (4 cores): STT on all four while it runs; during a reply the LLM on cores
     // 0-2 and TTS on core 3
@@ -70,13 +68,6 @@ struct Config {
     // a reply speculated on another text is verified as drafts for the final's reply (llm
     // decisions 0011, 0019)
     bool spec_stale_drafts = true;
-    // the release stops the speculative LLM step in flight at its next layer's end (pipeline
-    // decision 0021) instead of waiting for it: 0 never, 1 when the speculation already holds
-    // the text the speech starts on, 2 also when speech came after the partial it answers
-    // (it is then a stale reply), 3 always
-    int spec_abort = 0;
-    // speculate on a partial without a closing mark as if it ended with "?" (decision 0023)
-    bool spec_guess_mark = false;
 };
 
 // Refuses a value out of range, naming its key (the Pipeline does this before it loads anything).
@@ -186,8 +177,6 @@ private:
     std::atomic<bool> stop_{false};
     Clock::time_point rel_{};         // the release of the turn being answered (pipeline thread)
     std::atomic<bool> reply_cancel_{false}, tts_cancel_{false}, spec_stop_{false};
-    // the step in flight at the release may stop (spec_abortable_: as of the last step)
-    std::atomic<bool> spec_abort_{false}, spec_abortable_{false};
     std::unique_ptr<stt::Stream> stream_;   // owned by the pipeline thread; cancel() from release()
     uint64_t stream_seq_ = 0;           // the press stream_ belongs to (under m_)
     bool listening_ = false;

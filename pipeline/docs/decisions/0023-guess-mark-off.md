@@ -1,6 +1,6 @@
 # 0023: A partial speculated as a question; measured, no gain, off by default
 
-Date: 2026-11-28. Status: accepted (the option, off; the owner's decision whether to keep it).
+Date: 2026-11-28. Status: removed (2026-11-28, the owner's decision).
 
 A speculated reply is served only when the final transcript is exactly its partial (llm decision
 0020). In French the final often differs from the last partial only in its closing question
@@ -23,3 +23,7 @@ after the release with it (345 and 158 ms without), turn 6 at 1038 and 1073 ms (
 transcripts and replies are the same.
 
 Consequences: `spec_guess_mark` stays, off by default; the bench takes `--guess-mark`.
+
+## Removed
+
+`spec_guess_mark` and bench `--guess-mark` are removed.

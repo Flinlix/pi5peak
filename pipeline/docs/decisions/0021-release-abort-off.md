@@ -1,6 +1,6 @@
 # 0021: The release may stop the speculative step in flight; off by default
 
-Date: 2026-11-28. Status: accepted (the option, off; when to switch it on is the owner's decision).
+Date: 2026-11-28. Status: removed (2026-11-28, the owner's decision).
 
 At the release the final transcript waits for the LLM forward in flight (decision 0020: a mean of
 51 to 59 ms, up to 272 ms). llm decision 0024 lets a speculative step stop at its next layer's
@@ -29,3 +29,8 @@ five 300 ms runs (a mean of 383 to 429 ms): little is left for it to stop.
 The transcripts and replies are the same in all runs.
 
 Consequences: `spec_abort` stays, 0 by default; the bench takes `--abort N`.
+
+## Removed
+
+`spec_abort` and bench `--abort` are removed, and with them the mechanism in the LLM (llm
+decision 0024).

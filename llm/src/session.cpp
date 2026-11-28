@@ -758,17 +758,14 @@ void Session::inject(const std::string &system_text, const std::atomic<bool> *ca
     last_reply_start_ = last_reply_end_ = -1;
 }
 
-bool Session::gen_step(const TextCallback &on_text, const std::atomic<bool> *cancel, const std::atomic<bool> *abort) {
+bool Session::gen_step(const TextCallback &on_text, const std::atomic<bool> *cancel) {
     if (!gen_.active || gen_.done || gen_.waiting) return false;
     ReplyStats &st = gen_.st;
     int32_t t = gen_.next;
-    if (!gen_.next_emitted) {   // else an aborted step is redone: t was emitted then
-        Emit e = gen_emit(t, on_text, cancel);
-        if (e == E_PAUSE) return false;
-        if (e == E_STOP) { cut_to(gen_.reply_start + (int)gen_.gen.size()); gen_.done = true; return false; }
-        if (e == E_CALL) { handle_call(cancel); return !gen_.done && !gen_.waiting; }
-    }
-    gen_.next_emitted = false;
+    Emit e = gen_emit(t, on_text, cancel);
+    if (e == E_PAUSE) return false;
+    if (e == E_STOP) { cut_to(gen_.reply_start + (int)gen_.gen.size()); gen_.done = true; return false; }
+    if (e == E_CALL) { handle_call(cancel); return !gen_.done && !gen_.waiting; }
     if (!drafter_) {
         decode({t}, true, &gen_.cand, nullptr);
         gen_.next = sample(gen_.cand);
@@ -790,10 +787,7 @@ bool Session::gen_step(const TextCallback &on_text, const std::atomic<bool> *can
         if (d == END_TURN || d == CALL_END) break;
     }
     const int nd = (int)toks.size() - 1;
-    if (!model_->forward(toks.data(), (int)toks.size(), pos, (int)toks.size(), vc, th(nd > 0 ? cfg_.threads_verify : cfg_.threads_decode), nullptr, abort)) {
-        gen_.next_emitted = true;   // the cache and gen_.h are as before the step
-        return false;
-    }
+    model_->forward(toks.data(), (int)toks.size(), pos, (int)toks.size(), vc, th(nd > 0 ? cfg_.threads_verify : cfg_.threads_decode));
     int32_t bonus = -1;
     int i = accept_drafts(vc, toks, nd, bonus);
     st.n_drafted += nd; st.n_accepted += i;
@@ -836,7 +830,7 @@ void Session::gen_abort() {
     gen_ = Gen();
 }
 
-bool Session::speculate(const std::string &text, int max_tokens, const std::function<bool()> &should_stop, const std::atomic<bool> *abort) {
+bool Session::speculate(const std::string &text, int max_tokens, const std::function<bool()> &should_stop) {
     close_open_tool_turn();
     const std::string utext = trim(text);
     if (utext.empty()) return false;
@@ -848,7 +842,7 @@ bool Session::speculate(const std::string &text, int max_tokens, const std::func
         if (!gen_start(utext, true, nullptr, stale, nullptr)) return false;
     }
     while (!gen_.done && (int)gen_.buffered.size() < max_tokens && !(should_stop && should_stop()))
-        if (!gen_step(nullptr, nullptr, abort)) break;
+        if (!gen_step(nullptr, nullptr)) break;
     return true;
 }
 

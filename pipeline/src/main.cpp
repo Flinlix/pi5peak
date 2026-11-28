@@ -95,10 +95,7 @@ int bench(int argc, char **argv) {
         else if (a == "--no-trim") cfg.trim_leading_silence = false;
         else if (a == "--mlock") cfg.mlock = true;
         else if (a == "--no-stale") cfg.spec_stale_drafts = false;
-        else if (a == "--abort") cfg.spec_abort = std::stoi(next());
         else if (a == "--partial-gap") cfg.partial_gap_ms = std::stoi(next());
-        else if (a == "--guess-mark") cfg.spec_guess_mark = true;
-        else if (a == "--punct-words") cfg.word_end_punct = true;
         else if (a == "--start-bytes") cfg.incremental_bytes = std::stoi(next());
         else if (a == "--delay") delay_ms = std::stod(next());
         else if (a == "--max") cfg.max_reply_tokens = std::stoi(next());
@@ -216,7 +213,7 @@ int main(int argc, char **argv) {
     try {
         if (argc < 2) { fprintf(stderr, "usage: pi5peak serve [--socket PATH] | pi5peak bench [options] q.wav ... | pi5peak --version\n"
                                 "bench options: --system FILE --partial MS --no-spec --delay MS --max N --interrupt MS\n"
-                                "  --abort 0-3 --punct-words --guess-mark --start-bytes N --partial-gap MS\n"
+                                "  --start-bytes N --partial-gap MS\n"
                                 "  --tools --gap MS --clause N --incremental N --save DIR --no-trim --no-boost --tts-threads N --llm-decode N\n"
                                 "  --lang L --voice FILE --mlock --no-stale\n"); return 2; }
         std::string cmd = argv[1];
