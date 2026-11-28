@@ -115,7 +115,7 @@ private:
     void release_scratch(int n) const;   // frees the work buffers after an utterance over 30 s
     const Weights &w_;
     Ctx c_;
-    mutable std::vector<float> s1_, d2_, s2_, d3_, s3_, flat_;   // subsampling
+    mutable std::vector<float> s1_, d2_, s2_, d3_, s3_, flat_, sub_wt_;   // subsampling (s1_: rings of conv0 rows)
     mutable std::vector<float> h_, f_, y_, qkv_, att_, a_, g_, d_;   // one conformer layer
 };
 

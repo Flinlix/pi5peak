@@ -11,3 +11,4 @@ One record per decision: the idea, the measurement behind it, and what was kept 
 | 0005 | [The encoder's work buffers are allocated once](0005-encoder-work-buffers.md) |
 | 0006 | [The int8 GEMM's last token group computes only its real tokens](0006-exact-tail-tile.md) |
 | 0007 | [The attention core multiplies its operands in place](0007-attention-core-in-place.md) |
+| 0008 | [Subsampling with the first stage in per-thread row rings](0008-subsampling-row-rings.md) |

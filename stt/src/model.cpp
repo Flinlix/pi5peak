@@ -382,83 +382,99 @@ void Weights::build_pos_tables(Ctx c) {
 
 void Encoder::subsample(const float *feats, int M, int j0, int j1, float *out) const {
     const Weights &w = w_;
-    const int T1 = down(M), T2 = down(T1), T3 = down(T2);
-    (void)T3;
-    // needed row ranges per stage (clamped to valid rows; others are zero padding)
+    const int T1 = down(M), T2 = down(T1);
+    // needed row ranges of the second stage (clamped to valid rows; others are zero padding)
     const int a2 = std::max(0, 2 * j0 - 1), b2 = std::min(T2 - 1, 2 * (j1 - 1) + 1);
-    const int a1 = std::max(0, 2 * a2 - 1), b1 = std::min(T1 - 1, 2 * b2 + 1);
     const int F1 = 64, F2 = 32, F3 = 16;
-    auto par = [&](int n, const std::function<void(int, int)> &fn) {
-        if (!c_.pool || c_.nth <= 1 || n < 2) { fn(0, n); return; }
-        c_.pool->run(c_.nth, [&](int tid, int nt) { int a, b; ThreadPool::split(n, tid, nt, 1, a, b); if (a < b) fn(a, b); });
+    const int nth = c_.pool && c_.nth > 1 ? c_.nth : 1;
+    // rows [0, n) split over the pool's threads: fn(r0, r1, tid)
+    auto par = [&](int n, const std::function<void(int, int, int)> &fn) {
+        if (nth <= 1 || n < 2) { fn(0, n, 0); return; }
+        c_.pool->run(nth, [&](int tid, int nt) { int a, b; ThreadPool::split(n, tid, nt, 1, a, b); if (a < b) fn(a, b, tid); });
     };
-    auto transpose9 = [](const std::vector<float> &W) {   // [256][9] -> [9][256]
-        std::vector<float> t(9 * kSubC);
-        for (int c = 0; c < kSubC; c++) for (int k = 0; k < 9; k++) t[k * kSubC + c] = W[c * 9 + k];
-        return t;
-    };
-    // stage 1: conv0 + ReLU for rows a1..b1, channel-last [row][F1][256]
-    const int n1 = b1 - a1 + 1;
-    float *s1 = scratch(s1_, (size_t)n1 * F1 * kSubC);
-    const std::vector<float> w0t = transpose9(w.c0_w);
-    par(n1, [&](int r0, int r1) {
-        for (int t = a1 + r0; t < a1 + r1; t++)
-            for (int f = 0; f < F1; f++) {
-                float in[9];
-                for (int dt = 0; dt < 3; dt++)
-                    for (int df = 0; df < 3; df++) {
-                        int ti = 2 * t + dt - 1, fi = 2 * f + df - 1;
-                        in[dt * 3 + df] = (ti >= 0 && ti < M && fi >= 0 && fi < kMel) ? feats[(size_t)ti * kMel + fi] : 0.f;
-                    }
-                float *o = &s1[((size_t)(t - a1) * F1 + f) * kSubC];
-                for (int c = 0; c < kSubC; c += 4) {
-                    float32x4_t sm = vld1q_f32(&w.c0_b[c]);
-                    for (int k = 0; k < 9; k++) sm = vfmaq_n_f32(sm, vld1q_f32(&w0t[k * kSubC + c]), in[k]);
-                    vst1q_f32(o + c, vmaxq_f32(sm, vdupq_n_f32(0)));
+    if (sub_wt_.empty()) {   // the 3x3 kernels as [9][256], once
+        sub_wt_.resize(3 * 9 * kSubC);
+        const std::vector<float> *W3[3] = {&w.c0_w, &w.c2_w, &w.c5_w};
+        for (int m = 0; m < 3; m++)
+            for (int c = 0; c < kSubC; c++) for (int k = 0; k < 9; k++) sub_wt_[(size_t)m * 9 * kSubC + k * kSubC + c] = (*W3[m])[c * 9 + k];
+    }
+    const float *w0t = sub_wt_.data(), *w2t = w0t + 9 * kSubC, *w5t = w2t + 9 * kSubC;
+    // stage 1: conv0 + ReLU, one row t of [F1][256] (channel last)
+    auto conv0_row = [&](int t, float *o) {
+        for (int f = 0; f < F1; f++, o += kSubC) {
+            float in[9];
+            for (int dt = 0; dt < 3; dt++)
+                for (int df = 0; df < 3; df++) {
+                    int ti = 2 * t + dt - 1, fi = 2 * f + df - 1;
+                    in[dt * 3 + df] = (ti >= 0 && ti < M && fi >= 0 && fi < kMel) ? feats[(size_t)ti * kMel + fi] : 0.f;
                 }
+            for (int c = 0; c < kSubC; c += 4) {
+                float32x4_t sm = vld1q_f32(&w.c0_b[c]);
+                for (int k = 0; k < 9; k++) sm = vfmaq_n_f32(sm, vld1q_f32(&w0t[k * kSubC + c]), in[k]);
+                vst1q_f32(o + c, vmaxq_f32(sm, vdupq_n_f32(0)));
             }
-    });
-    // depthwise 3x3 s2 p1: input rows [ia, ib] of a stage with Ti valid rows -> output rows [oa, ob]
-    auto dw = [&](const float *x, int ia, int ib, int Ti, int Fi, const std::vector<float> &W, const std::vector<float> &B, int oa, int ob, int Fo, std::vector<float> &buf) {
-        float *y = scratch(buf, (size_t)(ob - oa + 1) * Fo * kSubC);
-        const std::vector<float> wt = transpose9(W);
-        for (int t = oa; t <= ob; t++)
+        }
+    };
+    // depthwise 3x3 s2 p1: output row t (Fo columns) from the rows row(ti) of a stage with Ti
+    // valid rows and Fi columns, the taps in the order dt, df
+    auto dw_row = [](const std::function<const float *(int)> &row, int t, int Ti, int Fi, const float *wt, const float *B, int Fo, float *y) {
+        const float *xr[3];
+        for (int dt = 0; dt < 3; dt++) { const int ti = 2 * t + dt - 1; xr[dt] = ti >= 0 && ti < Ti ? row(ti) : nullptr; }
+        for (int f = 0; f < Fo; f++) {
+            float *o = y + (size_t)f * kSubC;
+            memcpy(o, B, kSubC * 4);
             for (int dt = 0; dt < 3; dt++) {
-                int ti = 2 * t + dt - 1;
-                if (ti >= 0 && ti < Ti && (ti < ia || ti > ib)) throw std::runtime_error("subsample: row outside computed range");
-            }
-        par(ob - oa + 1, [&](int r0, int r1) {
-            for (int t = oa + r0; t < oa + r1; t++)
-                for (int f = 0; f < Fo; f++) {
-                    float *o = &y[((size_t)(t - oa) * Fo + f) * kSubC];
-                    memcpy(o, B.data(), kSubC * 4);
-                    for (int dt = 0; dt < 3; dt++)
-                        for (int df = 0; df < 3; df++) {
-                            int ti = 2 * t + dt - 1, fi = 2 * f + df - 1;
-                            if (ti < 0 || ti >= Ti || fi < 0 || fi >= Fi) continue;
-                            const float *xi = &x[((size_t)(ti - ia) * Fi + fi) * kSubC];
-                            const float *wk = &wt[(dt * 3 + df) * kSubC];
-                            for (int c = 0; c < kSubC; c += 4) vst1q_f32(o + c, vfmaq_f32(vld1q_f32(o + c), vld1q_f32(wk + c), vld1q_f32(xi + c)));
-                        }
+                if (!xr[dt]) continue;
+                for (int df = 0; df < 3; df++) {
+                    const int fi = 2 * f + df - 1;
+                    if (fi < 0 || fi >= Fi) continue;
+                    const float *xi = xr[dt] + (size_t)fi * kSubC;
+                    const float *wk = wt + (dt * 3 + df) * kSubC;
+                    for (int c = 0; c < kSubC; c += 4) vst1q_f32(o + c, vfmaq_f32(vld1q_f32(o + c), vld1q_f32(wk + c), vld1q_f32(xi + c)));
                 }
-        });
-        return y;
+            }
+        }
     };
-    auto relu = [](float *v, size_t n) { for (size_t i = 0; i < n; i++) v[i] = std::max(v[i], 0.f); };
+    // stage 2: each thread computes the conv0 rows its depthwise rows need into a ring of three
+    // rows (row ti in slot ti % 3), so the first stage's output stays in the core's cache
     const int n2 = b2 - a2 + 1;
-    const float *d2 = dw(s1, a1, b1, T1, F1, w.c2_w, w.c2_b, a2, b2, F2, d2_);
+    const size_t R1 = (size_t)F1 * kSubC;
+    float *ring = scratch(s1_, (size_t)nth * 3 * R1);
+    float *d2 = scratch(d2_, (size_t)n2 * F2 * kSubC);
+    par(n2, [&](int r0, int r1, int tid) {
+        float *rg = ring + (size_t)tid * 3 * R1;
+        int held[3] = {-1, -1, -1};
+        auto row = [&](int ti) -> const float * {
+            float *r = rg + (size_t)(ti % 3) * R1;
+            if (held[ti % 3] != ti) { conv0_row(ti, r); held[ti % 3] = ti; }
+            return r;
+        };
+        for (int t = a2 + r0; t < a2 + r1; t++) dw_row(row, t, T1, F1, w2t, w.c2_b.data(), F2, d2 + (size_t)(t - a2) * F2 * kSubC);
+    });
+    auto relu = [](float x) { return std::max(x, 0.f); };
     float *s2 = scratch(s2_, (size_t)n2 * F2 * kSubC);
     w.c3.apply(d2, n2 * F2, s2, c_);
-    relu(s2, (size_t)n2 * F2 * kSubC);
+    const size_t R2 = (size_t)F2 * kSubC;
+    par(n2, [&](int r0, int r1, int) { for (size_t i = r0 * R2; i < r1 * R2; i++) s2[i] = relu(s2[i]); });
     const int n3 = j1 - j0;
-    const float *d3 = dw(s2, a2, b2, T2, F2, w.c5_w, w.c5_b, j0, j1 - 1, F3, d3_);
+    float *d3 = scratch(d3_, (size_t)n3 * F3 * kSubC);
+    for (int t = j0; t < j1; t++)
+        for (int dt = 0; dt < 3; dt++) {
+            const int ti = 2 * t + dt - 1;
+            if (ti >= 0 && ti < T2 && (ti < a2 || ti > b2)) throw std::runtime_error("subsample: row outside computed range");
+        }
+    par(n3, [&](int r0, int r1, int) {
+        auto row = [&](int ti) -> const float * { return s2 + (size_t)(ti - a2) * R2; };
+        for (int t = j0 + r0; t < j0 + r1; t++) dw_row(row, t, T2, F2, w5t, w.c5_b.data(), F3, d3 + (size_t)(t - j0) * F3 * kSubC);
+    });
     float *s3 = scratch(s3_, (size_t)n3 * F3 * kSubC);
     w.c6.apply(d3, n3 * F3, s3, c_);
-    relu(s3, (size_t)n3 * F3 * kSubC);
     float *flat = scratch(flat_, (size_t)n3 * 4096);
-    for (int t = 0; t < n3; t++)
-        for (int f = 0; f < F3; f++)
-            for (int c = 0; c < kSubC; c++) flat[(size_t)t * 4096 + c * 16 + f] = s3[((size_t)t * F3 + f) * kSubC + c];
+    par(n3, [&](int r0, int r1, int) {
+        for (int t = r0; t < r1; t++)
+            for (int f = 0; f < F3; f++)
+                for (int c = 0; c < kSubC; c++) flat[(size_t)t * 4096 + c * 16 + f] = relu(s3[((size_t)t * F3 + f) * kSubC + c]);
+    });
     w.sub_out.apply(flat, n3, out, c_);
 }
 
@@ -611,10 +627,10 @@ void Encoder::forward(const float *feats, int M, std::vector<float> &out, int &T
 }
 
 // The buffers stay for the next utterance, except after one over 30 s (375 frames), so that a
-// long utterance does not hold its memory (up to about 240 MB at 60 s) for good.
+// long utterance does not hold its memory (about 180 MB at 60 s) for good.
 void Encoder::release_scratch(int n) const {
     if (n <= 375) return;
-    for (auto *v : {&s1_, &d2_, &s2_, &d3_, &s3_, &flat_, &h_, &f_, &y_, &qkv_, &att_, &a_, &g_, &d_}) std::vector<float>().swap(*v);
+    for (auto *v : {&s1_, &sub_wt_, &d2_, &s2_, &d3_, &s3_, &flat_, &h_, &f_, &y_, &qkv_, &att_, &a_, &g_, &d_}) std::vector<float>().swap(*v);
 }
 
 // ---------------------------------------------------------------- decoder
