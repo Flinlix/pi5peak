@@ -98,7 +98,7 @@ private:
     bool in_chunk_ = false, have_latent_ = false;
     int countdown_ = -1, fade_n_ = 0, frame_ = 0;
     float latent_[kLatent];
-    float h_[kD];                       // the next step's output, made by extend() (have_h_)
+    float h_[kD];                       // the next step's output, made by begin_chunk() or extend() (have_h_)
     bool have_h_ = false;
 };
 

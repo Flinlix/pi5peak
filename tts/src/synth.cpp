@@ -299,11 +299,13 @@ bool Utterance::begin_chunk() {
         us_->voice = s_.voice_id_;
     }
     st_.len = kVoiceRows;
+    // the text and the first frame's step (BOS) in one batched pass (exact: a row's arithmetic
+    // does not depend on the rows beside it); next() takes the step's output
     auto t0 = std::chrono::steady_clock::now();
-    s_.lm_->prefill_text(st_, c.tokens);
+    s_.lm_->prefill_text_frames(st_, c.tokens.data(), (int)c.tokens.size(), nullptr, 1, h_);
     stats.ms_prefill += std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - t0).count();
     mimi_.reset();
-    have_latent_ = have_h_ = false; countdown_ = -1; fade_n_ = 0; frame_ = 0;
+    have_latent_ = false; have_h_ = true; countdown_ = -1; fade_n_ = 0; frame_ = 0;
     return true;
 }
 
