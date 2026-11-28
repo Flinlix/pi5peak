@@ -1,0 +1,22 @@
+sgemm tf in_proj M=  16 N=1536 K= 512 threads 1: 0.923 ms  27.3 GFLOP/s
+sgemm tf in_proj M=  16 N=1536 K= 512 threads 4: 0.281 ms  89.6 GFLOP/s
+sgemm tf lin1    M=  16 N=2048 K= 512 threads 1: 1.236 ms  27.1 GFLOP/s
+sgemm tf lin1    M=  16 N=2048 K= 512 threads 4: 0.382 ms  87.9 GFLOP/s
+sgemm tf lin2    M=  16 N= 512 K=2048 threads 1: 0.989 ms  33.9 GFLOP/s
+sgemm tf lin2    M=  16 N= 512 K=2048 threads 4: 0.285 ms  117.7 GFLOP/s
+sgemm c0         M=  16 N= 512 K=3584 threads 1: 1.703 ms  34.5 GFLOP/s
+sgemm c0         M=  16 N= 512 K=3584 threads 4: 0.649 ms  90.4 GFLOP/s
+sgemm up1        M=  16 N=3072 K= 512 threads 1: 1.842 ms  27.3 GFLOP/s
+sgemm up1        M=  16 N=3072 K= 512 threads 4: 0.610 ms  82.5 GFLOP/s
+sgemm r1a        M=  96 N= 128 K= 768 threads 1: 0.514 ms  36.7 GFLOP/s
+sgemm r1a        M=  96 N= 128 K= 768 threads 4: 0.130 ms  145.5 GFLOP/s
+sgemm up2        M=  96 N=1280 K= 256 threads 1: 2.285 ms  27.5 GFLOP/s
+sgemm up2        M=  96 N=1280 K= 256 threads 4: 0.574 ms  109.6 GFLOP/s
+sgemm r2a        M= 480 N=  64 K= 384 threads 1: 0.860 ms  27.4 GFLOP/s
+sgemm r2a        M= 480 N=  64 K= 384 threads 4: 0.212 ms  111.1 GFLOP/s
+sgemm up3        M= 480 N= 512 K= 128 threads 1: 2.356 ms  26.7 GFLOP/s
+sgemm up3        M= 480 N= 512 K= 128 threads 4: 0.590 ms  106.6 GFLOP/s
+sgemm r3a        M=1920 N=  32 K= 192 threads 1: 0.897 ms  26.3 GFLOP/s
+sgemm r3a        M=1920 N=  32 K= 192 threads 4: 0.229 ms  102.9 GFLOP/s
+sgemm r3b        M=1920 N=  64 K=  32 threads 1: 0.331 ms  23.8 GFLOP/s
+sgemm r3b        M=1920 N=  64 K=  32 threads 4: 0.084 ms  94.1 GFLOP/s

@@ -30,13 +30,15 @@ void PackedF32::to_bf16() {
     std::vector<float>().swap(p);
 }
 
-// MR rows of A x 16 columns of panel P.
-template <int MR>
-static inline void kern(const float *A, int lda, const float *P, int K, const float *bias, float *C, int ldc, int ncols) {
+// MR rows of A x 16 columns of panel P, k in [k0, k1). ACC: C is MR rows of 16 partial sums (row
+// stride 16), read before and written after (a K range of a longer sum); else the sums start at
+// 0 and C gets them plus the bias, ncols columns. Every output's FMAs run in k order either way.
+template <int MR, bool ACC = false>
+static inline void kern(const float *A, int lda, const float *P, int k0, int k1, const float *bias, float *C, int ldc, int ncols) {
     float32x4_t c[MR][4];
     for (int r = 0; r < MR; r++)
-        for (int j = 0; j < 4; j++) c[r][j] = vdupq_n_f32(0);
-    for (int k = 0; k < K; k += 4) {
+        for (int j = 0; j < 4; j++) c[r][j] = ACC ? vld1q_f32(C + r * 16 + j * 4) : vdupq_n_f32(0);
+    for (int k = k0; k < k1; k += 4) {
         float32x4_t a[MR];
         for (int r = 0; r < MR; r++) a[r] = vld1q_f32(A + (size_t)r * lda + k);
         const float *b = P + (size_t)k * 16;
@@ -54,6 +56,11 @@ static inline void kern(const float *A, int lda, const float *P, int K, const fl
         STEP(0) STEP(1) STEP(2) STEP(3)
 #undef STEP
     }
+    if (ACC) {
+        for (int r = 0; r < MR; r++)
+            for (int j = 0; j < 4; j++) vst1q_f32(C + r * 16 + j * 4, c[r][j]);
+        return;
+    }
     for (int r = 0; r < MR; r++) {
         float out[16];
         for (int j = 0; j < 4; j++) {
@@ -62,6 +69,73 @@ static inline void kern(const float *A, int lda, const float *P, int K, const fl
             vst1q_f32(out + j * 4, v);
         }
         memcpy(C + (size_t)r * ldc, out, ncols * 4);
+    }
+}
+
+// kern for 6 rows: 24 accumulators, the 6 rows' A (4 k each) and B by two vectors, 32 registers
+// in all (an array of accumulators spills here, so they are named).
+template <bool ACC>
+static inline void kern6(const float *A, int lda, const float *P, int k0, int k1, const float *bias, float *C, int ldc, int ncols) {
+#define P40_INIT(r)                                                                                     \
+    float32x4_t c##r##0, c##r##1, c##r##2, c##r##3;                                                     \
+    if (ACC) {                                                                                          \
+        c##r##0 = vld1q_f32(C + r * 16); c##r##1 = vld1q_f32(C + r * 16 + 4);                           \
+        c##r##2 = vld1q_f32(C + r * 16 + 8); c##r##3 = vld1q_f32(C + r * 16 + 12);                      \
+    } else { c##r##0 = c##r##1 = c##r##2 = c##r##3 = vdupq_n_f32(0); }
+    P40_INIT(0) P40_INIT(1) P40_INIT(2) P40_INIT(3) P40_INIT(4) P40_INIT(5)
+#undef P40_INIT
+    const float *a0p = A, *a1p = A + lda, *a2p = A + 2 * (size_t)lda, *a3p = A + 3 * (size_t)lda, *a4p = A + 4 * (size_t)lda,
+                *a5p = A + 5 * (size_t)lda;
+    for (int k = k0; k < k1; k += 4) {
+        const float32x4_t a0 = vld1q_f32(a0p + k), a1 = vld1q_f32(a1p + k), a2 = vld1q_f32(a2p + k), a3 = vld1q_f32(a3p + k),
+                          a4 = vld1q_f32(a4p + k), a5 = vld1q_f32(a5p + k);
+        const float *b = P + (size_t)k * 16;
+#define P40_HALF(kk, o, x, y)                                                                           \
+        {                                                                                               \
+            const float32x4_t bx = vld1q_f32(b + kk * 16 + o), by = vld1q_f32(b + kk * 16 + o + 4);    \
+            c0##x = vfmaq_laneq_f32(c0##x, bx, a0, kk); c0##y = vfmaq_laneq_f32(c0##y, by, a0, kk);     \
+            c1##x = vfmaq_laneq_f32(c1##x, bx, a1, kk); c1##y = vfmaq_laneq_f32(c1##y, by, a1, kk);     \
+            c2##x = vfmaq_laneq_f32(c2##x, bx, a2, kk); c2##y = vfmaq_laneq_f32(c2##y, by, a2, kk);     \
+            c3##x = vfmaq_laneq_f32(c3##x, bx, a3, kk); c3##y = vfmaq_laneq_f32(c3##y, by, a3, kk);     \
+            c4##x = vfmaq_laneq_f32(c4##x, bx, a4, kk); c4##y = vfmaq_laneq_f32(c4##y, by, a4, kk);     \
+            c5##x = vfmaq_laneq_f32(c5##x, bx, a5, kk); c5##y = vfmaq_laneq_f32(c5##y, by, a5, kk);     \
+        }
+        P40_HALF(0, 0, 0, 1) P40_HALF(0, 8, 2, 3) P40_HALF(1, 0, 0, 1) P40_HALF(1, 8, 2, 3)
+        P40_HALF(2, 0, 0, 1) P40_HALF(2, 8, 2, 3) P40_HALF(3, 0, 0, 1) P40_HALF(3, 8, 2, 3)
+#undef P40_HALF
+    }
+#define P40_OUT(r)                                                                                      \
+    if (ACC) {                                                                                          \
+        vst1q_f32(C + r * 16, c##r##0); vst1q_f32(C + r * 16 + 4, c##r##1);                             \
+        vst1q_f32(C + r * 16 + 8, c##r##2); vst1q_f32(C + r * 16 + 12, c##r##3);                        \
+    } else {                                                                                            \
+        float out[16];                                                                                  \
+        if (bias) {                                                                                     \
+            c##r##0 = vaddq_f32(c##r##0, vld1q_f32(bias)); c##r##1 = vaddq_f32(c##r##1, vld1q_f32(bias + 4)); \
+            c##r##2 = vaddq_f32(c##r##2, vld1q_f32(bias + 8)); c##r##3 = vaddq_f32(c##r##3, vld1q_f32(bias + 12)); \
+        }                                                                                               \
+        vst1q_f32(out, c##r##0); vst1q_f32(out + 4, c##r##1); vst1q_f32(out + 8, c##r##2); vst1q_f32(out + 12, c##r##3); \
+        memcpy(C + (size_t)r * ldc, out, ncols * 4);                                                    \
+    }
+    P40_OUT(0) P40_OUT(1) P40_OUT(2) P40_OUT(3) P40_OUT(4) P40_OUT(5)
+#undef P40_OUT
+}
+
+// Rows [m0, m1) of one panel: tiles of 4 rows, then the rest; on a K range (ACC, C the
+// [m1 - m0][16] partial sums) first tiles of 6 while 10 or more rows remain or exactly 6 (only
+// there they are faster; decision 0017). Any tiling gives the same outputs.
+template <bool ACC>
+static inline void kern_rows(const float *A, int lda, int m0, int m1, const float *P, int k0, int k1, const float *bias, float *C, int ldc,
+                             int ncols) {
+    auto at = [&](int m) { return ACC ? C + (size_t)(m - m0) * 16 : C + (size_t)m * ldc; };
+    int m = m0;
+    for (; ACC && (m1 - m >= 10 || m1 - m == 6); m += 6) kern6<ACC>(A + (size_t)m * lda, lda, P, k0, k1, bias, at(m), ldc, ncols);
+    for (; m + 4 <= m1; m += 4) kern<4, ACC>(A + (size_t)m * lda, lda, P, k0, k1, bias, at(m), ldc, ncols);
+    switch (m1 - m) {
+        case 3: kern<3, ACC>(A + (size_t)m * lda, lda, P, k0, k1, bias, at(m), ldc, ncols); break;
+        case 2: kern<2, ACC>(A + (size_t)m * lda, lda, P, k0, k1, bias, at(m), ldc, ncols); break;
+        case 1: kern<1, ACC>(A + (size_t)m * lda, lda, P, k0, k1, bias, at(m), ldc, ncols); break;
+        default: break;
     }
 }
 
@@ -103,6 +177,9 @@ static inline void kernb(const float *A, int lda, const uint16_t *P, int K, cons
     }
 }
 
+constexpr int kKChunk = 512;      // k values of a panel part (32 KB of the panel)
+constexpr int kChunkRows = 128;   // the most rows a thread's work in parts may have
+
 void sgemm(const float *A, int M, const PackedF32 &W, const float *bias, float *C, ThreadPool *pool, int nth, int lda) {
     const int K = W.K, N = W.N, np = (N + 15) / 16;
     if (lda <= 0) lda = K;
@@ -128,12 +205,20 @@ void sgemm(const float *A, int M, const PackedF32 &W, const float *bias, float *
                 }
                 continue;
             }
-            for (; m + 4 <= m1; m += 4) kern<4>(A + (size_t)m * lda, lda, P, K, bb, C + (size_t)m * N + pi * 16, N, ncols);
-            switch (m1 - m) {
-                case 3: kern<3>(A + (size_t)m * lda, lda, P, K, bb, C + (size_t)m * N + pi * 16, N, ncols); break;
-                case 2: kern<2>(A + (size_t)m * lda, lda, P, K, bb, C + (size_t)m * N + pi * 16, N, ncols); break;
-                case 1: kern<1>(A + (size_t)m * lda, lda, P, K, bb, C + (size_t)m * N + pi * 16, N, ncols); break;
-                default: break;
+            if (K <= kKChunk || m1 - m0 > kChunkRows) { kern_rows<false>(A, lda, m0, m1, P, 0, K, bb, C + pi * 16, N, ncols); continue; }
+            // a long K with few rows (decision 0017): the panel in parts of kKChunk values of k
+            // (each stays in the L1 cache for all the rows), the sums carried in T between parts
+            float T[kChunkRows * 16];
+            memset(T, 0, sizeof(float) * 16 * (m1 - m0));   // the sums start at +0, as in kern
+            for (int k0 = 0; k0 < K; k0 += kKChunk) kern_rows<true>(A, lda, m0, m1, P, k0, std::min(K, k0 + kKChunk), nullptr, T, 16, 16);
+            for (int r = m0; r < m1; r++) {
+                float out[16];
+                for (int j = 0; j < 4; j++) {
+                    float32x4_t v = vld1q_f32(T + (r - m0) * 16 + j * 4);
+                    if (bb) v = vaddq_f32(v, vld1q_f32(bb + j * 4));
+                    vst1q_f32(out + j * 4, v);
+                }
+                memcpy(C + (size_t)r * N + pi * 16, out, ncols * 4);
             }
         }
     };
