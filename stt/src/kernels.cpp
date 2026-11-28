@@ -443,6 +443,7 @@ static inline void i8_tile(const I8Act &A, const I8Mat &W, const float *bias, fl
         int32x4_t c0[NT], c1[NT];
         for (int t = 0; t < NT; t++) c0[t] = c1[t] = vdupq_n_s32(0);
         const int8_t *wq = wp + (size_t)b * (KB / 4) * 32, *aq = ap + (size_t)b * (KB / 4) * 32;
+#pragma GCC unroll 4   // 1 to 2 % faster (decision 0017)
         for (int st = 0; st < KB / 4; st++, wq += 32, aq += 32) {
             const int8x16_t w0 = vld1q_s8(wq), w1 = vld1q_s8(wq + 16);
             const int8x16_t a0 = vld1q_s8(aq);
