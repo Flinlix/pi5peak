@@ -64,6 +64,9 @@ build/fwd_bench: tests/fwd_bench.cpp $(OBJ)
 # page faults per reply (decision 0030): build/faults models/gemma4-e2b.g4w bench/conversation.txt 2000
 build/faults: tests/faults.cpp $(OBJ)
 	$(CXX) $(CXXFLAGS) $^ -o $@
+# Q4 block scales in 12 bits, the GEMV against today's layout (decision 0029): build/scale_bw [models/gemma4-e2b.g4w]
+build/scale_bw: tests/scale_bw.cpp $(OBJ)
+	$(CXX) $(CXXFLAGS) $^ -o $@
 build/draft_time: tests/draft_time.cpp $(OBJ)
 	$(CXX) $(CXXFLAGS) $^ -o $@
 build/pool_test: tests/pool_test.cpp build/obj/threadpool.o

@@ -37,3 +37,5 @@ One record per decision: context, decision, the measurement behind it, alternati
 | 0028 | [The screen's 2-bit fields are shifted down once per block for several rows](0028-screen-tile-fields-shifted-once.md) |
 | 0025 | [The screen's 2-bit fields are shifted down once per block for several rows](0025-screen-tile-fields-shifted-once.md) |
 | 0030 | [Measured and dropped (2026-11-28): head-split attention, prefaulting the drafter and the embedding, phase fusion, boundary prefetch](0030-measured-and-dropped-2026-11-28.md) |
+| 0029 | [Q4 block scales in 12 bits: rejected, the verify rows got slower](0029-q4-scales-in-12-bits-rejected.md) |
+| 0027 | [Measured and dropped (2026-11-28): head-split attention, prefaulting the drafter and the embedding, phase fusion, boundary prefetch](0027-measured-and-dropped-2026-11-28.md) |
