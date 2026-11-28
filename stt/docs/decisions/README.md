@@ -15,3 +15,4 @@ One record per decision: the idea, the measurement behind it, and what was kept 
 | 0009 | [The decoder takes the prediction states of the last decode](0009-prediction-state-cache.md) |
 | 0010 | [Layer norm, residual and activations fused with the int8 quantization](0010-fused-layer-passes.md) |
 | 0011 | [The joint also computes the rows of the predicted next state](0011-joint-rows-for-predicted-state.md) |
+| 0012 | [The complete log-mel frames are computed in push()](0012-mel-in-push.md) |

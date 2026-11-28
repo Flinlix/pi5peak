@@ -55,7 +55,12 @@ void Stream::reset() {
     stats = StreamStats();
 }
 
-void Stream::push(const float *x, int n) { audio_.insert(audio_.end(), x, x + n); }
+// The log-mel frames that are complete are computed here, so a caller that pushes without a
+// step (the pipeline while it speculates) leaves no backlog for the release.
+void Stream::push(const float *x, int n) {
+    audio_.insert(audio_.end(), x, x + n);
+    compute_mel(false);
+}
 
 // Log-mel frames that are complete: frame m needs samples up to 160m + 199 (or the end, if final).
 // Computed from a slice starting two hops before the first new frame, so neither the slice's own
@@ -104,14 +109,12 @@ std::string Stream::transcribe(bool final) {
 }
 
 bool Stream::step(bool partials) {
-    compute_mel(false);   // complete frames now, so that release only computes the last ones
     if (!partials || cfg_.partial_ms <= 0) return false;
     if (audio_.size() < partial_at_ + (size_t)cfg_.partial_ms * 16) return false;
     return partial_now();
 }
 
 bool Stream::partial_now() {
-    compute_mel(false);
     const double t0 = now_ms();
     partial_at_ = audio_.size();
     std::string p = transcribe(false);

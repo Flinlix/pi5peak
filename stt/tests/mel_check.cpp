@@ -1,12 +1,14 @@
 // Stream's incremental mel vs the offline mel_frames on the same audio, through a real
 // stt::Stream fed as the pipeline feeds it (1280-sample pushes, step(false) after each, then
 // finish()): the complete frames while held and every frame after finish() (the last ones
-// recomputed with the end padding) must agree to 1e-5, and the final transcript must equal the
+// recomputed with the end padding) must agree to 1e-5, pushes without steps must give the same
+// frames bit for bit, and the final transcript must equal the
 // offline Recognizer::transcribe() and a partial of all the audio (decision 0001). Exit 1
 // otherwise. Usage: mel_check AUDIO.wav [MODEL_DIR] (16 kHz mono; default models/nemo, the
 // pipeline's int8 weight file), from the stt folder.
 #include <cmath>
 #include <cstdio>
+#include <cstring>
 #include <string>
 #include <vector>
 
@@ -43,6 +45,11 @@ int main(int argc, char **argv) {
         const double d_held = (int)(s->mel().size() / kMel) == Mc ? max_diff(s->mel(), full, Mc, worst) : 1e9;
         printf("held: %d complete frames of %d: max abs diff %.6f at frame %d\n", (int)(s->mel().size() / kMel), M, d_held, worst);
         if (d_held > 1e-5) { printf("FAIL the incremental mel differs from the offline one\n"); ok = false; }
+        {   // pushes without a step (the pipeline while it speculates): the same frames, bit for bit
+            auto s2 = r.stream();
+            for (int i = 0; i < N; i += 1280) s2->push(a.data() + i, std::min(1280, N - i));
+            if (s2->mel().size() != s->mel().size() || memcmp(s2->mel().data(), s->mel().data(), s->mel().size() * 4) != 0) { printf("FAIL the mel of pushes alone differs from that of pushes with steps\n"); ok = false; }
+        }
         s->partial_now();
         const std::string partial = s->partial(), final = s->finish(), offline = r.transcribe(a);
         const double d_final = (int)(s->mel().size() / kMel) == M ? max_diff(s->mel(), full, M, worst) : 1e9;

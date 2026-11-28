@@ -25,15 +25,14 @@ class Stream {
 public:
     Stream(const Weights &w, const Encoder &enc, const Decoder &dec, const Vocab &vocab, StreamConfig cfg);
     void reset();
-    void push(const float *x, int n);   // 16 kHz mono samples
-    // A partial if due (and allowed); true if the partial text changed. The mel features of
-    // complete frames are computed either way.
+    void push(const float *x, int n);   // 16 kHz mono samples; computes the complete log-mel frames
+    // A partial if due (and allowed); true if the partial text changed.
     bool step(bool partials = true);
     bool partial_now();                 // a partial of all audio so far, now; true if it changed
     const std::string &partial() const { return partial_; }
     std::string finish();               // the end of the audio: final transcript
     void cancel() { cancel_.store(true); }   // ends a running partial between encoder layers (Cancelled); finish() clears it
-    // The raw log-mel cache [m][128]: the complete frames after step(), all frames after
+    // The raw log-mel cache [m][128]: the complete frames after push(), all frames after
     // finish(). For tests (tests/mel_check.cpp checks it against the offline mel_frames).
     const std::vector<float> &mel() const { return mel_; }
     StreamStats stats;
