@@ -14,3 +14,4 @@ One record per decision: the idea, the measurement behind it, and what was kept 
 | 0008 | [Subsampling with the first stage in per-thread row rings](0008-subsampling-row-rings.md) |
 | 0009 | [The decoder takes the prediction states of the last decode](0009-prediction-state-cache.md) |
 | 0010 | [Layer norm, residual and activations fused with the int8 quantization](0010-fused-layer-passes.md) |
+| 0011 | [The joint also computes the rows of the predicted next state](0011-joint-rows-for-predicted-state.md) |

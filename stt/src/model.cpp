@@ -681,9 +681,11 @@ void Decoder::project(const float *enc, int n, float *fproj) const { w_.j_enc.ap
 // Greedy TDT. While no token is emitted the prediction state is fixed, so the joint rows of the
 // next kWin frames are computed in one pass over the joint weights (rows are computed exactly as
 // one at a time); a token invalidates them. The prediction states come from the last decode
-// while the tokens agree with it.
+// while the tokens agree with it; then the pass also computes the rows of the next kNext frames
+// for the state after the token the last decode emitted next, and if that token comes, its rows
+// are ready (the same rows a pass of their own would give).
 void Decoder::run(TdtState &st, const float *fproj, int f0, int end) const {
-    constexpr int kWin = 4;
+    constexpr int kWin = 4, kNext = 8;
     auto use = [&](const PredState &ps) {
         memcpy(st.hn, ps.h, sizeof st.hn); memcpy(st.cn, ps.c, sizeof st.cn); memcpy(st.gproj, ps.gproj, sizeof st.gproj);
     };
@@ -692,20 +694,28 @@ void Decoder::run(TdtState &st, const float *fproj, int f0, int end) const {
         use(start_);
         st.started = true;
     }
-    std::vector<float> hid((size_t)kWin * kPred), z((size_t)kWin * kJoint);
-    int w0 = -1, wn = 0;   // window: frames [w0, w0 + wn)
+    std::vector<float> hid((size_t)(kWin + kNext) * kPred), z((size_t)(kWin + kNext) * kJoint);
+    int w0 = -1, wn = 0;   // window: frames [w0, w0 + wn) in rows zr0..
+    int nn = 0, zr0 = 0;   // rows wn.. hold frames [w0, w0 + nn) for the predicted next state
+    auto rows = [&](int r0, int n, const float *gp) {
+        for (int r = 0; r < n; r++) {
+            const float *ft = &fproj[(size_t)(w0 + r - f0) * kPred];
+            float *hr = &hid[(size_t)(r0 + r) * kPred];
+            for (int i = 0; i < kPred; i++) hr[i] = std::max(ft[i] + gp[i], 0.f);
+        }
+    };
     while (st.t < end) {
         if (st.t < f0) throw std::runtime_error("decoder: frame before the projected range");
         if (w0 < 0 || st.t >= w0 + wn) {
             ProfScope ps(P_JOINT);
-            w0 = st.t; wn = std::min(kWin, end - st.t);
-            for (int r = 0; r < wn; r++) {
-                const float *ft = &fproj[(size_t)(w0 + r - f0) * kPred];
-                for (int i = 0; i < kPred; i++) hid[(size_t)r * kPred + i] = std::max(ft[i] + st.gproj[i], 0.f);
-            }
-            w_.j_out.apply(hid.data(), wn, z.data(), c_);
+            w0 = st.t; wn = std::min(kWin, end - st.t); zr0 = 0;
+            const size_t k = st.tokens.size();
+            nn = st.cached && k < cache_tok_.size() ? std::min(kNext, end - st.t) : 0;
+            rows(0, wn, st.gproj);
+            if (nn) rows(wn, nn, cache_st_[k].gproj);
+            w_.j_out.apply(hid.data(), wn + nn, z.data(), c_);
         }
-        const float *zr = &z[(size_t)(st.t - w0) * kJoint];
+        const float *zr = &z[(size_t)(zr0 + st.t - w0) * kJoint];
         int tok = 0; for (int i = 1; i <= kBlank; i++) if (zr[i] > zr[tok]) tok = i;
         int dur = 0; for (int i = 1; i < 5; i++) if (zr[kBlank + 1 + i] > zr[kBlank + 1 + dur]) dur = i;
         if (tok != kBlank) {
@@ -716,7 +726,8 @@ void Decoder::run(TdtState &st, const float *fproj, int f0, int end) const {
             if (st.cached) st.states.push_back(cache_st_[k]);
             else { st.states.emplace_back(); predict(tok, st.h, st.c, st.states.back()); }
             use(st.states.back());
-            w0 = -1;
+            if (st.cached && nn) { zr0 = wn; wn = nn; nn = 0; }   // the predicted token: its rows are ready
+            else w0 = -1;
         }
         if (dur > 0) { st.t += dur; st.emitted = 0; }
         else if (tok == kBlank || st.emitted == 10) { st.t += 1; st.emitted = 0; }
