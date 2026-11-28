@@ -29,18 +29,21 @@ build/bench_start: tests/bench_start.cpp $(OBJ)
 	$(CXX) $(CXXFLAGS) -Isrc $^ -o $@
 build/incremental_probe: tests/incremental_probe.cpp $(OBJ)
 	$(CXX) $(CXXFLAGS) -Isrc $^ -o $@
+build/q8_round_check: tests/q8_round_check.cpp $(OBJ)
+	$(CXX) $(CXXFLAGS) -Isrc $^ -o $@
 build/pool_test: tests/pool_test.cpp build/threadpool.o
 	$(CXX) $(CXXFLAGS) -Isrc $^ -o $@
 
-# the thread pool (a late worker must not hang), incremental text bit for bit (decision 0005),
-# and the text normalization of every language against the reference's output for its corpus
+# the thread pool (a late worker must not hang), the Q8 activation rounding as lround for every
+# float (decision 0009), incremental text bit for bit (decision 0005), and the text normalization of every language against the reference's output for its corpus
 # (tests/norm_expected_<lang>.txt, written by make norm-expected); the speech is checked by
 # ../pipeline/tests/engines_test.py
 NORM_LANGS := de en fr es pt
 # the corpus of a language: tests/norm_corpus.txt (de) or tests/norm_corpus_<lang>.txt
 NORM_CORPUS = c=tests/norm_corpus_$$l.txt; [ $$l != de ] || c=tests/norm_corpus.txt
-test: build/pool_test build/norm_dump build/incremental_test
+test: build/pool_test build/norm_dump build/incremental_test build/q8_round_check
 	timeout 120 ./build/pool_test
+	./build/q8_round_check
 	./build/incremental_test models/de models/voices/4Mn9VfG2wsLLEzi5.safetensors
 	for l in $(NORM_LANGS); do $(NORM_CORPUS); \
 	    ./build/norm_dump $$l < $$c | diff -u tests/norm_expected_$$l.txt - || exit 1; \

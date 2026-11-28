@@ -203,6 +203,24 @@ void Q8Mat::quantize(const float *W, int n, int k) {
         }
 }
 
+// FCVTAS rounds half away from zero as lround and saturates at the int32 range; lround's long
+// has a low byte 0 for 2^31 <= y < 2^63 (such floats are multiples of 256), where the int32 is
+// 0x7FFFFFFF, so those are set to 0. (Only a block with a denormal scale could get there.)
+static inline int32x4_t round_as_lround(float32x4_t y) {
+    const uint32x4_t big = vandq_u32(vcgeq_f32(y, vdupq_n_f32(2147483648.f)), vcltq_f32(y, vdupq_n_f32(9223372036854775808.f)));
+    return vbicq_s32(vcvtaq_s32_f32(y), vreinterpretq_s32_u32(big));
+}
+
+void q8_round(const float *x, float id, int8_t *q, int n) {
+    const float32x4_t v = vdupq_n_f32(id);
+    for (int i = 0; i < n; i += 16) {
+        const int32x4_t a0 = round_as_lround(vmulq_f32(vld1q_f32(x + i), v)), a1 = round_as_lround(vmulq_f32(vld1q_f32(x + i + 4), v));
+        const int32x4_t a2 = round_as_lround(vmulq_f32(vld1q_f32(x + i + 8), v)), a3 = round_as_lround(vmulq_f32(vld1q_f32(x + i + 12), v));
+        const int16x8_t h0 = vcombine_s16(vmovn_s32(a0), vmovn_s32(a1)), h1 = vcombine_s16(vmovn_s32(a2), vmovn_s32(a3));
+        vst1q_s8(q + i, vcombine_s8(vmovn_s16(h0), vmovn_s16(h1)));
+    }
+}
+
 void Q8Act::quantize(const float *x, int m, int k) {
     M = m; K = k;
     q.resize((size_t)m * k); d.resize((size_t)m * (k / 32));
@@ -213,8 +231,7 @@ void Q8Act::quantize(const float *x, int m, int k) {
             for (int i = 0; i < 32; i += 4) mx = vmaxq_f32(mx, vabsq_f32(vld1q_f32(s + i)));
             float amax = vmaxvq_f32(mx);
             float dd = amax / 127.f, id = dd ? 1.f / dd : 0.f;
-            int8_t *qq = &q[(size_t)r * k + b * 32];
-            for (int i = 0; i < 32; i++) qq[i] = (int8_t)std::lround(s[i] * id);
+            q8_round(s, id, &q[(size_t)r * k + b * 32], 32);
             d[(size_t)r * (k / 32) + b] = f16_round(dd);
         }
 }

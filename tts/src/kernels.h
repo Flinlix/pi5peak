@@ -46,6 +46,10 @@ struct Q8Act {
     std::vector<float> d;       // [M][K/32]
     void quantize(const float *x, int M, int K);
 };
+// q[i] = (int8_t)std::lround(x[i] * id) for n a multiple of 16, bit for bit for every float
+// (the int8 is the low byte of the rounded integer, as the cast from long;
+// tests/q8_round_check.cpp checks all 2^32 floats)
+void q8_round(const float *x, float id, int8_t *q, int n);
 // C[M][N] = A W^T with A quantized to Q8_0 per 32 (as GGML's q8_0 x q8_0 dot).
 void gemm_q8(const Q8Act &A, const Q8Mat &W, float *C, ThreadPool *pool, int nth);
 
