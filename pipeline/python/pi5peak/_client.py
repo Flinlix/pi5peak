@@ -204,7 +204,8 @@ class Pi5peak:
     def on(self, event_type: str, fn: Handler | None = None) -> Handler | Callable[[Handler], Handler]:
         """Call ``fn(event)`` for each event of this type, on the adapter's reader thread (usable
         as a decorator). Types: ``ready``, ``partial``, ``final``, ``sentence``, ``tool_call``,
-        ``turn``, ``voice``, ``press``, ``release``, ``audio_out``, ``error``; ``"*"`` for all.
+        ``turn``, ``voice``, ``press``, ``release``, ``mode``, ``audio_out``, ``error``; ``"*"`` for
+        all.
         A handler that raises is logged, the others still run. A handler holds up the events
         after it: work that takes long belongs on a thread of its own."""
         def reg(f: Handler) -> Handler:
@@ -378,8 +379,18 @@ class Pi5peak:
         self._send({"type": "press"})
 
     def release(self) -> None:
-        """Push-to-talk released: the final transcript, then the reply."""
+        """Push-to-talk released: the final transcript, then the reply (ignored hands-free, where
+        the silence ends a turn)."""
         self._send({"type": "release"})
+
+    def set_mode(self, mode: str) -> None:
+        """``"push_to_talk"`` or ``"vad"`` (hands-free: speech starts a turn and ``vad_end_ms`` of
+        silence ends it; the microphone is not listened to while the reply plays, and
+        :meth:`press` interrupts). Takes effect at once; a ``mode`` event confirms it, and in the
+        hands-free mode ``press`` and ``release`` events with ``"source": "vad"`` mark each turn."""
+        if mode not in ("push_to_talk", "vad"):
+            raise ValueError(f"mode must be 'push_to_talk' or 'vad', not {mode!r}")
+        self._send({"type": "mode", "mode": mode})
 
     def send_audio(self, pcm16: bytes) -> None:
         """Microphone audio, 16 kHz mono signed 16-bit little-endian (when no ``capture`` device is

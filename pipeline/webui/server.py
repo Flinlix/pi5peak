@@ -14,13 +14,15 @@ A browser allows the microphone only on https or localhost. Served beyond localh
 
 Browser <-> server, one WebSocket (/ws):
   text frames, JSON: browser -> {"type": "press" | "release" | "voice" (voice) | "begin"
-                     (system_prompt)};
+                     (system_prompt) | "mode" (mode: "push_to_talk" or "vad")};
                      server -> the adapter's events (partial, final, sentence, tool_call, turn,
                      voice, error, ...) and {"type": "state", ...} on connect
   binary frames:     browser -> microphone, 16 kHz mono s16le;
                      server -> reply audio, 24 kHz mono s16le
 Every browser streams its microphone all the time, but only the browser that holds the button
 feeds the utterance (with its own 300 ms before the press); the others' audio is dropped.
+Hands-free (mode "vad"): the browser that switched it on feeds the daemon all the time and the
+daemon's VAD starts and ends each turn; a press from any browser interrupts the reply.
 """
 from __future__ import annotations
 
@@ -182,6 +184,8 @@ class Device:
         self.holder: WebSocket | None = None   # the browser that holds the button
         self.preroll: dict[WebSocket, bytearray] = {}   # each browser's last PREROLL bytes while not holding
         self.t_press, self.taken = 0.0, 0   # the holder's press and the audio taken since
+        self.hands_free: WebSocket | None = None   # hands-free: the browser whose microphone feeds the daemon
+        self.t_hf, self.hf_taken = 0.0, 0
         self.system_prompt = args.system or DEFAULT_SYSTEM
         self.history: list[Event] = []   # events of the current conversation, replayed to a browser that connects
         self.v = Pi5peak({"system_prompt": self.system_prompt, "voice": args.voice,
@@ -217,6 +221,11 @@ class Device:
                 c.send_binary(pcm)
             return
         ev = dict(ev)
+        if t in ("press", "release") and ev.get("source") == "vad":   # a hands-free turn began or ended
+            self._broadcast({"type": "button", "pressed": t == "press"})
+            return
+        if t == "mode":   # set_mode sends each browser its own, with whether it is the microphone
+            return
         if t == "voice":
             ev = {"type": "voice", "voice": self._voice_info(self.v.voice or {})}
         if t in ("final", "sentence", "tool_call", "turn", "error"):
@@ -238,16 +247,24 @@ class Device:
     def _voice_info(v: Voice) -> dict[str, Any]:
         return {k: v.get(k) for k in ("name", "voice_id", "language", "locale", "gender", "age", "description")}
 
-    def state(self) -> dict[str, Any]:
+    def state(self, ws: WebSocket) -> dict[str, Any]:
         voices = [self._voice_info(x) for x in self.v.voices()]
         with self.lock:
             hist = list(self.history)
+            hf = self.hands_free
         return {"type": "state", "voices": voices, "voice": self._voice_info(self.v.voice or {}),
                 "system_prompt": self.system_prompt,
-                "pressed": self.pressed, "history": hist}
+                "pressed": self.pressed, "history": hist,
+                "mode": "vad" if hf is not None else "push_to_talk", "mode_mine": hf is ws}
 
     # browsers -> pipeline
     def press(self, ws: WebSocket) -> None:
+        with self.lock:
+            hf = self.hands_free is not None
+        if hf:   # hands-free: a press interrupts the reply; the daemon's VAD ends the turn
+            self.v.press()
+            self._broadcast({"type": "button", "pressed": True})
+            return
         with self.lock:
             if self.holder is not None:   # another browser holds it: one speaker per utterance
                 return
@@ -270,13 +287,48 @@ class Device:
         with self.lock:
             self.clients.discard(ws)
             self.preroll.pop(ws, None)
+            hf = self.hands_free is ws
         self.release(ws)   # if this browser held the button, nobody else can let it go
+        if hf:   # its microphone fed the hands-free mode
+            self.set_mode(ws, "push_to_talk")
+
+    def set_mode(self, ws: WebSocket, mode: Any) -> None:
+        if mode not in ("push_to_talk", "vad"):
+            ws.send({"type": "error", "message": f"mode must be 'push_to_talk' or 'vad', not {mode!r}"})
+            return
+        with self.lock:
+            if mode == "vad":
+                if self.hands_free is not None and self.hands_free is not ws:
+                    ws.send({"type": "error", "message": "another browser is hands-free"})
+                    return
+                if self.holder is not None:
+                    ws.send({"type": "error", "message": "the button is held: let go first"})
+                    return
+                self.hands_free, self.t_hf, self.hf_taken = ws, time.monotonic(), 0
+            else:
+                self.hands_free = None
+            owner = self.hands_free
+        self.v.set_mode(mode)
+        for c in self._clients():
+            c.send({"type": "mode", "mode": mode, "mine": c is owner})
 
     def _broadcast(self, ev: dict[str, Any]) -> None:
         for c in self._clients():
             c.send(ev)
 
     def mic(self, ws: WebSocket, pcm: bytes) -> None:
+        with self.lock:
+            if ws is self.hands_free:
+                # no faster than real time, as below
+                if self.hf_taken + len(pcm) > (time.monotonic() - self.t_hf + MIC_SLACK_S) * MIC_RATE:
+                    return
+                self.hf_taken += len(pcm)
+                hf = True
+            else:
+                hf = False
+        if hf:
+            self.v.send_audio(pcm)
+            return
         with self.lock:
             if ws is not self.holder:
                 # kept as this browser's pre-roll; another browser's microphone never reaches the
@@ -301,6 +353,8 @@ class Device:
             self.press(ws)
         elif t == "release":
             self.release(ws)
+        elif t == "mode":
+            self.set_mode(ws, m.get("mode"))
         elif t == "voice":
             # catalog voices only: a path from a browser would let it probe and open any file
             want = str(m.get("voice", ""))
@@ -442,7 +496,7 @@ def make_handler(dev: Device, key: str | None, tls: bool) -> type[http.server.Ba
             self.wfile.flush()
             self.connection.setsockopt(socket.IPPROTO_TCP, socket.TCP_NODELAY, 1)
             ws = WebSocket(self.rfile, self.connection)
-            ws.send(dev.state())
+            ws.send(dev.state(ws))
             with dev.lock:
                 dev.clients.add(ws)
             try:

@@ -48,3 +48,11 @@ same in all runs; the audio of a turn that starts on other words is not.
 
 Consequences: `start_lead_tokens` 4 by default (a config key; 0 restores the fixed 24 bytes);
 `incremental_bytes` stays 24 as the most a start waits for.
+
+## A finer rule (later the same day)
+
+The owner asked for a finer rule, adopted only after a blind A/B. On the build with decision
+0032 (`results/startfine/`, German two runs each, Spanish one): 3 tokens a mean of 395 and 339 ms
+against 374 and 359 ms with 4, and in Spanish turn 10 ran dry again with 3; fixed 16 bytes 335 and
+331 ms, about 33 ms sooner in German, but it is the rule that ran dry in Spanish above. No rule
+between them gained without that wait, so there was nothing for a blind A/B; 4 tokens stay.

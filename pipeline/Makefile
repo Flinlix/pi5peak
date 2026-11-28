@@ -35,6 +35,11 @@ test: build/pi5peak build/split_test
 	python3 tests/engines_test.py
 	python3 tests/adapter_test.py
 	python3 tests/webui_test.py
+	python3 tests/handsfree_test.py
+
+# another program to run the bench beside (decision 0033): build/loadgen MEM CPU SECONDS
+build/loadgen: tests/loadgen.cpp | build
+	$(CXX) $(CXXFLAGS) $< -o $@
 
 build/pi5peak: $(OBJ) $(LIBS)
 	$(CXX) $(CXXFLAGS) $(OBJ) $(LIBS) -lasound -o $@

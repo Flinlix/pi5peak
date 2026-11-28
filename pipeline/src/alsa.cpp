@@ -1,6 +1,8 @@
 #include "alsa.h"
 
 #include <alsa/asoundlib.h>
+#include <pthread.h>
+#include <sched.h>
 
 #include <algorithm>
 #include <cmath>
@@ -51,6 +53,11 @@ AlsaSink::~AlsaSink() {
 }
 
 void AlsaSink::run() {
+    // the device's feeder at a real-time priority when allowed (RLIMIT_RTPRIO, e.g. LimitRTPRIO=
+    // in a systemd unit): it does little, but a period it writes late is heard (decision 0033)
+    sched_param sp{};
+    sp.sched_priority = 10;
+    pthread_setschedparam(pthread_self(), SCHED_RR, &sp);   // else it runs at the pipeline's nice value
     snd_pcm_t *p = (snd_pcm_t *)pcm_;
     std::vector<int16_t> buf((size_t)period_ * cfg_.channels);
     // frames of buf the device has taken: a period is filled (and its reply samples counted as

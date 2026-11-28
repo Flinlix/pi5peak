@@ -219,6 +219,7 @@ Json turn_json(const TurnStats &t) {
     put(o, "audio_s", N(t.audio_s)); put(o, "partials", N(t.partials, true)); put(o, "spec_tokens", N(t.spec_tokens, true));
     put(o, "incremental_words", N(t.incremental_words, true)); put(o, "silence_trimmed_ms", N(t.silence_trimmed_ms)); put(o, "tool_calls", N(t.n_tool_calls, true));
     put(o, "underruns", N(t.underruns, true));
+    put(o, "speech_end_ms", N(t.speech_end_ms));   // hands-free: the silence before the release (-1 otherwise)
     return o;
 }
 
@@ -291,6 +292,7 @@ int serve_main(const std::string &socket_path) {
         const Keys k{m, "config"};
         k.only({"type", "stt_model", "llm_model", "tts_models", "voice", "language", "tts_normalize", "system_prompt", "max_reply_tokens",
                 "cut_mark", "partial_ms", "partial_gap_ms", "speculate", "incremental_words", "start_lead_tokens", "trim_leading_silence", "preroll_ms", "mlock", "tools",
+                "mode", "vad_end_ms", "vad_start_ms", "vad_tail_ms", "nice", "tts_rt_priority",
                 "tool_policy", "max_calls", "tool_timeout_s", "playback", "capture", "button"});
         Config cfg;
         cfg.stt_model = k.str("stt_model", cfg.stt_model);
@@ -309,6 +311,12 @@ int serve_main(const std::string &socket_path) {
         cfg.start_lead_tokens = k.integer("start_lead_tokens", cfg.start_lead_tokens);
         cfg.trim_leading_silence = k.flag("trim_leading_silence", cfg.trim_leading_silence);
         cfg.preroll_ms = k.integer("preroll_ms", cfg.preroll_ms);
+        cfg.mode = k.str("mode", cfg.mode);
+        cfg.vad_end_ms = k.integer("vad_end_ms", cfg.vad_end_ms);
+        cfg.vad_start_ms = k.integer("vad_start_ms", cfg.vad_start_ms);
+        cfg.vad_tail_ms = k.integer("vad_tail_ms", cfg.vad_tail_ms);
+        cfg.nice = k.integer("nice", cfg.nice);
+        cfg.tts_rt_priority = k.integer("tts_rt_priority", cfg.tts_rt_priority);
         cfg.mlock = k.flag("mlock", cfg.mlock);
         cfg.tools = k.tools("tools");
         const std::string pol = k.str("tool_policy", "refuse");
@@ -347,6 +355,8 @@ int serve_main(const std::string &socket_path) {
                 b.bad("bias", "pull-up, pull-down, disabled or as-is, not \"" + bc->bias + "\"");
         }
         check_config(cfg);   // a bad value is refused before a device opens or a model loads
+        // before the devices' threads start (they inherit it; the Pipeline sets it again for its own)
+        if (cfg.nice != 0) set_nice(cfg.nice);
         auto runner = [&c, &tw, &target, tool_timeout](const g4::ToolCall &call) {
             return wait_result(c, tw, call, target.load()->interrupted(), tool_timeout);   // the pipeline thread: it exists
         };
@@ -379,6 +389,7 @@ int serve_main(const std::string &socket_path) {
         p->on_sentence = [&c](const std::string &t) { Json e = J(); put(e, "type", S("sentence")); put(e, "text", S(t)); c.send(e); };
         p->on_turn = [&c](const TurnStats &t) { c.send(turn_json(t)); };
         p->on_error = [&c](const std::string &t) { send_error(c, t); };
+        p->on_vad = [&c](bool began) { Json e = J(); put(e, "type", S(began ? "press" : "release")); put(e, "source", S("vad")); c.send(e); };
         p->on_voice = [&c](const std::string &v, const std::string &lang) {
             Json e = J(); put(e, "type", S("voice")); put(e, "voice", S(v)); put(e, "language", S(lang)); c.send(e);
         };
@@ -406,6 +417,11 @@ int serve_main(const std::string &socket_path) {
             for (size_t i = 0; i < x.size(); i++) x[i] = (int16_t)(raw[2 * i] | raw[2 * i + 1] << 8) / 32768.f;
             p->audio(x.data(), (int)x.size());
         } else if (type == "inject") { k.only({"type", "text"}); p->inject(k.str("text", "")); }
+        else if (type == "mode") {
+            k.only({"type", "mode"});
+            p->set_mode(k.str("mode", ""));
+            Json e = J(); put(e, "type", S("mode")); put(e, "mode", S(p->hands_free() ? "vad" : "push_to_talk")); c.send(e);
+        }
         else if (type == "voice") { k.only({"type", "voice", "language"}); p->set_voice(k.str("voice", ""), k.str("language", "")); }
         else if (type == "begin") {
             k.only({"type", "system_prompt", "tools"});

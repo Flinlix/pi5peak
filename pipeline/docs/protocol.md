@@ -13,7 +13,8 @@ UTF-8.
 | message | meaning |
 |---|---|
 | `{"type": "config", ...}` | first message: loads the engines, then `ready` |
-| `{"type": "press"}` / `{"type": "release"}` | software push-to-talk |
+| `{"type": "press"}` / `{"type": "release"}` | software push-to-talk (hands-free: a press interrupts and opens a turn, a release is ignored) |
+| `{"type": "mode", "mode": M}` | `push_to_talk` or `vad` (hands-free), at once; a `mode` event confirms it |
 | `{"type": "audio", "pcm": B64}` | 16 kHz mono s16le, when no capture device is configured (at most 60 s are kept for one press, see below) |
 | `{"type": "inject", "text": T}` | a system message for the model, no reply (between turns) |
 | `{"type": "begin", "system_prompt": T, "tools": [...]}` | a new conversation |
@@ -39,7 +40,13 @@ interrupted reply in the context; default `" …"`, `""` for none), `partial_ms`
 `partial_gap_ms` (default 200),
 `speculate`, `incremental_words` (default 4, `0`: off), `start_lead_tokens` (default 4, 0 to 100,
 `0`: the start waits for 24 bytes), `trim_leading_silence` (default true), `preroll_ms`
-(0 to 60000), `mlock`, and the devices:
+(0 to 60000), `mode` (`push_to_talk`, the default, or `vad`: hands-free), `vad_end_ms` (the
+silence that ends a hands-free turn, default 600, 100 to 10000), `vad_start_ms` (the speech that
+starts one, default 100, 20 to 2000), `vad_tail_ms` (how long after a reply the microphone is
+still not listened to, default 300, 0 to 10000), `nice` (the pipeline's threads, default -10,
+-20 to 19; 0 leaves it), `tts_rt_priority` (the speech's threads at SCHED_RR, default 10, 0 to
+99; 0: off; both need a limit, see the guide's performance page, and without it the daemon says
+so on stderr), `mlock`, and the devices:
 
 - `playback`: `{"device", "channels", "period_ms", "periods"}`; absent: the reply's audio
   comes as `audio_out` events.
@@ -64,13 +71,14 @@ nothing behind: a corrected config may follow on the same connection.
 | event | meaning |
 |---|---|
 | `ready` (`load_ms`) | engines loaded |
-| `press` / `release` (`source: button`) | the GPIO button changed |
+| `press` / `release` (`source: button` or `vad`) | the GPIO button changed, or hands-free the VAD began or ended a turn |
+| `mode` (`mode`) | the mode now in use (after a `mode` message) |
 | `partial` (`text`) | transcript while the button is held |
 | `final` (`text`) | the user's utterance |
 | `sentence` (`text`) | a reply sentence going to TTS |
 | `tool_call` (`id`, `name`, `arguments`) | run the tool, answer with `tool_result` (policies `registry` and `yield` alike; a press answers it `not_run`, no result within `tool_timeout_s` answers it `tool_timeout`) |
 | `audio_out` (`rate`, `pcm` B64 s16le mono) | reply audio, when no playback device is configured |
-| `turn` (`turn`: its number since the daemon started, from 1; `transcript`, `reply`, `heard`, `interrupted`, `stop`, `ms_from_release`: stt, first_text, first_sentence, tts_first, audible, done; `audio_s`, `partials`, `spec_tokens`, `incremental_words`, `silence_trimmed_ms`, `tool_calls`, `underruns`) | a turn ended |
+| `turn` (`turn`: its number since the daemon started, from 1; `transcript`, `reply`, `heard`, `interrupted`, `stop`, `ms_from_release`: stt, first_text, first_sentence, tts_first, audible, done; `audio_s`, `partials`, `spec_tokens`, `incremental_words`, `silence_trimmed_ms`, `tool_calls`, `underruns`, `speech_end_ms`: hands-free, the silence after the speech before the release, -1 for a release) | a turn ended |
 | `voice` (`voice`, `language`) | the voice now in use and its language (after a `voice` message) |
 | `error` (`message`, `request`) | something failed, with its cause; `request` (the type of the message that failed, e.g. `config`) is there when the error answers a message, and absent for an error of the running pipeline (STT, TTS, a device) |
 

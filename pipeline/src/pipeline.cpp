@@ -1,12 +1,15 @@
 #include "pipeline.h"
 
 #include <pthread.h>
+#include <sys/resource.h>
 #include <sched.h>
 #include <unistd.h>
 
 #include <algorithm>
+#include <cerrno>
 #include <cmath>
 #include <cstdio>
+#include <cstring>
 
 #include "../../tts/src/normalize.h"
 #include "sentences.h"
@@ -67,6 +70,36 @@ const char *stop_name(g4::StopReason r) {
 }
 }  // namespace
 
+void set_nice(int nice) {
+    // with autogroups (CONFIG_SCHED_AUTOGROUP, on by default), each session's threads share the
+    // CPU as one: a nice value counts only within it, so the session's own is set too
+    if (FILE *f = fopen("/proc/self/autogroup", "w")) {
+        fprintf(f, "%d", nice);
+        fclose(f);   // fails (EPERM) without a nice limit, as setpriority below
+    }
+    // Linux: PRIO_PROCESS 0 is the calling thread, and a thread starts with its creator's value
+    errno = 0;
+    const int was = getpriority(PRIO_PROCESS, 0);
+    if (errno == 0 && was == nice) return;
+    if (setpriority(PRIO_PROCESS, 0, nice) == 0) return;
+    static std::atomic<bool> noted{false};
+    if (!noted.exchange(true))
+        fprintf(stderr, "pi5peak: note: nice %d not set (%s; it needs a nice limit, e.g. LimitNICE=%d in a systemd unit): another program on the Pi competes for the cores on equal terms\n",
+                nice, strerror(errno), nice);
+}
+
+bool set_realtime(int prio) {
+    sched_param sp{};
+    sp.sched_priority = prio;
+    const int e = pthread_setschedparam(pthread_self(), prio > 0 ? SCHED_RR : SCHED_OTHER, &sp);
+    if (e == 0) return true;
+    static std::atomic<bool> noted{false};
+    if (prio > 0 && !noted.exchange(true))
+        fprintf(stderr, "pi5peak: note: real-time priority %d for the speech not set (%s; it needs LimitRTPRIO=%d in a systemd unit or an rtprio limit): another program on the Pi can delay its frames\n",
+                prio, strerror(e), prio);
+    return false;
+}
+
 void check_config(const Config &c) {
     auto range = [](const char *key, int v, int lo, int hi) {
         if (v < lo || v > hi)
@@ -94,6 +127,13 @@ void check_config(const Config &c) {
     range("llm_threads_draft", c.llm_threads_draft, 1, 15);
     range("tts_threads", c.tts_threads, 1, 15);
     range("tts_first_cpu", c.tts_first_cpu, 0, 63);
+    if (c.mode != "push_to_talk" && c.mode != "vad")
+        throw std::runtime_error("config: mode must be \"push_to_talk\" or \"vad\", not \"" + c.mode + "\"");
+    range("vad_end_ms", c.vad_end_ms, 100, 10000);
+    range("vad_start_ms", c.vad_start_ms, 20, 2000);
+    range("vad_tail_ms", c.vad_tail_ms, 0, 10000);
+    range("nice", c.nice, -20, 19);
+    range("tts_rt_priority", c.tts_rt_priority, 0, 99);
     if (c.tts_normalize != "auto" && c.tts_normalize != "none")
         throw std::runtime_error("config: tts_normalize must be \"auto\" or \"none\", not \"" + c.tts_normalize + "\"");
     p40::Lang l;
@@ -116,6 +156,9 @@ static std::string model_dir(const Config &c, const std::string &language) {
 
 Pipeline::Pipeline(const Config &cfg, Sink &sink) : cfg_(cfg), sink_(sink), noise_(0.3f) {
     check_config(cfg_);   // before anything loads
+    vad_mode_ = cfg_.mode == "vad";
+    // before the engines start their threads, which inherit it
+    if (cfg_.nice != 0) set_nice(cfg_.nice);
     const auto t0 = Clock::now();
     stt::RecognizerConfig rc;
     rc.threads = cfg_.stt_threads;
@@ -169,6 +212,12 @@ void Pipeline::shutdown() {
 // ---------------------------------------------------------------- input
 
 void Pipeline::press() {
+    std::lock_guard<std::mutex> h(hf_m_);
+    press_locked();
+}
+
+void Pipeline::press_locked() {
+    if (vad_mode_) { hf_turn_ = true; hf_speech_ = false; hf_turn_frames_ = 0; hf_run_ = 0; }
     {
         std::lock_guard<std::mutex> l(m_);
         if (pressed_ || stop_) return;
@@ -191,6 +240,13 @@ void Pipeline::press() {
 }
 
 void Pipeline::release() {
+    std::lock_guard<std::mutex> h(hf_m_);
+    if (vad_mode_) return;   // the silence ends a hands-free turn
+    hf_speech_end_ms_ = -1;
+    release_locked();
+}
+
+void Pipeline::release_locked() {
     {
         std::lock_guard<std::mutex> l(m_);
         if (!pressed_) return;
@@ -198,6 +254,8 @@ void Pipeline::release() {
         Event e(Ev::Release);
         e.seq = press_seq_;
         e.t = Clock::now();
+        e.speech_end_ms = hf_speech_end_ms_;
+        replying_++;   // the microphone is not listened to (hands-free) until this turn ends
         spec_stop_ = true;
         // the audio not yet taken belongs to this utterance and goes with its event (a quick
         // new press must not mix in)
@@ -214,7 +272,73 @@ void Pipeline::release() {
 }
 
 void Pipeline::audio(const float *x, int n) {
-    std::lock_guard<std::mutex> l(m_);
+    {
+        std::lock_guard<std::mutex> l(m_);
+        audio_locked(x, n);
+    }
+    if (!vad_mode_) return;
+    std::vector<bool> ev;
+    hands_free_audio(x, n, ev);
+    if (on_vad) for (bool b : ev) on_vad(b);   // with no lock held
+}
+
+void Pipeline::set_mode(const std::string &mode) {
+    if (mode != "push_to_talk" && mode != "vad") throw std::runtime_error("mode must be \"push_to_talk\" or \"vad\", not \"" + mode + "\"");
+    std::lock_guard<std::mutex> h(hf_m_);
+    const bool vad = mode == "vad";
+    if (vad == vad_mode_) return;
+    bool held;
+    { std::lock_guard<std::mutex> l(m_); held = pressed_; }
+    if (!vad && hf_turn_ && held) { hf_speech_end_ms_ = -1; release_locked(); }   // the open hands-free turn ends now
+    vad_mode_ = vad;
+    // a turn held by the button goes on hands-free: the silence ends it
+    hf_turn_ = vad && held;
+    hf_speech_ = hf_turn_;
+    hf_run_ = 0;
+    hf_turn_frames_ = 0;
+    hf_frame_.clear();
+}
+
+// Hands-free (decision 0031): 20 ms frames through an energy VAD of its own. Out of a turn, speech
+// for vad_start_ms (counted up in speech frames, down in silent ones) presses, and the pre-roll
+// holds its onset; in a turn, vad_end_ms of silence after speech releases (8 s without speech: a
+// press that was not followed by speech). While a reply runs and vad_tail_ms after it, the frames
+// are not looked at, so the reply's own sound from the speaker does not start a turn.
+void Pipeline::hands_free_audio(const float *x, int n, std::vector<bool> &ev) {
+    constexpr int kFrame = stt::EnergyVad::kFrame;
+    constexpr int64_t kNoSpeechFrames = 8000 / 20;
+    std::lock_guard<std::mutex> h(hf_m_);
+    if (!vad_mode_) return;
+    for (int i = 0; i < n;) {
+        const int take = std::min(n - i, kFrame - (int)hf_frame_.size());
+        hf_frame_.insert(hf_frame_.end(), x + i, x + i + take);
+        i += take;
+        if ((int)hf_frame_.size() < kFrame) break;
+        const int64_t now = Clock::now().time_since_epoch().count();
+        const bool busy = !hf_turn_ && (replying_.load() > 0 || now < quiet_until_.load());
+        if (busy) { hf_run_ = 0; hf_frame_.clear(); continue; }
+        hf_vad_.push(hf_frame_.data(), kFrame);
+        hf_frame_.clear();
+        const bool speech = hf_vad_.speech_end() == hf_vad_.samples();
+        if (!hf_turn_) {
+            hf_run_ = speech ? hf_run_ + 1 : std::max(0, hf_run_ - 1);
+            if (hf_run_ * 20 >= cfg_.vad_start_ms) { press_locked(); hf_speech_ = true; ev.push_back(true); }
+            continue;
+        }
+        hf_turn_frames_++;
+        if (speech) hf_speech_ = true;
+        const double silent_ms = hf_vad_.silence_samples() / 16.0;
+        if ((hf_speech_ && silent_ms >= cfg_.vad_end_ms) || (!hf_speech_ && hf_turn_frames_ >= kNoSpeechFrames)) {
+            hf_speech_end_ms_ = hf_speech_ ? silent_ms : -1;
+            hf_turn_ = false;
+            hf_run_ = 0;
+            release_locked();
+            ev.push_back(false);
+        }
+    }
+}
+
+void Pipeline::audio_locked(const float *x, int n) {
     if (pressed_) {
         // at most 60 s waiting for the transcriber: a client that sends faster than the pipeline
         // takes it cannot grow the backlog without bound. What is past it is dropped, and it lies
@@ -270,6 +394,18 @@ std::unique_ptr<p40::Synth> Pipeline::make_tts(const std::string &language) cons
         bool got; cpu_set_t s;
         ~Restore() { if (got) pthread_setaffinity_np(pthread_self(), sizeof s, &s); }
     } restore{got, was};
+    // the engine's workers inherit the real-time priority (and drop it again here), so a boost
+    // frame does not wait for a worker another program holds back (decision 0033)
+    struct Rt {
+        int policy = SCHED_OTHER;
+        sched_param was{};
+        bool on = false;
+        explicit Rt(int prio) {
+            if (prio <= 0 || pthread_getschedparam(pthread_self(), &policy, &was) != 0) return;
+            on = set_realtime(prio);
+        }
+        ~Rt() { if (on) pthread_setschedparam(pthread_self(), policy, &was); }   // as it was (the TTS thread stays real-time)
+    } rt(cfg_.tts_rt_priority);
     // boost: a pool of 4 (the TTS thread itself on core 3; first_cpu -1 leaves its 3 workers
     // unpinned, for the scheduler to place while the LLM waits), 1 thread by default
     std::unique_ptr<p40::Synth> s = cfg_.tts_boost ? std::make_unique<p40::Synth>(dir, 4, true, 0.f, -1)
@@ -319,6 +455,7 @@ void Pipeline::orch_loop() {
             } else if (have && ev.kind == Ev::Release) {
                 if (listening_) {
                     listening_ = false;
+                    cur_.speech_end_ms = ev.speech_end_ms;
                     try {
                         do_reply(ev.audio, ev.lost, ev.t);
                     } catch (const std::exception &e) {   // the turn still ends with its event
@@ -328,6 +465,9 @@ void Pipeline::orch_loop() {
                         if (on_turn) on_turn(cur_);
                     }
                 }
+                // hands-free: the microphone is listened to again vad_tail_ms from now (the room's echo)
+                quiet_until_ = (Clock::now() + std::chrono::milliseconds(cfg_.vad_tail_ms)).time_since_epoch().count();
+                replying_--;
             } else if (have && ev.kind == Ev::Inject) {
                 injects_.push_back(ev.text);   // written between turns
             } else if (have && ev.kind == Ev::Begin) {
@@ -413,7 +553,12 @@ void Pipeline::listen_step() {
     cur_.partial_ms_total = stream_->stats.ms_partials;
     if (changed && !stream_->partial().empty()) {
         if (on_partial) on_partial(stream_->partial());
+        cur_.last_partial = stream_->partial();
         speculate(stream_->partial(), partial_due_);
+    } else if (!cur_.last_partial.empty() && pushed_ < partial_due_ && !spec_stop_) {
+        // a partial that gave the same text, or none due yet: the speculation on the text goes on
+        // until the next partial is due (it stopped for this one; decision 0032)
+        speculate(cur_.last_partial, partial_due_);
     }
 }
 
@@ -445,6 +590,12 @@ void Pipeline::speculate_inner(const std::string &partial, int64_t stop_at) {
 void Pipeline::tts_one_core() {
     tts_->set_threads(1);
     if (cfg_.park_pools) tts_->park();
+}
+
+void Pipeline::frame_time(double ms) {
+    std::lock_guard<std::mutex> l(tm_);
+    frame_sum_ += ms;
+    frame_n_++;
 }
 
 void Pipeline::tts_push(int turn, const std::string &text, bool end, bool grow) {
@@ -491,6 +642,8 @@ void Pipeline::do_reply(const std::vector<float> &tail, bool lost, Clock::time_p
                 spans_.clear();
                 tq_.clear();
                 t_tts_first_ = Clock::time_point{};
+                frame_sum_ = 0;
+                frame_n_ = 0;
                 first_done_ = false;
                 trimmed_ms_ = 0;
             }
@@ -610,6 +763,7 @@ void Pipeline::do_reply(const std::vector<float> &tail, bool lost, Clock::time_p
         std::lock_guard<std::mutex> l(tm_);
         if (t_tts_first_ != Clock::time_point{}) ts.tts_first_ms = std::chrono::duration<double, std::milli>(t_tts_first_ - rel_).count();
         ts.silence_trimmed_ms = trimmed_ms_;
+        ts.tts_frame_ms = frame_n_ > 0 ? frame_sum_ / frame_n_ : -1;
     }
     ts.underruns = sink_.underruns();
     ts.done_ms = since_release();
@@ -810,8 +964,10 @@ void Pipeline::speak_growing(const TtsItem &first) {
             if (cancelled()) { ok = false; break; }
             if (partial && complete) { u->extend(norm(text), true); partial = false; }
             else if (partial && have != in_u) { u->extend(have, false); in_u = have; }
+            const auto f0 = Clock::now();
             const int n = u->next(buf.data());
             if (n == 0) break;
+            if (!boost) frame_time(ms_since(f0));
             ok = put_audio(first.turn, si, false, buf.data(), n, false);
             if (boost && (sink_.written() - sink_.played() >= kBoostLead || u->stats.frames >= kBoostFrames)) end_boost();
         }
@@ -829,6 +985,7 @@ void Pipeline::speak_growing(const TtsItem &first) {
 
 void Pipeline::tts_loop() {
     pin_self(cfg_.tts_first_cpu);
+    if (cfg_.tts_rt_priority > 0) set_realtime(cfg_.tts_rt_priority);
     std::vector<float> buf(1920);
     for (;;) {
         TtsItem item{0, "", false};
@@ -890,8 +1047,10 @@ void Pipeline::tts_loop() {
             // with the boost, its end (and the LLM's wait) comes with the lead, not the first block
             auto put = [&](const float *x, int n) { return put_audio(item.turn, si, boost, x, n, !boost); };
             while (ok) {
+                const auto f0 = Clock::now();
                 int n = u->next(buf.data());
                 if (n == 0) break;
+                if (!boost) frame_time(ms_since(f0));
                 ok = put(buf.data(), n);
                 if (boost && (sink_.written() - sink_.played() >= kBoostLead || u->stats.frames >= kBoostFrames)) {
                     std::lock_guard<std::mutex> l(tm_);

@@ -87,6 +87,18 @@ conversions; the median time to first audio was 752 ms against 424 ms on 8 GB in
 because the language model's weights are partly read again from the SD card during a reply
 (12 544 pages against 241; pipeline decision 0007). No run had an underrun.
 
+## Beside another program
+
+The pipeline runs its threads at nice -10 (`nice`) and the speech at a real-time priority
+(`tts_rt_priority`, 10), so another program on the Pi gets the cores the pipeline leaves; the
+installer allows both (`/etc/security/limits.d/pi5peak.conf`, from the next login, and
+`LimitNICE`, `LimitRTPRIO` in the web UI service). Without the limits the daemon says so on
+stderr. Beside a program that keeps one core busy the first audio comes a median of 362 ms after
+the release (285 ms alone), and the speech never stops; what a program costs that streams memory
+(about 7 GB/s, half of what the Pi has) is the language model's share of the bandwidth: 557 ms
+beside one such thread, 739 ms beside two and a busy core (pipeline decision 0033). `make -C
+pipeline build/loadgen` builds the load the benchmark measured beside.
+
 ## The engines
 
 | | measured |

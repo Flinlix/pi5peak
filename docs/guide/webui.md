@@ -36,5 +36,8 @@ chooses the speech model of its language; the language of the answers is the sys
   same browser cannot reach the assistant.
 - Several browsers can be open at once and see the same conversation. The browser that holds
   the button is the microphone for that question; the others' microphones are not used.
+- "Hands-free" under the button: just speak, and a pause ends the question (the daemon's
+  hands-free mode); the button then interrupts the answer. The browser that switched it on is the
+  microphone until it switches it off or leaves.
 - Options: `--port`, `--host`, `--voice`, `--system` (the system prompt), `--max-tokens`.
 - `./install.sh --webui-service` runs it as the systemd service `pi5peak-webui`.

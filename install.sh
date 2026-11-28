@@ -33,6 +33,8 @@
 # not downloaded yet.
 #
 # Steps: packages, CPU governor "performance" at boot (no overclocking), audio/gpio groups,
+# the priority limits (the daemon runs at nice -10 beside other programs, its playback thread
+# at a real-time priority),
 # token check, models (STT parakeet-tdt-0.6b-v3, LLM Gemma 4 E2B QAT Q4_0 + MTP drafter, TTS
 # Phonon 40m, one per language, 31M for English, + voices), build, weight conversion, check (one spoken question
 # end to end).
@@ -128,6 +130,20 @@ for g in audio gpio; do
     id -nG | tr ' ' '\n' | grep -qx "$g" || relogin=1
 done
 [ "$relogin" = 0 ] || echo "note: the new groups apply after the next login"
+
+step "priority: the user may run the pipeline at nice -10 and its playback at real-time priority"
+# beside another program on the Pi the pipeline takes the cores first (pipeline decision 0033);
+# limits.d is read at login (like the groups above), the systemd unit below sets its own
+LIMITS=/etc/security/limits.d/pi5peak.conf
+want="$(id -un) - nice -10
+$(id -un) - rtprio 20"
+if [ "$(cat "$LIMITS" 2>/dev/null)" != "$want" ]; then
+    echo "$want" | sudo tee "$LIMITS" >/dev/null
+    echo "wrote $LIMITS (from the next login on)"
+    relogin=1
+else
+    echo "in place: $LIMITS"
+fi
 
 step "Hugging Face token (the TTS models are gated)"
 TOKEN_FILE="$HOME/.cache/huggingface/token"
@@ -250,6 +266,9 @@ User=$(id -un)
 WorkingDirectory=$ROOT/pipeline
 ExecStart=/usr/bin/python3 $ROOT/pipeline/webui/server.py --tls --port 8080
 Restart=on-failure
+# the daemon raises its own priority within these (pipeline decision 0033)
+LimitNICE=-10
+LimitRTPRIO=20
 # it listens on the network, so it may write only what it writes: its certificate and key and
 # the voice cache (~/.cache), and the weight files the engines write next to the models on their
 # first load; the sound devices and the GPIO button stay reachable (no PrivateDevices)
@@ -289,4 +308,4 @@ if [ "$DEV" = 1 ]; then
 else
     echo "  Tests:      make test needs the development tools: ./install.sh --dev"
 fi
-[ "$relogin" = 0 ] || echo "Log out and in again (or reboot) before using the ALSA devices or the GPIO button."
+[ "$relogin" = 0 ] || echo "Log out and in again (or reboot) before using the ALSA devices or the GPIO button (and for the priority limits outside the web UI service)."

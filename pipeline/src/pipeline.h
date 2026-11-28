@@ -57,6 +57,24 @@ struct Config {
     // decision 0030)
     int start_lead_tokens = 4;
     int preroll_ms = 300;               // audio before the press that goes into the utterance
+    // "push_to_talk": press and release mark a turn. "vad" (hands-free): speech starts a turn (with
+    // the pre-roll) and vad_end_ms of silence ends it; while the reply runs and vad_tail_ms after it
+    // the microphone is not listened to (half duplex: the speaker would be heard); a press still
+    // interrupts and starts a turn, which the silence ends (decision 0031)
+    std::string mode = "push_to_talk";
+    // the pipeline's threads run at this nice value (another program on the Pi gets the cores
+    // only when the pipeline leaves them; 0: as started). Needs a nice limit (RLIMIT_NICE, e.g.
+    // LimitNICE= in a systemd unit or /etc/security/limits.d); without one the daemon says so on
+    // stderr and goes on at its nice value (decision 0033)
+    int nice = -10;
+    // the speech's threads (the TTS thread and its workers) at this real-time priority
+    // (SCHED_RR; 0: as the others): another program never delays a frame, whatever its nice
+    // value or cgroup. Needs RLIMIT_RTPRIO (LimitRTPRIO= in a systemd unit); without it the daemon
+    // says so on stderr (decision 0033)
+    int tts_rt_priority = 10;
+    int vad_end_ms = 600;
+    int vad_start_ms = 100;             // speech that starts a turn
+    int vad_tail_ms = 300;
     // core plan (4 cores): STT on all four while it runs; during a reply the LLM on cores
     // 0-2 and TTS on core 3
     int stt_threads = 4;
@@ -90,6 +108,7 @@ struct TurnStats {
     double final_start_ms = -1;         // the final transcript began (the LLM step in flight at the release done)
     double stt_final_ms = -1;           // the final transcript's own compute time
     int partials = 0;
+    std::string last_partial;           // the last partial transcript (the text the speculation answered)
     double partial_ms_total = 0;
     int spec_tokens = 0;                // reply tokens that were ready at release (speculation hit)
     int stale_drafted = 0, stale_accepted = 0;   // a speculation on another text verified as drafts
@@ -100,8 +119,17 @@ struct TurnStats {
     int incremental_bytes = 0;          // and this many bytes
     double token_ms = 0;                // the LLM's time a token when the speech began (start_lead_tokens)
     double silence_trimmed_ms = 0;      // the leading silence not played
+    double speech_end_ms = -1;          // hands-free: the release came this long after the speech ended (-1: a release)
+    double tts_frame_ms = -1;           // a frame's mean time after the boost (80 ms of audio)
     std::string stop;
 };
+
+// The calling thread's nice value, and its session's (autogroup: without it nice counts only within
+// the session); the threads it starts from then on inherit it. If it cannot be set, a note on
+// stderr says why (once per process).
+void set_nice(int nice);
+// The calling thread at SCHED_RR priority prio (0: SCHED_OTHER); false (and a note once) if not allowed.
+bool set_realtime(int prio);
 
 class Pipeline {
 public:
@@ -110,7 +138,9 @@ public:
     void start();                       // starts the threads (set the callbacks first)
     // input (any thread)
     void press();
-    void release();
+    void release();                     // ignored in the hands-free mode (the silence ends the turn)
+    void set_mode(const std::string &mode);   // "push_to_talk" or "vad", at once (throws on another)
+    bool hands_free() const { return vad_mode_.load(); }
     void audio(const float *pcm16k, int n);   // capture: kept as pre-roll while not pressed
     void inject(const std::string &system_text);
     // a new conversation (system prompt and tools; the LLM's tool policy stays)
@@ -127,6 +157,7 @@ public:
     std::function<void(const TurnStats &)> on_turn;
     std::function<void(const std::string &)> on_error;
     std::function<void(const std::string &, const std::string &)> on_voice;   // the voice now in use (its path, its language)
+    std::function<void(bool)> on_vad;   // hands-free: the VAD began (true) or ended (false) a turn (the capture's thread)
     double load_ms = 0;
 
 private:
@@ -142,6 +173,7 @@ private:
         Clock::time_point t{};
         std::vector<float> audio;
         bool lost = false;              // audio of this press was dropped past the backlog's limit
+        double speech_end_ms = -1;      // hands-free: the silence after the speech at the release
     };
     struct Span { std::string text; int64_t start = 0, end = -1, cur = 0; };
     // grow: the first sentence so far, incomplete (the next item that is not grow completes it)
@@ -159,6 +191,9 @@ private:
     std::unique_ptr<p40::Synth> make_tts(const std::string &language) const;
     void tts_push(int turn, const std::string &text, bool end, bool grow = false);
     void tts_one_core();   // the boost's end: TTS on one thread, its other workers parked
+    void frame_time(double ms);         // a frame's time after the boost, for TurnStats (TTS thread)
+    double frame_sum_ = 0;              // this turn's frames after the boost (under tm_)
+    int frame_n_ = 0;
     void speak_growing(const TtsItem &first);
     // ends_first: the turn's first block ends the wait of the LLM (and the boost)
     bool put_audio(int turn, size_t span, bool boost, const float *pcm, int n, bool ends_first = true);
@@ -222,6 +257,23 @@ private:
     int gated_turn_ = -1;               // the turn whose leading silence is dealt with
     double trimmed_ms_ = 0;             // under tm_
     int drop_growing_ = -1;             // the turn whose growing first sentence failed: its later versions are dropped (TTS thread)
+
+    // the hands-free mode (decision 0031): the capture's audio in 20 ms frames (under hf_m_,
+    // taken before m_)
+    void hands_free_audio(const float *x, int n, std::vector<bool> &began_ended);
+    void press_locked();                // press() with hf_m_ held
+    void audio_locked(const float *x, int n);   // audio() with m_ held
+    void release_locked();
+    std::atomic<bool> vad_mode_{false};
+    std::atomic<int> replying_{0};      // releases whose turn has not ended yet
+    std::atomic<int64_t> quiet_until_{0};   // steady-clock ns: the microphone is listened to again
+    std::mutex hf_m_;
+    stt::EnergyVad hf_vad_;
+    std::vector<float> hf_frame_;
+    bool hf_turn_ = false, hf_speech_ = false;   // a turn is open; speech was heard in it
+    int hf_run_ = 0;                    // speech frames before a turn (decays in silence)
+    int64_t hf_turn_frames_ = 0;
+    double hf_speech_end_ms_ = -1;      // the last release's silence after the speech
 
     std::thread orch_, tts_thread_;
 };

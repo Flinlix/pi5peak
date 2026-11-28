@@ -99,6 +99,8 @@ int bench(int argc, char **argv) {
         else if (a == "--no-park") cfg.park_pools = false;
         else if (a == "--start-bytes") cfg.incremental_bytes = std::stoi(next());
         else if (a == "--start-lead") cfg.start_lead_tokens = std::stoi(next());
+        else if (a == "--vad") cfg.mode = "vad";
+        else if (a == "--vad-end") cfg.vad_end_ms = std::stoi(next());
         else if (a == "--delay") delay_ms = std::stod(next());
         else if (a == "--max") cfg.max_reply_tokens = std::stoi(next());
         else if (a == "--interrupt") interrupt_ms = std::stod(next());
@@ -136,7 +138,7 @@ int bench(int argc, char **argv) {
     p.on_turn = [&](const TurnStats &t) { std::lock_guard<std::mutex> l(m); turns.push_back(t); cv.notify_all(); };
     p.on_error = [&](const std::string &e) { fprintf(stderr, "error: %s\n", e.c_str()); };
     p.start();
-    printf("turn\taudio_s\tpartials\tstt_ms\tfirst_text_ms\tfirst_sentence_ms\ttts_first_ms\tTTFA_ms\tspec_tok\tstart\tunderruns\tstop\tstale\tfinal_start_ms\tstt_final_ms\ttranscript\treply\n");
+    printf("turn\taudio_s\tpartials\tstt_ms\tfirst_text_ms\tfirst_sentence_ms\ttts_first_ms\tTTFA_ms\tspec_tok\tstart\tunderruns\tstop\tstale\tfinal_start_ms\tstt_final_ms\ttranscript\treply\tlast_partial\tspeech_end_ms\ttts_frame_ms\n");
     const std::string tts = cfg.tts_boost ? "tts boost (4 threads for the first chunk, then 1)" : "tts threads " + std::to_string(cfg.tts_threads);
     fprintf(stderr, "partial %d ms, speculate %d, %s, llm decode %d\n", cfg.partial_ms, cfg.speculate, tts.c_str(), cfg.llm_threads_decode);
     fprintf(stderr, "incremental first sentence from %d words\n", cfg.incremental_words);
@@ -145,18 +147,32 @@ int bench(int argc, char **argv) {
         int sr = stt::read_wav(files[q], a);
         if (sr != 16000) throw std::runtime_error(files[q] + ": needs 16 kHz");
         const size_t n_before = turns.size();
-        p.press();
-        const auto t0 = std::chrono::steady_clock::now();
+        const bool vad = cfg.mode == "vad";
+        if (!vad) p.press();
+        auto t0 = std::chrono::steady_clock::now();
         // 20 ms blocks, as the capture's periods deliver them (alsa.h), each when its last sample
-        // would have been recorded: the release comes at the end of the file
+        // would have been recorded: the release comes at the end of the file. Hands-free (--vad):
+        // no press or release; the question, then silence, as a microphone goes on recording,
+        // until the turn ends, and then vad_tail_ms and 200 ms more before the next question
         const size_t blk = 320;
-        for (size_t i = 0; i < a.size(); i += blk) {
-            const size_t n = std::min(blk, a.size() - i);
-            std::this_thread::sleep_until(t0 + std::chrono::microseconds((int64_t)((i + n) * 1e6 / 16000)));
-            p.audio(a.data() + i, (int)n);
-        }
+        size_t sent = 0;
+        auto feed = [&](const float *x, size_t n) {
+            std::this_thread::sleep_until(t0 + std::chrono::microseconds((int64_t)((sent + n) * 1e6 / 16000)));
+            p.audio(x, (int)n);
+            sent += n;
+        };
+        std::vector<float> quiet(blk, 0.f);
+        if (vad && q == 0) for (int i = 0; i < 25; i++) feed(quiet.data(), blk);   // the VAD's noise floor
+        for (size_t i = 0; i < a.size(); i += blk) feed(a.data() + i, std::min(blk, a.size() - i));
         const auto old_first = sink.first_audible();
-        p.release();
+        if (!vad) p.release();
+        if (vad) {
+            for (;;) {
+                { std::lock_guard<std::mutex> l(m); if (turns.size() > n_before) break; }
+                feed(quiet.data(), blk);
+            }
+            for (int i = 0; i < (cfg.vad_tail_ms + 200) / 20; i++) feed(quiet.data(), blk);
+        }
         if (interrupt_ms >= 0) {
             // barge in: press again a while after this reply's first audio, then release at once
             for (;;) {
@@ -178,9 +194,9 @@ int bench(int argc, char **argv) {
             cv.wait(l, [&] { return turns.size() > n_before; });
             t = turns[n_before];
         }
-        printf("%d\t%.2f\t%d\t%.0f\t%.0f\t%.0f\t%.0f\t%.0f\t%d\t%s\t%d\t%s\t%d/%d\t%.0f\t%.0f\t%s\t%s\n", t.turn, t.audio_s, t.partials, t.stt_ms, t.first_text_ms, t.first_sentence_ms,
+        printf("%d\t%.2f\t%d\t%.0f\t%.0f\t%.0f\t%.0f\t%.0f\t%d\t%s\t%d\t%s\t%d/%d\t%.0f\t%.0f\t%s\t%s\t%s\t%.0f\t%.1f\n", t.turn, t.audio_s, t.partials, t.stt_ms, t.first_text_ms, t.first_sentence_ms,
                t.tts_first_ms, t.audible_ms, t.spec_tokens, t.incremental_words ? ("inc" + std::to_string(t.incremental_words) + "@" + std::to_string(t.incremental_bytes) + "b" + std::to_string((int)t.token_ms)).c_str() : "-", t.underruns, (t.interrupted ? "interrupted:" + t.heard : t.stop).c_str(),
-               t.stale_accepted, t.stale_drafted, t.final_start_ms, t.stt_final_ms, t.transcript.c_str(), t.reply.c_str());
+               t.stale_accepted, t.stale_drafted, t.final_start_ms, t.stt_final_ms, t.transcript.c_str(), t.reply.c_str(), t.last_partial.c_str(), t.speech_end_ms, t.tts_frame_ms);
         fflush(stdout);
         if (!save_dir.empty()) {   // the reply as it was played (its gaps left out)
             char name[32]; snprintf(name, sizeof name, "/turn%02d.wav", t.turn);
@@ -215,7 +231,7 @@ int main(int argc, char **argv) {
     try {
         if (argc < 2) { fprintf(stderr, "usage: pi5peak serve [--socket PATH] | pi5peak bench [options] q.wav ... | pi5peak --version\n"
                                 "bench options: --system FILE --partial MS --no-spec --delay MS --max N --interrupt MS\n"
-                                "  --start-bytes N --start-lead TOKENS --partial-gap MS --no-park\n"
+                                "  --start-bytes N --start-lead TOKENS --partial-gap MS --no-park --vad --vad-end MS\n"
                                 "  --tools --gap MS --clause N --incremental N --save DIR --no-trim --no-boost --tts-threads N --llm-decode N\n"
                                 "  --lang L --voice FILE --mlock --no-stale\n"); return 2; }
         std::string cmd = argv[1];

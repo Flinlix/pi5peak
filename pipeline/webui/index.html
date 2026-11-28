@@ -60,6 +60,7 @@
   #ptt[data-state="thinking"], #ptt[data-state="speaking"] { background: color-mix(in srgb, var(--accent) 75%, var(--ink)); }
   #ptt:disabled { opacity: .5; cursor: default; }
   #hint { font-size: 12px; color: var(--muted); min-height: 1em; }
+  #hfLabel { font-size: 13px; color: var(--muted); }
 
   /* settings drawer */
   #scrim { position: fixed; inset: 0; background: rgba(0,0,0,.3); opacity: 0; pointer-events: none; transition: opacity .2s; }
@@ -89,6 +90,7 @@
 <main id="log"><div class="wrap" id="chat"><div class="empty" id="empty">Hold the button (or the space bar), speak, and let go.</div></div></main>
 <footer>
   <button id="ptt" data-state="off" disabled><svg viewBox="0 0 24 24"><path d="M12 15a3 3 0 0 0 3-3V6a3 3 0 1 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.9V21h2v-2.1A7 7 0 0 0 19 12h-2z"/></svg><span id="pttText">Connecting…</span></button>
+  <label class="check" id="hfLabel"><input type="checkbox" id="hf" disabled> Hands-free: just speak, no button</label>
   <div id="hint"></div>
 </footer>
 <div id="scrim"></div>
@@ -217,7 +219,33 @@ async function micOn() {
 // ---------------------------------------------------------------- push-to-talk
 // holding: the finger / key is down; down: a press was sent (the microphone is on)
 let holding = false, down = false, serverDown = false, thinking = false;
+// hands-free (mode "vad"): this browser's microphone feeds the daemon, whose VAD starts and ends
+// each turn; the button only interrupts. hfMine: this browser switched it on
+let handsFree = false, hfMine = false;
+async function setHandsFree(on) {
+  ensureAudio();
+  if (on) {
+    if (!micAllowed()) { $("hf").checked = false; hint("The browser allows the microphone only on https or localhost (server --tls).", true); return; }
+    if (!mic) {
+      try { await micOn(); } catch (e) { $("hf").checked = false; hint("Microphone: " + e.message, true); return; }
+    }
+  }
+  send({ type: "mode", mode: on ? "vad" : "push_to_talk" });
+}
+$("hf").onchange = e => setHandsFree(e.target.checked);
+function showMode(mode, mine) {
+  handsFree = mode === "vad"; hfMine = handsFree && mine;
+  $("hf").checked = handsFree;
+  $("hf").disabled = !connected || (handsFree && !mine);   // another browser is hands-free
+  $("empty").textContent = handsFree ? "Just speak; a pause ends your turn. Tap the button to interrupt." : "Hold the button (or the space bar), speak, and let go.";
+  if (handsFree && !mine) hint("Another browser is hands-free.");
+}
 function hold() {
+  if (handsFree) {   // a tap interrupts the reply (the pause after the speech ends the turn)
+    if (!connected) return;
+    ensureAudio(); dropPlayback(); muted = true; thinking = false; send({ type: "press" });
+    return;
+  }
   if (holding) return;
   holding = true; ensureAudio();
   if (!connected) return;
@@ -232,6 +260,7 @@ function hold() {
   });
 }
 function letGo() {
+  if (handsFree) return;
   holding = false;
   if (down) { down = false; send({ type: "release" }); thinking = true; }
 }
@@ -256,8 +285,8 @@ function frame() {
   const st = !connected ? "off" : listening ? "listening" : speaking() ? "speaking" : thinking ? "thinking" : "ready";
   if (ptt.dataset.state !== st) {
     ptt.dataset.state = st;
-    $("pttText").textContent = { off: "Connecting…", listening: "Listening…", speaking: "Speaking · press to interrupt",
-                                 thinking: "Thinking…", ready: "Hold to talk" }[st];
+    $("pttText").textContent = { off: "Connecting…", listening: "Listening…", speaking: handsFree ? "Speaking · tap to interrupt" : "Speaking · press to interrupt",
+                                 thinking: "Thinking…", ready: handsFree ? "Hands-free · just speak" : "Hold to talk" }[st];
     ptt.disabled = !connected;
   }
   let ring = 0;
@@ -359,7 +388,7 @@ function toast(t) { const e = $("toast"); e.textContent = t; e.classList.add("sh
 function connect() {
   ws = new WebSocket((location.protocol === "https:" ? "wss://" : "ws://") + location.host + "/ws");
   ws.binaryType = "arraybuffer";
-  ws.onopen = () => { connected = true; $("dot").classList.add("on"); $("dot").title = "connected"; };
+  ws.onopen = () => { connected = true; $("dot").classList.add("on"); $("dot").title = "connected"; $("hf").disabled = false; };
   ws.onclose = () => { connected = false; down = false; $("dot").classList.remove("on"); $("dot").title = "disconnected, retrying"; setTimeout(connect, 1500); };
   ws.onmessage = m => {
     if (typeof m.data !== "string") { play(m.data); return; }
@@ -369,7 +398,9 @@ function connect() {
         setVoices(ev.voices, ev.voice); $("system").value = ev.system_prompt;
         clearChat(); for (const h of ev.history) onEvent(h, false);
         serverDown = ev.pressed;
+        showMode(ev.mode, ev.mode_mine);
         break;
+      case "mode": showMode(ev.mode, ev.mine); ptt.dataset.state = ""; toast(ev.mode === "vad" ? "Hands-free" : "Push-to-talk"); break;
       case "button":
         serverDown = ev.pressed;
         if (ev.pressed) { dropPlayback(); muted = true; thinking = false; turnStart(); }

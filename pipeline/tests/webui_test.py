@@ -56,7 +56,7 @@ class StubDevice:
     def __init__(self):
         self.lock, self.clients = threading.Lock(), set()
 
-    def state(self):
+    def state(self, ws):
         return {"type": "state"}
 
     def handle(self, ws, op, data):
@@ -187,7 +187,7 @@ try:
             if time.time() > deadline or srv.poll() is not None:
                 raise
             time.sleep(0.3)
-    events, audio, turns, buttons, errors = [], [0], [], [], []
+    events, audio, turns, buttons, errors, modes = [], [0], [], [], [], []
     turn_done, voice_ok = threading.Event(), threading.Event()
 
     def reader():
@@ -212,6 +212,8 @@ try:
                 voice_ok.set()
             if t == "button":
                 buttons.append(ev["pressed"])
+            if t == "mode":
+                modes.append((ev["mode"], ev["mine"]))
             if t == "error":
                 errors.append(ev["message"])
             if t == "turn":
@@ -268,6 +270,20 @@ try:
 
     # a third browser streams loud noise all the time: it must not reach the utterance
     c3, noisy = Client(PORT), threading.Event()
+    c3_errors = []
+
+    def c3_reader():   # what the server answers this browser alone
+        while True:
+            try:
+                op, data = c3.recv()
+            except Exception:
+                return
+            if op == 1:
+                ev = json.loads(data)
+                if ev.get("type") == "error":
+                    c3_errors.append(ev["message"])
+
+    threading.Thread(target=c3_reader, daemon=True).start()
 
     def noise():
         while not noisy.is_set():
@@ -281,14 +297,37 @@ try:
     speak("q13.wav")
     noisy.set()
     time.sleep(0.5)
+
+    # hands-free from this browser: no press or release, the daemon's VAD makes the turn (shown
+    # as the button); another browser may not switch it on meanwhile
+    c.send({"type": "mode", "mode": "vad"})
+    time.sleep(0.5)
+    c3.send({"type": "mode", "mode": "vad"})
+    time.sleep(0.3)
+    hf_refused = any("another browser is hands-free" in e for e in c3_errors)
+    n_buttons = len(buttons)
+    with wave.open(os.path.join(root, "bench", "audio", "q13.wav")) as w:
+        pcm = b"\0\0" * 9600 + w.readframes(w.getnframes())
+    t1, i = time.time(), 0
+    while not turn_done.is_set() and time.time() < t1 + 40:   # the microphone streams on
+        c.send_binary(pcm[i : i + 2560] if i < len(pcm) else b"\0" * 2560)
+        i += 2560
+        time.sleep(max(0, t1 + i / 32000 - time.time()))
+    turn_done.clear()
+    hf_buttons = buttons[n_buttons:]
+    c.send({"type": "mode", "mode": "push_to_talk"})
+    time.sleep(0.5)
+    hands_free = (modes[:1] == [("vad", True)] and modes[-1][0] == "push_to_talk" and hf_buttons[:2] == [True, False]
+                  and len(turns) == 4 and "Australien" in turns[3]["transcript"] and turns[3]["speech_end_ms"] >= 600)
     print(
         f"turns {len(turns)}, reply audio {a1 / 24000:.1f} s + {(audio[0] - a1) / 24000:.1f} s; "
-        f"foreign origin refused {foreign}, press ended on leave {left}, path refused {path_refused}"
+        f"foreign origin refused {foreign}, press ended on leave {left}, path refused {path_refused}, "
+        f"hands-free {hands_free} (modes {modes}, buttons {hf_buttons}), a second hands-free refused {hf_refused}"
     )
     ok = (
         keys_ok
         and n_turns == 1
-        and len(turns) == 3
+        and len(turns) == 4
         and not turns[1]["transcript"]
         and a1 > 0
         and audio[0] > a1
@@ -298,6 +337,8 @@ try:
         and foreign
         and left
         and path_refused
+        and hands_free
+        and hf_refused
     )
     print("PASS" if ok else "FAIL")
 finally:

@@ -1,0 +1,5 @@
+pi5peak: note: nice -10 not set (Permission denied; it needs a nice limit, e.g. LimitNICE=-10 in a systemd unit): another program on the Pi competes for the cores on equal terms
+pi5peak: note: real-time priority 10 for the speech not set (Operation not permitted; it needs LimitRTPRIO=10 in a systemd unit or an rtprio limit): another program on the Pi can delay its frames
+load 561 ms
+partial 300 ms, speculate 1, tts boost (4 threads for the first chunk, then 1), llm decode 3
+incremental first sentence from 4 words

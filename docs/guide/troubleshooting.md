@@ -54,5 +54,9 @@ the weights are read from the SD card into memory.
 - The daemon writes its log to the standard error of the Python program that started it.
 - The web UI service: `journalctl -u pi5peak-webui` (also the address with the access key);
   `sudo systemctl disable --now pi5peak-webui` stops it for good.
+- `pi5peak: note: nice -10 not set` or `real-time priority 10 for the speech not set`: the
+  priority limits are missing (log in again after the installer wrote them, or a systemd unit of
+  your own needs `LimitNICE=-10` and `LimitRTPRIO=20`); the pipeline runs, but another program on
+  the Pi can then make its speech stop and go on.
 - The installer's CPU governor unit is `cpu-performance.service`; `sudo systemctl disable
   cpu-performance` returns to the default governor after the next boot.

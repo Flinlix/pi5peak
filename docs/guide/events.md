@@ -8,7 +8,8 @@ stderr, or to the `log` function given to {class}`~pi5peak.Pi5peak`), and the ot
 | type | fields | when |
 |---|---|---|
 | `ready` | `load_ms` | the engines are loaded |
-| `press`, `release` | `source` | the GPIO button changed |
+| `press`, `release` | `source` | the GPIO button changed (`button`), or hands-free the VAD began or ended a turn (`vad`) |
+| `mode` | `mode` | the mode changed ({meth}`~pi5peak.Pi5peak.set_mode`) |
 | `partial` | `text` | a transcript while the button is held |
 | `final` | `text` | the user's utterance |
 | `sentence` | `text` | a sentence of the answer goes to speech synthesis |
@@ -25,4 +26,6 @@ The `turn` event: `turn` (its number since the daemon started, from 1), `transcr
 the sentence was complete), `silence_trimmed_ms` (the silence before the first words that was
 not played),
 `underruns` (times the playback ran dry), and `ms_from_release` with `stt`, `first_text`,
-`first_sentence`, `tts_first`, `audible` (the first audio) and `done`.
+`first_sentence`, `tts_first`, `audible` (the first audio) and `done`. Hands-free, the release
+comes `speech_end_ms` after the speech ended (the pause that ends a turn), so the answer begins
+`speech_end_ms` plus `audible` after the last word; `-1` for a release.
