@@ -29,3 +29,5 @@ One record per decision: context, decision, the measurement behind it, alternati
 | 0023 | [Span drafts (prompt lookup) next to the MTP chain probed offline: about 10 to 20 ms](0023-span-drafts-probed.md) |
 | 0024 | [A forward can stop at a layer's end, and a speculative step stopped there is redone exactly](0024-a-forward-stops-at-a-layer-end.md) |
 | 0025 | [Attention: whole rows for every thread alike, the rest's chunks to the least loaded thread](0025-attention-units-balanced.md) |
+| 0022 | [Attention: whole rows for every thread alike, the rest's chunks to the least loaded thread](0022-attention-units-balanced.md) |
+| 0026 | [The stale drafts' rows are screened only after the question's row accepts the first](0026-stale-rows-screened-after-row-0.md) |

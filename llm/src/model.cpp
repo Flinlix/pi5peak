@@ -314,14 +314,14 @@ void Model::load(const WeightFile &w) {
     out_norm_ = vec("out_norm");
 }
 
-bool Model::forward(const int32_t *toks, int n, int pos0, int n_out, Candidates *out, int nth, const std::atomic<bool> *abort) {
+bool Model::forward(const int32_t *toks, int n, int pos0, int n_out, Candidates *out, int nth, const MoreRows *more, const std::atomic<bool> *abort) {
     if (pos0 + n > opt_.ctx) throw std::runtime_error("context full");
     if (n_out > n || n_out > kMaxOut) throw std::runtime_error("forward: bad n_out");
     for (int i = 0; i < n; i += opt_.max_batch) {
         int m = std::min(opt_.max_batch, n - i);
         bool last = i + m == n;
         if (last && n_out > m) throw std::runtime_error("forward: n_out spans chunks");
-        if (!forward_chunk(toks + i, m, pos0 + i, last ? n_out : 0, last ? out : nullptr, nth, abort)) return false;
+        if (!forward_chunk(toks + i, m, pos0 + i, last ? n_out : 0, last ? out : nullptr, nth, last ? more : nullptr, abort)) return false;
     }
     return true;
 }
@@ -337,7 +337,7 @@ static inline void rope_apply(float *v, int hd, int nrot, const float *cs) {
     }
 }
 
-bool Model::forward_chunk(const int32_t *toks, int n, int pos0, int n_out, Candidates *out, int nth, const std::atomic<bool> *abort) {
+bool Model::forward_chunk(const int32_t *toks, int n, int pos0, int n_out, Candidates *out, int nth, const MoreRows *more, const std::atomic<bool> *abort) {
     Scratch &S = *s_;
     const float eps = 1e-6f;
     const float emb_scale = sqrtf((float)kEmbd);
@@ -556,59 +556,71 @@ bool Model::forward_chunk(const int32_t *toks, int n, int pos0, int n_out, Candi
         }
         pool_.barrier();
         const int K = opt_.screen_k;
-        if (opt_.exact_head) {
-            int ra, rb; split(kVocab, tid, nth, ra, rb);
-            for (int r = 0; r < n_out; r++) gemv_q8(tok_embd_, S.act[tl0 + r], S.logits.data() + (size_t)r * kVocab, ra, rb);
-        } else if (opt_.screen_bits == 2 && lm_screen2_.data) {
-            split(kVocab / 4, tid, nth, ta, tb);
-            gemm_q2(lm_screen2_, &S.act[tl0], n_out, S.logits.data(), kVocab, ta, tb);
-        } else {
-            split(kVocab / 4, tid, nth, ta, tb);
-            if (n_out == 1) gemv_q4(lm_screen_, S.act[tl0], S.logits.data(), ta, tb);
-            else gemm_q4(lm_screen_, &S.act[tl0], n_out, S.logits.data(), kVocab, ta, tb);
-        }
-        {
+        // rows [r0, r1): screen, scan, merge and rescore. A row's candidates do not depend on the
+        // other rows, nor on the threads: each thread keeps its best K under (value desc, id asc),
+        // a total order, so the union holds the best K whatever the split.
+        auto head = [&](int r0, int r1) {
+            const int m = r1 - r0;
+            int ra = 0, rb = 0;
+            if (opt_.exact_head) {
+                split(kVocab, tid, nth, ra, rb);
+                for (int r = r0; r < r1; r++) gemv_q8(tok_embd_, S.act[tl0 + r], S.logits.data() + (size_t)r * kVocab, ra, rb);
+            } else {
+                split(kVocab / 4, tid, nth, ta, tb);
+                float *Y = S.logits.data() + (size_t)r0 * kVocab;
+                if (opt_.screen_bits == 2 && lm_screen2_.data) gemm_q2(lm_screen2_, &S.act[tl0 + r0], m, Y, kVocab, ta, tb);
+                else if (m == 1) gemv_q4(lm_screen_, S.act[tl0 + r0], Y, ta, tb);
+                else gemm_q4(lm_screen_, &S.act[tl0 + r0], m, Y, kVocab, ta, tb);
+                ra = 4 * ta; rb = 4 * tb;
+            }
             // each thread scans the rows it computed itself, so no barrier is needed here
-            int ra, rb;
-            if (opt_.exact_head) split(kVocab, tid, nth, ra, rb);
-            else { ra = 4 * ta; rb = 4 * tb; }
-            auto cmp = [](const std::pair<float, int32_t> &x, const std::pair<float, int32_t> &y) { return x.first > y.first; };
-            for (int r = 0; r < n_out; r++) {
+            auto better = [](const std::pair<float, int32_t> &x, const std::pair<float, int32_t> &y) { return x.first > y.first || (x.first == y.first && x.second < y.second); };
+            for (int r = r0; r < r1; r++) {
                 auto &tk = S.topk[tid * kMaxOut + r];
                 tk.clear();
                 const float *lg = S.logits.data() + (size_t)r * kVocab;
                 float thr = -INFINITY;
                 for (int v = ra; v < rb; v++) {
                     float x = lg[v];
-                    if ((int)tk.size() < K) { tk.emplace_back(x, v); std::push_heap(tk.begin(), tk.end(), cmp); if ((int)tk.size() == K) thr = tk.front().first; }
-                    else if (x > thr) { std::pop_heap(tk.begin(), tk.end(), cmp); tk.back() = {x, v}; std::push_heap(tk.begin(), tk.end(), cmp); thr = tk.front().first; }
+                    if ((int)tk.size() < K) { tk.emplace_back(x, v); std::push_heap(tk.begin(), tk.end(), better); if ((int)tk.size() == K) thr = tk.front().first; }
+                    else if (x > thr) { std::pop_heap(tk.begin(), tk.end(), better); tk.back() = {x, v}; std::push_heap(tk.begin(), tk.end(), better); thr = tk.front().first; }
                 }
             }
-        }
-        pool_.barrier();
-        if (opt_.exact_head && opt_.ppl_targets) {
-            // log p(target) with the full softcapped distribution (evaluation only)
-            for (int r = tid; r < n_out; r += nth) {
-                const float *lg = S.logits.data() + (size_t)r * kVocab;
-                double mx = -1e30;
-                for (int v = 0; v < kVocab; v++) { double c = 30.0 * tanh(lg[v] / 30.0); if (c > mx) mx = c; }
-                double sum = 0;
-                for (int v = 0; v < kVocab; v++) sum += exp(30.0 * tanh(lg[v] / 30.0) - mx);
-                opt_.ppl_logprobs[r] = (float)(30.0 * tanh(lg[opt_.ppl_targets[r]] / 30.0) - mx - log(sum));
-            }
             pool_.barrier();
-        }
-        for (int r = tid; r < n_out; r += nth) {
-            std::vector<std::pair<float, int32_t>> all;
-            for (int i = 0; i < nth; i++) all.insert(all.end(), S.topk[i * kMaxOut + r].begin(), S.topk[i * kMaxOut + r].end());
-            std::sort(all.begin(), all.end(), [](auto &x, auto &y) { return x.first > y.first || (x.first == y.first && x.second < y.second); });
-            if ((int)all.size() > K) all.resize(K);
-            const ActQ &a = S.act[tl0 + r];
-            if (!opt_.exact_head)
-                for (auto &c : all) c.first = dot_q8_row(tok_embd_.data + tok_embd_.row_bytes() * c.second, a, kEmbd);
-            for (auto &c : all) c.first = 30.f * tanhf(c.first / 30.f);
-            std::sort(all.begin(), all.end(), [](auto &x, auto &y) { return x.first > y.first || (x.first == y.first && x.second < y.second); });
-            out[r].top = std::move(all);
+            if (opt_.exact_head && opt_.ppl_targets) {
+                // log p(target) with the full softcapped distribution (evaluation only)
+                for (int r = r0 + tid; r < r1; r += nth) {
+                    const float *lg = S.logits.data() + (size_t)r * kVocab;
+                    double mx = -1e30;
+                    for (int v = 0; v < kVocab; v++) { double c = 30.0 * tanh(lg[v] / 30.0); if (c > mx) mx = c; }
+                    double sum = 0;
+                    for (int v = 0; v < kVocab; v++) sum += exp(30.0 * tanh(lg[v] / 30.0) - mx);
+                    opt_.ppl_logprobs[r] = (float)(30.0 * tanh(lg[opt_.ppl_targets[r]] / 30.0) - mx - log(sum));
+                }
+                pool_.barrier();
+            }
+            for (int r = r0 + tid; r < r1; r += nth) {
+                std::vector<std::pair<float, int32_t>> all;
+                for (int i = 0; i < nth; i++) all.insert(all.end(), S.topk[i * kMaxOut + r].begin(), S.topk[i * kMaxOut + r].end());
+                std::sort(all.begin(), all.end(), [](auto &x, auto &y) { return x.first > y.first || (x.first == y.first && x.second < y.second); });
+                if ((int)all.size() > K) all.resize(K);
+                const ActQ &a = S.act[tl0 + r];
+                if (!opt_.exact_head)
+                    for (auto &c : all) c.first = dot_q8_row(tok_embd_.data + tok_embd_.row_bytes() * c.second, a, kEmbd);
+                for (auto &c : all) c.first = 30.f * tanhf(c.first / 30.f);
+                std::sort(all.begin(), all.end(), [](auto &x, auto &y) { return x.first > y.first || (x.first == y.first && x.second < y.second); });
+                out[r].top = std::move(all);
+            }
+        };
+        if (!more || n_out == 1) {
+            head(0, n_out);
+        } else {
+            // two phases: row 0 first (merged by thread 0); the other rows only if asked
+            head(0, 1);
+            if (tid == 0) more_rows_ = (*more)(out[0]);
+            pool_.barrier();
+            if (more_rows_) head(1, n_out);
+            else for (int r = 1 + tid; r < n_out; r += nth) out[r].top.clear();
         }
         ph(8);
     });

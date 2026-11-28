@@ -3,7 +3,8 @@
 // times, the shapes interleaved, and the median, the 10th and 90th percentile are printed.
 // A shape is ROWS[:OUT[:THREADS]] (OUT rows with logits, default ROWS; THREADS default 3):
 // "4" is a 4-row verify on 3 threads, "12:5:4" a first pass of 12 tokens with 5 logits rows
-// on 4 threads (the question's tail and 4 stale drafts, decision 0019).
+// on 4 threads (the question's tail and 4 stale drafts, decision 0019). A fourth field r or a
+// screens row 0 first and then rejects (r: rows 1.. not screened) or accepts (a) the rest.
 // With DUMP set, the candidates and hidden states of every timed forward are written there
 // (raw bits), so two builds can be compared with cmp.
 //
@@ -24,7 +25,7 @@ static double now_ms() { return std::chrono::duration<double, std::milli>(std::c
 int main(int argc, char **argv) {
     if (argc < 5) { fprintf(stderr, "usage: fwd_bench model.g4w POS REPS SHAPE... [--gemv N] [--dump FILE]\n"); return 2; }
     const int pos = atoi(argv[2]), reps = atoi(argv[3]);
-    struct Shape { int n, out, nth; std::vector<double> t; };
+    struct Shape { int n, out, nth; char two; std::vector<double> t; };
     std::vector<Shape> shapes;
     int gemv = 2;
     FILE *dump = nullptr;
@@ -32,8 +33,8 @@ int main(int argc, char **argv) {
         std::string a = argv[i];
         if (a == "--gemv" && i + 1 < argc) { gemv = atoi(argv[++i]); continue; }
         if (a == "--dump" && i + 1 < argc) { dump = fopen(argv[++i], "wb"); if (!dump) { perror(argv[i]); return 2; } continue; }
-        Shape s{0, -1, 3, {}};
-        if (sscanf(a.c_str(), "%d:%d:%d", &s.n, &s.out, &s.nth) < 1 || s.n < 1) { fprintf(stderr, "bad shape %s\n", a.c_str()); return 2; }
+        Shape s{0, -1, 3, 0, {}};
+        if (sscanf(a.c_str(), "%d:%d:%d:%c", &s.n, &s.out, &s.nth, &s.two) < 1 || s.n < 1) { fprintf(stderr, "bad shape %s\n", a.c_str()); return 2; }
         if (s.out < 0) s.out = std::min(s.n, kMaxOut);
         shapes.push_back(s);
     }
@@ -48,16 +49,18 @@ int main(int argc, char **argv) {
     for (auto &t : fill) t = tok();
     if (pos > 0) m.forward(fill.data(), pos, 0, 0, nullptr, 4);
     Candidates out[kMaxOut];
+    const Model::MoreRows reject = [](const Candidates &) { return false; }, accept = [](const Candidates &) { return true; };
+    auto more = [&](const Shape &s) { return s.two == 'r' ? &reject : s.two == 'a' ? &accept : nullptr; };
     std::vector<int32_t> toks(256);
     for (auto &t : toks) t = tok();
     // two untimed passes over all shapes: the weights' pages are mapped, the scratch is touched
     for (int w = 0; w < 2; w++)
-        for (auto &s : shapes) m.forward(toks.data(), s.n, pos, s.out, out, s.nth);
+        for (auto &s : shapes) m.forward(toks.data(), s.n, pos, s.out, out, s.nth, more(s));
     for (int r = 0; r < reps; r++) {
         for (size_t k = 0; k < shapes.size(); k++) {
             Shape &s = shapes[(r % 2) ? shapes.size() - 1 - k : k];   // alternate the order
             double t0 = now_ms();
-            m.forward(toks.data(), s.n, pos, s.out, out, s.nth);
+            m.forward(toks.data(), s.n, pos, s.out, out, s.nth, more(s));
             s.t.push_back(now_ms() - t0);
             if (dump) {
                 for (int o = 0; o < s.out; o++) {
@@ -72,6 +75,6 @@ int main(int argc, char **argv) {
     for (auto &s : shapes) {
         std::sort(s.t.begin(), s.t.end());
         auto q = [&](double f) { return s.t[std::min(s.t.size() - 1, (size_t)(f * (s.t.size() - 1) + 0.5))]; };
-        printf("  %2d rows, %d out, %d threads: %7.2f [%7.2f, %7.2f]\n", s.n, s.out, s.nth, q(0.5), q(0.1), q(0.9));
+        printf("  %2d rows, %d out, %d threads%s: %7.2f [%7.2f, %7.2f]\n", s.n, s.out, s.nth, s.two == 'r' ? " row0-reject" : s.two == 'a' ? " row0-accept" : "", q(0.5), q(0.1), q(0.9));
     }
 }

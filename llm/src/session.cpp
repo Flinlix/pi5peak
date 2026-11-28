@@ -372,7 +372,7 @@ int Session::sample(const Candidates &c) {
 // Greedy: accept while the target's argmax equals the draft. Sampling (exact speculative
 // sampling with a one-hot draft): accept d with probability p(d); on a rejection draw from
 // p without d. Either way the output follows the target's own distribution.
-int Session::accept_drafts(const Candidates *vc, const std::vector<int32_t> &toks, int nd, int32_t &bonus) {
+int Session::accept_drafts(const Candidates *vc, const std::vector<int32_t> &toks, int nd, int32_t &bonus, double u0) {
     int i = 0;
     const int32_t ban = banned();
     if (cfg_.temperature <= 0.f) {
@@ -387,8 +387,21 @@ int Session::accept_drafts(const Candidates *vc, const std::vector<int32_t> &tok
         double pd = 0;
         if (toks[i + 1] != ban)
             for (auto &e : p) if (e.second == toks[i + 1]) pd = e.first;
-        if (uniform() >= pd) { bonus = draw(p, toks[i + 1], ban); return i; }
+        const double u = i == 0 && u0 >= 0 ? u0 : uniform();
+        if (u >= pd) { bonus = draw(p, toks[i + 1], ban); return i; }
     }
+}
+
+// Whether accept_drafts accepts the first draft d1 given row 0 (u0: its uniform draw, sampling)
+bool Session::first_accepted(const Candidates &c0, int32_t d1, double u0) const {
+    const int32_t ban = banned();
+    if (cfg_.temperature <= 0.f) return best(c0, ban) == d1;
+    if (d1 == ban) return false;
+    std::vector<std::pair<double, int32_t>> p;
+    distribution(c0, p);
+    double pd = 0;
+    for (auto &e : p) if (e.second == d1) pd = e.first;
+    return u0 < pd;
 }
 
 // ---- reply generation as a resumable state machine (needed for speculative pre-generation)
@@ -441,12 +454,18 @@ bool Session::gen_start(const std::string &utext, bool spec, const std::atomic<b
     Candidates vc[kMaxOut];
     std::vector<int32_t> pass(chunk.begin(), chunk.end() - 1);
     pass.insert(pass.end(), vt.begin(), vt.end());
+    // with 3 drafts or more the LM head screens the question's row first and the drafts' rows
+    // only if the first draft is accepted (decision 0026): a stale reply is often rejected at
+    // once. Under sampling the first draw of accept_drafts is made before the pass, so the draws
+    // stay in order.
+    const double u0 = cfg_.temperature > 0.f ? uniform() : -1;
+    const Model::MoreRows more = [&](const Candidates &c0) { return first_accepted(c0, vt[1], u0); };
     model_->forward(pass.data(), (int)pass.size(), (int)cache_.size(), (int)vt.size(), vc,
-                    th(pass.size() > vt.size() ? cfg_.threads_batch : cfg_.threads_verify));
+                    th(pass.size() > vt.size() ? cfg_.threads_batch : cfg_.threads_verify), nd >= 3 ? &more : nullptr);
     cache_.insert(cache_.end(), chunk.begin(), chunk.end() - 1);
     const int pos = (int)cache_.size();
     int32_t bonus = -1;
-    int a = accept_drafts(vc, vt, nd, bonus);
+    int a = accept_drafts(vc, vt, nd, bonus, u0);
     gen_.st.n_stale_drafted = nd; gen_.st.n_stale_accepted = a;
     cache_.insert(cache_.end(), vt.begin(), vt.begin() + a + 1);
     gen_.st.t_prefill_ms = now_ms() - gen_.t0;
@@ -771,7 +790,7 @@ bool Session::gen_step(const TextCallback &on_text, const std::atomic<bool> *can
         if (d == END_TURN || d == CALL_END) break;
     }
     const int nd = (int)toks.size() - 1;
-    if (!model_->forward(toks.data(), (int)toks.size(), pos, (int)toks.size(), vc, th(nd > 0 ? cfg_.threads_verify : cfg_.threads_decode), abort)) {
+    if (!model_->forward(toks.data(), (int)toks.size(), pos, (int)toks.size(), vc, th(nd > 0 ? cfg_.threads_verify : cfg_.threads_decode), nullptr, abort)) {
         gen_.next_emitted = true;   // the cache and gen_.h are as before the step
         return false;
     }

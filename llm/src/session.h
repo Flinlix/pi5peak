@@ -145,7 +145,8 @@ private:
         int reply_start = 0;
     } gen_;
     bool gen_start(const std::string &utext, bool spec, const std::atomic<bool> *cancel, const std::vector<int32_t> &drafts = {}, const TextCallback &on_text = nullptr);
-    int accept_drafts(const Candidates *vc, const std::vector<int32_t> &toks, int nd, int32_t &bonus);
+    int accept_drafts(const Candidates *vc, const std::vector<int32_t> &toks, int nd, int32_t &bonus, double u0 = -1);
+    bool first_accepted(const Candidates &c0, int32_t d1, double u0) const;
     enum Emit { E_STOP, E_GO, E_CALL, E_PAUSE };
     Emit gen_emit(int32_t t, const TextCallback &on_text, const std::atomic<bool> *cancel);
     void handle_call(const std::atomic<bool> *cancel);
