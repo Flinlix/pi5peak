@@ -101,6 +101,8 @@ struct Cancelled : std::runtime_error { Cancelled() : std::runtime_error("cancel
 class Encoder {
 public:
     Encoder(const Weights &w, Ctx c) : w_(w), c_(c) {}
+    // One forward at a time (as the pool): the work buffers are the encoder's own, allocated once
+    // and reused without zeroing (every element is written before it is read).
     // feats [M][128] (normalized) -> encoder output [T][1024], T = ceil(M/8), at most 751 (60 s).
     // A set cancel flag ends it between layers with Cancelled.
     void forward(const float *feats, int M, std::vector<float> &out, int &T, const std::atomic<bool> *cancel = nullptr) const;
@@ -110,8 +112,11 @@ public:
     void layers(float *x, int n, const std::atomic<bool> *cancel = nullptr) const;
 private:
     void layer(int l, float *x, int n) const;
+    void release_scratch(int n) const;   // frees the work buffers after an utterance over 30 s
     const Weights &w_;
     Ctx c_;
+    mutable std::vector<float> s1_, d2_, s2_, d3_, s3_, flat_;   // subsampling
+    mutable std::vector<float> h_, f_, y_, qkv_, att_, a_, g_, d_;   // one conformer layer
 };
 
 // Greedy TDT decoding state, so decoding can continue as frames are committed.

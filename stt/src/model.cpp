@@ -355,6 +355,12 @@ void normalize_features(std::vector<float> &f, int M, int L) {
 
 static inline int down(int n) { return (n - 1) / 2 + 1; }  // k3 s2 p1
 
+// A work buffer of at least n floats: grown when needed, never shrunk or zeroed here.
+static inline float *scratch(std::vector<float> &v, size_t n) {
+    if (v.size() < n) v.resize(n);
+    return v.data();
+}
+
 void Weights::build_pos_tables(Ctx c) {
     const int R = 2 * kPosMax + 1;
     std::vector<float> pe((size_t)R * kD);
@@ -393,7 +399,7 @@ void Encoder::subsample(const float *feats, int M, int j0, int j1, float *out) c
     };
     // stage 1: conv0 + ReLU for rows a1..b1, channel-last [row][F1][256]
     const int n1 = b1 - a1 + 1;
-    std::vector<float> s1((size_t)n1 * F1 * kSubC);
+    float *s1 = scratch(s1_, (size_t)n1 * F1 * kSubC);
     const std::vector<float> w0t = transpose9(w.c0_w);
     par(n1, [&](int r0, int r1) {
         for (int t = a1 + r0; t < a1 + r1; t++)
@@ -413,8 +419,8 @@ void Encoder::subsample(const float *feats, int M, int j0, int j1, float *out) c
             }
     });
     // depthwise 3x3 s2 p1: input rows [ia, ib] of a stage with Ti valid rows -> output rows [oa, ob]
-    auto dw = [&](const std::vector<float> &x, int ia, int ib, int Ti, int Fi, const std::vector<float> &W, const std::vector<float> &B, int oa, int ob, int Fo) {
-        std::vector<float> y((size_t)(ob - oa + 1) * Fo * kSubC);
+    auto dw = [&](const float *x, int ia, int ib, int Ti, int Fi, const std::vector<float> &W, const std::vector<float> &B, int oa, int ob, int Fo, std::vector<float> &buf) {
+        float *y = scratch(buf, (size_t)(ob - oa + 1) * Fo * kSubC);
         const std::vector<float> wt = transpose9(W);
         for (int t = oa; t <= ob; t++)
             for (int dt = 0; dt < 3; dt++) {
@@ -438,28 +444,28 @@ void Encoder::subsample(const float *feats, int M, int j0, int j1, float *out) c
         });
         return y;
     };
-    auto relu = [](std::vector<float> &v) { for (auto &x : v) x = std::max(x, 0.f); };
-    std::vector<float> d2 = dw(s1, a1, b1, T1, F1, w.c2_w, w.c2_b, a2, b2, F2);
+    auto relu = [](float *v, size_t n) { for (size_t i = 0; i < n; i++) v[i] = std::max(v[i], 0.f); };
     const int n2 = b2 - a2 + 1;
-    std::vector<float> s2((size_t)n2 * F2 * kSubC);
-    w.c3.apply(d2.data(), n2 * F2, s2.data(), c_);
-    relu(s2);
-    std::vector<float> d3 = dw(s2, a2, b2, T2, F2, w.c5_w, w.c5_b, j0, j1 - 1, F3);
+    const float *d2 = dw(s1, a1, b1, T1, F1, w.c2_w, w.c2_b, a2, b2, F2, d2_);
+    float *s2 = scratch(s2_, (size_t)n2 * F2 * kSubC);
+    w.c3.apply(d2, n2 * F2, s2, c_);
+    relu(s2, (size_t)n2 * F2 * kSubC);
     const int n3 = j1 - j0;
-    std::vector<float> s3((size_t)n3 * F3 * kSubC);
-    w.c6.apply(d3.data(), n3 * F3, s3.data(), c_);
-    relu(s3);
-    std::vector<float> flat((size_t)n3 * 4096);
+    const float *d3 = dw(s2, a2, b2, T2, F2, w.c5_w, w.c5_b, j0, j1 - 1, F3, d3_);
+    float *s3 = scratch(s3_, (size_t)n3 * F3 * kSubC);
+    w.c6.apply(d3, n3 * F3, s3, c_);
+    relu(s3, (size_t)n3 * F3 * kSubC);
+    float *flat = scratch(flat_, (size_t)n3 * 4096);
     for (int t = 0; t < n3; t++)
         for (int f = 0; f < F3; f++)
             for (int c = 0; c < kSubC; c++) flat[(size_t)t * 4096 + c * 16 + f] = s3[((size_t)t * F3 + f) * kSubC + c];
-    w.sub_out.apply(flat.data(), n3, out, c_);
+    w.sub_out.apply(flat, n3, out, c_);
 }
 
 void Encoder::layer(int li, float *x, int n) const {
     const LayerW &L = w_.L[li];
     const size_t TD = (size_t)n * kD;
-    std::vector<float> h(TD), f((size_t)n * kFF), y(TD);
+    float *h = scratch(h_, TD), *f = scratch(f_, (size_t)n * kFF), *y = scratch(y_, TD);
     // rows [0, n) split over the pool's threads
     auto par = [&](const std::function<void(int, int)> &fn) {
         if (!c_.pool || c_.nth <= 1 || n < 2) { fn(0, n); return; }
@@ -479,9 +485,9 @@ void Encoder::layer(int li, float *x, int n) const {
         ln(lw, lb);
         {
             ProfScope ps(P_FF);
-            l1.apply(h.data(), n, f.data(), c_);
+            l1.apply(h, n, f, c_);
             par([&](int t0, int t1) { silu_inplace(&f[(size_t)t0 * kFF], (size_t)(t1 - t0) * kFF); });
-            l2.apply(f.data(), n, y.data(), c_);
+            l2.apply(f, n, y, c_);
         }
         resid();
     };
@@ -489,12 +495,12 @@ void Encoder::layer(int li, float *x, int n) const {
     // relative-position self-attention
     {
         ln(L.ln_att_w, L.ln_att_b);
-        std::vector<float> qkv((size_t)n * 3 * kD), att(TD);   // row t: q, k, v
+        float *qkv = scratch(qkv_, (size_t)n * 3 * kD), *att = scratch(att_, TD);   // row t: q, k, v
         {
             ProfScope ps(P_QKV);
-            L.qkv.apply(h.data(), n, qkv.data(), c_);
+            L.qkv.apply(h, n, qkv, c_);
         }
-        const float *q = qkv.data(), *k = qkv.data() + kD, *v = qkv.data() + 2 * kD;
+        const float *q = qkv, *k = qkv + kD, *v = qkv + 2 * kD;
         constexpr size_t QS = 3 * kD;
         ProfScope ps_att(P_ATT);
         // per head: AC = (q + u) K^T, BD = (q + v) P^T over relative positions r = i - k in
@@ -541,17 +547,17 @@ void Encoder::layer(int li, float *x, int n) const {
         };
         if (c_.pool) c_.pool->run(std::min(c_.nth, kHeads), job); else job(0, 1);
         if (g_prof_on) { g_prof[P_ATT] += prof_now() - ps_att.t0; ps_att.t0 = prof_now(); ps_att.s = P_OUT; }
-        L.out.apply(att.data(), n, y.data(), c_);
+        L.out.apply(att, n, y, c_);
     }
     resid();
     // convolution module (depthwise k9, pad 4/4): left context from the cache, nothing beyond the rows
     {
         ln(L.ln_conv_w, L.ln_conv_b);
-        std::vector<float> a((size_t)n * 2 * kD), g((size_t)(n + 4) * kD), d(TD);
+        float *a = scratch(a_, (size_t)n * 2 * kD), *g = scratch(g_, (size_t)(n + 4) * kD), *d = scratch(d_, TD);
         ProfScope ps_pw(P_CONVPW);
-        L.pw1.apply(h.data(), n, a.data(), c_);
+        L.pw1.apply(h, n, a, c_);
         // g rows: 4 zero rows (left padding) then the n frames
-        std::fill(g.begin(), g.begin() + 4 * kD, 0.f);
+        std::fill(g, g + 4 * kD, 0.f);
         par([&](int t0, int t1) {
             for (int t = t0; t < t1; t++) {
                 float *gt = &g[(size_t)(t + 4) * kD];
@@ -576,7 +582,7 @@ void Encoder::layer(int li, float *x, int n) const {
             }
         });
         if (g_prof_on) { double dt = prof_now() - tdw; g_prof[P_CONVDW] += dt; g_prof[P_CONVPW] -= dt; }
-        L.pw2.apply(d.data(), n, y.data(), c_);
+        L.pw2.apply(d, n, y, c_);
     }
     resid();
     ff(L.ln_ff2_w, L.ln_ff2_b, L.ff2_1, L.ff2_2);
@@ -601,8 +607,16 @@ void Encoder::forward(const float *feats, int M, std::vector<float> &out, int &T
     T = down(down(down(M)));
     if (T - 1 > kPosMax) throw std::runtime_error("encoder: audio longer than 60 s (" + std::to_string(T) + " frames)");
     out.resize((size_t)T * kD);
+    struct Release { const Encoder &e; int n; ~Release() { e.release_scratch(n); } } rel{*this, T};
     { ProfScope ps(P_SUB); subsample(feats, M, 0, T, out.data()); }
     layers(out.data(), T, cancel);
+}
+
+// The buffers stay for the next utterance, except after one over 30 s (375 frames), so that a
+// long utterance does not hold its memory (up to about 240 MB at 60 s) for good.
+void Encoder::release_scratch(int n) const {
+    if (n <= 375) return;
+    for (auto *v : {&s1_, &d2_, &s2_, &d3_, &s3_, &flat_, &h_, &f_, &y_, &qkv_, &att_, &a_, &g_, &d_}) std::vector<float>().swap(*v);
 }
 
 // ---------------------------------------------------------------- decoder

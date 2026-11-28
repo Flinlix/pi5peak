@@ -1,0 +1,11 @@
+# Decision log
+
+One record per decision: the idea, the measurement behind it, and what was kept or rejected.
+
+| # | Decision |
+|---|---|
+| 0001 | [Frozen-cache chunked streaming: rejected for the final transcript](0001-streaming-frozen-cache.md) |
+| 0002 | [int8 encoder allowed, measured against the onnx-asr int8 export](0002-int8-allowed.md) |
+| 0003 | [Exact re-encode at release, made fast (int8 path)](0003-int8-encoder-speed.md) |
+| 0004 | [The end-of-speech transcript is not used as the final](0004-end-of-speech-final.md) |
+| 0005 | [The encoder's work buffers are allocated once](0005-encoder-work-buffers.md) |
