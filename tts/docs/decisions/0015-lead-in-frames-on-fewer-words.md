@@ -1,7 +1,6 @@
 # 0015. The silent lead-in frames made from fewer words: measured, for the owner
 
-Date: 2026-11-28. Status: proposed (not exact; a pipeline policy; the owner's blind listening
-check decides). The engine is unchanged; nothing is switched on.
+Date: 2026-11-28. Status: rejected (2026-11-28, the owner's decision). The engine was unchanged.
 
 The pipeline starts an utterance on the reply's first 4 words (pipeline decision 0014) and
 holds its audio until the speech's onset, which comes 120 to 200 ms in: frames 0 and 1 (80 ms
@@ -42,3 +41,9 @@ against the text in 111 words, the same in each).
 No new API: the start rule would start the utterance at word 1 or 2 (`start_partial`), make
 frames 0 and 1, and `extend` at word 4 as it extends now. Whether the onset moves or the
 prosody of the first word changes is the open question for the owner's listening check.
+
+## Rejected
+
+In the pipeline (pipeline decision 0027) no turn was sooner beyond the spread, and the owner
+heard no difference in these pairs nor in the pipeline's. `tests/leadin_probe.cpp` is removed
+(it is in the history).

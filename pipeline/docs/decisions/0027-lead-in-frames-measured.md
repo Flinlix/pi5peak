@@ -1,6 +1,6 @@
 # 0027: The lead-in frames in the pipeline: measured, for the owner
 
-Date: 2026-11-28. Status: proposed (off by default; not exact; the owner decides).
+Date: 2026-11-28. Status: removed (2026-11-28, the owner's decision).
 
 tts decision 0015: an utterance can start on its first one or two words and make its first
 frames (the silence before the speech) before the rest of the text is there. `lead_in_words`
@@ -31,3 +31,8 @@ to wait for.
 Blind pairs: `build/listen_leadin/` (8 pairs, the first 6 s, no speculation, off against 1 word).
 
 Consequences: `lead_in_words` stays, 0 by default; the bench takes `--lead-in WORDS`.
+
+## Removed
+
+`lead_in_words` and bench `--lead-in` are removed: no gain in the time to first audio, and no
+difference the owner heard in the blind pairs.

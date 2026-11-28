@@ -12,11 +12,7 @@ class ThreadPool;
 struct PackedF32 {
     int N = 0, K = 0;
     std::vector<float> p;
-    // bf16 instead (to_bf16: p rounded to nearest even, p freed): sgemm widens the values in
-    // registers (exact) and computes as with p; the weights are not the checkpoint's (not exact)
-    std::vector<uint16_t> pb;
     void pack(const float *W, int N, int K);
-    void to_bf16();
 };
 // C[M][N] = A[M][K] W^T + bias (bias may be null). Threads split the work.
 // lda: row stride of A in floats (default K); lets a causal conv read a sliding window in place.

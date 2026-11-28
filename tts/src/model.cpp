@@ -253,12 +253,6 @@ void Weights::load(const SafeTensors &st, float dd, bool q8) {
     cout = load_conv(st, D + "11.conv", 1, 64, 3);
 }
 
-void Weights::mimi_to_bf16() {
-    for (auto &M_ : M) for (Lin *l : {&M_.in_proj, &M_.out_proj, &M_.lin1, &M_.lin2}) l->f.to_bf16();
-    c0.p.to_bf16();
-    up1.p.to_bf16();
-}
-
 // ---------------------------------------------------------------- weight file
 
 namespace {

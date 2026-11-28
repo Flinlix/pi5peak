@@ -52,10 +52,6 @@ struct Config {
     // the rest arrives, each frame made shortly before it plays (0: from its end; decision 0014)
     int incremental_words = 4;
     int incremental_bytes = 24;         // and this many bytes of them (about 1.7 s of speech)
-    // the utterance starts on the first this many words already, and its first kLeadFrames
-    // frames (the silence before the speech) are made on the TTS core while the LLM writes on;
-    // they are played once the start rule above is met (0: off; not exact, decision 0027)
-    int lead_in_words = 0;
     int preroll_ms = 300;               // audio before the press that goes into the utterance
     // core plan (4 cores): STT on all four while it runs; during a reply the LLM on cores
     // 0-2 and TTS on core 3
@@ -76,12 +72,6 @@ struct Config {
     // LLM to the TTS boost and back) the engine done parks its idle workers at once instead of
     // letting them spin 2 ms on the cores the next one uses (decision 0026)
     bool park_pools = true;
-    // each utterance's noise from a seed of its own (its turn and its number in the turn), not one
-    // stream for all: its draws do not depend on the turns before it (not exact: other draws
-    // than now; the audio still depends on when the text comes, decision 0028)
-    bool tts_seed_per_utterance = false;
-    // Mimi's 16-row layers with bf16 weights (not exact; tts decision 0014, pipeline decision 0029)
-    bool tts_mimi_bf16 = false;
 };
 
 // Refuses a value out of range, naming its key (the Pipeline does this before it loads anything).
@@ -103,7 +93,6 @@ struct TurnStats {
     int underruns = 0;                  // the playback ran dry while the reply went on
     int n_tool_calls = 0;
     int incremental_words = 0;          // the first sentence's speech began on this many of its words (0: when complete)
-    int lead_words = 0;                 // its lead-in frames were made on this many (0: none)
     double silence_trimmed_ms = 0;      // the leading silence not played
     std::string stop;
 };
@@ -150,8 +139,7 @@ private:
     };
     struct Span { std::string text; int64_t start = 0, end = -1, cur = 0; };
     // grow: the first sentence so far, incomplete (the next item that is not grow completes it)
-    // lead: the first words of the reply's first sentence, for its silent lead-in frames only
-    struct TtsItem { int turn; std::string text; bool end; bool grow = false; bool lead = false; };
+    struct TtsItem { int turn; std::string text; bool end; bool grow = false; };
     void orch_loop();
     void tts_loop();
     void listen_step();
@@ -163,10 +151,8 @@ private:
     bool speakable(const std::string &text) const;
     // the TTS engine of a language (its model folder, the pool as configured, its normalizer)
     std::unique_ptr<p40::Synth> make_tts(const std::string &language) const;
-    void tts_push(int turn, const std::string &text, bool end, bool grow = false, bool lead = false);
-    void tts_one_core();
-    p40::Noise &utterance_noise(int turn);   // the noise for an utterance of this turn starting now
-    int seed_turn_ = -1, seed_k_ = 0;   // the boost's end: TTS on one thread, its other workers parked
+    void tts_push(int turn, const std::string &text, bool end, bool grow = false);
+    void tts_one_core();   // the boost's end: TTS on one thread, its other workers parked
     void speak_growing(const TtsItem &first);
     // ends_first: the turn's first block ends the wait of the LLM (and the boost)
     bool put_audio(int turn, size_t span, bool boost, const float *pcm, int n, bool ends_first = true);

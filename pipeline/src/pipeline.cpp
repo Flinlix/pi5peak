@@ -20,9 +20,6 @@ namespace {
 // audio, because the silence before the first words is not played (decision 0015)
 constexpr int64_t kBoostLead = Sink::kRate / 4;
 constexpr int kBoostFrames = 8;
-// the lead-in frames made from the first words (lead_in_words): the model's silence before the
-// speech, which begins 120 to 200 ms in (tts decision 0015)
-constexpr int kLeadFrames = 2;
 double ms_since(Clock::time_point t) { return std::chrono::duration<double, std::milli>(Clock::now() - t).count(); }
 void pin_self(int cpu) {
     cpu_set_t s; CPU_ZERO(&s); CPU_SET(cpu, &s);
@@ -71,7 +68,6 @@ void check_config(const Config &c) {
     range("first_clause_words", c.first_clause_words, 0, big);
     range("incremental_words", c.incremental_words, 0, big);
     range("incremental_bytes", c.incremental_bytes, 0, big);
-    range("lead_in_words", c.lead_in_words, 0, big);
     // the transcriber takes at most 60 s, and the pre-roll goes into each utterance
     range("preroll_ms", c.preroll_ms, 0, 60000);
     range("max_calls", c.tool_options.max_calls, 0, big);
@@ -261,8 +257,8 @@ std::unique_ptr<p40::Synth> Pipeline::make_tts(const std::string &language) cons
     } restore{got, was};
     // boost: a pool of 4 (the TTS thread itself on core 3; first_cpu -1 leaves its 3 workers
     // unpinned, for the scheduler to place while the LLM waits), 1 thread by default
-    std::unique_ptr<p40::Synth> s = cfg_.tts_boost ? std::make_unique<p40::Synth>(dir, 4, true, 0.f, -1, cfg_.tts_mimi_bf16)
-                                                   : std::make_unique<p40::Synth>(dir, cfg_.tts_threads, true, 0.f, cfg_.tts_first_cpu, cfg_.tts_mimi_bf16);
+    std::unique_ptr<p40::Synth> s = cfg_.tts_boost ? std::make_unique<p40::Synth>(dir, 4, true, 0.f, -1)
+                                                   : std::make_unique<p40::Synth>(dir, cfg_.tts_threads, true, 0.f, cfg_.tts_first_cpu);
     if (cfg_.tts_boost) s->set_threads(1);
     if (cfg_.tts_normalize == "auto") {   // else "none" (checked by check_config)
         p40::Lang l;
@@ -431,22 +427,13 @@ void Pipeline::speculate_inner(const std::string &partial, int64_t stop_at) {
     });
 }
 
-p40::Noise &Pipeline::utterance_noise(int turn) {
-    if (!cfg_.tts_seed_per_utterance) return noise_;
-    // the k-th utterance of a turn draws from its own seed: its audio does not depend on how
-    // many frames the turns before it made
-    if (turn != seed_turn_) { seed_turn_ = turn; seed_k_ = 0; }
-    noise_ = p40::Noise(0.3f, 4242424242424242ull + (uint64_t)turn * 1000003ull + (uint64_t)seed_k_++);
-    return noise_;
-}
-
 void Pipeline::tts_one_core() {
     tts_->set_threads(1);
     if (cfg_.park_pools) tts_->park();
 }
 
-void Pipeline::tts_push(int turn, const std::string &text, bool end, bool grow, bool lead) {
-    { std::lock_guard<std::mutex> l(tm_); tq_.push_back({turn, text, end, grow, lead}); }
+void Pipeline::tts_push(int turn, const std::string &text, bool end, bool grow) {
+    { std::lock_guard<std::mutex> l(tm_); tq_.push_back({turn, text, end, grow}); }
     tcv_.notify_all();
 }
 
@@ -504,7 +491,6 @@ void Pipeline::do_reply(const std::vector<float> &tail, bool lost, Clock::time_p
     SentenceSplitter split;
     split.first_clause_words = cfg_.first_clause_words;
     std::string grown;   // the sentence in progress as far as TTS has it while it is incomplete
-    bool lead_sent = false;   // the first words went to TTS for the lead-in frames
     auto on_text = [&](const std::string &piece) {
         if (ts.first_text_ms < 0) ts.first_text_ms = since_release();
         ts.reply += piece;
@@ -535,12 +521,6 @@ void Pipeline::do_reply(const std::vector<float> &tail, bool lost, Clock::time_p
         if (cfg_.incremental_words > 0) {
             const std::string g = complete_words(split.pending());
             const int words = count_words(g);
-            if (cfg_.lead_in_words > 0 && !lead_sent && grown.empty() && ts.first_sentence_ms < 0 && words >= cfg_.lead_in_words &&
-                !(words >= cfg_.incremental_words && g.size() >= (size_t)cfg_.incremental_bytes)) {
-                lead_sent = true;
-                ts.lead_words = words;
-                tts_push(turn, g, false, true, true);
-            }
             if (words >= cfg_.incremental_words && g.size() >= (size_t)cfg_.incremental_bytes && g != grown) {
                 const bool start = grown.empty() && ts.first_sentence_ms < 0;   // of the first sentence
                 if (start) ts.incremental_words = words;
@@ -734,17 +714,14 @@ void Pipeline::speak_growing(const TtsItem &first) {
     auto cancelled = [&] { return tts_cancel_ || first.turn != tts_turn_.load(); };
     std::string text = first.text;   // the newest text of the sentence
     bool complete = false;
-    const bool lead = first.lead;    // started on the first words for the lead-in frames
-    bool lead_over = !lead;          // the start rule's text came (or the sentence is complete)
     size_t si = 0;
     // under tm_: the newest text from the queue; an end item (the reply stopped without
     // completing it, only after a press) leaves the text as it is, complete
     auto take = [&] {
         while (!complete && !tq_.empty() && tq_.front().turn == first.turn) {
             const TtsItem &f = tq_.front();
-            if (f.end) { complete = true; lead_over = true; break; }
+            if (f.end) { complete = true; break; }
             text = f.text; complete = !f.grow;
-            if (!f.lead || complete) lead_over = true;
             tq_.pop_front();
         }
         if (si < spans_.size()) spans_[si].text = text;
@@ -756,7 +733,7 @@ void Pipeline::speak_growing(const TtsItem &first) {
         si = spans_.size() - 1;
         take();
         later = first_done_;
-        boost = cfg_.tts_boost && !first_done_ && lead_over;   // a lead-in runs on the TTS core
+        boost = cfg_.tts_boost && !first_done_;
     }
     // a later sentence (the first one's audio is out): taken whole if it completes before the
     // audio queued ahead of it falls below kGrowQueue (a start on one core takes about 100 ms)
@@ -780,40 +757,18 @@ void Pipeline::speak_growing(const TtsItem &first) {
     std::vector<float> buf(1920);
     try {
         std::unique_ptr<p40::Utterance> u;
-        bool started_partial = false;
         std::string have;   // the utterance's text (normalized) while it is partial
         // nothing to say yet (e.g. only an emoji): wait for more text
         for (;;) {
             if (cancelled()) { ok = false; break; }
-            if (complete) { u = tts_->start(text, utterance_noise(first.turn)); break; }
+            if (complete) { u = tts_->start(text, noise_); break; }
             have = norm(text);
-            if (!p40::prepare_text_prompt(have, nullptr).empty()) {
-                u = tts_->start_partial(have, utterance_noise(first.turn));
-                started_partial = true;
-                break;
-            }
+            if (!p40::prepare_text_prompt(have, nullptr).empty()) { u = tts_->start_partial(have, noise_); break; }
             std::unique_lock<std::mutex> l(tm_);
             tcv_.wait_for(l, std::chrono::milliseconds(10));
             take();
         }
-        // the lead-in frames, made on the TTS core while the LLM writes on and held until the
-        // start rule's text comes; then the boost, as for a start on it
-        std::vector<float> held;
-        if (ok && lead) {
-            while (u->stats.frames < kLeadFrames && !cancelled()) {
-                const int n = u->next(buf.data());
-                if (n == 0) break;
-                held.insert(held.end(), buf.data(), buf.data() + n);
-            }
-            std::unique_lock<std::mutex> l(tm_);
-            take();
-            while (!lead_over && !cancelled()) { tcv_.wait_for(l, std::chrono::milliseconds(10)); take(); }
-            if (cancelled()) ok = false;
-            boost = cfg_.tts_boost && !first_done_;
-            l.unlock();
-            if (boost) tts_->set_threads(4);
-        }
-        bool partial = ok && started_partial;
+        bool partial = ok && !complete;
         std::string in_u = have;   // the text the utterance has
         while (ok) {
             if (partial) {
@@ -832,11 +787,6 @@ void Pipeline::speak_growing(const TtsItem &first) {
             if (cancelled()) { ok = false; break; }
             if (partial && complete) { u->extend(norm(text), true); partial = false; }
             else if (partial && have != in_u) { u->extend(have, false); in_u = have; }
-            if (!held.empty()) {
-                ok = put_audio(first.turn, si, false, held.data(), (int)held.size(), false);
-                held.clear();
-                if (!ok) break;
-            }
             const int n = u->next(buf.data());
             if (n == 0) break;
             ok = put_audio(first.turn, si, false, buf.data(), n, false);
@@ -913,7 +863,7 @@ void Pipeline::tts_loop() {
         bool ok = true;
         try {
             if (boost) tts_->set_threads(4);
-            u = tts_->start(item.text, utterance_noise(item.turn));
+            u = tts_->start(item.text, noise_);
             // with the boost, its end (and the LLM's wait) comes with the lead, not the first block
             auto put = [&](const float *x, int n) { return put_audio(item.turn, si, boost, x, n, !boost); };
             while (ok) {

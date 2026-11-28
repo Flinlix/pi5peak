@@ -1,6 +1,6 @@
 # 0028: A noise seed per utterance: measured, for the owner
 
-Date: 2026-11-28. Status: proposed (off by default; not exact; the owner decides).
+Date: 2026-11-28. Status: removed (2026-11-28, the owner's decision).
 
 The flow model's noise comes from one stream for the life of the pipeline, so the draws an
 utterance gets depend on how many frames every utterance before it made. `tts_seed_per_utterance`
@@ -25,3 +25,9 @@ Blind pairs: `build/listen_seeding/` (8 pairs, one stream against a seed per utt
 
 Consequences: `tts_seed_per_utterance` stays, off by default; the bench takes
 `--seed-per-utterance`.
+
+## Removed
+
+`tts_seed_per_utterance` and bench `--seed-per-utterance` are removed: no gain in the time to
+first audio, and no difference the owner heard in the blind pairs. The noise is one stream, as
+before.

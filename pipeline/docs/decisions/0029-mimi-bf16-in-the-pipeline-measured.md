@@ -1,6 +1,6 @@
 # 0029: Mimi with bf16 weights in the pipeline: measured, for the owner
 
-Date: 2026-11-28. Status: proposed (off by default; not exact; the owner decides).
+Date: 2026-11-28. Status: removed (2026-11-28, the owner's decision).
 
 tts decision 0014: Mimi's 16-row layers can use bf16 weights (half the bytes read) instead of
 f32. `tts_mimi_bf16` (bench `--mimi-bf16`) gives the option to the pipeline's synthesizer. The
@@ -20,3 +20,9 @@ Blind pairs: `build/listen_bf16/` (8 turns of these runs) and tts `build/listen_
 sentences, one engine, the same seed).
 
 Consequences: `tts_mimi_bf16` stays, off by default; the bench takes `--mimi-bf16`.
+
+## Removed
+
+`tts_mimi_bf16` and bench `--mimi-bf16` are removed from the pipeline: no gain in the time to
+first audio, and no difference the owner heard in either set of blind pairs. The engine's option
+(tts decision 0014) stays.

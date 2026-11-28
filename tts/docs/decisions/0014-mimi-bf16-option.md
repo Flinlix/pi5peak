@@ -1,6 +1,6 @@
 # 0014. Mimi's 16-row layers with bf16 weights: an option, off, for the owner
 
-Date: 2026-11-28. Status: proposed (not exact; off by default; the owner decides).
+Date: 2026-11-28. Status: removed (2026-11-28, the owner's decision).
 
 The Mimi decoder runs in f32 with the checkpoint's f32 weights. Its layers that run on the 16
 rows of a frame (the transformer, the first conv and the first transposed conv) read 38.8 MB of
@@ -55,3 +55,10 @@ of `tests/bench_sentences_de.txt` (40m) and 4 English of `tests/bench_sentences_
 drawn at random, voice Jette, seed 1, `p40 say` with and without `--mimi-bf16`; which of x and y
 is the f32 one was drawn at random for each pair. The two files of a pair have the same length
 and differ in their bytes in all 12.
+
+## Removed
+
+The owner heard no difference in the 12 pairs nor in the pipeline's (pipeline decision 0029),
+and in the pipeline the time to first audio was not shorter: the first audio waits for the flow
+model and the LLM, not for Mimi. `--mimi-bf16`, the `Synth` argument, `Weights::mimi_to_bf16`
+and the bf16 panels of `sgemm` are removed; the f32 path gives the same bytes as before.

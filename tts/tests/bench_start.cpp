@@ -64,8 +64,7 @@ int main(int argc, char **argv) {
     { std::ifstream f(argv[5]); std::string l; while (std::getline(f, l)) if (!l.empty()) sents.push_back(normalize_text(l, lang)); }
     cpu_set_t cs; CPU_ZERO(&cs); CPU_SET(0, &cs);
     pthread_setaffinity_np(pthread_self(), sizeof cs, &cs);
-    const char *bf = getenv("P40_MIMI_BF16");   // the bf16 option (decision 0014), for its measurement
-    Synth s(argv[2], 4, true, 0.f, 0, bf && *bf == '1');
+    Synth s(argv[2], 4, true, 0.f, 0);
     s.normalize = [lang](const std::string &t) { return normalize_text(t, lang); };
     s.set_voice(argv[3]);
     std::vector<float> buf(kFrameSamples);
