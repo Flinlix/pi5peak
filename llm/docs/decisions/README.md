@@ -28,3 +28,4 @@ One record per decision: context, decision, the measurement behind it, alternati
 | 0022 | [Predicting the end of the question probed offline: Gemma rarely completes a partial into the final](0022-question-completion-probed.md) |
 | 0023 | [Span drafts (prompt lookup) next to the MTP chain probed offline: about 10 to 20 ms](0023-span-drafts-probed.md) |
 | 0024 | [A forward can stop at a layer's end, and a speculative step stopped there is redone exactly](0024-a-forward-stops-at-a-layer-end.md) |
+| 0025 | [Attention: whole rows for every thread alike, the rest's chunks to the least loaded thread](0025-attention-units-balanced.md) |

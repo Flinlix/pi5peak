@@ -53,6 +53,8 @@ struct Model::Scratch {
     std::vector<std::vector<float>> tpart_o, tpart_ml;  // per-thread partials
     std::vector<float> logits;             // screen logits, kVocab
     std::vector<std::vector<std::pair<float, int32_t>>> topk; // per thread
+    struct Unit { int len, ja, row, c; };  // an attention chunk of a spread row
+    std::vector<std::vector<Unit>> plan;    // per thread (each makes the same plan)
     static constexpr int kMaxK = 12288;
     Scratch(int B_, int ctx, int nthreads) : B(B_) {
         x.resize((size_t)B * kEmbd); h.resize((size_t)B * kEmbd); tmp.resize((size_t)B * kEmbd);
@@ -75,6 +77,7 @@ struct Model::Scratch {
         for (int i = 0; i < nthreads; i++) { tpart_o[i].resize((size_t)maxc * 4096); tpart_ml[i].resize((size_t)maxc * 16); }
         logits.resize((size_t)kVocab * kMaxOut);
         topk.resize((size_t)nthreads * kMaxOut);
+        plan.resize(nthreads); for (auto &p : plan) p.reserve((size_t)kMaxOut * maxc);
     }
 };
 
@@ -630,10 +633,12 @@ void Model::attention(int l, int t0, int nt, int pos0, int tid, int nth) {
         ja = std::max(j0, base); jb = std::min(p + 1, base + kChunk);
     };
     float *sc = S.scores[tid].data();
-    if (nt >= nth) {
-        // whole tokens per thread; partials in thread-local scratch
+    // whole tokens per thread for the first nw rows, as many for every thread (in lockstep, so
+    // the threads read the same K/V rows); partials in thread-local scratch
+    const int nw = nt - nt % nth;
+    {
         float *po = S.tpart_o[tid].data(), *pml = S.tpart_ml[tid].data();
-        for (int i = tid; i < nt; i += nth) {
+        for (int i = tid; i < nw; i += nth) {
             const int t = t0 + i;
             int j0, p; range(t, j0, p);
             const int nc = n_chunks(j0, p);
@@ -644,22 +649,39 @@ void Model::attention(int l, int t0, int nt, int pos0, int tid, int nth) {
             }
             attn_merge<kHeads>(nc, po, pml, hd, 4096, S.attn.data() + (size_t)t * 4096);
         }
-        return;
     }
-    // few tokens (decode / verify): spread their chunks over all threads, merge after a barrier
+    const int nr = nt - nw;   // the rest (fewer than nth rows): their chunks spread over all threads
+    if (nr == 0) return;
     int first[kMaxOut + 1], nu = 0;
-    for (int i = 0; i < nt; i++) { int j0, p; range(t0 + i, j0, p); first[i] = nu; nu += n_chunks(j0, p); }
-    first[nt] = nu;
-    for (int u = tid; u < nu; u += nth) {
-        int i = 0; while (first[i + 1] <= u) i++;
-        const int t = t0 + i;
-        int j0, p; range(t, j0, p);
-        int ja, jb; chunk(j0, p, u - first[i], ja, jb);
-        attn_chunk<kHeads>(S.qkv.data() + (size_t)t * 5120, Kc, Vc, hd, ja, jb, sc, S.part_o.data() + (size_t)u * 4096, S.part_ml.data() + u * 16);
+    for (int i = 0; i < nr; i++) { int j0, p; range(t0 + nw + i, j0, p); first[i] = nu; nu += n_chunks(j0, p); }
+    first[nr] = nu;
+    // every thread makes the same plan: units by length (longest first; then by position, then
+    // row), each to the least loaded thread. Which thread computes a chunk does not change it.
+    auto &plan = S.plan[tid];
+    plan.clear();
+    for (int i = 0; i < nr; i++) {
+        int j0, p; range(t0 + nw + i, j0, p);
+        for (int c = 0; c < first[i + 1] - first[i]; c++) {
+            int ja, jb; chunk(j0, p, c, ja, jb);
+            plan.push_back({jb - ja, ja, i, c});
+        }
+    }
+    std::sort(plan.begin(), plan.end(), [](const Scratch::Unit &x, const Scratch::Unit &y) {
+        return x.len != y.len ? x.len > y.len : x.ja != y.ja ? x.ja < y.ja : x.row < y.row;
+    });
+    int load[kMaxOut] = {};
+    for (const Scratch::Unit &un : plan) {
+        int w = 0;
+        for (int k = 1; k < nth; k++) if (load[k] < load[w]) w = k;
+        load[w] += un.len;
+        if (w != tid) continue;
+        const int t = t0 + nw + un.row, u = first[un.row] + un.c;
+        attn_chunk<kHeads>(S.qkv.data() + (size_t)t * 5120, Kc, Vc, hd, un.ja, un.ja + un.len, sc, S.part_o.data() + (size_t)u * 4096, S.part_ml.data() + u * 16);
     }
     pool_.barrier();
-    for (int i = tid; i < nt; i += nth)
-        attn_merge<kHeads>(first[i + 1] - first[i], S.part_o.data() + (size_t)first[i] * 4096, S.part_ml.data() + first[i] * 16, hd, 4096, S.attn.data() + (size_t)(t0 + i) * 4096);
+    // row nw + i is merged by thread i % nth, the thread that has row i of every phase (nw % nth == 0)
+    for (int i = tid; i < nr; i += nth)
+        attn_merge<kHeads>(first[i + 1] - first[i], S.part_o.data() + (size_t)first[i] * 4096, S.part_ml.data() + first[i] * 16, hd, 4096, S.attn.data() + (size_t)(t0 + nw + i) * 4096);
 }
 
 void Model::kv_remove(int a, int b, int n) {
