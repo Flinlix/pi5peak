@@ -19,3 +19,4 @@ One record per decision: the idea, the measurement behind it, and what was kept 
 | 0013 | [Software prefetch of the next weight panel in gemm_i8: rejected](0013-gemm-prefetch-rejected.md) |
 | 0014 | [The int8 GEMM's threads go through the weight panels together](0014-gemm-threads-share-panels.md) |
 | 0015 | [The feed-forward SiLU is applied in the int8 GEMM's output](0015-silu-in-gemm-output.md) |
+| 0016 | [Variants of the int8 GEMM's work split and prefetch: rejected](0016-gemm-schedule-variants-rejected.md) |
