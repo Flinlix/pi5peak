@@ -21,3 +21,4 @@ One record per decision: the idea, the measurement behind it, and what was kept 
 | 0015 | [The silent lead-in frames made from fewer words: measured, for the owner](0015-lead-in-frames-on-fewer-words.md) |
 | 0016 | [The Q8_0 block scales stored as f16: rejected](0016-q8-scales-in-f16.md) |
 | 0017 | [The f32 GEMM: a long K in parts of 512, with 6-row tiles there](0017-sgemm-long-k-in-parts.md) |
+| 0018 | [The softmax's exp by vector instructions, bit for bit as std::exp: rejected](0018-softmax-exp-by-vector.md) |
