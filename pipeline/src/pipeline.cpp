@@ -424,8 +424,12 @@ bool start_text_ready(const std::string &t, int words_needed, size_t bytes_neede
 }
 }  // namespace
 
-void Pipeline::speculate_inner(const std::string &partial, int64_t stop_at) {
+void Pipeline::speculate_inner(const std::string &partial_text, int64_t stop_at) {
     if (!cfg_.speculate) return;
+    // a partial without a closing mark is speculated as a question (decision 0023): the final
+    // usually ends with one, and a reply is used only for its exact text either way
+    std::string partial = partial_text;
+    if (cfg_.spec_guess_mark && !partial.empty() && partial.find_last_of(".!?") != partial.size() - 1) partial += "?";
     llm_->user_partial(partial, &spec_stop_);
     if (spec_stop_) return;
     if (llm_->speculation_finished() || llm_->speculated_tokens() >= cfg_.spec_tokens) return;

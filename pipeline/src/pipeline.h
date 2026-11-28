@@ -72,6 +72,8 @@ struct Config {
     // the text the speech starts on, 2 also when speech came after the partial it answers
     // (it is then a stale reply), 3 always
     int spec_abort = 0;
+    // speculate on a partial without a closing mark as if it ended with "?" (decision 0023)
+    bool spec_guess_mark = false;
 };
 
 // Refuses a value out of range, naming its key (the Pipeline does this before it loads anything).

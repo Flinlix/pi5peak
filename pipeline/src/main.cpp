@@ -96,6 +96,7 @@ int bench(int argc, char **argv) {
         else if (a == "--mlock") cfg.mlock = true;
         else if (a == "--no-stale") cfg.spec_stale_drafts = false;
         else if (a == "--abort") cfg.spec_abort = std::stoi(next());
+        else if (a == "--guess-mark") cfg.spec_guess_mark = true;
         else if (a == "--no-punct-words") cfg.word_end_punct = false;
         else if (a == "--start-bytes") cfg.incremental_bytes = std::stoi(next());
         else if (a == "--delay") delay_ms = std::stod(next());
