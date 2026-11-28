@@ -95,7 +95,9 @@ public:
     // max_tokens or until should_stop() returns true (checked between steps). A later reply()
     // with the same text delivers the buffer at once and goes on. For any other text the buffer
     // is dropped, and with stale_drafts its tokens are verified as drafts for the new reply.
-    bool speculate(const std::string &text, int max_tokens, const std::function<bool()> &should_stop);
+    // abort: read inside each speculative step's forward (at every layer's end); a set flag stops
+    // the step at once and leaves it to be redone by the next one (decode from the same state)
+    bool speculate(const std::string &text, int max_tokens, const std::function<bool()> &should_stop, const std::atomic<bool> *abort = nullptr);
     bool speculating() const { return gen_.active && gen_.spec; }
     bool speculation_finished() const { return gen_.active && gen_.spec && gen_.done; }
     int speculated_tokens() const { return (int)gen_.buffered.size(); }
@@ -125,6 +127,7 @@ public:
 private:
     struct Gen {
         bool active = false, spec = false, done = false, has_content = false;
+        bool next_emitted = false;   // `next` was emitted and its step aborted before it was decoded
         // tools
         bool in_call = false, waiting = false, withhold = false, after_result = false, in_thought = false;
         int call_start = -1, calls_left = 0, unreadable_run = 0, last_tool_end = 0;
@@ -149,7 +152,7 @@ private:
     void write_response(const std::string &name, const std::string &text, bool with_open);
     void close_open_tool_turn();
     int32_t banned() const;
-    bool gen_step(const TextCallback &on_text, const std::atomic<bool> *cancel);
+    bool gen_step(const TextCallback &on_text, const std::atomic<bool> *cancel, const std::atomic<bool> *abort = nullptr);
     void deliver(const std::string &piece, const TextCallback &on_text);
     ReplyStats gen_finish();
     void gen_abort();

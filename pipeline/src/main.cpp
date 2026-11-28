@@ -95,6 +95,9 @@ int bench(int argc, char **argv) {
         else if (a == "--no-trim") cfg.trim_leading_silence = false;
         else if (a == "--mlock") cfg.mlock = true;
         else if (a == "--no-stale") cfg.spec_stale_drafts = false;
+        else if (a == "--abort") cfg.spec_abort = std::stoi(next());
+        else if (a == "--no-punct-words") cfg.word_end_punct = false;
+        else if (a == "--start-bytes") cfg.incremental_bytes = std::stoi(next());
         else if (a == "--delay") delay_ms = std::stod(next());
         else if (a == "--max") cfg.max_reply_tokens = std::stoi(next());
         else if (a == "--interrupt") interrupt_ms = std::stod(next());
@@ -132,7 +135,7 @@ int bench(int argc, char **argv) {
     p.on_turn = [&](const TurnStats &t) { std::lock_guard<std::mutex> l(m); turns.push_back(t); cv.notify_all(); };
     p.on_error = [&](const std::string &e) { fprintf(stderr, "error: %s\n", e.c_str()); };
     p.start();
-    printf("turn\taudio_s\tpartials\tstt_ms\tfirst_text_ms\tfirst_sentence_ms\ttts_first_ms\tTTFA_ms\tspec_tok\tstart\tunderruns\tstop\tstale\ttranscript\treply\n");
+    printf("turn\taudio_s\tpartials\tstt_ms\tfirst_text_ms\tfirst_sentence_ms\ttts_first_ms\tTTFA_ms\tspec_tok\tstart\tunderruns\tstop\tstale\tfinal_start_ms\tstt_final_ms\ttranscript\treply\n");
     const std::string tts = cfg.tts_boost ? "tts boost (4 threads for the first chunk, then 1)" : "tts threads " + std::to_string(cfg.tts_threads);
     fprintf(stderr, "partial %d ms, speculate %d, %s, llm decode %d\n", cfg.partial_ms, cfg.speculate, tts.c_str(), cfg.llm_threads_decode);
     fprintf(stderr, "incremental first sentence from %d words\n", cfg.incremental_words);
@@ -143,10 +146,13 @@ int bench(int argc, char **argv) {
         const size_t n_before = turns.size();
         p.press();
         const auto t0 = std::chrono::steady_clock::now();
-        const int blk = 1280;   // 80 ms, as a capture period would deliver it
+        // 20 ms blocks, as the capture's periods deliver them (alsa.h), each when its last sample
+        // would have been recorded: the release comes at the end of the file
+        const size_t blk = 320;
         for (size_t i = 0; i < a.size(); i += blk) {
-            std::this_thread::sleep_until(t0 + std::chrono::microseconds((int64_t)((i + blk) * 1e6 / 16000)));
-            p.audio(a.data() + i, (int)std::min((size_t)blk, a.size() - i));
+            const size_t n = std::min(blk, a.size() - i);
+            std::this_thread::sleep_until(t0 + std::chrono::microseconds((int64_t)((i + n) * 1e6 / 16000)));
+            p.audio(a.data() + i, (int)n);
         }
         const auto old_first = sink.first_audible();
         p.release();
@@ -171,9 +177,9 @@ int bench(int argc, char **argv) {
             cv.wait(l, [&] { return turns.size() > n_before; });
             t = turns[n_before];
         }
-        printf("%d\t%.2f\t%d\t%.0f\t%.0f\t%.0f\t%.0f\t%.0f\t%d\t%s\t%d\t%s\t%d/%d\t%s\t%s\n", t.turn, t.audio_s, t.partials, t.stt_ms, t.first_text_ms, t.first_sentence_ms,
+        printf("%d\t%.2f\t%d\t%.0f\t%.0f\t%.0f\t%.0f\t%.0f\t%d\t%s\t%d\t%s\t%d/%d\t%.0f\t%.0f\t%s\t%s\n", t.turn, t.audio_s, t.partials, t.stt_ms, t.first_text_ms, t.first_sentence_ms,
                t.tts_first_ms, t.audible_ms, t.spec_tokens, t.incremental_words ? ("inc" + std::to_string(t.incremental_words)).c_str() : "-", t.underruns, (t.interrupted ? "interrupted:" + t.heard : t.stop).c_str(),
-               t.stale_accepted, t.stale_drafted, t.transcript.c_str(), t.reply.c_str());
+               t.stale_accepted, t.stale_drafted, t.final_start_ms, t.stt_final_ms, t.transcript.c_str(), t.reply.c_str());
         fflush(stdout);
         if (!save_dir.empty()) {   // the reply as it was played (its gaps left out)
             char name[32]; snprintf(name, sizeof name, "/turn%02d.wav", t.turn);

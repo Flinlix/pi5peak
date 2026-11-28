@@ -4,6 +4,7 @@
 #pragma once
 #include <cstdint>
 #include <memory>
+#include <atomic>
 #include <string>
 #include <utility>
 #include <vector>
@@ -56,8 +57,10 @@ public:
     ~Model();
     // Process tokens at positions pos0.. (writes KV). The last n_out tokens go through all
     // layers and their candidates are returned in out[0..n_out). n_out = 0: KV only, and only
-    // the 15 KV-owning layers run.
-    void forward(const int32_t *toks, int n, int pos0, int n_out, Candidates *out, int nth);
+    // the 15 KV-owning layers run. With `abort`, it is read at every layer's end: when set, the
+    // pass stops there and returns false (KV rows from pos0 on are then partly written, as after
+    // rejected drafts: rewritten before they are read; hidden() and out are not valid).
+    bool forward(const int32_t *toks, int n, int pos0, int n_out, Candidates *out, int nth, const std::atomic<bool> *abort = nullptr);
     // Remove cache positions [a, b) of n used; later rows move down by b-a, K re-rotated.
     void kv_remove(int a, int b, int n);
     // post-final-norm hidden state of output row r of the last forward (MTP input)
@@ -72,7 +75,7 @@ public:
     ModelOptions &options() { return opt_; }
 
 private:
-    void forward_chunk(const int32_t *toks, int n, int pos0, int n_out, Candidates *out, int nth);
+    bool forward_chunk(const int32_t *toks, int n, int pos0, int n_out, Candidates *out, int nth, const std::atomic<bool> *abort);
     void load(const Gguf &g);
     void attention(int l, int t0, int nt, int pos0, int tid, int nth);
     void print_profile();

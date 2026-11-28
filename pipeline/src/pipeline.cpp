@@ -29,6 +29,25 @@ std::string trim(const std::string &s) {
     size_t a = s.find_first_not_of(" \t\n\r"), b = s.find_last_not_of(" \t\n\r");
     return a == std::string::npos ? "" : s.substr(a, b - a + 1);
 }
+
+// The text up to its last complete word: a word is complete when a space or a line break follows
+// it, or a comma, semicolon or colon right after a letter (the next token can only start another
+// word; after a digit it may go on: "1,5", "14:32").
+std::string complete_words(const std::string &p, bool punct) {
+    size_t cut = p.find_last_of(" \n");
+    const size_t n = p.size();
+    if (punct && n >= 2 && (p[n - 1] == ',' || p[n - 1] == ';' || p[n - 1] == ':')) {
+        const unsigned char c = (unsigned char)p[n - 2];
+        if (std::isalpha(c) || c >= 0x80) cut = n;   // a letter (UTF-8 letters are multibyte)
+    }
+    return cut == std::string::npos ? "" : trim(p.substr(0, cut));
+}
+
+int count_words(const std::string &g) {
+    int words = 0;
+    for (size_t i = 0; i < g.size(); i++) words += (i == 0 || g[i - 1] == ' ' || g[i - 1] == '\n') && g[i] != ' ' && g[i] != '\n';
+    return words;
+}
 const char *stop_name(g4::StopReason r) {
     switch (r) {
         case g4::StopReason::EndOfTurn: return "end";
@@ -52,8 +71,10 @@ void check_config(const Config &c) {
     range("max_reply_tokens", c.max_reply_tokens, 1, g4::SessionConfig().ctx - 1024);
     range("partial_ms", c.partial_ms, 0, big);
     range("spec_tokens", c.spec_tokens, 0, big);
+    range("spec_abort", c.spec_abort, 0, 3);
     range("first_clause_words", c.first_clause_words, 0, big);
     range("incremental_words", c.incremental_words, 0, big);
+    range("incremental_bytes", c.incremental_bytes, 0, big);
     // the transcriber takes at most 60 s, and the pre-roll goes into each utterance
     range("preroll_ms", c.preroll_ms, 0, 60000);
     range("max_calls", c.tool_options.max_calls, 0, big);
@@ -169,6 +190,7 @@ void Pipeline::release() {
         Event e(Ev::Release);
         e.seq = press_seq_;
         e.t = Clock::now();
+        spec_abort_ = spec_abortable_.load();
         spec_stop_ = true;
         // the audio not yet taken belongs to this utterance and goes with its event (a quick
         // new press must not mix in)
@@ -277,6 +299,7 @@ void Pipeline::orch_loop() {
                     const bool later = press_seq_ != ev.seq;
                     reply_cancel_ = later;
                     spec_stop_ = later || !pressed_;              // released already: no speculation
+                    spec_abort_ = false; spec_abortable_ = false;
                     if (later || !pressed_) stream_->cancel();    // (no partial either; the final follows)
                 }
                 listening_ = true;
@@ -389,18 +412,38 @@ void Pipeline::speculate(const std::string &partial, int64_t stop_at) {
     }
 }
 
+namespace {
+// speech this long after the partial's audio: its speculation answers a text that is not the final
+constexpr int64_t kStaleSpeech = 1600;   // 100 ms
+// the reply text holds what the first sentence's speech starts on (do_reply: incremental_words
+// complete words and incremental_bytes bytes)
+bool start_text_ready(const std::string &t, int words_needed, size_t bytes_needed, bool punct) {
+    if (words_needed <= 0) return false;
+    const std::string g = complete_words(t, punct);
+    return count_words(g) >= words_needed && g.size() >= bytes_needed;
+}
+}  // namespace
+
 void Pipeline::speculate_inner(const std::string &partial, int64_t stop_at) {
     if (!cfg_.speculate) return;
     llm_->user_partial(partial, &spec_stop_);
     if (spec_stop_) return;
     if (llm_->speculation_finished() || llm_->speculated_tokens() >= cfg_.spec_tokens) return;
+    auto abortable = [&] {
+        if (cfg_.spec_abort == 3) return true;
+        if (cfg_.spec_abort == 2 && vad_.speech_end() > partial_at_ + kStaleSpeech) return true;
+        return cfg_.spec_abort >= 1 && start_text_ready(llm_->speculated_text(), cfg_.incremental_words, (size_t)cfg_.incremental_bytes, cfg_.word_end_punct);
+    };
+    spec_abortable_ = abortable();
     llm_->speculate(partial, cfg_.spec_tokens, [&] {
         if (spec_stop_) return true;
         // the audio goes to the STT stream and the VAD between the forwards, so the next partial
         // is due on time
         drain_audio();
+        spec_abortable_ = abortable();
         return pushed_ >= stop_at;
-    });
+    }, &spec_abort_);
+    spec_abortable_ = false;   // no step in flight
 }
 
 void Pipeline::tts_push(int turn, const std::string &text, bool end, bool grow) {
@@ -411,6 +454,7 @@ void Pipeline::tts_push(int turn, const std::string &text, bool end, bool grow) 
 void Pipeline::do_reply(const std::vector<float> &tail, bool lost, Clock::time_point released) {
     TurnStats &ts = cur_;
     rel_ = released;
+    ts.final_start_ms = since_release();
     // the rest up to the release (audio_q_ now belongs to the next press, if any)
     push_audio(tail, lost);
     ts.audio_s = pushed_ / 16000.0;
@@ -426,6 +470,7 @@ void Pipeline::do_reply(const std::vector<float> &tail, bool lost, Clock::time_p
             if (on_error) on_error(std::string("stt: ") + e.what());
         }
     }
+    ts.stt_final_ms = stream_->stats.ms_final;
     { std::lock_guard<std::mutex> l(m_); stream_.reset(); }
     ts.stt_ms = since_release();
     ts.transcript = final;
@@ -481,18 +526,14 @@ void Pipeline::do_reply(const std::vector<float> &tail, bool lost, Clock::time_p
         const std::string late = split.take_late();
         if (!late.empty() && !late_.empty()) late_.back() += late;
         // the sentence in progress, up to its last complete word: from incremental_words words and
-        // kGrowStartBytes bytes on (about 1.2 s of speech, time for the LLM's next words; 4 short
+        // incremental_bytes bytes on (about 1.2 s of speech, time for the LLM's next words; 4 short
         // words were 0.6 s, and the speech waited for text) TTS is handed each longer version.
         // It speaks the first sentence from then on, a later one only if the audio queued before
         // it runs short (decision 0014).
-        constexpr size_t kGrowStartBytes = 24;
         if (cfg_.incremental_words > 0) {
-            const std::string &p = split.pending();
-            const size_t cut = p.find_last_of(" \n");
-            const std::string g = cut == std::string::npos ? "" : trim(p.substr(0, cut));
-            int words = 0;
-            for (size_t i = 0; i < g.size(); i++) words += (i == 0 || g[i - 1] == ' ' || g[i - 1] == '\n') && g[i] != ' ' && g[i] != '\n';
-            if (words >= cfg_.incremental_words && g.size() >= kGrowStartBytes && g != grown) {
+            const std::string g = complete_words(split.pending(), cfg_.word_end_punct);
+            const int words = count_words(g);
+            if (words >= cfg_.incremental_words && g.size() >= (size_t)cfg_.incremental_bytes && g != grown) {
                 const bool start = grown.empty() && ts.first_sentence_ms < 0;   // of the first sentence
                 if (start) ts.incremental_words = words;
                 grown = g;
