@@ -477,24 +477,36 @@ static inline void i8_tile(const I8Act &A, const I8Mat &W, const float *bias, fl
 void gemm_i8(const I8Act &A, const I8Mat &W, const float *bias, float *C, ThreadPool *pool, int nth) {
     if (A.K != W.K || A.KB != W.KB) throw std::runtime_error("gemm_i8: K or block mismatch");
     const int np = W.N / 8, ng = A.Mp / 8, last = A.M - (ng - 1) * 8;   // tokens in the last group: 1..8
-    auto work = [&](int p0, int p1) {
-        for (int p = p0; p < p1; p++) {
-            for (int g = 0; g < ng - 1; g++) i8_tile<8>(A, W, bias, C, p, g);
-            switch (last) {
-                case 1: i8_tile<1>(A, W, bias, C, p, ng - 1); break;
-                case 2: i8_tile<2>(A, W, bias, C, p, ng - 1); break;
-                case 3: i8_tile<3>(A, W, bias, C, p, ng - 1); break;
-                case 4: i8_tile<4>(A, W, bias, C, p, ng - 1); break;
-                case 5: i8_tile<5>(A, W, bias, C, p, ng - 1); break;
-                case 6: i8_tile<6>(A, W, bias, C, p, ng - 1); break;
-                case 7: i8_tile<7>(A, W, bias, C, p, ng - 1); break;
-                default: i8_tile<8>(A, W, bias, C, p, ng - 1); break;
-            }
+    if (ng == 0) return;
+    auto tile = [&](int p, int g) {
+        if (g < ng - 1) { i8_tile<8>(A, W, bias, C, p, g); return; }
+        switch (last) {
+            case 1: i8_tile<1>(A, W, bias, C, p, g); break;
+            case 2: i8_tile<2>(A, W, bias, C, p, g); break;
+            case 3: i8_tile<3>(A, W, bias, C, p, g); break;
+            case 4: i8_tile<4>(A, W, bias, C, p, g); break;
+            case 5: i8_tile<5>(A, W, bias, C, p, g); break;
+            case 6: i8_tile<6>(A, W, bias, C, p, g); break;
+            case 7: i8_tile<7>(A, W, bias, C, p, g); break;
+            default: i8_tile<8>(A, W, bias, C, p, g); break;
         }
     };
-    if (ng == 0) return;
-    if (!pool || nth <= 1) { work(0, np); return; }
-    pool->run(nth, [&](int tid, int n) { int a, b; ThreadPool::split(np, tid, n, 1, a, b); work(a, b); });
+    if (!pool || nth <= 1) { for (int p = 0; p < np; p++) for (int g = 0; g < ng; g++) tile(p, g); return; }
+    // The threads go through the panels together (decision 0014): tile g of panel p goes to thread
+    // (p (ng + sh) + g) mod nth, with the smallest sh >= 0 for which ng + sh and nth are coprime, so
+    // every thread computes each token group once in nth panels (the short last group in turn), and
+    // all threads read the same few neighbouring panels at a time instead of nth separate ranges of
+    // the weights (7 to 25 % faster with the weights streamed from memory). A tile computes the same
+    // sums whatever thread runs it.
+    auto gcd = [](int a, int b) { while (b) { const int t = a % b; a = b; b = t; } return a; };
+    pool->run(nth, [&](int tid, int n) {
+        int sh = 0;
+        while (gcd(ng + sh, n) != 1) sh++;
+        const int step = (ng + sh) % n;
+        for (int p = 0, r = 0; p < np; p++, r = (r + step) % n)   // r = p (ng + sh) mod n
+            for (int g = 0; g < ng; g++)
+                if ((r + g) % n == tid) tile(p, g);
+    });
 }
 
 }  // namespace stt

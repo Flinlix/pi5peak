@@ -17,3 +17,4 @@ One record per decision: the idea, the measurement behind it, and what was kept 
 | 0011 | [The joint also computes the rows of the predicted next state](0011-joint-rows-for-predicted-state.md) |
 | 0012 | [The complete log-mel frames are computed in push()](0012-mel-in-push.md) |
 | 0013 | [Software prefetch of the next weight panel in gemm_i8: rejected](0013-gemm-prefetch-rejected.md) |
+| 0014 | [The int8 GEMM's threads go through the weight panels together](0014-gemm-threads-share-panels.md) |
