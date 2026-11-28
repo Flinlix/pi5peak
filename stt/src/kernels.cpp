@@ -239,12 +239,12 @@ static inline float32x4_t exp_ps(float32x4_t x) {
     return vmulq_f32(p, vreinterpretq_f32_s32(e));
 }
 
+// x / (1 + exp(-x)) on 4 values: silu_inplace and the int8 GEMM's SiLU output (the same operations)
+static inline float32x4_t silu_ps(float32x4_t v) { return vdivq_f32(v, vaddq_f32(vdupq_n_f32(1.f), exp_ps(vnegq_f32(v)))); }
+
 void silu_inplace(float *x, size_t n) {
     size_t i = 0;
-    for (; i + 4 <= n; i += 4) {
-        float32x4_t v = vld1q_f32(x + i);
-        vst1q_f32(x + i, vdivq_f32(v, vaddq_f32(vdupq_n_f32(1.f), exp_ps(vnegq_f32(v)))));
-    }
+    for (; i + 4 <= n; i += 4) vst1q_f32(x + i, silu_ps(vld1q_f32(x + i)));
     for (; i < n; i++) x[i] = x[i] / (1.f + std::exp(-x[i]));
 }
 
@@ -432,7 +432,7 @@ void I8Act::quantize(const float *x, int m, int k, int kb, ThreadPool *pool, int
 // One tile: 8 columns (panel p) x NT tokens of group g (NT = 1..8: the last group computes only its
 // real tokens). Each output is summed in the same order whatever NT is, so the tile size does not
 // change a bit.
-template <int NT>
+template <int NT, bool SILU>
 static inline void i8_tile(const I8Act &A, const I8Mat &W, const float *bias, float *C, int p, int g) {
     const int K = W.K, N = W.N, KB = W.KB, nkb = K / KB;
     float32x4_t out[NT][2];
@@ -469,26 +469,29 @@ static inline void i8_tile(const I8Act &A, const I8Mat &W, const float *bias, fl
     if (bias) { b0 = vld1q_f32(bias + p * 8); b1 = vld1q_f32(bias + p * 8 + 4); }
     for (int t = 0; t < NT; t++) {
         float *c = C + (size_t)(g * 8 + t) * N + p * 8;
-        vst1q_f32(c, vaddq_f32(out[t][0], b0));
-        vst1q_f32(c + 4, vaddq_f32(out[t][1], b1));
+        float32x4_t y0 = vaddq_f32(out[t][0], b0), y1 = vaddq_f32(out[t][1], b1);
+        if constexpr (SILU) { y0 = silu_ps(y0); y1 = silu_ps(y1); }
+        vst1q_f32(c, y0);
+        vst1q_f32(c + 4, y1);
     }
 }
 
-void gemm_i8(const I8Act &A, const I8Mat &W, const float *bias, float *C, ThreadPool *pool, int nth) {
+template <bool SILU>
+static void gemm_i8_(const I8Act &A, const I8Mat &W, const float *bias, float *C, ThreadPool *pool, int nth) {
     if (A.K != W.K || A.KB != W.KB) throw std::runtime_error("gemm_i8: K or block mismatch");
     const int np = W.N / 8, ng = A.Mp / 8, last = A.M - (ng - 1) * 8;   // tokens in the last group: 1..8
     if (ng == 0) return;
     auto tile = [&](int p, int g) {
-        if (g < ng - 1) { i8_tile<8>(A, W, bias, C, p, g); return; }
+        if (g < ng - 1) { i8_tile<8, SILU>(A, W, bias, C, p, g); return; }
         switch (last) {
-            case 1: i8_tile<1>(A, W, bias, C, p, g); break;
-            case 2: i8_tile<2>(A, W, bias, C, p, g); break;
-            case 3: i8_tile<3>(A, W, bias, C, p, g); break;
-            case 4: i8_tile<4>(A, W, bias, C, p, g); break;
-            case 5: i8_tile<5>(A, W, bias, C, p, g); break;
-            case 6: i8_tile<6>(A, W, bias, C, p, g); break;
-            case 7: i8_tile<7>(A, W, bias, C, p, g); break;
-            default: i8_tile<8>(A, W, bias, C, p, g); break;
+            case 1: i8_tile<1, SILU>(A, W, bias, C, p, g); break;
+            case 2: i8_tile<2, SILU>(A, W, bias, C, p, g); break;
+            case 3: i8_tile<3, SILU>(A, W, bias, C, p, g); break;
+            case 4: i8_tile<4, SILU>(A, W, bias, C, p, g); break;
+            case 5: i8_tile<5, SILU>(A, W, bias, C, p, g); break;
+            case 6: i8_tile<6, SILU>(A, W, bias, C, p, g); break;
+            case 7: i8_tile<7, SILU>(A, W, bias, C, p, g); break;
+            default: i8_tile<8, SILU>(A, W, bias, C, p, g); break;
         }
     };
     if (!pool || nth <= 1) { for (int p = 0; p < np; p++) for (int g = 0; g < ng; g++) tile(p, g); return; }
@@ -507,6 +510,10 @@ void gemm_i8(const I8Act &A, const I8Mat &W, const float *bias, float *C, Thread
             for (int g = 0; g < ng; g++)
                 if ((r + g) % n == tid) tile(p, g);
     });
+}
+
+void gemm_i8(const I8Act &A, const I8Mat &W, const float *bias, float *C, ThreadPool *pool, int nth, bool silu) {
+    if (silu) gemm_i8_<true>(A, W, bias, C, pool, nth); else gemm_i8_<false>(A, W, bias, C, pool, nth);
 }
 
 }  // namespace stt

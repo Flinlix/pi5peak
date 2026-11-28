@@ -78,6 +78,7 @@ struct I8Act {
     void prepare(int M, int K, int KB);
     void quantize_row(const float *x, int r);
 };
-void gemm_i8(const I8Act &A, const I8Mat &W, const float *bias, float *C, ThreadPool *pool, int nth);
+// silu: C = silu(A W^T + bias), the same values as silu_inplace over the rows of C afterwards.
+void gemm_i8(const I8Act &A, const I8Mat &W, const float *bias, float *C, ThreadPool *pool, int nth, bool silu = false);
 
 }  // namespace stt

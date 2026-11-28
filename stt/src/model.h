@@ -57,7 +57,8 @@ struct Lin {
     void apply(const float *x, int M, float *y, const Ctx &c) const;
     // I8 with no padding columns: the input can be quantized by the caller (apply_q).
     bool fused_i8() const { return prec == Prec::I8 && i8.N == N; }
-    void apply_q(const I8Act &a, float *y, const Ctx &c) const;   // y = a W^T + b, a quantized (fused_i8)
+    // y = a W^T + b, a quantized (fused_i8); silu: y = silu(a W^T + b)
+    void apply_q(const I8Act &a, float *y, const Ctx &c, bool silu = false) const;
 };
 
 struct LayerW {

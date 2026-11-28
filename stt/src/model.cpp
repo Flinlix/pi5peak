@@ -89,9 +89,9 @@ void Lin::set(const std::vector<float> &W, int n, int k, const std::vector<float
     else q.quantize(W.data(), n, k);
     if (bias) b = *bias; else b.clear();
 }
-void Lin::apply_q(const I8Act &a, float *y, const Ctx &c) const {
+void Lin::apply_q(const I8Act &a, float *y, const Ctx &c, bool silu) const {
     if (!fused_i8()) throw std::runtime_error("Lin::apply_q: not an I8 linear without padding columns");
-    gemm_i8(a, i8, b.empty() ? nullptr : b.data(), y, c.pool, c.nth);
+    gemm_i8(a, i8, b.empty() ? nullptr : b.data(), y, c.pool, c.nth, silu);
 }
 
 void Lin::apply(const float *x, int M, float *y, const Ctx &c) const {
@@ -522,12 +522,20 @@ void Encoder::layer(int li, float *x, int n) const {
     auto ff = [&](bool resid, const std::vector<float> &lw, const std::vector<float> &lb, const Lin &l1, const Lin &l2) {
         { ProfScope ps(P_LN); input(l1, kD, h, resid_ln(resid, lw, lb)); }
         ProfScope ps(P_FF);
-        mul(l1, h, f);
-        input(l2, kFF, f, [&](int t, float *dst) {
-            const float *ft = f + (size_t)t * kFF;
-            if (dst != ft) memcpy(dst, ft, kFF * 4);
-            silu_inplace(dst, kFF);
-        });
+        if (l1.fused_i8() && l2.fused_i8()) {
+            // the SiLU in the GEMM's output (the same values as silu_inplace over its rows), then
+            // the rows quantized where they are
+            l1.apply_q(qa_, f, c_, true);
+            qa_.prepare(n, kFF, l2.i8.KB);
+            par([&](int t0, int t1) { for (int t = t0; t < t1; t++) qa_.quantize_row(f + (size_t)t * kFF, t); });
+        } else {
+            mul(l1, h, f);
+            input(l2, kFF, f, [&](int t, float *dst) {
+                const float *ft = f + (size_t)t * kFF;
+                if (dst != ft) memcpy(dst, ft, kFF * 4);
+                silu_inplace(dst, kFF);
+            });
+        }
         mul(l2, f, y);
     };
     ff(false, L.ln_ff1_w, L.ln_ff1_b, L.ff1_1, L.ff1_2);
