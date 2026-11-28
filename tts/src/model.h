@@ -138,6 +138,8 @@ private:
     struct ConvBuf { std::vector<float> buf; int H = 0, C = 0; };   // [H history + T][C]
     void conv(const ConvW &cw, ConvBuf &cb, int T, float *y);
     void convtr(const ConvTrW &cw, std::vector<float> &tail, const float *x, int T, float *y);
+    // fn(a, b) on parts of [0, n) (aligned to align) on the threads, or on [0, n) alone
+    template <class F> void par(int n, int align, F fn);
     const Weights &w_;
     Ctx c_;
     std::vector<float> up_tail_;                           // [16][512]
@@ -146,6 +148,7 @@ private:
     bool alloc_ = false;                                   // the buffers exist (the first reset)
     ConvBuf b0_, b1_, b2_, b3_, bo_;
     std::vector<float> t1_, t2_, t3_;                      // convtr tails [k-s][cout]
+    std::vector<float> tail_;                              // a convtr's new tail
     std::vector<float> x_, h_, qkv_, a_, f_, z0_, z1_, z2_, z3_, m_, r_, Z_;
 };
 

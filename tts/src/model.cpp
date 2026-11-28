@@ -525,23 +525,35 @@ void Mimi::conv(const ConvW &cw, ConvBuf &cb, int T, float *y) {
     if (cb.H) memmove(cb.buf.data(), cb.buf.data() + (size_t)T * cb.C, (size_t)cb.H * cb.C * 4);
 }
 
+template <class F> void Mimi::par(int n, int align, F fn) {
+    const int nth = c_.n();
+    if (!c_.pool || nth <= 1) { fn(0, n); return; }
+    c_.pool->run(nth, [&](int tid, int k) { int a, b; ThreadPool::split(n, tid, k, align, a, b); if (a < b) fn(a, b); });
+}
+
+// The output has (T-1)*s + k rows; rows >= T*s are the new tail. A row r is its bias, plus the
+// GEMM's rows of t = r/s - 1 and r/s (ascending, those that exist), plus the old tail if r < k-s:
+// each output row on its own, by the threads.
 void Mimi::convtr(const ConvTrW &cw, std::vector<float> &tail, const float *x, int T, float *y) {
     const int k = cw.k, s = cw.s, co = cw.cout, ov = k - s, L = (T - 1) * s + k;
     Z_.resize((size_t)T * k * co);
     sgemm(x, T, cw.p, nullptr, Z_.data(), c_.pool, c_.n());
-    // y has L rows; rows >= T*s are the new tail. Accumulate in a scratch of L rows.
-    thread_local std::vector<float> full;
-    full.resize((size_t)L * co);
-    for (int r = 0; r < L; r++) memcpy(&full[(size_t)r * co], cw.b.data(), co * 4);
-    for (int t = 0; t < T; t++)
-        for (int j = 0; j < k; j++) {
-            float *dst = &full[(size_t)(t * s + j) * co];
-            const float *src = &Z_[(size_t)t * k * co + (size_t)j * co];
-            for (int o = 0; o < co; o += 4) vst1q_f32(dst + o, vaddq_f32(vld1q_f32(dst + o), vld1q_f32(src + o)));
+    tail_.resize((size_t)ov * co);
+    par(L, 1, [&](int r0, int r1) {
+        float row[512];
+        for (int r = r0; r < r1; r++) {
+            float *dst = r < T * s ? y + (size_t)r * co : row;
+            memcpy(dst, cw.b.data(), co * 4);
+            const int t_lo = r - k + 1 <= 0 ? 0 : (r - k + s) / s, t_hi = std::min(T - 1, r / s);
+            for (int t = t_lo; t <= t_hi; t++) {
+                const float *src = &Z_[(size_t)t * k * co + (size_t)(r - t * s) * co];
+                for (int o = 0; o < co; o += 4) vst1q_f32(dst + o, vaddq_f32(vld1q_f32(dst + o), vld1q_f32(src + o)));
+            }
+            if (r < ov) for (int o = 0; o < co; o++) dst[o] += tail[(size_t)r * co + o];
+            if (r >= T * s) for (int o = 0; o < co; o++) tail_[(size_t)(r - T * s) * co + o] = dst[o] - cw.b[o];
         }
-    for (int r = 0; r < ov; r++) for (int o = 0; o < co; o++) full[(size_t)r * co + o] += tail[(size_t)r * co + o];
-    for (int r = 0; r < ov; r++) for (int o = 0; o < co; o++) tail[(size_t)r * co + o] = full[(size_t)(T * s + r) * co + o] - cw.b[o];
-    memcpy(y, full.data(), (size_t)T * s * co * 4);
+    });
+    tail.swap(tail_);
 }
 
 void Mimi::decode(const float *latent, float *pcm) {
@@ -591,44 +603,50 @@ void Mimi::decode(const float *latent, float *pcm) {
         for (int t = 0; t < T; t++) for (int i = 0; i < kD; i++) x_[t * kD + i] += M.ls1[i] * h_[t * kD + i];
         for (int t = 0; t < T; t++) layernorm(&x_[t * kD], kD, M.n2w.data(), M.n2b.data(), 1e-5f, &h_[t * kD]);
         M.lin1.apply(h_.data(), T, f_.data(), c_);
-        gelu_erf_inplace(f_.data(), f_.size());
+        par((int)f_.size(), 4, [&](int a, int b) { gelu_erf_inplace(&f_[a], b - a); });
         M.lin2.apply(f_.data(), T, h_.data(), c_);
         for (int t = 0; t < T; t++) for (int i = 0; i < kD; i++) x_[t * kD + i] += M.ls2[i] * h_[t * kD + i];
     }
     pos_ += T;
     // SEANet decoder, time-major [T][C]
-    auto stage = [](ConvBuf &b, const float *src, int Tn, bool elu) {
+    // the elementwise work by the threads, in parts of whole vectors of 4 (each element as alone)
+    auto stage = [&](ConvBuf &b, const float *src, int Tn, bool elu) {
         float *d = b.buf.data() + (size_t)b.H * b.C;
-        memcpy(d, src, (size_t)Tn * b.C * 4);
-        if (elu) elu_inplace(d, (size_t)Tn * b.C);
+        par(Tn * b.C, 4, [&](int i0, int i1) {
+            memcpy(d + i0, src + i0, (size_t)(i1 - i0) * 4);
+            if (elu) elu_inplace(d + i0, i1 - i0);
+        });
     };
+    auto elu = [&](std::vector<float> &v) { par((int)v.size(), 4, [&](int a, int b) { elu_inplace(&v[a], b - a); }); };
     auto resblock = [&](std::vector<float> &z, int Tn, const ConvW &ca, const ConvW &cb, ConvBuf &buf) {
         stage(buf, z.data(), Tn, true);
         m_.resize((size_t)Tn * ca.cout);
         conv(ca, buf, Tn, m_.data());
-        elu_inplace(m_.data(), m_.size());
+        elu(m_);
         r_.resize((size_t)Tn * cb.cout);
         sgemm(m_.data(), Tn, cb.p, cb.b.data(), r_.data(), c_.pool, c_.n());
-        for (size_t i = 0; i < z.size(); i += 4) vst1q_f32(&z[i], vaddq_f32(vld1q_f32(&z[i]), vld1q_f32(&r_[i])));
+        par((int)z.size(), 4, [&](int a, int b) {
+            for (int i = a; i < b; i += 4) vst1q_f32(&z[i], vaddq_f32(vld1q_f32(&z[i]), vld1q_f32(&r_[i])));
+        });
     };
     stage(b0_, x_.data(), 16, false);
     z0_.resize((size_t)16 * 512);
     conv(w.c0, b0_, 16, z0_.data());
-    elu_inplace(z0_.data(), z0_.size());
+    elu(z0_);
     z1_.resize((size_t)96 * 256);
     convtr(w.up1, t1_, z0_.data(), 16, z1_.data());
     resblock(z1_, 96, w.r1a, w.r1b, b1_);
-    elu_inplace(z1_.data(), z1_.size());
+    elu(z1_);
     z2_.resize((size_t)480 * 128);
     convtr(w.up2, t2_, z1_.data(), 96, z2_.data());
     resblock(z2_, 480, w.r2a, w.r2b, b2_);
-    elu_inplace(z2_.data(), z2_.size());
+    elu(z2_);
     z3_.resize((size_t)1920 * 64);
     convtr(w.up3, t3_, z2_.data(), 480, z3_.data());
     resblock(z3_, 1920, w.r3a, w.r3b, b3_);
     stage(bo_, z3_.data(), 1920, true);
     const float *ow = w.cout.w_raw.data();
-    for (int t = 0; t < 1920; t++) pcm[t] = dot(bo_.buf.data() + (size_t)t * 64, ow, 3 * 64) + w.cout.b[0];
+    par(1920, 1, [&](int a, int b) { for (int t = a; t < b; t++) pcm[t] = dot(bo_.buf.data() + (size_t)t * 64, ow, 3 * 64) + w.cout.b[0]; });
     memmove(bo_.buf.data(), bo_.buf.data() + (size_t)1920 * 64, (size_t)2 * 64 * 4);
 }
 
