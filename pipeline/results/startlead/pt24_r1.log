@@ -1,0 +1,3 @@
+load 1463 ms
+partial 300 ms, speculate 1, tts boost (4 threads for the first chunk, then 1), llm decode 3
+incremental first sentence from 4 words

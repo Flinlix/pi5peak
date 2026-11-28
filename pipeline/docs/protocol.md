@@ -37,7 +37,8 @@ with the failure `tool_limit_reached` itself, without a `tool_call` event), `too
 4096-token context, next to the system prompt and the question), `cut_mark` (after the heard part of an
 interrupted reply in the context; default `" …"`, `""` for none), `partial_ms` (default 300),
 `partial_gap_ms` (default 200),
-`speculate`, `incremental_words` (default 4, `0`: off), `trim_leading_silence` (default true), `preroll_ms`
+`speculate`, `incremental_words` (default 4, `0`: off), `start_lead_tokens` (default 4, 0 to 100,
+`0`: the start waits for 24 bytes), `trim_leading_silence` (default true), `preroll_ms`
 (0 to 60000), `mlock`, and the devices:
 
 - `playback`: `{"device", "channels", "period_ms", "periods"}`; absent: the reply's audio

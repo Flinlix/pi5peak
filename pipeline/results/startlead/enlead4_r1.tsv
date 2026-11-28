@@ -1,0 +1,17 @@
+turn	audio_s	partials	stt_ms	first_text_ms	first_sentence_ms	tts_first_ms	TTFA_ms	spec_tok	start	underruns	stop	stale	final_start_ms	stt_final_ms	transcript	reply
+1	1.94	5	207	207	408	237	237	6	inc5@22b110	0	end	4/4	100	107	Hello, who are you actually?	Hello, I am a friendly voice assistant. I am a large language model trained by Google.
+2	2.02	5	177	177	1668	423	423	3	inc5@24b103	0	end	0/1	67	109	What can you tell me about the moon?	The moon is Earth's only natural satellite and it is the fifth largest moon in the solar system. It is the only other celestial body in the solar system that has its own atmosphere, although it is very thin. The moon is responsible for causing tides on Earth and it has many craters on its surface.
+3	1.98	5	217	217	1656	471	471	1	inc4@25b113	0	end	1/5	110	107	How far away is it from the Earth?	The moon is approximately three hundred eighty eight thousand kilometers away from the Earth.
+4	2.26	6	283	283	1871	322	322	6	inc5@20b113	0	end	6/6	167	115	Why do we only ever see one side of it?	We only ever see one side of the moon because the moon is tidally locked with Earth, meaning it always shows the same side to us.
+5	1.76	5	99	99	2246	378	378	1	inc6@23b126	0	end	0/3	0	99	What time is it right now?	I do not have access to the current time, but you can check a clock or your device for the current time.
+6	2.28	5	118	118	613	271	271	6	inc7@24b126	0	end	2/6	2	116	Please set a timer for five minutes.	I am sorry, but I do not have the capability to set timers.
+7	1.50	4	172	172	1706	532	532	1	inc4@20b107	0	end	1/3	79	91	What should I cook tonight?	You could try making some pasta or perhaps a simple stir-fry for dinner tonight.
+8	2.36	6	120	120	2730	636	636	0	inc5@29b121	0	end	0/7	0	120	Do you have a quick recipe for pasta?	A quick pasta recipe involves boiling your favorite pasta according to the package directions and then tossing it with a simple sauce made from olive oil, garlic, and some herbs.
+9	2.14	5	131	131	2203	199	199	5	inc5@26b121	0	end	4/4	8	123	How long do I have to cook the pasta?	The cooking time for pasta depends on the type of pasta, but generally you should cook it for the time specified on the package directions.
+10	1.48	4	106	106	741	380	380	1	inc4@21b112	0	end	0/1	0	105	Tell me a short joke.	Why did the scarecrow win an award? Because he was outstanding in his field.
+11	1.68	4	130	130	2067	170	170	5	inc5@23b112	0	end	3/3	32	98	Why is the sky blue?	The sky is blue because of a phenomenon called Rayleigh scattering, where the atmosphere scatters shorter wavelengths of light, like blue, more than longer wavelengths.
+12	2.58	6	177	177	2210	323	323	1	inc4@21b120	0	end	0/3	32	145	What is the difference between weather and climate?	Weather refers to the short-term atmospheric conditions in a specific location, while climate describes the long-term patterns of weather in a region.
+13	1.58	4	93	93	2536	132	132	5	inc5@26b120	0	end	2/2	0	93	How can I sleep better?	You can improve your sleep by establishing a regular sleep schedule, creating a relaxing bedtime routine, and making sure your bedroom is dark, cool, and quiet.
+14	2.14	5	115	115	360	154	154	4	inc4@24b120	0	end	0/3	4	111	What is the capital of Australia?	The capital of Australia is Canberra.
+15	1.80	5	201	202	202	227	227	4	-	0	end	4/4	100	100	Thanks. That was all for today.	You are very welcome. Have a wonderful day.
+MEDIAN stt 131 ms, first text 131 ms, first sentence 1706 ms, tts first 322 ms, TTFA 322 ms (speculation hits 14/15; silence trimmed 110 ms)

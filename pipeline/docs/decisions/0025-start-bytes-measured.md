@@ -1,6 +1,6 @@
 # 0025: The speech started on fewer bytes: measured, for the owner
 
-Date: 2026-11-28. Status: proposed (the default stays 24 bytes; the owner decides).
+Date: 2026-11-28. Status: superseded by decision 0030 (the bytes chosen in each turn).
 
 The first sentence is spoken once it has 4 complete words and 24 bytes (decision 0014); the
 bytes were added because 4 short words were spoken before the language model had the next one.

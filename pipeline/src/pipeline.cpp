@@ -20,6 +20,20 @@ namespace {
 // audio, because the silence before the first words is not played (decision 0015)
 constexpr int64_t kBoostLead = Sink::kRate / 4;
 constexpr int kBoostFrames = 8;
+// the incremental speech's position in its text (speak_growing): kBytesPerFrame bytes of the
+// normalized text a frame (fast speech: 1.15 to 1.67 were measured); extended when it comes
+// within kMarginBytes of the text's end, waits for text within kLastBytes of it
+constexpr double kBytesPerFrame = 1.7;
+constexpr int kMarginBytes = 20, kLastBytes = 6;
+// start_lead_tokens (decision 0030): the speech a start on b bytes gives before it waits for text,
+// from the start on: (b - kLastBytes) / kBytesPerFrame frames of 80 ms, less the leading silence
+// (about 150 ms, not played), and about 75 ms from the start to the first audio; the boost slows
+// the LLM by about kBoostSlowMs; pieces closer than kBurstMs come from the speculation at once
+constexpr double kLeadSilenceMs = 150, kStartToAudioMs = 75, kBoostSlowMs = 110, kBurstMs = 30;
+constexpr size_t kMinStartBytes = 12;
+double start_speech_ms(size_t bytes) {
+    return bytes <= (size_t)kLastBytes ? 0 : (double)(bytes - kLastBytes) / kBytesPerFrame * 80.0 - kLeadSilenceMs + kStartToAudioMs;
+}
 double ms_since(Clock::time_point t) { return std::chrono::duration<double, std::milli>(Clock::now() - t).count(); }
 void pin_self(int cpu) {
     cpu_set_t s; CPU_ZERO(&s); CPU_SET(cpu, &s);
@@ -68,6 +82,7 @@ void check_config(const Config &c) {
     range("first_clause_words", c.first_clause_words, 0, big);
     range("incremental_words", c.incremental_words, 0, big);
     range("incremental_bytes", c.incremental_bytes, 0, big);
+    range("start_lead_tokens", c.start_lead_tokens, 0, 100);
     // the transcriber takes at most 60 s, and the pre-roll goes into each utterance
     range("preroll_ms", c.preroll_ms, 0, 60000);
     range("max_calls", c.tool_options.max_calls, 0, big);
@@ -491,9 +506,16 @@ void Pipeline::do_reply(const std::vector<float> &tail, bool lost, Clock::time_p
     SentenceSplitter split;
     split.first_clause_words = cfg_.first_clause_words;
     std::string grown;   // the sentence in progress as far as TTS has it while it is incomplete
+    double last_piece = -1, tok_sum = 0;   // the LLM's rate in this turn (start_lead_tokens)
+    int tok_n = 0;
     auto on_text = [&](const std::string &piece) {
         if (ts.first_text_ms < 0) ts.first_text_ms = since_release();
         ts.reply += piece;
+        {
+            const double now = since_release();
+            if (last_piece >= 0 && now - last_piece > kBurstMs && ts.incremental_words == 0) { tok_sum += now - last_piece; tok_n++; }
+            last_piece = now;
+        }
         for (auto &s : split.add(piece)) {
             const bool first = ts.first_sentence_ms < 0;
             if (first) ts.first_sentence_ms = since_release();
@@ -517,13 +539,18 @@ void Pipeline::do_reply(const std::vector<float> &tail, bool lost, Clock::time_p
         // incremental_bytes bytes on (about 1.2 s of speech, time for the LLM's next words; 4 short
         // words were 0.6 s, and the speech waited for text) TTS is handed each longer version.
         // It speaks the first sentence from then on, a later one only if the audio queued before
-        // it runs short (decision 0014).
+        // it runs short (decision 0014). With start_lead_tokens, from fewer bytes once their
+        // speech outlasts that many more of the LLM's tokens (decision 0030).
         if (cfg_.incremental_words > 0) {
             const std::string g = complete_words(split.pending());
             const int words = count_words(g);
-            if (words >= cfg_.incremental_words && g.size() >= (size_t)cfg_.incremental_bytes && g != grown) {
+            const double tok_ms = tok_n > 0 ? tok_sum / tok_n : token_ms_;
+            const bool enough = !grown.empty() || g.size() >= (size_t)cfg_.incremental_bytes ||
+                                (cfg_.start_lead_tokens > 0 && g.size() >= kMinStartBytes &&
+                                 start_speech_ms(g.size()) >= cfg_.start_lead_tokens * tok_ms + kBoostSlowMs);
+            if (words >= cfg_.incremental_words && enough && g != grown) {
                 const bool start = grown.empty() && ts.first_sentence_ms < 0;   // of the first sentence
-                if (start) ts.incremental_words = words;
+                if (start) { ts.incremental_words = words; ts.incremental_bytes = (int)g.size(); ts.token_ms = tok_ms; }
                 grown = g;
                 tts_push(turn, g, false, true);
                 if (start && cfg_.tts_boost) {
@@ -554,6 +581,7 @@ void Pipeline::do_reply(const std::vector<float> &tail, bool lost, Clock::time_p
         r = llm_->continue_reply(on_text, &reply_cancel_);
         ts.n_tool_calls += (int)r.tool_calls.size();
     }
+    if (tok_n > 0) token_ms_ = tok_sum / tok_n;   // for a turn whose first pieces all come at once
     ts.stop = stop_name(r.stop);
     if (!reply_cancel_) {
         std::string rest = split.flush();
@@ -704,11 +732,6 @@ bool Pipeline::speakable(const std::string &text) const {
 // kLastBytes before its end, it waits for more (the reply's text outruns speech about three
 // times, so it waits only if the LLM stops).
 void Pipeline::speak_growing(const TtsItem &first) {
-    // speech position: kBytesPerFrame bytes of the normalized text a frame (fast speech: 1.15 to
-    // 1.67 were measured); extended when it comes within kMarginBytes of the text's end, waits for
-    // text within kLastBytes of it
-    constexpr double kBytesPerFrame = 1.7;
-    constexpr int kMarginBytes = 20, kLastBytes = 6;
     auto norm = [&](const std::string &t) { return tts_->normalize ? tts_->normalize(t) : t; };
     auto spoken = [&](const p40::Utterance &u) { return (int)(u.stats.frames * kBytesPerFrame); };
     auto cancelled = [&] { return tts_cancel_ || first.turn != tts_turn_.load(); };

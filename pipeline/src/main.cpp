@@ -98,6 +98,7 @@ int bench(int argc, char **argv) {
         else if (a == "--partial-gap") cfg.partial_gap_ms = std::stoi(next());
         else if (a == "--no-park") cfg.park_pools = false;
         else if (a == "--start-bytes") cfg.incremental_bytes = std::stoi(next());
+        else if (a == "--start-lead") cfg.start_lead_tokens = std::stoi(next());
         else if (a == "--delay") delay_ms = std::stod(next());
         else if (a == "--max") cfg.max_reply_tokens = std::stoi(next());
         else if (a == "--interrupt") interrupt_ms = std::stod(next());
@@ -178,7 +179,7 @@ int bench(int argc, char **argv) {
             t = turns[n_before];
         }
         printf("%d\t%.2f\t%d\t%.0f\t%.0f\t%.0f\t%.0f\t%.0f\t%d\t%s\t%d\t%s\t%d/%d\t%.0f\t%.0f\t%s\t%s\n", t.turn, t.audio_s, t.partials, t.stt_ms, t.first_text_ms, t.first_sentence_ms,
-               t.tts_first_ms, t.audible_ms, t.spec_tokens, t.incremental_words ? ("inc" + std::to_string(t.incremental_words)).c_str() : "-", t.underruns, (t.interrupted ? "interrupted:" + t.heard : t.stop).c_str(),
+               t.tts_first_ms, t.audible_ms, t.spec_tokens, t.incremental_words ? ("inc" + std::to_string(t.incremental_words) + "@" + std::to_string(t.incremental_bytes) + "b" + std::to_string((int)t.token_ms)).c_str() : "-", t.underruns, (t.interrupted ? "interrupted:" + t.heard : t.stop).c_str(),
                t.stale_accepted, t.stale_drafted, t.final_start_ms, t.stt_final_ms, t.transcript.c_str(), t.reply.c_str());
         fflush(stdout);
         if (!save_dir.empty()) {   // the reply as it was played (its gaps left out)
@@ -214,7 +215,7 @@ int main(int argc, char **argv) {
     try {
         if (argc < 2) { fprintf(stderr, "usage: pi5peak serve [--socket PATH] | pi5peak bench [options] q.wav ... | pi5peak --version\n"
                                 "bench options: --system FILE --partial MS --no-spec --delay MS --max N --interrupt MS\n"
-                                "  --start-bytes N --partial-gap MS --no-park\n"
+                                "  --start-bytes N --start-lead TOKENS --partial-gap MS --no-park\n"
                                 "  --tools --gap MS --clause N --incremental N --save DIR --no-trim --no-boost --tts-threads N --llm-decode N\n"
                                 "  --lang L --voice FILE --mlock --no-stale\n"); return 2; }
         std::string cmd = argv[1];

@@ -52,6 +52,10 @@ struct Config {
     // the rest arrives, each frame made shortly before it plays (0: from its end; decision 0014)
     int incremental_words = 4;
     int incremental_bytes = 24;         // and this many bytes of them (about 1.7 s of speech)
+    // sooner (from 12 bytes on) once the speech the words in hand give lasts as long as the LLM
+    // takes for this many more tokens at its rate in this turn (0: always incremental_bytes;
+    // decision 0030)
+    int start_lead_tokens = 4;
     int preroll_ms = 300;               // audio before the press that goes into the utterance
     // core plan (4 cores): STT on all four while it runs; during a reply the LLM on cores
     // 0-2 and TTS on core 3
@@ -93,6 +97,8 @@ struct TurnStats {
     int underruns = 0;                  // the playback ran dry while the reply went on
     int n_tool_calls = 0;
     int incremental_words = 0;          // the first sentence's speech began on this many of its words (0: when complete)
+    int incremental_bytes = 0;          // and this many bytes
+    double token_ms = 0;                // the LLM's time a token when the speech began (start_lead_tokens)
     double silence_trimmed_ms = 0;      // the leading silence not played
     std::string stop;
 };
@@ -180,6 +186,7 @@ private:
     uint64_t press_seq_ = 0;            // presses so far (under m_)
     // read by the TTS thread without m_ (it holds tm_, and m_ is never taken after tm_)
     std::atomic<bool> stop_{false};
+    double token_ms_ = 110;             // the LLM's time a token as last measured (start_lead_tokens)
     Clock::time_point rel_{};         // the release of the turn being answered (pipeline thread)
     std::atomic<bool> reply_cancel_{false}, tts_cancel_{false}, spec_stop_{false};
     std::unique_ptr<stt::Stream> stream_;   // owned by the pipeline thread; cancel() from release()

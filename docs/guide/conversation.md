@@ -36,6 +36,7 @@ none), so the model sees that it was interrupted. The `turn` event reports `inte
 | `speculate` | `true` | the model drafts its answer while the button is held |
 | `trim_leading_silence` | `true` | the silence the speech model makes before the answer's first words (100 to 170 ms) is not played |
 | `incremental_words` | `4` | the answer's first sentence is spoken once it has this many words and extended as the rest comes (`0`: once it is complete) |
+| `start_lead_tokens` | `4` | and once their speech lasts as long as the model takes for this many more tokens at its speed in this turn (at most 24 bytes; `0`: always 24 bytes) |
 | `preroll_ms` | `300` | audio before the press that belongs to the utterance |
 | `cut_mark` | `" …"` | after the heard part of an interrupted answer |
 | `mlock` | `false` | lock the weights in memory; needs a raised memlock limit (`ulimit -l`, or `LimitMEMLOCK=` in a systemd unit), without which the weights are not locked and no error says so |
