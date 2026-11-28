@@ -21,3 +21,4 @@ One record per decision: the idea, the measurement behind it, and what was kept 
 | 0015 | [The feed-forward SiLU is applied in the int8 GEMM's output](0015-silu-in-gemm-output.md) |
 | 0016 | [Variants of the int8 GEMM's work split and prefetch: rejected](0016-gemm-schedule-variants-rejected.md) |
 | 0017 | [The int8 tile's inner loop is unrolled four times](0017-tile-loop-unrolled.md) |
+| 0018 | [The subsampling's small GEMMs split by token rows: rejected](0018-subsampling-gemm-row-split-rejected.md) |
