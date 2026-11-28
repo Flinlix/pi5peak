@@ -393,10 +393,14 @@ void FlowLM::forward(FlowState &st, const float *xin, int T, float *out) const {
         }
         const float *Kp = st.K[l], *Vp = st.V[l];
         const int base = st.len;
+        // head by head: a thread takes whole heads (all their rows) where it can, so one head's
+        // keys and values (L x 64 each) stay in its cache across the rows
         auto job = [&](int tid, int nth) {
             std::vector<float> sc(base + T);
-            for (int task = tid; task < T * kHeads; task += nth) {
-                int t = task / kHeads, hh = task % kHeads;
+            int t0, t1;
+            ThreadPool::split(T * kHeads, tid, nth, 1, t0, t1);
+            for (int task = t0; task < t1; task++) {
+                int hh = task / T, t = task % T;
                 attend_head(&qkv[(size_t)t * 3 * kD + hh * kHeadDim], base + t + 1,
                             [&](int j) { return Kp + (size_t)j * kD + hh * kHeadDim; },
                             [&](int j) { return Vp + (size_t)j * kD + hh * kHeadDim; },
@@ -569,10 +573,12 @@ void Mimi::decode(const float *latent, float *pcm) {
             memcpy(&Vc_[L_][(pos % kRing) * kD], v, kD * 4);
         }
         const float *Kp = Kc_[L_].data(), *Vp = Vc_[L_].data();
-        auto job = [&](int tid, int nth) {
+        auto job = [&](int tid, int nth) {   // head by head, as in FlowLM::forward
             float sc[kMimiContext];
-            for (int task = tid; task < T * kHeads; task += nth) {
-                int t = task / kHeads, hh = task % kHeads;
+            int t0, t1;
+            ThreadPool::split(T * kHeads, tid, nth, 1, t0, t1);
+            for (int task = t0; task < t1; task++) {
+                int hh = task / T, t = task % T;
                 long pos = pos_ + t, first = std::max(0L, pos - (kMimiContext - 1));
                 attend_head(&qkv_[(size_t)t * 3 * kD + hh * kHeadDim], (int)(pos - first + 1),
                             [&](int j) { return Kp + ((first + j) % kRing) * kD + hh * kHeadDim; },
