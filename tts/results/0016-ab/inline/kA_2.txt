@@ -1,0 +1,6 @@
+q8 flow step M=1 threads 1: 2.36 ms (13.5 GB/s)
+q8 flow step M=1 threads 2: 2.20 ms (14.5 GB/s)
+q8 flow step M=1 threads 4: 2.38 ms (13.4 GB/s)
+q8 flow step M=16 threads 1: 11.97 ms (2.7 GB/s)
+q8 flow step M=16 threads 2: 6.31 ms (5.1 GB/s)
+q8 flow step M=16 threads 4: 3.89 ms (8.2 GB/s)
