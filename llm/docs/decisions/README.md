@@ -33,3 +33,5 @@ One record per decision: context, decision, the measurement behind it, alternati
 | 0026 | [The stale drafts' rows are screened only after the question's row accepts the first](0026-stale-rows-screened-after-row-0.md) |
 | 0023 | [The stale drafts' rows are screened only after the question's row accepts the first](0023-stale-rows-screened-after-row-0.md) |
 | 0027 | [The PLE inputs of the last 512 tokens are kept](0027-ple-rows-kept-per-token.md) |
+| 0024 | [The PLE inputs of the last 512 tokens are kept](0024-ple-rows-kept-per-token.md) |
+| 0028 | [The screen's 2-bit fields are shifted down once per block for several rows](0028-screen-tile-fields-shifted-once.md) |

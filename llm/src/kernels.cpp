@@ -245,8 +245,8 @@ void quantize_q2_rows(const float *src, int N, int K, Q2Mat &out) {
 
 template <int MT>
 static inline void gemm_q2_tile(const uint8_t *w, int nb, const ActQ *x, float *Y, int ldy, int g) {
-    // fields 0..2 are masked in place (values 4^f * q, all positive as int8) and the field sums
-    // are recombined exactly with shift-right-accumulate; field 3 is shifted down (0..3).
+    // one token: fields 0..2 are masked in place (values 4^f * q, all positive as int8) and the
+    // field sums are recombined exactly with shift-right-accumulate; field 3 is shifted down (0..3).
     const uint8x16_t m0 = vdupq_n_u8(0x03), m1 = vdupq_n_u8(0x0C), m2 = vdupq_n_u8(0x30);
     float32x4_t acc[MT];
     for (int t = 0; t < MT; t++) acc[t] = vdupq_n_f32(0);
@@ -258,6 +258,24 @@ static inline void gemm_q2_tile(const uint8_t *w, int nb, const ActQ *x, float *
         int8x16_t b0 = vreinterpretq_s8_u8(vandq_u8(v1, m0)), b1 = vreinterpretq_s8_u8(vandq_u8(v1, m1));
         int8x16_t b2 = vreinterpretq_s8_u8(vandq_u8(v1, m2)), b3 = vreinterpretq_s8_u8(vshrq_n_u8(v1, 6));
         const float32x4_t dw = vcvt_f32_f16(vreinterpret_f16_u8(vld1_u8(w0)));
+        if constexpr (MT > 1) {
+            // several tokens: fields 1 and 2 shifted down once here (all fields 0..3), then two
+            // dot chains per token and one add; the same integer sum as below, so the same scores
+            a1 = vreinterpretq_s8_u8(vandq_u8(vshrq_n_u8(v0, 2), m0)); a2 = vreinterpretq_s8_u8(vandq_u8(vshrq_n_u8(v0, 4), m0));
+            b1 = vreinterpretq_s8_u8(vandq_u8(vshrq_n_u8(v1, 2), m0)); b2 = vreinterpretq_s8_u8(vandq_u8(vshrq_n_u8(v1, 4), m0));
+            for (int t = 0; t < MT; t++) {
+                const int8x16_t xl = vld1q_s8(x[t].q + b * 32), xh = vld1q_s8(x[t].q + b * 32 + 16);
+                int32x4_t s0 = vdupq_n_s32(0), s1 = vdupq_n_s32(0);
+                s0 = vdotq_laneq_s32(s0, a0, xl, 0); s1 = vdotq_laneq_s32(s1, a2, xl, 2);
+                s0 = vdotq_laneq_s32(s0, b0, xh, 0); s1 = vdotq_laneq_s32(s1, b2, xh, 2);
+                s0 = vdotq_laneq_s32(s0, a1, xl, 1); s1 = vdotq_laneq_s32(s1, a3, xl, 3);
+                s0 = vdotq_laneq_s32(s0, b1, xh, 1); s1 = vdotq_laneq_s32(s1, b3, xh, 3);
+                s0 = vaddq_s32(s0, s1);
+                acc[t] = vfmaq_f32(acc[t], vcvtq_f32_s32(s0), vmulq_n_f32(dw, x[t].d2[b]));
+                acc[t] = vfmaq_n_f32(acc[t], dw, x[t].c3[b]);
+            }
+            continue;
+        }
         for (int t = 0; t < MT; t++) {
             const int8x16_t xl = vld1q_s8(x[t].q + b * 32), xh = vld1q_s8(x[t].q + b * 32 + 16);
             int32x4_t s0 = vdupq_n_s32(0), s1 = vdupq_n_s32(0), s2 = vdupq_n_s32(0);
