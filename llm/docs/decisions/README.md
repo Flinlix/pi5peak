@@ -29,13 +29,8 @@ One record per decision: context, decision, the measurement behind it, alternati
 | 0023 | [Span drafts (prompt lookup) next to the MTP chain probed offline: about 10 to 20 ms](0023-span-drafts-probed.md) |
 | 0024 | [A forward can stop at a layer's end, and a speculative step stopped there is redone exactly](0024-a-forward-stops-at-a-layer-end.md) |
 | 0025 | [Attention: whole rows for every thread alike, the rest's chunks to the least loaded thread](0025-attention-units-balanced.md) |
-| 0022 | [Attention: whole rows for every thread alike, the rest's chunks to the least loaded thread](0022-attention-units-balanced.md) |
 | 0026 | [The stale drafts' rows are screened only after the question's row accepts the first](0026-stale-rows-screened-after-row-0.md) |
-| 0023 | [The stale drafts' rows are screened only after the question's row accepts the first](0023-stale-rows-screened-after-row-0.md) |
 | 0027 | [The PLE inputs of the last 512 tokens are kept](0027-ple-rows-kept-per-token.md) |
-| 0024 | [The PLE inputs of the last 512 tokens are kept](0024-ple-rows-kept-per-token.md) |
 | 0028 | [The screen's 2-bit fields are shifted down once per block for several rows](0028-screen-tile-fields-shifted-once.md) |
-| 0025 | [The screen's 2-bit fields are shifted down once per block for several rows](0025-screen-tile-fields-shifted-once.md) |
-| 0030 | [Measured and dropped (2026-11-28): head-split attention, prefaulting the drafter and the embedding, phase fusion, boundary prefetch](0030-measured-and-dropped-2026-11-28.md) |
 | 0029 | [Q4 block scales in 12 bits: rejected, the verify rows got slower](0029-q4-scales-in-12-bits-rejected.md) |
-| 0027 | [Measured and dropped (2026-11-28): head-split attention, prefaulting the drafter and the embedding, phase fusion, boundary prefetch](0027-measured-and-dropped-2026-11-28.md) |
+| 0030 | [Measured and dropped (2026-11-28): head-split attention, prefaulting the drafter and the embedding, phase fusion, boundary prefetch](0030-measured-and-dropped-2026-11-28.md) |
