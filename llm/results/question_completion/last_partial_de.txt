@@ -1,0 +1,44 @@
+== partials at blocks 7, 14, 21, ... plus 0 block(s) of lag each
+  turn  1 block 21/26: 'Hallo, wer bist du eigentlich?' (the final)
+  turn  2 block 28/30: 'Was kannst du mir über den Mond erzählen?' (the final)
+  turn  3 block 28/29: 'Wie weit ist er von der Erde entfernt?' (the final)
+  turn  4 block 28/31: 'Warum sieht man immer nur eine Seite von ihm?' (the final)
+  turn  5 block 21/22: 'Wie spät ist es gerade?' (the final)
+  turn  6 block 28/31: 'Stell bitte einen Timer auf 5 Minuten.' (the final)
+  turn  7 block 21/25: 'Was sollte ich heute Abend kochen?' (the final)
+  turn  8 block 21/28: 'Hast du ein schnelles Rezept für Nudel?', stale 7; asis 'Hast du ein schnelles Rezept für Nudel?' stale 7; nopunct 'Hast du ein schnelles Rezept für Nudelsoße?' stale 2; dropword 'Hast du ein schnelles Rezept für Nudel?' stale 7; punct 'Hast du ein schnelles Rezept für Nudel?' stale 7; qmark 'Hast du ein schnelles Rezept für Nudel?' stale 7
+  turn  9 block 21/27: 'Wie lange muss ich die Nudeln kochen?' (the final)
+  turn 10 block 21/25: 'Erzähl mir einen kurzen Witz.' (the final)
+  turn 11 block 21/23: 'Warum ist der Himmel blau?' (the final)
+  turn 12 block 28/34: 'Was ist der Unterschied zwischen Wetter und Klima?' (the final)
+  turn 13 block 21/23: 'Wie kann ich besser schlafen?' (the final)
+  turn 14 block 28/30: 'Was ist die Hauptstadt von Australien?' (the final)
+  turn 15 block 21/25: 'Danke, das war alles für heute.' (the final)
+  the last partial is the final in 14 of 15 turns
+  asis     : of the 1 other turns, completed into the final 0; its predicted reply as stale drafts better 0, the same 1, worse 0; of the 14 turns whose last partial is the final, completed into another text 2
+  nopunct  : of the 1 other turns, completed into the final 0; its predicted reply as stale drafts better 0, the same 0, worse 1; of the 14 turns whose last partial is the final, completed into another text 2
+  dropword : of the 1 other turns, completed into the final 0; its predicted reply as stale drafts better 0, the same 1, worse 0; of the 14 turns whose last partial is the final, completed into another text 5
+  punct    : of the 1 other turns, completed into the final 0; its predicted reply as stale drafts better 0, the same 1, worse 0; of the 14 turns whose last partial is the final, completed into another text 0
+  qmark    : of the 1 other turns, completed into the final 0; its predicted reply as stale drafts better 0, the same 1, worse 0; of the 14 turns whose last partial is the final, completed into another text 0
+== partials at blocks 7, 14, 21, ... plus 1 block(s) of lag each
+  turn  1 block 23/26: 'Hallo, wer bist du eigentlich?' (the final)
+  turn  2 block 23/30: 'Was kannst du mir über den Mond erzählen?' (the final)
+  turn  3 block 23/29: 'Wie weit ist er von der Erde entfernt?' (the final)
+  turn  4 block 23/31: 'Warum sieht man immer nur eine Seite von?', stale 7; asis 'Warum sieht man immer nur eine Seite von?' stale 7; nopunct 'Warum sieht man immer nur eine Seite von?' stale 7; dropword 'Warum sieht man immer nur eine Seite von?' stale 7; punct 'Warum sieht man immer nur eine Seite von?' stale 7; qmark 'Warum sieht man immer nur eine Seite von?' stale 7
+  turn  5 block 15/22: 'Wie spät ist es gerade?' (the final)
+  turn  6 block 23/31: 'Stell bitte einen Timer auf 5 Minuten.' (the final)
+  turn  7 block 23/25: 'Was sollte ich heute Abend kochen?' (the final)
+  turn  8 block 23/28: 'Hast du ein schnelles Rezept für Nudeln?' (the final)
+  turn  9 block 23/27: 'Wie lange muss ich die Nudeln kochen?' (the final)
+  turn 10 block 23/25: 'Erzähl mir einen kurzen Witz!', stale 2; asis 'Erzähl mir einen kurzen Witz!' stale 2; nopunct 'Erzähl mir einen kurzen Witz!' stale 2; dropword 'Erzähl mir einen kurzen Fakt über die Milch.' stale 0; punct 'Erzähl mir einen kurzen Witz!' stale 2; qmark 'Erzähl mir einen kurzen Witz!' stale 2
+  turn 11 block 15/23: 'Warum ist der Himmel', stale 3; asis -> the final; nopunct 'Warum ist der Himmel' stale 3; dropword -> the final; punct 'Warum ist der Himmel' stale 3; qmark 'Warum ist der Himmel?' stale 3
+  turn 12 block 31/34: 'Was ist der Unterschied zwischen Wetter und Klima?' (the final)
+  turn 13 block 15/23: 'Wie kann ich besser schlafen?' (the final)
+  turn 14 block 23/30: 'Was ist die Hauptstadt von Australien?' (the final)
+  turn 15 block 23/25: 'Danke, das war alles für heute.' (the final)
+  the last partial is the final in 12 of 15 turns
+  asis     : of the 3 other turns, completed into the final 1; its predicted reply as stale drafts better 0, the same 2, worse 0; of the 12 turns whose last partial is the final, completed into another text 2
+  nopunct  : of the 3 other turns, completed into the final 0; its predicted reply as stale drafts better 0, the same 3, worse 0; of the 12 turns whose last partial is the final, completed into another text 3
+  dropword : of the 3 other turns, completed into the final 1; its predicted reply as stale drafts better 0, the same 1, worse 1; of the 12 turns whose last partial is the final, completed into another text 4
+  punct    : of the 3 other turns, completed into the final 0; its predicted reply as stale drafts better 0, the same 3, worse 0; of the 12 turns whose last partial is the final, completed into another text 0
+  qmark    : of the 3 other turns, completed into the final 0; its predicted reply as stale drafts better 0, the same 3, worse 0; of the 12 turns whose last partial is the final, completed into another text 0

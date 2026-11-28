@@ -25,3 +25,4 @@ One record per decision: context, decision, the measurement behind it, alternati
 | 0019 | [Stale drafts are verified in the question's own prefill pass](0019-stale-drafts-in-the-prefill-pass.md) |
 | 0020 | [The normalized match is removed: every reply is conditioned on the exact final text](0020-normalized-match-removed.md) |
 | 0021 | [Each thread scans the screen rows it computed itself](0021-screen-scan-reads-its-own-rows.md) |
+| 0022 | [Predicting the end of the question probed offline: Gemma rarely completes a partial into the final](0022-question-completion-probed.md) |

@@ -1,0 +1,10 @@
+prefix_de.tsv lag 0: last partial the final 14/15; other, without a closing mark 0: the final with '?' 0, with '.' 0
+prefix_de.tsv lag 1: last partial the final 12/15; other, without a closing mark 1: the final with '?' 0, with '.' 0
+prefix_fr.tsv lag 0: last partial the final 8/15; other, without a closing mark 7: the final with '?' 6, with '.' 0
+prefix_fr.tsv lag 1: last partial the final 7/15; other, without a closing mark 6: the final with '?' 5, with '.' 0
+prefix_en.tsv lag 0: last partial the final 13/15; other, without a closing mark 0: the final with '?' 0, with '.' 0
+prefix_en.tsv lag 1: last partial the final 14/15; other, without a closing mark 0: the final with '?' 0, with '.' 0
+prefix_es.tsv lag 0: last partial the final 12/15; other, without a closing mark 0: the final with '?' 0, with '.' 0
+prefix_es.tsv lag 1: last partial the final 12/15; other, without a closing mark 0: the final with '?' 0, with '.' 0
+prefix_pt.tsv lag 0: last partial the final 13/15; other, without a closing mark 0: the final with '?' 0, with '.' 0
+prefix_pt.tsv lag 1: last partial the final 12/15; other, without a closing mark 1: the final with '?' 1, with '.' 0

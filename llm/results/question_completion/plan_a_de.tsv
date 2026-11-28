@@ -1,0 +1,464 @@
+T	Hallo, wer bist du eigentlich?
+C	Hallo?
+C	Hallo
+C	Hallo.
+C	Hallo, wer ist das?
+C	Hallo, wer ist das
+C	Hallo, wer ist
+C	Hallo, wer bin ich?
+C	Hallo, wer bin ich
+C	Hallo, wer bin
+C	Hallo, wer bist du?
+C	Hallo, wer bist du
+C	Hallo, wer bist
+C	Hallo, wer bist du eigentlich?
+C	Hallo, wer bist du eigentlich
+R	Hallo?	8
+R	Hallo.	8
+R	Hallo, wer ist das?	8
+R	Hallo, wer bin ich?	8
+R	Hallo, wer bist du?	8
+T	Was kannst du mir über den Mond erzählen?
+C	Was ist das?
+C	Was ist das
+C	Was ist
+C	Was kann man das?
+C	Was kann man das
+C	Was kann man
+C	Was kannst du das?
+C	Was kannst du das
+C	Was kannst du
+C	Was kannst du?
+C	Was kannst
+C	Was kannst du mit dem?
+C	Was kannst du mit dem
+C	Was kannst du mit
+C	Was kannst du mir überhaupt nicht mehr?
+C	Was kannst du mir überhaupt nicht mehr
+C	Was kannst du mir überhaupt nicht
+C	Was kannst du mir über den Fragen?
+C	Was kannst du mir über den Fragen
+C	Was kannst du mir über den
+C	Was kannst du mir über den Mond?
+C	Was kannst du mir über den Mond
+C	Was kannst du mir über den Mond sein?
+C	Was kannst du mir über den Mond sein
+C	Was kannst du mir über den Mond erinnern?
+C	Was kannst du mir über den Mond erinnern
+C	Was kannst du mir über den Mond erzählen
+C	Was kannst du mir über den Mond erzählen?
+R	Was ist das?	8
+R	Was kann man das?	8
+R	Was kannst du das?	8
+R	Was kannst du?	8
+R	Was kannst du mit dem?	8
+R	Was kannst du mir überhaupt nicht mehr?	8
+R	Was kannst du mir über den Fragen?	8
+R	Was kannst du mir über den Mond?	8
+R	Was kannst du mir über den Mond sein?	8
+R	Was kannst du mir über den Mond erinnern?	8
+R	Was kannst du mir über den Mond erzählen	8
+T	Wie weit ist er von der Erde entfernt?
+C	Wie weit?
+C	Wie weit
+C	Wie
+C	Wie weit ist das?
+C	Wie weit ist das
+C	Wie weit ist
+C	Wie weit ist?
+C	Wie weit ist der Punkt?
+C	Wie weit ist der Punkt
+C	Wie weit ist der
+C	Wie weit ist der von der Fall?
+C	Wie weit ist der von der Fall
+C	Wie weit ist der von der
+C	Wie weit ist er von der Frage?
+C	Wie weit ist er von der Frage
+C	Wie weit ist er von der
+C	Wie weit ist er von
+C	Wie weit ist er von der Erde?
+C	Wie weit ist er von der Erde
+C	Wie weit ist er von der Erde entstanden?
+C	Wie weit ist er von der Erde entstanden
+C	Wie weit ist er von der Erde entfernt?
+C	Wie weit ist er von der Erde entfernt
+R	Wie weit?	8
+R	Wie weit ist das?	8
+R	Wie weit ist?	8
+R	Wie weit ist der Punkt?	8
+R	Wie weit ist der von der Fall?	8
+R	Wie weit ist er von der Frage?	8
+R	Wie weit ist er von der	8
+R	Wie weit ist er von der Erde?	8
+R	Wie weit ist er von der Erde entstanden?	8
+T	Warum sieht man immer nur eine Seite von ihm?
+C	Warum?
+C	Warum
+C	Warum sieht man das?
+C	Warum sieht man das
+C	Warum sieht man
+C	Warum sieht man?
+C	Warum sieht
+C	Warum sieht man immer?
+C	Warum sieht man immer
+C	Warum sieht man immer nur?
+C	Warum sieht man immer nur
+C	Warum sieht man immer nur eine Säre?
+C	Warum sieht man immer nur eine Säre
+C	Warum sieht man immer nur eine
+C	Warum sieht man immer nur eine Seite?
+C	Warum sieht man immer nur eine Seite
+C	Warum sieht man immer nur eine Seiten?
+C	Warum sieht man immer nur eine Seiten
+C	Warum sieht man immer nur eine Seite von der Frage?
+C	Warum sieht man immer nur eine Seite von der Frage
+C	Warum sieht man immer nur eine Seite von der
+C	Warum sieht man immer nur eine Seite von?
+C	Warum sieht man immer nur eine Seite von
+C	Warum sieht man immer nur eine Seite von ihm?
+C	Warum sieht man immer nur eine Seite von ihm
+R	Warum?	8
+R	Warum sieht man das?	8
+R	Warum sieht man?	8
+R	Warum sieht man immer?	8
+R	Warum sieht man	8
+R	Warum sieht man immer nur?	8
+R	Warum sieht man immer nur eine Säre?	8
+R	Warum sieht man immer nur eine Seite?	8
+R	Warum sieht man immer nur eine Seiten?	8
+R	Warum sieht man immer nur eine Seite von der Frage?	8
+R	Warum sieht man immer nur eine Seite von?	8
+T	Wie spät ist es gerade?
+C	Wie später?
+C	Wie später
+C	Wie
+C	Wie spät ist es?
+C	Wie spät ist es
+C	Wie spät ist
+C	Wie spät ist es gerade?
+C	Wie spät ist es gerade
+R	Wie später?	8
+R	Wie spät ist es?	8
+T	Stell bitte einen Timer auf 5 Minuten.
+C	State.
+C	State
+C	Stable.
+C	Stable
+C	Stell bitte.
+C	Stell bitte
+C	Stell
+C	Stell bitte ein bisschen.
+C	Stell bitte ein bisschen
+C	Stell bitte ein
+C	Stell bitte ein.
+C	Stell bitte ein Teil.
+C	Stell bitte ein Teil
+C	Stell bitte ein Timer.
+C	Stell bitte ein Timer
+C	Stell bitte einen Timer auf.
+C	Stell bitte einen Timer auf
+C	Stell bitte einen Timer
+C	Stell bitte einen Timer auf 5 Minuten.
+C	Stell bitte einen Timer auf 5 Minuten
+C	Stell bitte einen Timer auf 5
+R	State.	8
+R	Stable.	8
+R	Stell bitte.	8
+R	Stell bitte ein bisschen.	8
+R	Stell bitte ein.	8
+R	Stell bitte ein	8
+R	Stell bitte ein Teil.	8
+R	Stell bitte ein Timer.	8
+R	Stell bitte einen Timer auf.	8
+R	Stell bitte einen Timer auf	8
+T	Was sollte ich heute Abend kochen?
+C	Was ist das?
+C	Was ist das
+C	Was ist
+C	Was soll das?
+C	Was soll das
+C	Was soll
+C	Was sollte ich?
+C	Was sollte ich
+C	Was sollte
+C	Was sollte ich heute sagen?
+C	Was sollte ich heute sagen
+C	Was sollte ich heute
+C	Was sollte ich heute?
+C	Was sollte ich heute ansehen?
+C	Was sollte ich heute ansehen
+C	Was sollte ich heute ab?
+C	Was sollte ich heute ab
+C	Was sollte ich heute Abend sagen?
+C	Was sollte ich heute Abend sagen
+C	Was sollte ich heute Abend
+C	Was sollte ich heute Abend kaufen?
+C	Was sollte ich heute Abend kaufen
+C	Was sollte ich heute Abend kommen?
+C	Was sollte ich heute Abend kommen
+C	Was sollte ich heute Abend kochen?
+C	Was sollte ich heute Abend kochen
+R	Was ist das?	8
+R	Was soll das?	8
+R	Was sollte ich?	8
+R	Was sollte ich heute sagen?	8
+R	Was sollte ich heute?	8
+R	Was sollte ich heute ansehen?	8
+R	Was sollte ich heute ab?	8
+R	Was sollte ich heute Abend sagen?	8
+R	Was sollte ich heute Abend kaufen?	8
+R	Was sollte ich heute Abend kommen?	8
+T	Hast du ein schnelles Rezept für Nudeln?
+C	Hast du?
+C	Hast du
+C	Hast
+C	Hast du einen Spiel?
+C	Hast du einen Spiel
+C	Hast du einen
+C	Hast du einen Schneider?
+C	Hast du einen Schneider
+C	Hast du ein Schnellfeld?
+C	Hast du ein Schnellfeld
+C	Hast du ein
+C	Hast du ein schnelles?
+C	Hast du ein schnelles
+C	Hast du ein schnelles Ruhe?
+C	Hast du ein schnelles Ruhe
+C	Hast du ein schnelles Verzug?
+C	Hast du ein schnelles Verzug
+C	Hast du ein schnelles Rezept?
+C	Hast du ein schnelles Rezept
+C	Hast du ein schnelles Rezept für die Frage?
+C	Hast du ein schnelles Rezept für die Frage
+C	Hast du ein schnelles Rezept für die
+C	Hast du ein schnelles Rezept für
+C	Hast du ein schnelles Rezept für N.
+C	Hast du ein schnelles Rezept für N
+C	Hast du ein schnelles Rezept für Nudel?
+C	Hast du ein schnelles Rezept für Nudel
+C	Hast du ein schnelles Rezept für Nudeln?
+C	Hast du ein schnelles Rezept für Nudeln
+R	Hast du?	8
+R	Hast du einen Spiel?	8
+R	Hast du einen Schneider?	8
+R	Hast du ein Schnellfeld?	8
+R	Hast du ein schnelles?	8
+R	Hast du ein schnelles Ruhe?	8
+R	Hast du ein schnelles Verzug?	8
+R	Hast du ein schnelles Rezept?	8
+R	Hast du ein schnelles Rezept für die Frage?	8
+R	Hast du ein schnelles Rezept für	8
+R	Hast du ein schnelles Rezept für N.	8
+R	Hast du ein schnelles Rezept für Nudel?	8
+T	Wie lange muss ich die Nudeln kochen?
+C	Villa.
+C	Villa
+C	Wie lange?
+C	Wie lange
+C	Wie
+C	Wie lange muss ich das?
+C	Wie lange muss ich das
+C	Wie lange muss ich
+C	Wie lange muss ich das nicht mehr so gut?
+C	Wie lange muss ich das nicht mehr so gut
+C	Wie lange muss ich das nicht mehr so
+C	Wie lange muss ich das so?
+C	Wie lange muss ich das so
+C	Wie lange muss ich die Frage?
+C	Wie lange muss ich die Frage
+C	Wie lange muss ich die
+C	Wie lange muss ich die Null?
+C	Wie lange muss ich die Null
+C	Wie lange muss ich die Nudel machen?
+C	Wie lange muss ich die Nudel machen
+C	Wie lange muss ich die Nudel
+C	Wie lange muss ich die Nudeln?
+C	Wie lange muss ich die Nudeln
+C	Wie lange muss ich die Nudeln kaufen
+C	Wie lange muss ich die Nudeln kaufen?
+C	Wie lange muss ich die Nudeln kochen
+C	Wie lange muss ich die Nudeln kochen?
+R	Villa.	8
+R	Wie lange?	8
+R	Wie lange muss ich das?	8
+R	Wie lange muss ich das nicht mehr so gut?	8
+R	Wie lange muss ich das so?	8
+R	Wie lange muss ich die Frage?	8
+R	Wie lange muss ich die Null?	8
+R	Wie lange muss ich die Nudel machen?	8
+R	Wie lange muss ich die Nudeln?	8
+R	Wie lange muss ich die Nudeln kaufen	8
+R	Wie lange muss ich die Nudeln kaufen?	8
+R	Wie lange muss ich die Nudeln kochen	8
+T	Erzähl mir einen kurzen Witz.
+C	Erzähl.
+C	Erzähl
+C	Erzähl mein.
+C	Erzähl mein
+C	Erzähl mir ein.
+C	Erzähl mir ein
+C	Erzähl mir
+C	Erzähl mir ein K.
+C	Erzähl mir ein K
+C	Erzähl mir einen.
+C	Erzähl mir einen
+C	Erzähl mir ein kurzes.
+C	Erzähl mir ein kurzes
+C	Erzähl mir einen kurzen.
+C	Erzähl mir einen kurzen
+C	Erzähl mir einen kurzen Video.
+C	Erzähl mir einen kurzen Video
+C	Erzähl mir einen kurzen Witz!
+C	Erzähl mir einen kurzen Witz
+C	Erzähl mir einen kurzen Witz.
+R	Erzähl.	8
+R	Erzähl mein.	8
+R	Erzähl mir ein.	8
+R	Erzähl mir ein K.	8
+R	Erzähl mir einen.	8
+R	Erzähl mir ein kurzes.	8
+R	Erzähl mir einen kurzen.	8
+R	Erzähl mir einen kurzen Video.	8
+R	Erzähl mir einen kurzen Witz!	8
+T	Warum ist der Himmel blau?
+C	Vagum.
+C	Vagum
+C	Vago me.
+C	Vago me
+C	Vago
+C	Warum ist das?
+C	Warum ist das
+C	Warum ist
+C	Warum ist der Fall?
+C	Warum ist der Fall
+C	Warum ist der
+C	Warum ist der Hinweis?
+C	Warum ist der Hinweis
+C	Warum ist der Himmel?
+C	Warum ist der Himmel
+C	Warum ist der Himmel blau?
+C	Warum ist der Himmel blau
+R	Vagum.	8
+R	Vago me.	8
+R	Warum ist das?	8
+R	Warum ist der Fall?	8
+R	Warum ist der Hinweis?	8
+R	Warum ist der Himmel?	8
+R	Warum ist der Himmel	8
+T	Was ist der Unterschied zwischen Wetter und Klima?
+C	What is it?
+C	What is it
+C	What is
+C	Was ist das?
+C	Was ist das
+C	Was ist
+C	Was ist der?
+C	Was ist der
+C	Was ist der Unternehmen?
+C	Was ist der Unternehmen
+C	Was ist der Unterschied?
+C	Was ist der Unterschied
+C	Was ist der Unterricht?
+C	Was ist der Unterricht
+C	Was ist der Unterschied zwischen?
+C	Was ist der Unterschied zwischen
+C	Was ist der Unterschied zwischen Welt und der Frühstück?
+C	Was ist der Unterschied zwischen Welt und der Frühstück
+C	Was ist der Unterschied zwischen Welt und der
+C	Was ist der Unterschied zwischen Wetter und Welt?
+C	Was ist der Unterschied zwischen Wetter und Welt
+C	Was ist der Unterschied zwischen Wetter und
+C	Was ist der Unterschied zwischen Wetter und Wetter?
+C	Was ist der Unterschied zwischen Wetter und Wetter
+C	Was ist der Unterschied zwischen Wetter und Kurz?
+C	Was ist der Unterschied zwischen Wetter und Kurz
+C	Was ist der Unterschied zwischen Wetter und Kind?
+C	Was ist der Unterschied zwischen Wetter und Kind
+C	Was ist der Unterschied zwischen Wetter und Kies?
+C	Was ist der Unterschied zwischen Wetter und Kies
+C	Was ist der Unterschied zwischen Wetter und Klima?
+C	Was ist der Unterschied zwischen Wetter und Klima
+R	What is it?	8
+R	Was ist das?	8
+R	Was ist der?	8
+R	Was ist der Unternehmen?	8
+R	Was ist der Unterschied?	8
+R	Was ist der Unterricht?	8
+R	Was ist der Unterschied zwischen?	8
+R	Was ist der Unterschied zwischen	8
+R	Was ist der Unterschied zwischen Welt und der Frühstück?	8
+R	Was ist der Unterschied zwischen Wetter und Welt?	8
+R	Was ist der Unterschied zwischen Wetter und Wetter?	8
+R	Was ist der Unterschied zwischen Wetter und Kurz?	8
+R	Was ist der Unterschied zwischen Wetter und Kind?	8
+R	Was ist der Unterschied zwischen Wetter und Kies?	8
+T	Wie kann ich besser schlafen?
+C	Vamos.
+C	Vamos
+C	We can do that.
+C	We can do that
+C	We can do
+C	Wie kann ich das?
+C	Wie kann ich das
+C	Wie kann ich
+C	Wie kann ich besser?
+C	Wie kann ich besser
+C	Wie kann ich besser schaffen?
+C	Wie kann ich besser schaffen
+C	Wie kann ich besser schlafen?
+C	Wie kann ich besser schlafen
+R	Vamos.	8
+R	We can do that.	8
+R	Wie kann ich das?	8
+R	Wie kann ich besser?	8
+R	Wie kann ich besser schaffen?	8
+T	Was ist die Hauptstadt von Australien?
+C	Was ist das?
+C	Was ist das
+C	Was ist
+C	Was ist die Frage?
+C	Was ist die Frage
+C	Was ist die
+C	Was ist die Hauptsache?
+C	Was ist die Hauptsache
+C	Was ist die Hauptfrage?
+C	Was ist die Hauptfrage
+C	Was ist die Hauptschätzung?
+C	Was ist die Hauptschätzung
+C	Was ist die Hauptstadt?
+C	Was ist die Hauptstadt
+C	Was ist die Hauptstadt von der Stadt?
+C	Was ist die Hauptstadt von der Stadt
+C	Was ist die Hauptstadt von der
+C	Was ist die Hauptstadt von Autos?
+C	Was ist die Hauptstadt von Autos
+C	Was ist die Hauptstadt von
+C	Was ist die Hauptstadt von Australien?
+C	Was ist die Hauptstadt von Australien
+R	Was ist das?	8
+R	Was ist die Frage?	8
+R	Was ist die Hauptsache?	8
+R	Was ist die Hauptfrage?	8
+R	Was ist die Hauptschätzung?	8
+R	Was ist die Hauptstadt?	8
+R	Was ist die Hauptstadt von der Stadt?	8
+R	Was ist die Hauptstadt von Autos?	8
+R	Was ist die Hauptstadt von	8
+T	Danke, das war alles für heute.
+C	Danke.
+C	Danke
+C	Danke, das war alles.
+C	Danke, das war alles
+C	Danke, das war
+C	Danke, das war alles für mich.
+C	Danke, das war alles für mich
+C	Danke, das war alles für
+C	Danke, das war alles für die Frage.
+C	Danke, das war alles für die Frage
+C	Danke, das war alles für die
+C	Danke, das war alles für heute.
+C	Danke, das war alles für heute
+R	Danke.	8
+R	Danke, das war alles.	8
+R	Danke, das war alles für mich.	8
+R	Danke, das war alles für die Frage.	8
