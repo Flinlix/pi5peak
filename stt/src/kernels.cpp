@@ -371,10 +371,12 @@ void I8Act::quantize(const float *x, int m, int k, int kb, ThreadPool *pool, int
     pool->run(nth, [&](int tid, int n) { int r0, r1; ThreadPool::split(Mp, tid, n, 1, r0, r1); if (r0 < r1) rows(r0, r1); });
 }
 
-// One tile: 8 columns (panel p) x NT tokens (NT = 8, or 4 for a group's first half only).
+// One tile: 8 columns (panel p) x NT tokens of group g (NT = 1..8: the last group computes only its
+// real tokens). Each output is summed in the same order whatever NT is, so the tile size does not
+// change a bit.
 template <int NT>
 static inline void i8_tile(const I8Act &A, const I8Mat &W, const float *bias, float *C, int p, int g) {
-    const int K = W.K, N = W.N, M = A.M, KB = W.KB, nkb = K / KB;
+    const int K = W.K, N = W.N, KB = W.KB, nkb = K / KB;
     float32x4_t out[NT][2];
     for (int t = 0; t < NT; t++) out[t][0] = out[t][1] = vdupq_n_f32(0);
     const int8_t *wp = W.w.data() + (size_t)p * (K / 4) * 32;
@@ -386,17 +388,17 @@ static inline void i8_tile(const I8Act &A, const I8Mat &W, const float *bias, fl
         for (int st = 0; st < KB / 4; st++, wq += 32, aq += 32) {
             const int8x16_t w0 = vld1q_s8(wq), w1 = vld1q_s8(wq + 16);
             const int8x16_t a0 = vld1q_s8(aq);
-            c0[0] = vdotq_laneq_s32(c0[0], w0, a0, 0); c1[0] = vdotq_laneq_s32(c1[0], w1, a0, 0);
-            c0[1] = vdotq_laneq_s32(c0[1], w0, a0, 1); c1[1] = vdotq_laneq_s32(c1[1], w1, a0, 1);
-            c0[2] = vdotq_laneq_s32(c0[2], w0, a0, 2); c1[2] = vdotq_laneq_s32(c1[2], w1, a0, 2);
-            c0[3] = vdotq_laneq_s32(c0[3], w0, a0, 3); c1[3] = vdotq_laneq_s32(c1[3], w1, a0, 3);
-            if (NT == 8) {
-                const int8x16_t a1 = vld1q_s8(aq + 16);
-                c0[NT > 4 ? 4 : 0] = vdotq_laneq_s32(c0[NT > 4 ? 4 : 0], w0, a1, 0); c1[NT > 4 ? 4 : 0] = vdotq_laneq_s32(c1[NT > 4 ? 4 : 0], w1, a1, 0);
-                c0[NT > 4 ? 5 : 0] = vdotq_laneq_s32(c0[NT > 4 ? 5 : 0], w0, a1, 1); c1[NT > 4 ? 5 : 0] = vdotq_laneq_s32(c1[NT > 4 ? 5 : 0], w1, a1, 1);
-                c0[NT > 4 ? 6 : 0] = vdotq_laneq_s32(c0[NT > 4 ? 6 : 0], w0, a1, 2); c1[NT > 4 ? 6 : 0] = vdotq_laneq_s32(c1[NT > 4 ? 6 : 0], w1, a1, 2);
-                c0[NT > 4 ? 7 : 0] = vdotq_laneq_s32(c0[NT > 4 ? 7 : 0], w0, a1, 3); c1[NT > 4 ? 7 : 0] = vdotq_laneq_s32(c1[NT > 4 ? 7 : 0], w1, a1, 3);
+#define I8_ROW(t, av, lane)                                                            \
+            if constexpr (NT > t) {                                                    \
+                c0[t] = vdotq_laneq_s32(c0[t], w0, av, lane);                          \
+                c1[t] = vdotq_laneq_s32(c1[t], w1, av, lane);                          \
             }
+            I8_ROW(0, a0, 0) I8_ROW(1, a0, 1) I8_ROW(2, a0, 2) I8_ROW(3, a0, 3)
+            if constexpr (NT > 4) {
+                const int8x16_t a1 = vld1q_s8(aq + 16);
+                I8_ROW(4, a1, 0) I8_ROW(5, a1, 1) I8_ROW(6, a1, 2) I8_ROW(7, a1, 3)
+            }
+#undef I8_ROW
         }
         const float32x4_t ws0 = vld1q_f32(&W.s[(size_t)b * N + p * 8]), ws1 = vld1q_f32(&W.s[(size_t)b * N + p * 8 + 4]);
         const float *as = &A.s[(size_t)b * A.Mp + g * 8];
@@ -407,7 +409,7 @@ static inline void i8_tile(const I8Act &A, const I8Mat &W, const float *bias, fl
     }
     float32x4_t b0 = vdupq_n_f32(0), b1 = b0;
     if (bias) { b0 = vld1q_f32(bias + p * 8); b1 = vld1q_f32(bias + p * 8 + 4); }
-    for (int t = 0; t < NT && g * 8 + t < M; t++) {
+    for (int t = 0; t < NT; t++) {
         float *c = C + (size_t)(g * 8 + t) * N + p * 8;
         vst1q_f32(c, vaddq_f32(out[t][0], b0));
         vst1q_f32(c + 4, vaddq_f32(out[t][1], b1));
@@ -416,15 +418,23 @@ static inline void i8_tile(const I8Act &A, const I8Mat &W, const float *bias, fl
 
 void gemm_i8(const I8Act &A, const I8Mat &W, const float *bias, float *C, ThreadPool *pool, int nth) {
     if (A.K != W.K || A.KB != W.KB) throw std::runtime_error("gemm_i8: K or block mismatch");
-    const int np = W.N / 8, ng = A.Mp / 8;
-    const bool half_last = A.M % 8 >= 1 && A.M % 8 <= 4;   // the last group holds at most 4 tokens
+    const int np = W.N / 8, ng = A.Mp / 8, last = A.M - (ng - 1) * 8;   // tokens in the last group: 1..8
     auto work = [&](int p0, int p1) {
-        for (int p = p0; p < p1; p++)
-            for (int g = 0; g < ng; g++) {
-                if (g == ng - 1 && half_last) i8_tile<4>(A, W, bias, C, p, g);
-                else i8_tile<8>(A, W, bias, C, p, g);
+        for (int p = p0; p < p1; p++) {
+            for (int g = 0; g < ng - 1; g++) i8_tile<8>(A, W, bias, C, p, g);
+            switch (last) {
+                case 1: i8_tile<1>(A, W, bias, C, p, ng - 1); break;
+                case 2: i8_tile<2>(A, W, bias, C, p, ng - 1); break;
+                case 3: i8_tile<3>(A, W, bias, C, p, ng - 1); break;
+                case 4: i8_tile<4>(A, W, bias, C, p, ng - 1); break;
+                case 5: i8_tile<5>(A, W, bias, C, p, ng - 1); break;
+                case 6: i8_tile<6>(A, W, bias, C, p, ng - 1); break;
+                case 7: i8_tile<7>(A, W, bias, C, p, ng - 1); break;
+                default: i8_tile<8>(A, W, bias, C, p, ng - 1); break;
             }
+        }
     };
+    if (ng == 0) return;
     if (!pool || nth <= 1) { work(0, np); return; }
     pool->run(nth, [&](int tid, int n) { int a, b; ThreadPool::split(np, tid, n, 1, a, b); work(a, b); });
 }
