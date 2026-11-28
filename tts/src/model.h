@@ -77,6 +77,9 @@ struct Weights {
     ConvTrW up1, up2, up3;
 
     void load(const SafeTensors &st, float duration_delta, bool flow_q8);
+    // Mimi's layers that run on 16 rows (transformer, first conv, first upsampler) with bf16
+    // weights: half their bytes, not exact (an option for the owner, off by default)
+    void mimi_to_bf16();
     // Pre-converted weight file (kernel layouts): write once, then load without any conversion.
     void save(const std::string &path) const;
     void load_file(const std::string &path);

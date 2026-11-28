@@ -110,7 +110,10 @@ public:
     std::unique_ptr<Utterance> start_partial(const std::string &text, Noise &noise) const;
     // first_cpu: the pool's worker threads run on cores first_cpu + 1.. (the caller is thread 0,
     // not pinned here); a negative first_cpu leaves the workers unpinned
-    Synth(const std::string &model_dir, int threads = 4, bool flow_q8 = true, float duration_delta = 0.f, int first_cpu = 0);
+    // mimi_bf16: Mimi's 16-row layers with bf16 weights (not exact, off by default; faster on 4
+    // threads and beside a loaded DRAM, slower on one idle core: decision 0014)
+    Synth(const std::string &model_dir, int threads = 4, bool flow_q8 = true, float duration_delta = 0.f, int first_cpu = 0,
+          bool mimi_bf16 = false);
     ~Synth();
     void set_voice(const std::string &voice_safetensors);
     // Threads used from now on, 1..the pool's size, until the next call (another thread may

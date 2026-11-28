@@ -180,7 +180,7 @@ static uint64_t checkpoint_hash(const std::string &path, uint64_t &size) {
 
 void Synth::set_threads(int n) { threads_now_ = std::max(1, std::min(n, pool_threads_)); }
 
-Synth::Synth(const std::string &dir, int threads, bool flow_q8, float duration_delta, int first_cpu) {
+Synth::Synth(const std::string &dir, int threads, bool flow_q8, float duration_delta, int first_cpu, bool mimi_bf16) {
     pool_ = std::make_unique<ThreadPool>(threads, first_cpu);
     pool_threads_ = threads;
     threads_now_ = threads;
@@ -209,6 +209,7 @@ Synth::Synth(const std::string &dir, int threads, bool flow_q8, float duration_d
         w_.source_hash = hash;
         try { w_.save(wf); } catch (const std::exception &e) { fprintf(stderr, "note: weight file not written (%s)\n", e.what()); }
     }
+    if (mimi_bf16) w_.mimi_to_bf16();
     lm_ = std::make_unique<FlowLM>(w_, c);
     head_ = std::make_unique<FlowHead>(w_, c);
     ctx_ = c;

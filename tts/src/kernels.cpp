@@ -21,6 +21,15 @@ void PackedF32::pack(const float *W, int n, int k) {
         for (int i = 0; i < k; i++) p[((size_t)(o / 16) * k + i) * 16 + (o % 16)] = W[(size_t)o * k + i];
 }
 
+void PackedF32::to_bf16() {
+    pb.resize(p.size());
+    for (size_t i = 0; i < p.size(); i++) {
+        uint32_t u; memcpy(&u, &p[i], 4);
+        pb[i] = (uint16_t)((u + 0x7FFFu + ((u >> 16) & 1u)) >> 16);   // round to nearest even (no NaN here)
+    }
+    std::vector<float>().swap(p);
+}
+
 // MR rows of A x 16 columns of panel P.
 template <int MR>
 static inline void kern(const float *A, int lda, const float *P, int K, const float *bias, float *C, int ldc, int ncols) {
@@ -56,6 +65,44 @@ static inline void kern(const float *A, int lda, const float *P, int K, const fl
     }
 }
 
+// kern with a bf16 panel, widened in registers (exact widening; the same fma chain per element)
+template <int MR>
+static inline void kernb(const float *A, int lda, const uint16_t *P, int K, const float *bias, float *C, int ldc, int ncols) {
+    float32x4_t c[MR][4];
+    for (int r = 0; r < MR; r++)
+        for (int j = 0; j < 4; j++) c[r][j] = vdupq_n_f32(0);
+    for (int k = 0; k < K; k += 4) {
+        float32x4_t a[MR];
+        for (int r = 0; r < MR; r++) a[r] = vld1q_f32(A + (size_t)r * lda + k);
+        const uint16_t *b = P + (size_t)k * 16;
+#define STEP(kk)                                                                                    \
+        {                                                                                           \
+            const uint16x8_t u0 = vld1q_u16(b + kk * 16), u1 = vld1q_u16(b + kk * 16 + 8);           \
+            float32x4_t b0 = vreinterpretq_f32_u32(vshll_n_u16(vget_low_u16(u0), 16));               \
+            float32x4_t b1 = vreinterpretq_f32_u32(vshll_high_n_u16(u0, 16));                        \
+            float32x4_t b2 = vreinterpretq_f32_u32(vshll_n_u16(vget_low_u16(u1), 16));               \
+            float32x4_t b3 = vreinterpretq_f32_u32(vshll_high_n_u16(u1, 16));                        \
+            for (int r = 0; r < MR; r++) {                                                          \
+                c[r][0] = vfmaq_laneq_f32(c[r][0], b0, a[r], kk);                                   \
+                c[r][1] = vfmaq_laneq_f32(c[r][1], b1, a[r], kk);                                   \
+                c[r][2] = vfmaq_laneq_f32(c[r][2], b2, a[r], kk);                                   \
+                c[r][3] = vfmaq_laneq_f32(c[r][3], b3, a[r], kk);                                   \
+            }                                                                                       \
+        }
+        STEP(0) STEP(1) STEP(2) STEP(3)
+#undef STEP
+    }
+    for (int r = 0; r < MR; r++) {
+        float out[16];
+        for (int j = 0; j < 4; j++) {
+            float32x4_t v = c[r][j];
+            if (bias) v = vaddq_f32(v, vld1q_f32(bias + j * 4));
+            vst1q_f32(out + j * 4, v);
+        }
+        memcpy(C + (size_t)r * ldc, out, ncols * 4);
+    }
+}
+
 void sgemm(const float *A, int M, const PackedF32 &W, const float *bias, float *C, ThreadPool *pool, int nth, int lda) {
     const int K = W.K, N = W.N, np = (N + 15) / 16;
     if (lda <= 0) lda = K;
@@ -63,12 +110,24 @@ void sgemm(const float *A, int M, const PackedF32 &W, const float *bias, float *
     std::vector<float> bpad;
     if (bias) { bpad.assign((size_t)np * 16, 0.f); memcpy(bpad.data(), bias, N * 4); }
     const float *bp = bias ? bpad.data() : nullptr;
+    const bool bf = !W.pb.empty();
     auto work = [&](int m0, int m1, int p0, int p1) {
         for (int pi = p0; pi < p1; pi++) {
-            const float *P = W.p.data() + (size_t)pi * K * 16;
+            const float *P = bf ? nullptr : W.p.data() + (size_t)pi * K * 16;
+            const uint16_t *PB = bf ? W.pb.data() + (size_t)pi * K * 16 : nullptr;
             int ncols = std::min(16, N - pi * 16);
             const float *bb = bp ? bp + pi * 16 : nullptr;
             int m = m0;
+            if (bf) {
+                for (; m + 4 <= m1; m += 4) kernb<4>(A + (size_t)m * lda, lda, PB, K, bb, C + (size_t)m * N + pi * 16, N, ncols);
+                switch (m1 - m) {
+                    case 3: kernb<3>(A + (size_t)m * lda, lda, PB, K, bb, C + (size_t)m * N + pi * 16, N, ncols); break;
+                    case 2: kernb<2>(A + (size_t)m * lda, lda, PB, K, bb, C + (size_t)m * N + pi * 16, N, ncols); break;
+                    case 1: kernb<1>(A + (size_t)m * lda, lda, PB, K, bb, C + (size_t)m * N + pi * 16, N, ncols); break;
+                    default: break;
+                }
+                continue;
+            }
             for (; m + 4 <= m1; m += 4) kern<4>(A + (size_t)m * lda, lda, P, K, bb, C + (size_t)m * N + pi * 16, N, ncols);
             switch (m1 - m) {
                 case 3: kern<3>(A + (size_t)m * lda, lda, P, K, bb, C + (size_t)m * N + pi * 16, N, ncols); break;

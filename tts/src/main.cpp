@@ -1,6 +1,7 @@
 // p40: Phonon 40m TTS for the Raspberry Pi 5.
 //   p40 say [--lang L] [--model DIR] [--voice FILE] [-o OUT.wav] [--temp T] [--seed S] [--threads N]
-//           [--f32] [--noise-out F.json] [--noise-in F.json] [--no-norm] TEXT
+//           [--f32] [--mimi-bf16] [--noise-out F.json] [--noise-in F.json] [--no-norm] TEXT
+//     --mimi-bf16: Mimi's 16-row layers with bf16 weights (not exact; decision 0014)
 //   p40 chunks [--lang L] [--model DIR] < lines   (each line's chunks as JSON, compared with
 //           tools/reftool)
 // L is de (the default), en, fr, es or pt: the language the text is normalized in, and the
@@ -26,14 +27,14 @@ static double now_ms() {
 int main(int argc, char **argv) {
     try {
         if (argc < 2) { fprintf(stderr, "usage: p40 say [--lang de|en|fr|es|pt] [--model DIR] [--voice FILE] [-o OUT.wav] [--temp T]\n"
-                                 "              [--seed S] [--threads N] [--f32] [--noise-out F.json] [--noise-in F.json] [--no-norm] TEXT\n"
+                                 "              [--seed S] [--threads N] [--f32] [--mimi-bf16] [--noise-out F.json] [--noise-in F.json] [--no-norm] TEXT\n"
                                  "       p40 chunks [--lang L] [--model DIR] < lines\n"
                                  "  --lang: the language the text is normalized in (default de); --model defaults to models/<lang>\n"); return 2; }
         std::string cmd = argv[1];
         std::string model, voice = "models/voices/4Mn9VfG2wsLLEzi5.safetensors", out = "out.wav";
         std::string noise_out, noise_in, text;
         Lang lang = Lang::De;
-        float temp = 0.3f; int threads = 4; bool q8 = true, norm = true; uint64_t seed = 4242424242424242ull;
+        float temp = 0.3f; int threads = 4; bool q8 = true, norm = true, mimi_bf16 = false; uint64_t seed = 4242424242424242ull;
         for (int i = 2; i < argc; i++) {
             std::string a = argv[i];
             auto next = [&]() -> std::string { if (i + 1 >= argc) throw std::runtime_error(a + " needs a value"); return argv[++i]; };
@@ -47,6 +48,7 @@ int main(int argc, char **argv) {
             else if (a == "--temp") temp = std::stof(next());
             else if (a == "--threads") threads = std::stoi(next());
             else if (a == "--f32") q8 = false;
+            else if (a == "--mimi-bf16") mimi_bf16 = true;
             else if (a == "--no-norm") norm = false;
             else if (a == "--seed") seed = std::stoull(next());
             else if (a == "--noise-out") noise_out = next();
@@ -78,7 +80,7 @@ int main(int argc, char **argv) {
         }
         if (cmd != "say") throw std::runtime_error("unknown command " + cmd);
         double t0 = now_ms();
-        Synth s(model, threads, q8);
+        Synth s(model, threads, q8, 0.f, 0, mimi_bf16);
         double t1 = now_ms();
         if (norm) s.normalize = normalizer;
         s.set_voice(voice);
