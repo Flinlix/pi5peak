@@ -98,6 +98,10 @@ Model::Model(const std::string &path, ThreadPool &pool, const ModelOptions &opt)
         V_[l] = (uint16_t *)calloc((size_t)opt_.ctx * head_dim(l), 2);
     }
     s_ = std::make_unique<Scratch>(opt_.max_batch, opt_.ctx, pool_.size());
+    ple_cap_ = std::max(0, opt_.ple_cache);
+    ple_rows_.resize((size_t)ple_cap_ * kLayers * kPle);
+    ple_tok_of_.assign(ple_cap_, -1);
+    ple_used_.assign(ple_cap_, 0);
     hfinal_.resize((size_t)kEmbd * kMaxOut);
 }
 
@@ -245,6 +249,7 @@ void Model::print_profile() {
     fprintf(stderr, "profile over %d forwards (ms per forward):", *g_calls);
     for (int i = 0; i < 9; i++) fprintf(stderr, " %s %.2f", names[i], g_acc_ph[i] / *g_calls);
     fprintf(stderr, " | total %.2f\n", tot / *g_calls);
+    fprintf(stderr, "PLE rows all kept in %ld forwards, not in %ld\n", ple_hits_, ple_misses_);
 }
 
 static const char *kMatNames[] = {"wqkv", "wo", "wgate", "wup", "wdown", "winp_gate", "wproj"};
@@ -353,6 +358,15 @@ bool Model::forward_chunk(const int32_t *toks, int n, int pos0, int n_out, Candi
     g_acc_ph = acc_ph; g_calls = &calls; calls++;
     auto tnow = [] { return std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now().time_since_epoch()).count(); };
     bool aborted = false;
+    // a forward of few tokens whose PLE rows are all kept skips the PLE projection (decision 0027)
+    int slot[kMaxOut] = {};
+    bool ple_hit = ple_cap_ > 0 && n <= kMaxOut;
+    for (int t = 0; ple_hit && t < n; t++) {
+        auto it = ple_slot_.find(toks[t]);
+        if (it == ple_slot_.end()) ple_hit = false;
+        else slot[t] = it->second;
+    }
+    if (ple_cap_ > 0) { if (ple_hit) ple_hits_++; else ple_misses_++; }
     pool_.run(nth, [&](int tid, int nth) {
         double tp = prof && tid == 0 ? tnow() : 0;
         auto ph = [&](int k) { if (prof && tid == 0) { double t = tnow(); acc_ph[k] += t - tp; tp = t; } };
@@ -383,9 +397,11 @@ bool Model::forward_chunk(const int32_t *toks, int n, int pos0, int n_out, Candi
             dequant_row_q8_0(tok_embd_.data + tok_embd_.row_bytes() * toks[t], x, kEmbd);
             for (int i = 0; i < kEmbd; i++) x[i] *= emb_scale;
             quantize_act(x, kEmbd, S.act[t]);
+            if (ple_hit) { memcpy(S.ple.data() + (size_t)t * kLayers * kPle, ple_rows_.data() + (size_t)slot[t] * kLayers * kPle, sizeof(float) * kLayers * kPle); continue; }
             dequant_row_q4_0(ple_tok_ + (size_t)toks[t] * (kLayers * kPle / 32 * 18), S.ple.data() + (size_t)t * kLayers * kPle, kLayers * kPle);
         }
         pool_.barrier();
+        if (!ple_hit) {
         {
             int ra, rb; split(kLayers * kPle, tid, nth, ra, rb);
             gemm_q8(ple_proj_, S.act.data(), n, S.pleproj.data(), kLayers * kPle, ra, rb);
@@ -403,6 +419,7 @@ bool Model::forward_chunk(const int32_t *toks, int n, int pos0, int n_out, Candi
             }
         }
         pool_.barrier();
+        }
 
         ph(0);
         for (int l = 0; l < kLayers; l++) {
@@ -624,6 +641,24 @@ bool Model::forward_chunk(const int32_t *toks, int n, int pos0, int n_out, Candi
         }
         ph(8);
     });
+    if (ple_cap_ > 0 && !ple_hit) {
+        // keep the rows of this forward's tokens, the least recently used going first
+        for (int t = 0; t < n; t++) {
+            auto it = ple_slot_.find(toks[t]);
+            int sl;
+            if (it != ple_slot_.end()) sl = it->second;
+            else {
+                sl = 0;
+                for (int k = 1; k < ple_cap_; k++) if (ple_used_[k] < ple_used_[sl]) sl = k;
+                if (ple_tok_of_[sl] >= 0) ple_slot_.erase(ple_tok_of_[sl]);
+                ple_tok_of_[sl] = toks[t]; ple_slot_[toks[t]] = sl;
+                memcpy(ple_rows_.data() + (size_t)sl * kLayers * kPle, S.ple.data() + (size_t)t * kLayers * kPle, sizeof(float) * kLayers * kPle);
+            }
+            ple_used_[sl] = ++ple_clock_;
+        }
+    } else if (ple_hit) {
+        for (int t = 0; t < n; t++) ple_used_[slot[t]] = ++ple_clock_;
+    }
     return !aborted;
 }
 

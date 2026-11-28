@@ -7,6 +7,7 @@
 #include <memory>
 #include <atomic>
 #include <string>
+#include <unordered_map>
 #include <utility>
 #include <vector>
 
@@ -40,6 +41,7 @@ struct ModelOptions {
     int screen_bits = 2;     // 2: 2-bit screen (126 MB/token), 4: 4-bit screen (226 MB/token)
     bool exact_head = false; // compute the full Q8 LM head (validation)
     int gemv_threads = 0;    // single-token weight GEMVs on this many threads (0 = all)
+    int ple_cache = 512;     // tokens whose PLE inputs (35 KB each, a function of the token id) are kept
     const int32_t *ppl_targets = nullptr;  // evaluation: per output row, the token whose log-prob to compute (full head)
     float *ppl_logprobs = nullptr;
 };
@@ -107,6 +109,14 @@ private:
     struct Scratch;
     std::unique_ptr<Scratch> s_;
     std::vector<float> hfinal_;
+    // the PLE inputs of a token (35 x 256 floats) depend on its id only: kept for the last ones
+    int ple_cap_ = 0;
+    std::vector<float> ple_rows_;
+    std::vector<int32_t> ple_tok_of_;
+    std::vector<uint64_t> ple_used_;
+    std::unordered_map<int32_t, int> ple_slot_;
+    uint64_t ple_clock_ = 0;
+    long ple_hits_ = 0, ple_misses_ = 0;
 };
 
 }  // namespace g4

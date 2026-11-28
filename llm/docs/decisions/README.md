@@ -31,3 +31,5 @@ One record per decision: context, decision, the measurement behind it, alternati
 | 0025 | [Attention: whole rows for every thread alike, the rest's chunks to the least loaded thread](0025-attention-units-balanced.md) |
 | 0022 | [Attention: whole rows for every thread alike, the rest's chunks to the least loaded thread](0022-attention-units-balanced.md) |
 | 0026 | [The stale drafts' rows are screened only after the question's row accepts the first](0026-stale-rows-screened-after-row-0.md) |
+| 0023 | [The stale drafts' rows are screened only after the question's row accepts the first](0023-stale-rows-screened-after-row-0.md) |
+| 0027 | [The PLE inputs of the last 512 tokens are kept](0027-ple-rows-kept-per-token.md) |
