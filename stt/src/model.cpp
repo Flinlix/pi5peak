@@ -89,6 +89,11 @@ void Lin::set(const std::vector<float> &W, int n, int k, const std::vector<float
     else q.quantize(W.data(), n, k);
     if (bias) b = *bias; else b.clear();
 }
+void Lin::apply_q(const I8Act &a, float *y, const Ctx &c) const {
+    if (!fused_i8()) throw std::runtime_error("Lin::apply_q: not an I8 linear without padding columns");
+    gemm_i8(a, i8, b.empty() ? nullptr : b.data(), y, c.pool, c.nth);
+}
+
 void Lin::apply(const float *x, int M, float *y, const Ctx &c) const {
     const float *bb = b.empty() ? nullptr : b.data();
     if (prec == Prec::F32) sgemm(x, M, f, bb, y, c.pool, c.nth);
@@ -487,34 +492,52 @@ void Encoder::layer(int li, float *x, int n) const {
         if (!c_.pool || c_.nth <= 1 || n < 2) { fn(0, n); return; }
         c_.pool->run(c_.nth, [&](int tid, int nt) { int a, b; ThreadPool::split(n, tid, nt, 1, a, b); if (a < b) fn(a, b); });
     };
-    auto ln = [&](const std::vector<float> &lw, const std::vector<float> &lb) {
-        ProfScope ps(P_LN);
-        par([&](int t0, int t1) { for (int t = t0; t < t1; t++) layernorm(x + (size_t)t * kD, kD, lw.data(), lb.data(), &h[(size_t)t * kD]); });
+    // The input of linear l (K columns), row t made by row(t, dst): for an I8 linear each row is
+    // quantized as soon as it is made (one pass over the rows, the same values as quantizing the
+    // finished rows), else the rows are kept in buf for Lin::apply. mul() then runs the linear.
+    auto input = [&](const Lin &l, int K, float *buf, const std::function<void(int, float *)> &row) {
+        if (l.fused_i8()) {
+            qa_.prepare(n, K, l.i8.KB);
+            par([&](int t0, int t1) {
+                thread_local std::vector<float> tmp;
+                float *r = scratch(tmp, kFF);
+                for (int t = t0; t < t1; t++) { row(t, r); qa_.quantize_row(r, t); }
+            });
+        } else par([&](int t0, int t1) { for (int t = t0; t < t1; t++) row(t, buf + (size_t)t * K); });
     };
-    auto resid = [&]() {
-        ProfScope ps(P_LN);
-        par([&](int t0, int t1) {
-            for (size_t i = (size_t)t0 * kD; i < (size_t)t1 * kD; i += 4) vst1q_f32(x + i, vaddq_f32(vld1q_f32(x + i), vld1q_f32(&y[i])));
+    auto mul = [&](const Lin &l, const float *buf, float *out) {
+        if (l.fused_i8()) l.apply_q(qa_, out, c_); else l.apply(buf, n, out, c_);
+    };
+    // x += y (the residual of the module before, if any), then a layer norm of x
+    auto resid_ln = [&](bool resid, const std::vector<float> &lnw, const std::vector<float> &lnb) {
+        return [&x, &y, resid, lw = lnw.data(), lb = lnb.data()](int t, float *dst) {
+            float *xt = x + (size_t)t * kD;
+            if (resid) {
+                const float *yt = y + (size_t)t * kD;
+                for (int i = 0; i < kD; i += 4) vst1q_f32(xt + i, vaddq_f32(vld1q_f32(xt + i), vld1q_f32(yt + i)));
+            }
+            layernorm(xt, kD, lw, lb, dst);
+        };
+    };
+    auto ff = [&](bool resid, const std::vector<float> &lw, const std::vector<float> &lb, const Lin &l1, const Lin &l2) {
+        { ProfScope ps(P_LN); input(l1, kD, h, resid_ln(resid, lw, lb)); }
+        ProfScope ps(P_FF);
+        mul(l1, h, f);
+        input(l2, kFF, f, [&](int t, float *dst) {
+            const float *ft = f + (size_t)t * kFF;
+            if (dst != ft) memcpy(dst, ft, kFF * 4);
+            silu_inplace(dst, kFF);
         });
+        mul(l2, f, y);
     };
-    auto ff = [&](const std::vector<float> &lw, const std::vector<float> &lb, const Lin &l1, const Lin &l2) {
-        ln(lw, lb);
-        {
-            ProfScope ps(P_FF);
-            l1.apply(h, n, f, c_);
-            par([&](int t0, int t1) { silu_inplace(&f[(size_t)t0 * kFF], (size_t)(t1 - t0) * kFF); });
-            l2.apply(f, n, y, c_);
-        }
-        resid();
-    };
-    ff(L.ln_ff1_w, L.ln_ff1_b, L.ff1_1, L.ff1_2);
+    ff(false, L.ln_ff1_w, L.ln_ff1_b, L.ff1_1, L.ff1_2);
     // relative-position self-attention
     {
-        ln(L.ln_att_w, L.ln_att_b);
+        { ProfScope ps(P_LN); input(L.qkv, kD, h, resid_ln(true, L.ln_att_w, L.ln_att_b)); }
         float *qkv = scratch(qkv_, (size_t)n * 3 * kD), *att = scratch(att_, TD);   // row t: q, k, v
         {
             ProfScope ps(P_QKV);
-            L.qkv.apply(h, n, qkv, c_);
+            mul(L.qkv, h, qkv);
         }
         const float *q = qkv, *k = qkv + kD, *v = qkv + 2 * kD;
         constexpr size_t QS = 3 * kD;
@@ -563,13 +586,12 @@ void Encoder::layer(int li, float *x, int n) const {
         if (g_prof_on) { g_prof[P_ATT] += prof_now() - ps_att.t0; ps_att.t0 = prof_now(); ps_att.s = P_OUT; }
         L.out.apply(att, n, y, c_);
     }
-    resid();
     // convolution module (depthwise k9, pad 4/4): left context from the cache, nothing beyond the rows
     {
-        ln(L.ln_conv_w, L.ln_conv_b);
+        { ProfScope ps(P_LN); input(L.pw1, kD, h, resid_ln(true, L.ln_conv_w, L.ln_conv_b)); }
         float *a = scratch(a_, (size_t)n * 2 * kD), *g = scratch(g_, (size_t)(n + 4) * kD), *d = scratch(d_, TD);
         ProfScope ps_pw(P_CONVPW);
-        L.pw1.apply(h, n, a, c_);
+        mul(L.pw1, h, a);
         // g rows: 4 zero rows (left padding) then the n frames
         std::fill(g, g + 4 * kD, 0.f);
         par([&](int t0, int t1) {
@@ -583,27 +605,23 @@ void Encoder::layer(int li, float *x, int n) const {
         });
         // depthwise k9 over g rows t..t+8 (g row r is frame r - 4; rows >= n + 4 are right padding)
         double tdw = g_prof_on ? prof_now() : 0;
-        par([&](int t0, int t1) {
-            for (int t = t0; t < t1; t++) {
-                float *dt = &d[(size_t)t * kD];
-                memcpy(dt, L.dw_b.data(), kD * 4);
-                for (int j = 0; j < kConvK && t + j < n + 4; j++) {
-                    const float *gr = &g[(size_t)(t + j) * kD];
-                    const float *wj = &L.dw_wt[(size_t)j * kD];
-                    for (int ch = 0; ch < kD; ch += 4) vst1q_f32(dt + ch, vfmaq_f32(vld1q_f32(dt + ch), vld1q_f32(gr + ch), vld1q_f32(wj + ch)));
-                }
-                silu_inplace(dt, kD);
+        input(L.pw2, kD, d, [&](int t, float *dt) {
+            memcpy(dt, L.dw_b.data(), kD * 4);
+            for (int j = 0; j < kConvK && t + j < n + 4; j++) {
+                const float *gr = &g[(size_t)(t + j) * kD];
+                const float *wj = &L.dw_wt[(size_t)j * kD];
+                for (int ch = 0; ch < kD; ch += 4) vst1q_f32(dt + ch, vfmaq_f32(vld1q_f32(dt + ch), vld1q_f32(gr + ch), vld1q_f32(wj + ch)));
             }
+            silu_inplace(dt, kD);
         });
         if (g_prof_on) { double dt = prof_now() - tdw; g_prof[P_CONVDW] += dt; g_prof[P_CONVPW] -= dt; }
-        L.pw2.apply(d, n, y, c_);
+        mul(L.pw2, d, y);
     }
-    resid();
-    ff(L.ln_ff2_w, L.ln_ff2_b, L.ff2_1, L.ff2_2);
+    ff(true, L.ln_ff2_w, L.ln_ff2_b, L.ff2_1, L.ff2_2);
     ProfScope ps_out(P_LN);
     par([&](int t0, int t1) {
         for (int t = t0; t < t1; t++) {
-            layernorm(x + (size_t)t * kD, kD, L.ln_out_w.data(), L.ln_out_b.data(), &h[(size_t)t * kD]);
+            resid_ln(true, L.ln_out_w, L.ln_out_b)(t, &h[(size_t)t * kD]);
             memcpy(x + (size_t)t * kD, &h[(size_t)t * kD], kD * 4);
         }
     });

@@ -55,6 +55,9 @@ struct Lin {
     // i8_block: the I8 scale block along K (0 or one that does not divide K: whole rows).
     void set(const std::vector<float> &W, int N, int K, const std::vector<float> *bias, Prec p = Prec::F32, int i8_block = 0);
     void apply(const float *x, int M, float *y, const Ctx &c) const;
+    // I8 with no padding columns: the input can be quantized by the caller (apply_q).
+    bool fused_i8() const { return prec == Prec::I8 && i8.N == N; }
+    void apply_q(const I8Act &a, float *y, const Ctx &c) const;   // y = a W^T + b, a quantized (fused_i8)
 };
 
 struct LayerW {
@@ -117,6 +120,7 @@ private:
     Ctx c_;
     mutable std::vector<float> s1_, d2_, s2_, d3_, s3_, flat_, sub_wt_;   // subsampling (s1_: rings of conv0 rows)
     mutable std::vector<float> h_, f_, y_, qkv_, att_, a_, g_, d_;   // one conformer layer
+    mutable I8Act qa_;                                              // a linear's input, quantized as it is made
 };
 
 // The prediction network's state after a token: LSTM (h, c) of both layers and j_pred(top h).

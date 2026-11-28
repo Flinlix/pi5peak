@@ -388,41 +388,45 @@ void I8Mat::quantize(const float *W, int n, int k, int kb) {
         }
 }
 
-void I8Act::quantize(const float *x, int m, int k, int kb, ThreadPool *pool, int nth) {
+void I8Act::prepare(int m, int k, int kb) {
     if (kb <= 0) kb = k;
     if (k % kb || kb % 4) throw std::runtime_error("i8 activations: KB must divide K and be a multiple of 4");
     M = m; K = k; KB = kb; Mp = (m + 7) / 8 * 8;
     const int nkb = k / kb;
     a.resize((size_t)Mp * k);
     s.resize((size_t)nkb * Mp);
-    auto rows = [&](int r0, int r1) {
-        for (int r = r0; r < r1; r++) {
-            int8_t *base = &a[((size_t)(r / 8) * (k / 4) * 2 + (r % 8) / 4) * 16 + (r % 4) * 4];
-            if (r >= m) {
-                for (int kk = 0; kk < k; kk += 4) memset(base + (size_t)(kk / 4) * 32, 0, 4);
-                for (int b = 0; b < nkb; b++) s[(size_t)b * Mp + r] = 0.f;
-                continue;
-            }
-            const float *row = x + (size_t)r * k;
-            for (int b = 0; b < nkb; b++) {
-                const float *src = row + (size_t)b * kb;
-                float32x4_t mx = vdupq_n_f32(0);
-                for (int i = 0; i < kb; i += 4) mx = vmaxq_f32(mx, vabsq_f32(vld1q_f32(src + i)));
-                const float amax = vmaxvq_f32(mx), d = amax / 127.f, id = d ? 1.f / d : 0.f;
-                s[(size_t)b * Mp + r] = d;
-                const float32x4_t vid = vdupq_n_f32(id);
-                for (int i = 0; i < kb; i += 4) {
-                    int32x4_t q = vcvtnq_s32_f32(vmulq_f32(vld1q_f32(src + i), vid));
-                    int16x4_t q16 = vqmovn_s32(q);
-                    int8x8_t q8 = vqmovn_s16(vcombine_s16(q16, q16));
-                    const int kk = b * kb + i;
-                    vst1_lane_s32((int32_t *)(base + (size_t)(kk / 4) * 32), vreinterpret_s32_s8(q8), 0);
-                }
-            }
+    for (int r = m; r < Mp; r++) {
+        int8_t *base = &a[((size_t)(r / 8) * (k / 4) * 2 + (r % 8) / 4) * 16 + (r % 4) * 4];
+        for (int kk = 0; kk < k; kk += 4) memset(base + (size_t)(kk / 4) * 32, 0, 4);
+        for (int b = 0; b < nkb; b++) s[(size_t)b * Mp + r] = 0.f;
+    }
+}
+
+void I8Act::quantize_row(const float *row, int r) {
+    const int k = K, kb = KB, nkb = k / kb;
+    int8_t *base = &a[((size_t)(r / 8) * (k / 4) * 2 + (r % 8) / 4) * 16 + (r % 4) * 4];
+    for (int b = 0; b < nkb; b++) {
+        const float *src = row + (size_t)b * kb;
+        float32x4_t mx = vdupq_n_f32(0);
+        for (int i = 0; i < kb; i += 4) mx = vmaxq_f32(mx, vabsq_f32(vld1q_f32(src + i)));
+        const float amax = vmaxvq_f32(mx), d = amax / 127.f, id = d ? 1.f / d : 0.f;
+        s[(size_t)b * Mp + r] = d;
+        const float32x4_t vid = vdupq_n_f32(id);
+        for (int i = 0; i < kb; i += 4) {
+            int32x4_t q = vcvtnq_s32_f32(vmulq_f32(vld1q_f32(src + i), vid));
+            int16x4_t q16 = vqmovn_s32(q);
+            int8x8_t q8 = vqmovn_s16(vcombine_s16(q16, q16));
+            const int kk = b * kb + i;
+            vst1_lane_s32((int32_t *)(base + (size_t)(kk / 4) * 32), vreinterpret_s32_s8(q8), 0);
         }
-    };
-    if (!pool || nth <= 1 || Mp < 8) { rows(0, Mp); return; }
-    pool->run(nth, [&](int tid, int n) { int r0, r1; ThreadPool::split(Mp, tid, n, 1, r0, r1); if (r0 < r1) rows(r0, r1); });
+    }
+}
+
+void I8Act::quantize(const float *x, int m, int k, int kb, ThreadPool *pool, int nth) {
+    prepare(m, k, kb);
+    auto rows = [&](int r0, int r1) { for (int r = r0; r < r1; r++) quantize_row(x + (size_t)r * K, r); };
+    if (!pool || nth <= 1 || m < 8) { rows(0, m); return; }
+    pool->run(nth, [&](int tid, int n) { int r0, r1; ThreadPool::split(m, tid, n, 1, r0, r1); if (r0 < r1) rows(r0, r1); });
 }
 
 // One tile: 8 columns (panel p) x NT tokens of group g (NT = 1..8: the last group computes only its

@@ -73,6 +73,10 @@ struct I8Act {
     std::vector<float> s;       // [K/KB][Mp]
     // Rows are split over the pool's threads; padding rows M..Mp-1 are zero.
     void quantize(const float *x, int M, int K, int KB, ThreadPool *pool = nullptr, int nth = 1);
+    // The same in parts, for a caller that makes the rows itself: prepare() sizes the buffers and
+    // zeroes the padding rows, then quantize_row(x, r) for each row r < M (rows from any thread).
+    void prepare(int M, int K, int KB);
+    void quantize_row(const float *x, int r);
 };
 void gemm_i8(const I8Act &A, const I8Mat &W, const float *bias, float *C, ThreadPool *pool, int nth);
 
