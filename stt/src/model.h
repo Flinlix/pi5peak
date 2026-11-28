@@ -119,12 +119,17 @@ private:
     mutable std::vector<float> h_, f_, y_, qkv_, att_, a_, g_, d_;   // one conformer layer
 };
 
+// The prediction network's state after a token: LSTM (h, c) of both layers and j_pred(top h).
+struct PredState { float h[2 * kPred], c[2 * kPred], gproj[kPred]; };
+
 // Greedy TDT decoding state, so decoding can continue as frames are committed.
 struct TdtState {
     float h[2 * kPred] = {0}, c[2 * kPred] = {0}, hn[2 * kPred], cn[2 * kPred], gproj[kPred];
     int t = 0, emitted = 0;
     bool started = false;
     std::vector<int> tokens;
+    std::vector<PredState> states;   // states[k]: after tokens[0..k]
+    bool cached = true;              // tokens so far are a prefix of the decoder's last decode
 };
 
 class Decoder {
@@ -138,8 +143,17 @@ public:
     void run(TdtState &st, const float *fproj, int f0, int end) const;
 private:
     void lstm(int token, const float *h0, const float *c0, float *h1, float *c1) const;
+    void predict(int token, const float *h0, const float *c0, PredState &out) const;
     const Weights &w_;
     Ctx c_;
+    // The prediction states of the last greedy() and of the start symbol. A state depends on
+    // the tokens alone (never on the audio), so a decode whose tokens agree with the last one
+    // (the final after a partial) takes them from here: the same values, bit for bit. One
+    // decode at a time (as the pool).
+    mutable bool start_ok_ = false;
+    mutable PredState start_;
+    mutable std::vector<int> cache_tok_;
+    mutable std::vector<PredState> cache_st_;
 };
 
 }  // namespace stt

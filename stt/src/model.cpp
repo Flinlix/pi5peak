@@ -653,16 +653,25 @@ void Decoder::lstm(int token, const float *h0, const float *c0, float *h1, float
     }
 }
 
+void Decoder::predict(int token, const float *h0, const float *c0, PredState &out) const {
+    lstm(token, h0, c0, out.h, out.c);
+    w_.j_pred.apply(out.h + kPred, 1, out.gproj, c_);
+}
+
 void Decoder::project(const float *enc, int n, float *fproj) const { w_.j_enc.apply(enc, n, fproj, c_); }
 
 // Greedy TDT. While no token is emitted the prediction state is fixed, so the joint rows of the
 // next kWin frames are computed in one pass over the joint weights (rows are computed exactly as
-// one at a time); a token invalidates them.
+// one at a time); a token invalidates them. The prediction states come from the last decode
+// while the tokens agree with it.
 void Decoder::run(TdtState &st, const float *fproj, int f0, int end) const {
     constexpr int kWin = 4;
+    auto use = [&](const PredState &ps) {
+        memcpy(st.hn, ps.h, sizeof st.hn); memcpy(st.cn, ps.c, sizeof st.cn); memcpy(st.gproj, ps.gproj, sizeof st.gproj);
+    };
     if (!st.started) {
-        lstm(kBlank, st.h, st.c, st.hn, st.cn);
-        w_.j_pred.apply(st.hn + kPred, 1, st.gproj, c_);
+        if (!start_ok_) { predict(kBlank, st.h, st.c, start_); start_ok_ = true; }   // from the zero state
+        use(start_);
         st.started = true;
     }
     std::vector<float> hid((size_t)kWin * kPred), z((size_t)kWin * kJoint);
@@ -683,9 +692,12 @@ void Decoder::run(TdtState &st, const float *fproj, int f0, int end) const {
         int dur = 0; for (int i = 1; i < 5; i++) if (zr[kBlank + 1 + i] > zr[kBlank + 1 + dur]) dur = i;
         if (tok != kBlank) {
             memcpy(st.h, st.hn, sizeof st.h); memcpy(st.c, st.cn, sizeof st.c);
+            const size_t k = st.tokens.size();
             st.tokens.push_back(tok); st.emitted++;
-            lstm(tok, st.h, st.c, st.hn, st.cn);
-            w_.j_pred.apply(st.hn + kPred, 1, st.gproj, c_);
+            st.cached = st.cached && k < cache_tok_.size() && cache_tok_[k] == tok;
+            if (st.cached) st.states.push_back(cache_st_[k]);
+            else { st.states.emplace_back(); predict(tok, st.h, st.c, st.states.back()); }
+            use(st.states.back());
             w0 = -1;
         }
         if (dur > 0) { st.t += dur; st.emitted = 0; }
@@ -699,7 +711,9 @@ std::vector<int> Decoder::greedy(const float *enc, int valid) const {
     project(enc, valid, fproj.data());
     TdtState st;
     run(st, fproj.data(), 0, valid);
-    return st.tokens;
+    cache_tok_ = st.tokens;
+    cache_st_.swap(st.states);
+    return cache_tok_;
 }
 
 }  // namespace stt
