@@ -299,13 +299,33 @@ void Pipeline::set_mode(const std::string &mode) {
     hf_frame_.clear();
 }
 
+// A frame is speech 10 dB above the noise floor (and above -60 dBFS), as in stt::EnergyVad. The floor is the quietest
+// frame of the last 1.5 s: speech always has a dip between its words within that, a steady noise
+// (a fan, a street, a microphone whose gain the browser raised) becomes the floor 1.5 s after it
+// begins, however loud. stt::EnergyVad's absolute -35 dBFS (for push-to-talk's first frames) and
+// its slowly rising floor take such a noise for speech for minutes. A noise that begins suddenly
+// can start one turn, which ends without words (hands_free_text_end, or once it is the floor).
+bool Pipeline::hands_free_frame(const float *x, int n) {
+    constexpr int kRing = (int)(sizeof hf_ring_ / sizeof hf_ring_[0]);
+    double acc = 0;
+    for (int i = 0; i < n; i++) acc += (double)x[i] * x[i];
+    const double e = 10.0 * std::log10(acc / n + 1e-12);
+    if (hf_frames_ == 0) for (double &r : hf_ring_) r = e;
+    hf_ring_[hf_frames_++ % kRing] = e;
+    double floor = e;
+    for (double r : hf_ring_) floor = std::min(floor, r);
+    const bool speech = e > -60.0 && e > floor + 10.0;
+    hf_quiet_ = speech ? 0 : hf_quiet_ + 1;
+    return speech;
+}
+
 // Hands-free (decision 0031): 20 ms frames through an energy VAD of its own. Out of a turn, speech
 // for vad_start_ms (counted up in speech frames, down in silent ones) presses, and the pre-roll
 // holds its onset; in a turn, vad_end_ms of silence after speech releases (8 s without speech: a
 // press that was not followed by speech). While a reply runs and vad_tail_ms after it, the frames
 // are not looked at, so the reply's own sound from the speaker does not start a turn.
 void Pipeline::hands_free_audio(const float *x, int n, std::vector<bool> &ev) {
-    constexpr int kFrame = stt::EnergyVad::kFrame;
+    constexpr int kFrame = 320;
     constexpr int64_t kNoSpeechFrames = 8000 / 20;
     std::lock_guard<std::mutex> h(hf_m_);
     if (!vad_mode_) return;
@@ -317,9 +337,8 @@ void Pipeline::hands_free_audio(const float *x, int n, std::vector<bool> &ev) {
         const int64_t now = Clock::now().time_since_epoch().count();
         const bool busy = !hf_turn_ && (replying_.load() > 0 || now < quiet_until_.load());
         if (busy) { hf_run_ = 0; hf_frame_.clear(); continue; }
-        hf_vad_.push(hf_frame_.data(), kFrame);
+        const bool speech = hands_free_frame(hf_frame_.data(), kFrame);
         hf_frame_.clear();
-        const bool speech = hf_vad_.speech_end() == hf_vad_.samples();
         if (!hf_turn_) {
             hf_run_ = speech ? hf_run_ + 1 : std::max(0, hf_run_ - 1);
             if (hf_run_ * 20 >= cfg_.vad_start_ms) { press_locked(); hf_speech_ = true; ev.push_back(true); }
@@ -327,7 +346,7 @@ void Pipeline::hands_free_audio(const float *x, int n, std::vector<bool> &ev) {
         }
         hf_turn_frames_++;
         if (speech) hf_speech_ = true;
-        const double silent_ms = hf_vad_.silence_samples() / 16.0;
+        const double silent_ms = hf_quiet_ * 20.0;
         if ((hf_speech_ && silent_ms >= cfg_.vad_end_ms) || (!hf_speech_ && hf_turn_frames_ >= kNoSpeechFrames)) {
             hf_speech_end_ms_ = hf_speech_ ? silent_ms : -1;
             hf_turn_ = false;
@@ -336,6 +355,24 @@ void Pipeline::hands_free_audio(const float *x, int n, std::vector<bool> &ev) {
             ev.push_back(false);
         }
     }
+}
+
+// The transcript has stayed the same over vad_end_ms of audio although the energy VAD still hears
+// sound (a fan, a street, a microphone's gain raised by the browser): the turn ends as after a pause.
+void Pipeline::hands_free_text_end() {
+    {
+        std::lock_guard<std::mutex> h(hf_m_);
+        if (!vad_mode_ || !hf_turn_) return;
+        {
+            std::lock_guard<std::mutex> l(m_);
+            if (press_seq_ != turn_seq_) return;   // a later press: not this turn's to end
+        }
+        hf_speech_end_ms_ = (pushed_ - hf_text_at_) / 16.0;
+        hf_turn_ = false;
+        hf_run_ = 0;
+        release_locked();
+    }
+    if (on_vad) on_vad(false);
 }
 
 void Pipeline::audio_locked(const float *x, int n) {
@@ -452,6 +489,7 @@ void Pipeline::orch_loop() {
                 vad_.reset();
                 cur_ = TurnStats();
                 cur_.turn = ++turn_;
+                hf_text_n_ = 0;
             } else if (have && ev.kind == Ev::Release) {
                 if (listening_) {
                     listening_ = false;
@@ -548,6 +586,15 @@ void Pipeline::listen_step() {
         const double enc = stream_->stats.ms_partials - ms_before;
         const int64_t gap = cfg_.partial_gap_ms > 0 ? (int64_t)enc + cfg_.partial_gap_ms : 0;
         partial_due_ = partial_at_ + 16 * std::max<int64_t>(cfg_.partial_ms, gap);
+        if (vad_mode_) {
+            const std::string &t = stream_->partial();
+            if (hf_text_n_++ == 0 || t != hf_text_) {
+                hf_text_ = t;
+                hf_text_at_ = partial_at_;
+            } else if (partial_at_ - hf_text_at_ >= (int64_t)cfg_.vad_end_ms * 16) {
+                hands_free_text_end();
+            }
+        }
     }
     cur_.partials = stream_->stats.partials;
     cur_.partial_ms_total = stream_->stats.ms_partials;

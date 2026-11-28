@@ -157,7 +157,7 @@ public:
     std::function<void(const TurnStats &)> on_turn;
     std::function<void(const std::string &)> on_error;
     std::function<void(const std::string &, const std::string &)> on_voice;   // the voice now in use (its path, its language)
-    std::function<void(bool)> on_vad;   // hands-free: the VAD began (true) or ended (false) a turn (the capture's thread)
+    std::function<void(bool)> on_vad;   // hands-free: the VAD began (true) or ended (false) a turn (the capture's or the pipeline's thread)
     double load_ms = 0;
 
 private:
@@ -268,12 +268,21 @@ private:
     std::atomic<int> replying_{0};      // releases whose turn has not ended yet
     std::atomic<int64_t> quiet_until_{0};   // steady-clock ns: the microphone is listened to again
     std::mutex hf_m_;
-    stt::EnergyVad hf_vad_;
+    // hands_free_frame: a 20 ms frame's energy against a tracked noise floor (true: speech)
+    bool hands_free_frame(const float *x, int n);
+    double hf_ring_[75] = {};           // the last 1.5 s of frame energies (dB)
+    int64_t hf_frames_ = 0, hf_quiet_ = 0;   // frames seen; frames since the last speech frame
     std::vector<float> hf_frame_;
     bool hf_turn_ = false, hf_speech_ = false;   // a turn is open; speech was heard in it
     int hf_run_ = 0;                    // speech frames before a turn (decays in silence)
     int64_t hf_turn_frames_ = 0;
     double hf_speech_end_ms_ = -1;      // the last release's silence after the speech
+    // a hands-free turn also ends when its transcript has not changed for vad_end_ms of audio:
+    // a room's noise passes the energy VAD but gives no words (pipeline thread)
+    void hands_free_text_end();
+    std::string hf_text_;
+    int64_t hf_text_at_ = 0;            // pushed_ of the partial that first gave hf_text_
+    int hf_text_n_ = 0;                 // partials of this turn so far
 
     std::thread orch_, tts_thread_;
 };

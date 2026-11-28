@@ -5,8 +5,8 @@ cancellation later; the pause 600 ms by default and adjustable).
 
 Push-to-talk marks a turn with the button. `mode` `"vad"` (a config key, the `mode` message at
 run time, the Python package's `set_mode`, the web UI's "Hands-free" switch) lets the speaker
-just talk: the capture's audio goes through an energy VAD of its own (20 ms frames, 10 dB above
-the tracked noise floor, `stt::EnergyVad`). Out of a turn, `vad_start_ms` (100) of speech frames
+just talk: the capture's audio goes through an energy VAD of its own (20 ms frames, speech 10 dB
+above the noise floor, the floor the quietest frame of the last 1.5 s; see below). Out of a turn, `vad_start_ms` (100) of speech frames
 (counted up in speech, down in silence, so a click does not start one) press, and the pre-roll
 (300 ms) holds the onset. In a turn, `vad_end_ms` (600) of silence after speech releases. The
 press and release are the push-to-talk ones, so the turn is the same from there on: partials,
@@ -39,3 +39,23 @@ no underruns; the first audio a median of 262 and 261 ms after the release (mean
 so 862 and 861 ms after the speech ended. With the button released 300 ms after the speech (the
 benchmark's push-to-talk) it is about 650 ms: the 300 ms more of the pause, partly hidden by the
 drafts it gives time for.
+
+## In a noisy room (the owner's first test)
+
+The first version used `stt::EnergyVad`, whose frames above -35 dBFS are speech whatever the
+noise floor (for push-to-talk's first frames) and whose floor rises 0.1 dB a second. In the
+owner's first test in the browser (its automatic gain on) two hands-free turns never ended and
+reached the 60 s limit: the room's noise counted as speech. Now:
+
+- The hands-free VAD's floor is the quietest frame of the last 1.5 s: speech has a dip between its
+  words within that, a steady noise is floor 1.5 s after it begins, however loud; there is no
+  absolute threshold. A noise that begins suddenly can start one turn, which ends without words.
+- A turn also ends when a partial computed `vad_end_ms` of audio after the transcript last
+  changed still gives the same text: a noise passes an energy VAD but gives no words.
+  `speech_end_ms` is then the audio since the text last changed.
+
+`tests/handsfree_test.py` adds the case: a steady noise at about -33 dBFS (Gaussian; the
+question is a quiet recording, its loudest frames about 20 dB above that noise and most of its
+speech frames 10 dB or less) begins suddenly; it started one turn, which ended as `no_speech`, and the question in it
+got its turn ("Das ist die Hauptstadt von Australien.", the noise taking a word), which ended 600
+ms after it and 1.8 s after the question began.

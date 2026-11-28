@@ -3,9 +3,14 @@
 time, a question WAV streamed in real time between stretches of silence, as a microphone records.
 The VAD starts the turn and its pause ends it (press and release events with source "vad"); the
 same question streamed again while the reply plays starts no turn (half duplex); once the reply
-is over it does. Then push-to-talk again, whose release is honored."""
+is over it does. A steady noise at about -33 dBFS (a fan, a microphone's gain turned up; the
+question about 10 dB above it) that begins suddenly starts at most one turn, which ends without
+words; the question in it gets its turn, which ends. Then push-to-talk again, whose
+release is honored."""
 
+import array
 import os
+import random
 import sys
 import threading
 import time
@@ -85,6 +90,29 @@ while not turn_done.is_set() and time.time() < deadline + 30:
     quiet(0.08)
 turns = events("turn")
 
+# steady noise (deterministic): 4 s alone, the question in it, then noise until the turn ends
+rng = random.Random(7)
+noise = array.array("h", (max(-32768, min(32767, int(rng.gauss(0, 700)))) for _ in range(16000 * 14)))
+q = array.array("h", question)
+mixed = array.array("h", (max(-32768, min(32767, q[i] + noise[64000 + i])) for i in range(len(q))))
+n_turns, n_press = len(events("turn")), len(events("press", "vad"))
+stream(noise[:64000].tobytes())
+alone = events("turn")[n_turns:]
+noise_alone_quiet = len(events("press", "vad")) - n_press <= 1 and all(t["stop"] == "no_speech" for t in alone)
+turns = events("turn")
+turn_done.clear()
+stream(mixed.tobytes())
+t_q = time.time()
+k = 64000 + len(q)
+while not turn_done.is_set() and time.time() < t_q + 20:
+    stream(noise[k : k + 1280].tobytes())
+    k = k + 1280 if k + 2560 < len(noise) else 64000
+noisy_turn = events("turn")[len(turns):]
+noisy_ok = noise_alone_quiet and len(noisy_turn) == 1 and "Australien" in noisy_turn[0]["transcript"] and time.time() - t_q < 15
+print(f"noise: alone at most one empty turn {noise_alone_quiet} ({[t['stop'] for t in alone]}), the turn in it {[t['transcript'] for t in noisy_turn]}, ended {time.time() - t_q:.1f} s after the question")
+quiet(1.0)
+turns = [t for t in events("turn") if t["stop"] != "no_speech"]
+
 # push-to-talk again: the release ends the turn
 v.set_mode("push_to_talk")
 time.sleep(0.5)
@@ -95,19 +123,21 @@ v.release()
 ptt_ok = turn_done.wait(30)
 v.close()
 
-turns = events("turn")
+turns = [t for t in events("turn") if t["stop"] != "no_speech"]
 print(f"mode event {mode_ok}, vad presses {len(events('press', 'vad'))} (during the reply {presses_during_reply - 1}), "
       f"vad releases {len(events('release', 'vad'))}, turns {len(turns)}, push-to-talk turn {ptt_ok}")
 ok = (
     mode_ok
-    and len(turns) == 3
+    and len(turns) == 4
+    and noisy_ok
     and all("Australien" in t["transcript"] for t in turns)
     and all(t["stop"] == "end" for t in turns)
     and presses_during_reply == 1          # the question during the reply started nothing
-    and len(events("press", "vad")) == 2
-    and len(events("release", "vad")) == 2
-    and all(600 <= t["speech_end_ms"] < 800 for t in turns[:2])
-    and turns[2]["speech_end_ms"] == -1   # a release
+    and len(events("press", "vad")) in (3, 4)
+    and len(events("release", "vad")) == len(events("press", "vad"))
+    # (600 ms of pause; up to 1000 when the recording's faint tail counts against the digital silence before it)
+    and all(600 <= t["speech_end_ms"] <= 1000 for t in turns[:2])
+    and turns[3]["speech_end_ms"] == -1   # a release
     and ptt_ok
 )
 print("PASS" if ok else "FAIL")
