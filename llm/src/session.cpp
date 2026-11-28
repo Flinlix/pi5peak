@@ -71,6 +71,8 @@ Session::Session(const SessionConfig &cfg) : cfg_(cfg), rng_(cfg.seed) {
     }
 }
 
+void Session::park() { pool_->park(); }
+
 double Session::wait_warm() {
     double t0 = now_ms();
     if (prefault_.joinable()) prefault_.join();

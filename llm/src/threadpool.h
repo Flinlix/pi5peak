@@ -21,6 +21,9 @@ public:
     void run(int nth, const std::function<void(int, int)> &fn);
     // Barrier among the nth threads of the current job.
     void barrier();
+    // The workers spinning after the jobs so far sleep at once instead of after 2 ms (another
+    // engine's work follows on their cores); the next run() wakes them as usual.
+    void park() { park_.fetch_add(1, std::memory_order_relaxed); }
 
 private:
     void worker(int id);
@@ -37,6 +40,7 @@ private:
     struct alignas(64) Wake { std::atomic<uint32_t> v{0}; };
     Wake wake_[16];
     std::atomic<bool> stop_{false};
+    alignas(64) std::atomic<uint32_t> park_{0};
 };
 
 }  // namespace g4

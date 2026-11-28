@@ -39,7 +39,7 @@ ThreadPool::~ThreadPool() {
 void ThreadPool::worker(int id) {
     // from the generation the pool was made with (0), not the current one: a worker that starts
     // after the destructor (or a first run) changed gen_ must still see that change
-    uint32_t seen = 0;
+    uint32_t seen = 0, parked = 0;
     for (;;) {
         uint32_t g;
         auto t0 = std::chrono::steady_clock::now();
@@ -47,7 +47,8 @@ void ThreadPool::worker(int id) {
         while ((g = gen_.load(std::memory_order_acquire)) == seen) {
             if (++spins < 2000) { __asm__ volatile("yield"); continue; }
             spins = 0;
-            if (std::chrono::steady_clock::now() - t0 > std::chrono::milliseconds(2)) {
+            // park() since the last job began, or 2 ms without a job
+            if (park_.load(std::memory_order_relaxed) != parked || std::chrono::steady_clock::now() - t0 > std::chrono::milliseconds(2)) {
                 sleepers_.fetch_add(1, std::memory_order_seq_cst);
                 if (gen_.load(std::memory_order_seq_cst) == seen) futex_wait(&gen_, seen);
                 sleepers_.fetch_sub(1);
@@ -55,6 +56,7 @@ void ThreadPool::worker(int id) {
             }
         }
         seen = g;
+        parked = park_.load(std::memory_order_relaxed);   // a park() from now on ends this job's spin
         if (stop_.load()) return;
         int nth = (int)(g & 15);
         if (id < nth) { (*job_)(id, nth); done_.fetch_add(1, std::memory_order_release); }

@@ -179,6 +179,7 @@ static uint64_t checkpoint_hash(const std::string &path, uint64_t &size) {
 }
 
 void Synth::set_threads(int n) { threads_now_ = std::max(1, std::min(n, pool_threads_)); }
+void Synth::park() { pool_->park(); }
 
 Synth::Synth(const std::string &dir, int threads, bool flow_q8, float duration_delta, int first_cpu, bool mimi_bf16) {
     pool_ = std::make_unique<ThreadPool>(threads, first_cpu);

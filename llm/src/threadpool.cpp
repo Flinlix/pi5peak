@@ -49,7 +49,7 @@ ThreadPool::~ThreadPool() {
 // wait return at once.
 void ThreadPool::worker(int id) {
     pin(first_cpu_ + id);
-    uint32_t seen = 0;
+    uint32_t seen = 0, parked = 0;
     auto last = std::chrono::steady_clock::now();   // the end of the last job it took part in
     for (;;) {
         int spins = 0;
@@ -58,7 +58,8 @@ void ThreadPool::worker(int id) {
             cpu_relax();
             if (++spins == 1024) {
                 spins = 0;
-                if (std::chrono::steady_clock::now() - last > std::chrono::milliseconds(2)) {
+                // park() since the last job began, or 2 ms after the last job it took part in
+                if (park_.load(std::memory_order_relaxed) != parked || std::chrono::steady_clock::now() - last > std::chrono::milliseconds(2)) {
                     const uint32_t w = wake_[id].v.load();
                     sleeping_.fetch_or(1u << id);
                     if (gen_.load() == seen) futex_wait(&wake_[id].v, w);
@@ -67,6 +68,7 @@ void ThreadPool::worker(int id) {
             }
         }
         seen = g;
+        parked = park_.load(std::memory_order_relaxed);   // a park() from now on ends this job's spin
         if (stop_.load()) return;
         const int n = (int)(g & 15);
         if (id < n) {

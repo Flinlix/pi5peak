@@ -120,6 +120,8 @@ public:
     // change it between frames).
     void set_threads(int n);
     int pool_threads() const { return pool_threads_; }
+    // The pool's idle workers sleep at once (another engine runs next on their cores).
+    void park();
     // Normalizer applied to the whole text before splitting (identity if unset).
     std::function<std::string(const std::string &)> normalize;
     std::vector<Chunk> chunks(const std::string &text) const;

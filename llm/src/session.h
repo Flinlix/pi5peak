@@ -119,6 +119,8 @@ public:
     bool has_drafter() const { return drafter_ != nullptr; }
     // Block until the hot weights are resident (and locked, if asked). Returns the wait in ms.
     double wait_warm();
+    // The engine's idle workers sleep at once (another engine runs next on their cores).
+    void park();
     bool warm_locked() const { return warm_locked_; }
     bool last_begin_from_snapshot() const { return last_begin_snapshot_; }
 

@@ -73,4 +73,6 @@ std::string Recognizer::transcribe(const std::vector<float> &a) const {
     return asr_text(*vocab_, dec_->greedy(e.data(), std::min((L + 7) / 8, T)));
 }
 
+void Recognizer::park() const { pool_->park(); }
+
 }  // namespace stt

@@ -27,6 +27,8 @@ public:
     Recognizer(const std::string &model_dir, RecognizerConfig cfg = {});
     std::unique_ptr<Stream> stream(StreamConfig cfg = {}) const;
     std::string transcribe(const std::vector<float> &pcm16k) const;   // offline, whole utterance
+    // The pool's idle workers sleep at once (another engine runs next on their cores).
+    void park() const;
     const Weights &weights() const { return w_; }
     const Encoder &encoder() const { return *enc_; }
     const Decoder &decoder() const { return *dec_; }
