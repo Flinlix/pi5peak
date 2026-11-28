@@ -24,6 +24,9 @@ build/bench_kernels: tests/bench_kernels.cpp $(OBJ)
 	$(CXX) $(CXXFLAGS) -Isrc $^ -o $@
 build/incremental_test: tests/incremental_test.cpp $(OBJ)
 	$(CXX) $(CXXFLAGS) -Isrc $^ -o $@
+# first audio, extend and frame costs, and the outputs a change must keep bit for bit
+build/bench_start: tests/bench_start.cpp $(OBJ)
+	$(CXX) $(CXXFLAGS) -Isrc $^ -o $@
 build/incremental_probe: tests/incremental_probe.cpp $(OBJ)
 	$(CXX) $(CXXFLAGS) -Isrc $^ -o $@
 build/pool_test: tests/pool_test.cpp build/threadpool.o

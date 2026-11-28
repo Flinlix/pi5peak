@@ -7,6 +7,7 @@
 
 #include <sys/stat.h>
 
+#include <algorithm>
 #include <chrono>
 #include <cmath>
 #include <cstring>
@@ -231,11 +232,12 @@ void Synth::set_voice(const std::string &path) {
     const std::string cache = dir + name;
     voice_ = FlowState();
     voice_.reserve(kVoiceRows, w_.flow_layers);
+    voice_id_++;
     const size_t n = (size_t)kVoiceRows * kD;
     if (FILE *f = fopen(cache.c_str(), "rb")) {
         bool ok = true;
         for (int l = 0; l < w_.flow_layers && ok; l++)
-            ok = fread(voice_.K[l].data(), 4, n, f) == n && fread(voice_.V[l].data(), 4, n, f) == n;
+            ok = fread(voice_.K[l], 4, n, f) == n && fread(voice_.V[l], 4, n, f) == n;
         char extra;
         ok = ok && fread(&extra, 1, 1, f) == 0;
         fclose(f);
@@ -251,7 +253,7 @@ void Synth::set_voice(const std::string &path) {
         if (FILE *f = fopen(tmp.c_str(), "wb")) {
             bool ok = true;
             for (int l = 0; l < w_.flow_layers; l++)
-                ok = ok && fwrite(voice_.K[l].data(), 4, n, f) == n && fwrite(voice_.V[l].data(), 4, n, f) == n;
+                ok = ok && fwrite(voice_.K[l], 4, n, f) == n && fwrite(voice_.V[l], 4, n, f) == n;
             if (fclose(f) == 0 && ok) rename(tmp.c_str(), cache.c_str());
             else remove(tmp.c_str());
         }
@@ -260,18 +262,41 @@ void Synth::set_voice(const std::string &path) {
 
 // ---------------------------------------------------------------- utterance (frame by frame)
 
+std::unique_ptr<UttState> Synth::take_state() const {
+    std::lock_guard<std::mutex> l(states_mu_);
+    if (states_.empty()) return std::make_unique<UttState>(w_, ctx_);
+    auto st = std::move(states_.back());
+    states_.pop_back();
+    return st;
+}
+void Synth::give_state(std::unique_ptr<UttState> st) const {
+    std::lock_guard<std::mutex> l(states_mu_);
+    states_.push_back(std::move(st));
+}
+
 Utterance::Utterance(const Synth &s, std::vector<Chunk> ch, Noise &noise)
-    : s_(s), chunks_(std::move(ch)), noise_(noise), mimi_(s.w_, s.ctx_) {}
+    : s_(s), chunks_(std::move(ch)), noise_(noise), us_(s.take_state()), st_(us_->st), mimi_(us_->mimi) {}
+Utterance::~Utterance() { s_.give_state(std::move(us_)); }
+
+// The rows a state is made with: the voice, 512 text tokens and 1024 frames (82 s). Its memory
+// is not initialized, so only the rows used become resident.
+static constexpr int kStateRows = kVoiceRows + 512 + 1024 + 1;
 
 bool Utterance::begin_chunk() {
     if (ci_ >= chunks_.size()) return false;
     const Chunk &c = chunks_[ci_];
-    st_.len = 0;
-    // an incomplete text has no budget yet: room for 1024 frames (82 s) until extend(final)
-    st_.reserve(kVoiceRows + (int)c.tokens.size() + (partial_ ? 1024 : c.frame_budget) + 1, s_.w_.flow_layers);
-    for (int l = 0; l < s_.w_.flow_layers; l++) {
-        memcpy(st_.K[l].data(), s_.voice_.K[l].data(), (size_t)kVoiceRows * kD * 4);
-        memcpy(st_.V[l].data(), s_.voice_.V[l].data(), (size_t)kVoiceRows * kD * 4);
+    // the voice's rows stay from an earlier utterance with the same voice (an utterance writes
+    // only the rows after them)
+    const bool voiced = us_->voice == s_.voice_id_;
+    st_.len = voiced ? kVoiceRows : 0;
+    // an incomplete text has no budget yet: room for 1024 frames until extend(final)
+    st_.reserve(std::max(kStateRows, kVoiceRows + (int)c.tokens.size() + (partial_ ? 1024 : c.frame_budget) + 1), s_.w_.flow_layers);
+    if (!voiced) {
+        for (int l = 0; l < s_.w_.flow_layers; l++) {
+            memcpy(st_.K[l], s_.voice_.K[l], (size_t)kVoiceRows * kD * 4);
+            memcpy(st_.V[l], s_.voice_.V[l], (size_t)kVoiceRows * kD * 4);
+        }
+        us_->voice = s_.voice_id_;
     }
     st_.len = kVoiceRows;
     auto t0 = std::chrono::steady_clock::now();

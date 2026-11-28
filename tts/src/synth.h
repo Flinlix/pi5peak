@@ -7,6 +7,7 @@
 #include <cstdint>
 #include <functional>
 #include <memory>
+#include <mutex>
 #include <random>
 #include <string>
 #include <vector>
@@ -55,9 +56,19 @@ struct SynthStats {
 
 class Synth;
 
+// The state an utterance works in: its flow-LM cache and its Mimi decoder. The Synth keeps them
+// and lends one to each utterance, so their memory is allocated once, not per sentence.
+struct UttState {
+    UttState(const Weights &w, Ctx c) : mimi(w, c) {}
+    FlowState st;
+    Mimi mimi;
+    int voice = -1;   // the voice whose primed rows st holds in [0, kVoiceRows) (Synth::voice_id_)
+};
+
 // One text being spoken, frame by frame: next() produces the next 80 ms (1920 samples) or 0 when
-// the text is done. Owns its flow-LM cache and Mimi state, so several may exist at once; they
-// share the Synth's weights and threads and must not run at once.
+// the text is done. Has its own flow-LM cache and Mimi state (an UttState the Synth lends it
+// until it ends), so several may exist at once; they share the Synth's weights and threads and
+// must not run at once, and none may outlive the Synth.
 class Utterance {
 public:
     int next(float *pcm /*[1920]*/);
@@ -69,6 +80,7 @@ public:
     // stop and the end-of-speech policy; before, the model's end-of-speech signal is ignored).
     // Costs about 1.5 ms per frame made on one core (decision 0005).
     void extend(const std::string &text, bool final);
+    ~Utterance();
     SynthStats stats;
 private:
     friend class Synth;
@@ -79,8 +91,9 @@ private:
     const Synth &s_;
     std::vector<Chunk> chunks_;
     Noise &noise_;
-    FlowState st_;
-    Mimi mimi_;
+    std::unique_ptr<UttState> us_;      // lent by the Synth until the utterance ends
+    FlowState &st_;
+    Mimi &mimi_;
     size_t ci_ = 0;
     bool in_chunk_ = false, have_latent_ = false;
     int countdown_ = -1, fade_n_ = 0, frame_ = 0;
@@ -126,6 +139,11 @@ private:
     friend class Utterance;
     FlowState voice_;                 // primed voice prefix (125 rows)
     bool have_voice_ = false;
+    int voice_id_ = 0;                // counts set_voice calls
+    std::unique_ptr<UttState> take_state() const;
+    void give_state(std::unique_ptr<UttState> st) const;
+    mutable std::mutex states_mu_;
+    mutable std::vector<std::unique_ptr<UttState>> states_;   // the states no utterance has
 };
 
 void write_wav(const std::string &path, const std::vector<float> &pcm, int rate);

@@ -3,6 +3,7 @@
 #pragma once
 #include <atomic>
 #include <cstdint>
+#include <memory>
 #include <string>
 #include <vector>
 
@@ -87,10 +88,15 @@ struct Weights {
     uint64_t source_size = 0, source_hash = 0;
 };
 
+// The flow LM's keys and values: per layer [cap][512] (keys rotated), rows [0, len) made. The
+// rows beyond len are not initialized (attention reads only rows that were written).
 struct FlowState {
-    std::vector<float> K[kMaxFlowLayers], V[kMaxFlowLayers];  // [cap][512], keys rotated (the model's layers)
+    float *K[kMaxFlowLayers] = {}, *V[kMaxFlowLayers] = {};
     int len = 0, cap = 0;
+    // room for n rows; a larger block keeps rows [0, len) (a copy only when it grows)
     void reserve(int n, int layers);
+private:
+    std::unique_ptr<float[]> mem_;
 };
 
 class FlowLM {
@@ -124,6 +130,8 @@ private:
 class Mimi {
 public:
     Mimi(const Weights &w, Ctx c);
+    // the state of a new chunk: the decoder's history zero (its other buffers are written
+    // before they are read)
     void reset();
     void decode(const float *latent, float *pcm /*[1920]*/);
 private:
@@ -135,6 +143,7 @@ private:
     std::vector<float> up_tail_;                           // [16][512]
     std::vector<float> Kc_[kMimiLayers], Vc_[kMimiLayers];  // ring [512][512]
     long pos_ = 0;
+    bool alloc_ = false;                                   // the buffers exist (the first reset)
     ConvBuf b0_, b1_, b2_, b3_, bo_;
     std::vector<float> t1_, t2_, t3_;                      // convtr tails [k-s][cout]
     std::vector<float> x_, h_, qkv_, a_, f_, z0_, z1_, z2_, z3_, m_, r_, Z_;

@@ -2,6 +2,7 @@
 
 #include <arm_neon.h>
 
+#include <algorithm>
 #include <cerrno>
 #include <cmath>
 #include <cstring>
@@ -350,7 +351,14 @@ void Weights::load_file(const std::string &path) {
 
 void FlowState::reserve(int n, int layers) {
     if (n <= cap) return;
-    for (int l = 0; l < layers; l++) { K[l].resize((size_t)n * kD); V[l].resize((size_t)n * kD); }
+    const size_t per = (size_t)n * kD;
+    std::unique_ptr<float[]> m(new float[per * 2 * layers]);   // not initialized
+    for (int l = 0; l < layers; l++) {
+        float *k = m.get() + per * 2 * l, *v = k + per;
+        if (len > 0) { memcpy(k, K[l], (size_t)len * kD * 4); memcpy(v, V[l], (size_t)len * kD * 4); }
+        K[l] = k; V[l] = v;
+    }
+    mem_ = std::move(m);
     cap = n;
 }
 
@@ -365,10 +373,10 @@ void FlowLM::forward(FlowState &st, const float *xin, int T, float *out) const {
             float *q = &qkv[(size_t)t * 3 * kD], *k = q + kD, *v = q + 2 * kD;
             long pos = st.len + t;
             rope(q, pos); rope(k, pos);
-            memcpy(&st.K[l][pos * kD], k, kD * 4);
-            memcpy(&st.V[l][pos * kD], v, kD * 4);
+            memcpy(st.K[l] + pos * kD, k, kD * 4);
+            memcpy(st.V[l] + pos * kD, v, kD * 4);
         }
-        const float *Kp = st.K[l].data(), *Vp = st.V[l].data();
+        const float *Kp = st.K[l], *Vp = st.V[l];
         const int base = st.len;
         auto job = [&](int tid, int nth) {
             std::vector<float> sc(base + T);
@@ -468,13 +476,19 @@ float FlowHead::sample(const float *c, const float *z, float *latent) const {
 
 static constexpr int kRing = 512;  // > context 250 + 16 new rows
 
-Mimi::Mimi(const Weights &w, Ctx c) : w_(w), c_(c) { reset(); }
+Mimi::Mimi(const Weights &w, Ctx c) : w_(w), c_(c) {}
 
+// The attention ring holds only rows written before they are read (positions first..pos of this
+// chunk), and a conv buffer's rows after its history are staged before each conv, so a reset
+// zeroes the history rows, the tails and the upsampler's tail only.
 void Mimi::reset() {
-    up_tail_.assign(16 * 512, 0.f);
-    for (int l = 0; l < kMimiLayers; l++) { Kc_[l].assign((size_t)kRing * kD, 0.f); Vc_[l].assign((size_t)kRing * kD, 0.f); }
     pos_ = 0;
-    auto init = [](ConvBuf &b, int H, int C, int T) { b.H = H; b.C = C; b.buf.assign((size_t)(H + T) * C, 0.f); };
+    auto init = [&](ConvBuf &b, int H, int C, int T) {
+        if (!alloc_) { b.H = H; b.C = C; b.buf.resize((size_t)(H + T) * C); }
+        std::fill(b.buf.begin(), b.buf.begin() + (size_t)H * C, 0.f);
+    };
+    if (!alloc_) for (int l = 0; l < kMimiLayers; l++) { Kc_[l].resize((size_t)kRing * kD); Vc_[l].resize((size_t)kRing * kD); }
+    up_tail_.assign(16 * 512, 0.f);
     init(b0_, 6, 512, 16);
     init(b1_, 2, 256, 96);
     init(b2_, 2, 128, 480);
@@ -483,6 +497,7 @@ void Mimi::reset() {
     t1_.assign(6 * 256, 0.f);
     t2_.assign(5 * 128, 0.f);
     t3_.assign(4 * 64, 0.f);
+    alloc_ = true;
 }
 
 // Conv over the staged rows of cb (history H + T new rows); y [T][cout]; then keep the last H rows.
