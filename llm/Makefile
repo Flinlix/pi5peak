@@ -61,6 +61,9 @@ build/tree_probe: tests/tree_probe.cpp $(OBJ)
 # build/fwd_bench models/gemma4-e2b.g4w 2400 15 1 2 3 4 5 12:5:4
 build/fwd_bench: tests/fwd_bench.cpp $(OBJ)
 	$(CXX) $(CXXFLAGS) $^ -o $@
+# page faults per reply (decision 0030): build/faults models/gemma4-e2b.g4w bench/conversation.txt 2000
+build/faults: tests/faults.cpp $(OBJ)
+	$(CXX) $(CXXFLAGS) $^ -o $@
 build/draft_time: tests/draft_time.cpp $(OBJ)
 	$(CXX) $(CXXFLAGS) $^ -o $@
 build/pool_test: tests/pool_test.cpp build/obj/threadpool.o
