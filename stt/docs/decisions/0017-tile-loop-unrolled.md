@@ -35,3 +35,10 @@ benchmark questions, three rounds alternating, `results/finals/0017_tile_unroll.
 
 -159, -225 and -92 ms per round, about 2.1 ms per final; the rounds of one build differ by up
 to 280 ms, but every pair favours the unrolled loop.
+
+## 0014 to 0017 together
+The build before 0014 against this one, measured the same way (three rounds alternating,
+`results/finals/0017_cumulative_0014_to_0017.tsv`): sums of the fastest 8787, 8808, 8749 ms
+before and 7711, 7697, 7717 ms after, 117.1 -> 102.7 ms per final (-14.4 ms, 12 %). By
+length (fastest of the three rounds, averaged): 1.5 to 2.0 s 102.8 -> 91.4 ms, 2.0 to 2.4 s
+114.9 -> 101.0 ms, 2.4 to 3.1 s 133.8 -> 115.7 ms. The weight file is unchanged.
