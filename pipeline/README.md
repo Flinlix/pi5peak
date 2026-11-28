@@ -13,9 +13,8 @@ dispatches its events.
 
 ## How a turn runs
 
-- **While the button is held:** exact STT partials every 500 ms; the LLM prefills each and
-  speculates the reply. 200 ms into a pause the
-  transcript is computed at once and speculation runs through the pause. A speculated tool call
+- **While the button is held:** exact STT partials every 300 ms (and at least 200 ms after the
+  last one was computed); the LLM prefills each and speculates the reply. A speculated tool call
   is written but runs only after the release. An utterance stops at the recognizer's 60 s, the
   pre-roll included: the rest is dropped with one `error`, and the release answers the first
   60 s (decision 0010).

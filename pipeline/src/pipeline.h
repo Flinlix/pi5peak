@@ -41,7 +41,10 @@ struct Config {
     // none), so the model sees it as interrupted (decision 0006)
     std::string cut_mark = " …";
     // work while the button is held
-    int partial_ms = 500;               // STT partial (exact re-encode) after this much new audio; 0: none
+    int partial_ms = 300;               // STT partial (exact re-encode) after this much new audio; 0: none
+    // and not before the speculation on the last one had this long after its encode (0: no
+    // such floor; decision 0024)
+    int partial_gap_ms = 200;
     bool speculate = true;              // LLM prefill + speculative reply to each partial
     int spec_tokens = 48;
     int first_clause_words = 0;         // TTS may start at the first clause of this many words (0: first sentence)
@@ -191,6 +194,7 @@ private:
     uint64_t turn_seq_ = 0;             // the press of the turn being listened to
     bool partials_off_ = false;         // a partial failed: none more this utterance
     int64_t pushed_ = 0, partial_at_ = 0;
+    int64_t partial_due_ = 0;           // pushed_ from which the next partial may start
     bool capped_ = false;               // the utterance reached kMaxUtterance (reported once)
     stt::EnergyVad vad_;
     TurnStats cur_;

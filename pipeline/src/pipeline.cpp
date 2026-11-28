@@ -70,6 +70,7 @@ void check_config(const Config &c) {
     // history: with more than ctx - 1024 every turn would fail as "context full"
     range("max_reply_tokens", c.max_reply_tokens, 1, g4::SessionConfig().ctx - 1024);
     range("partial_ms", c.partial_ms, 0, big);
+    range("partial_gap_ms", c.partial_gap_ms, 0, big);
     range("spec_tokens", c.spec_tokens, 0, big);
     range("spec_abort", c.spec_abort, 0, 3);
     range("first_clause_words", c.first_clause_words, 0, big);
@@ -306,7 +307,7 @@ void Pipeline::orch_loop() {
                 turn_seq_ = ev.seq;
                 partials_off_ = false;
                 capped_ = false;
-                pushed_ = partial_at_ = 0;
+                pushed_ = partial_at_ = partial_due_ = 0;
                 vad_.reset();
                 cur_ = TurnStats();
                 cur_.turn = ++turn_;
@@ -385,20 +386,28 @@ void Pipeline::listen_step() {
     if (partials_off_) { stream_->step(false); return; }   // the complete log-mel frames still go ahead
     bool changed = false;
     const int before = stream_->stats.partials;
+    const double ms_before = stream_->stats.ms_partials;
     try {
-        changed = stream_->step();
+        changed = stream_->step(pushed_ >= partial_due_);
     } catch (const stt::Cancelled &) {
         return;   // the release (or shutdown) cut a partial short
     } catch (const std::exception &e) {
         failed(e);
         return;
     }
-    if (stream_->stats.partials != before) partial_at_ = pushed_;
+    if (stream_->stats.partials != before) {
+        // the audio that came during the encode is pushed after it: the next partial is due
+        // partial_ms after this one began, or partial_gap_ms after its encode ended
+        partial_at_ = pushed_;
+        const double enc = stream_->stats.ms_partials - ms_before;
+        const int64_t gap = cfg_.partial_gap_ms > 0 ? (int64_t)enc + cfg_.partial_gap_ms : 0;
+        partial_due_ = partial_at_ + 16 * std::max<int64_t>(cfg_.partial_ms, gap);
+    }
     cur_.partials = stream_->stats.partials;
     cur_.partial_ms_total = stream_->stats.ms_partials;
     if (changed && !stream_->partial().empty()) {
         if (on_partial) on_partial(stream_->partial());
-        speculate(stream_->partial(), partial_at_ + (int64_t)cfg_.partial_ms * 16);
+        speculate(stream_->partial(), partial_due_);
     }
 }
 

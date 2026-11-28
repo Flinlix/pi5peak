@@ -31,7 +31,8 @@ none), so the model sees that it was interrupted. The `turn` event reports `inte
 | key | default | meaning |
 |---|---|---|
 | `max_reply_tokens` | `256` | the longest answer |
-| `partial_ms` | `500` | a transcript while the button is held after this much new audio (`0`: none) |
+| `partial_ms` | `300` | a transcript while the button is held after this much new audio (`0`: none) |
+| `partial_gap_ms` | `200` | and at least this long after the last one was computed, time for the model to draft on it (`0`: no such floor) |
 | `speculate` | `true` | the model drafts its answer while the button is held |
 | `trim_leading_silence` | `true` | the silence the speech model makes before the answer's first words (100 to 170 ms) is not played |
 | `incremental_words` | `4` | the answer's first sentence is spoken once it has this many words and extended as the rest comes (`0`: once it is complete) |

@@ -35,7 +35,8 @@ package sends `registry` unless told otherwise),
 with the failure `tool_limit_reached` itself, without a `tool_call` event), `tool_timeout_s`
 (above 0, default 60), `max_reply_tokens` (1 to 3072: the reply's room is kept free in the
 4096-token context, next to the system prompt and the question), `cut_mark` (after the heard part of an
-interrupted reply in the context; default `" …"`, `""` for none), `partial_ms`,
+interrupted reply in the context; default `" …"`, `""` for none), `partial_ms` (default 300),
+`partial_gap_ms` (default 200),
 `speculate`, `incremental_words` (default 4, `0`: off), `trim_leading_silence` (default true), `preroll_ms`
 (0 to 60000), `mlock`, and the devices:
 
