@@ -1,0 +1,9 @@
+A  (start on 4 words): frame 1 out after 34.1 ms, frame 2 after 50.4 ms (median of 34)
+B1 (frames 0-1 on 1 word): extend to 4 words and frame 2 out after 18.2 ms
+B2 (frames 0-1 on 2 words): extend to 4 words and frame 2 out after 17.9 ms
+A  (start on 4 words): frame 1 out after 34.7 ms, frame 2 after 51.2 ms (median of 34)
+B1 (frames 0-1 on 1 word): extend to 4 words and frame 2 out after 18.5 ms
+B2 (frames 0-1 on 2 words): extend to 4 words and frame 2 out after 17.7 ms
+A  (start on 4 words): frame 1 out after 33.9 ms, frame 2 after 50.3 ms (median of 34)
+B1 (frames 0-1 on 1 word): extend to 4 words and frame 2 out after 18.3 ms
+B2 (frames 0-1 on 2 words): extend to 4 words and frame 2 out after 17.6 ms

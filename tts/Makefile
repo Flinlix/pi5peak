@@ -30,6 +30,9 @@ build/bench_start: tests/bench_start.cpp $(OBJ)
 # a decode-like memory load on cores 1-3 to measure beside (decision 0011): build/membw SECONDS
 build/membw: tests/membw.cpp | build
 	$(CXX) $(CXXFLAGS) $< -o $@
+# the lead-in frames on fewer words (decision 0015): its time and blind listening pairs
+build/leadin_probe: tests/leadin_probe.cpp $(OBJ)
+	$(CXX) $(CXXFLAGS) -Isrc $^ -o $@
 build/incremental_probe: tests/incremental_probe.cpp $(OBJ)
 	$(CXX) $(CXXFLAGS) -Isrc $^ -o $@
 build/q8_round_check: tests/q8_round_check.cpp $(OBJ)
