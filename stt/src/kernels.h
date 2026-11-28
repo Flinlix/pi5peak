@@ -19,6 +19,12 @@ struct PackedF32 {
 // C[M][N] = A[M][K] W^T + bias (bias may be null). Threads split the work.
 // lda: row stride of A in floats (default K).
 void sgemm(const float *A, int M, const PackedF32 &W, const float *bias, float *C, ThreadPool *pool, int nth, int lda = 0);
+// Single-threaded C[M][N] = A[M][K] B[K][N] with B read in place (row stride ldb, N a multiple of
+// 16): each output is one fma chain over k = 0..K-1 from +0, as in sgemm, so the same products
+// in the same order give the same bits. zpad: the chain had that many more steps of +0 * +0
+// (sgemm's zero padding along K), which only turns a -0 sum into +0.
+void sgemm_nopack(const float *A, int lda, int M, const float *B, int ldb, int N, int K, float *C, int ldc, bool zpad = false);
+
 
 // Same panel layout with fp16 weights (f32 accumulation): half the bytes per weight.
 struct PackedF16 {

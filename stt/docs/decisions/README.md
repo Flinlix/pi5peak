@@ -10,3 +10,4 @@ One record per decision: the idea, the measurement behind it, and what was kept 
 | 0004 | [The end-of-speech transcript is not used as the final](0004-end-of-speech-final.md) |
 | 0005 | [The encoder's work buffers are allocated once](0005-encoder-work-buffers.md) |
 | 0006 | [The int8 GEMM's last token group computes only its real tokens](0006-exact-tail-tile.md) |
+| 0007 | [The attention core multiplies its operands in place](0007-attention-core-in-place.md) |

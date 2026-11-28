@@ -505,44 +505,42 @@ void Encoder::layer(int li, float *x, int n) const {
         ProfScope ps_att(P_ATT);
         // per head: AC = (q + u) K^T, BD = (q + v) P^T over relative positions r = i - k in
         // [-(n-1), n-1] (P rows from the table), scores (AC + BD[i][i-k]) / sqrt(d), softmax, S V.
-        const std::vector<float> &P = w_.pos_tab[li];
+        // The products are formed with the operands in place (K, V and P rows as they are, q
+        // transposed once), as AC^T = K (q + u)^T and BD^T = P (q + v)^T; each sum is the same fma
+        // chain over the same products as with packed operands, so the bits are those of sgemm.
+        const float *P0 = &w_.pos_tab[li][(size_t)(kPosMax - (n - 1)) * kD];   // row ri: r = ri - (n-1)
         const float scale = 1.f / std::sqrt((float)kHeadDim);
-        const int nr = 2 * n - 1, np4 = (n + 3) / 4 * 4;
+        const int nr = 2 * n - 1, np4 = (n + 3) / 4 * 4, n16 = (n + 15) / 16 * 16;
         auto job = [&](int tid, int nth) {
-            thread_local std::vector<float> qu, qv, kh, ph, vt, ac, bd, sc, o;
-            thread_local PackedF32 pk, pp, pv;
-            qu.resize((size_t)n * kHeadDim); qv.resize((size_t)n * kHeadDim); kh.resize((size_t)n * kHeadDim); ph.resize((size_t)nr * kHeadDim);
-            vt.resize((size_t)kHeadDim * np4); ac.resize((size_t)n * n); bd.resize((size_t)n * nr); sc.resize((size_t)n * np4); o.resize((size_t)n * kHeadDim);
+            thread_local std::vector<float> qu, qv, act, bdt, sc;
+            float *quT = scratch(qu, (size_t)kHeadDim * n16), *qvT = scratch(qv, (size_t)kHeadDim * n16);
+            float *acT = scratch(act, (size_t)n * n16), *bdT = scratch(bdt, (size_t)nr * n16), *s = scratch(sc, (size_t)n * np4);
             for (int hh = tid; hh < kHeads; hh += nth) {
                 const int off = hh * kHeadDim;
-                for (int i = 0; i < n; i++)
-                    for (int d = 0; d < kHeadDim; d++) {
+                // (q + u)^T and (q + v)^T: [128][n16], columns >= n zero
+                for (int d = 0; d < kHeadDim; d++) {
+                    const float u = L.pos_u[off + d], vb = L.pos_v[off + d];
+                    float *qa = quT + (size_t)d * n16, *qb = qvT + (size_t)d * n16;
+                    for (int i = 0; i < n; i++) {
                         const float qi = q[(size_t)i * QS + off + d];
-                        qu[(size_t)i * kHeadDim + d] = qi + L.pos_u[off + d];
-                        qv[(size_t)i * kHeadDim + d] = qi + L.pos_v[off + d];
-                        kh[(size_t)i * kHeadDim + d] = k[(size_t)i * QS + off + d];
+                        qa[i] = qi + u; qb[i] = qi + vb;
                     }
-                for (int j = 0; j < nr; j++)   // row j: r = (n-1) - j, so BD[i][j] with j = (n-1) - (i-k)
-                    memcpy(&ph[(size_t)j * kHeadDim], &P[(size_t)((n - 1) - j + kPosMax) * kD + off], kHeadDim * 4);
-                std::fill(vt.begin(), vt.end(), 0.f);
-                for (int kk = 0; kk < n; kk++)
-                    for (int d = 0; d < kHeadDim; d++) vt[(size_t)d * np4 + kk] = v[(size_t)kk * QS + off + d];
-                pk.pack(kh.data(), n, kHeadDim);
-                pp.pack(ph.data(), nr, kHeadDim);
-                pv.pack(vt.data(), kHeadDim, np4);
-                sgemm(qu.data(), n, pk, nullptr, ac.data(), nullptr, 1);
-                sgemm(qv.data(), n, pp, nullptr, bd.data(), nullptr, 1);
+                    for (int i = n; i < n16; i++) qa[i] = qb[i] = 0.f;
+                }
+                sgemm_nopack(k + off, (int)QS, n, quT, n16, n16, kHeadDim, acT, n16);    // acT[kk][i]
+                sgemm_nopack(P0 + off, kD, nr, qvT, n16, n16, kHeadDim, bdT, n16);       // bdT[i - kk + n - 1][i]
                 for (int i = 0; i < n; i++) {
-                    float *si = &sc[(size_t)i * np4];
-                    const float *ai = &ac[(size_t)i * n], *bi = &bd[(size_t)i * nr + (n - 1) - i];
+                    float *si = s + (size_t)i * np4;
                     float mx = -INFINITY;
-                    for (int kk = 0; kk < n; kk++) { si[kk] = (ai[kk] + bi[kk]) * scale; mx = std::max(mx, si[kk]); }
+                    for (int kk = 0; kk < n; kk++) {
+                        si[kk] = (acT[(size_t)kk * n16 + i] + bdT[(size_t)(i - kk + n - 1) * n16 + i]) * scale;
+                        mx = std::max(mx, si[kk]);
+                    }
                     const float inv = 1.f / exp_sub_sum(si, n, mx);
                     for (int kk = 0; kk < n; kk++) si[kk] *= inv;
-                    for (int kk = n; kk < np4; kk++) si[kk] = 0.f;
                 }
-                sgemm(sc.data(), n, pv, nullptr, o.data(), nullptr, 1);
-                for (int i = 0; i < n; i++) memcpy(&att[(size_t)i * kD + off], &o[(size_t)i * kHeadDim], kHeadDim * 4);
+                // S V with V rows in place: the chain over the n keys, then sgemm's zero padding to np4
+                sgemm_nopack(s, np4, n, v + off, (int)QS, kHeadDim, n, att + off, kD, np4 > n);
             }
         };
         if (c_.pool) c_.pool->run(std::min(c_.nth, kHeads), job); else job(0, 1);

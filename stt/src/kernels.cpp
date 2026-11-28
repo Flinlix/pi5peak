@@ -88,6 +88,60 @@ void sgemm(const float *A, int M, const PackedF32 &W, const float *bias, float *
     });
 }
 
+template <int MR>
+static inline void kern_np(const float *A, int lda, const float *B, int ldb, int K, float *C, int ldc, bool zpad) {
+    float32x4_t c[MR][4];
+    for (int r = 0; r < MR; r++)
+        for (int j = 0; j < 4; j++) c[r][j] = vdupq_n_f32(0);
+    int k = 0;
+    for (; k + 4 <= K; k += 4) {
+        float32x4_t a[MR];
+        for (int r = 0; r < MR; r++) a[r] = vld1q_f32(A + (size_t)r * lda + k);
+#define STEPN(kk)                                                                           \
+        {                                                                                   \
+            const float *b = B + (size_t)(k + kk) * ldb;                                    \
+            float32x4_t b0 = vld1q_f32(b), b1 = vld1q_f32(b + 4);                            \
+            float32x4_t b2 = vld1q_f32(b + 8), b3 = vld1q_f32(b + 12);                       \
+            for (int r = 0; r < MR; r++) {                                                  \
+                c[r][0] = vfmaq_laneq_f32(c[r][0], b0, a[r], kk);                           \
+                c[r][1] = vfmaq_laneq_f32(c[r][1], b1, a[r], kk);                           \
+                c[r][2] = vfmaq_laneq_f32(c[r][2], b2, a[r], kk);                           \
+                c[r][3] = vfmaq_laneq_f32(c[r][3], b3, a[r], kk);                           \
+            }                                                                               \
+        }
+        STEPN(0) STEPN(1) STEPN(2) STEPN(3)
+#undef STEPN
+    }
+    for (; k < K; k++) {
+        const float *b = B + (size_t)k * ldb;
+        float32x4_t b0 = vld1q_f32(b), b1 = vld1q_f32(b + 4), b2 = vld1q_f32(b + 8), b3 = vld1q_f32(b + 12);
+        for (int r = 0; r < MR; r++) {
+            const float av = A[(size_t)r * lda + k];
+            c[r][0] = vfmaq_n_f32(c[r][0], b0, av);
+            c[r][1] = vfmaq_n_f32(c[r][1], b1, av);
+            c[r][2] = vfmaq_n_f32(c[r][2], b2, av);
+            c[r][3] = vfmaq_n_f32(c[r][3], b3, av);
+        }
+    }
+    const float32x4_t z = vdupq_n_f32(0);
+    for (int r = 0; r < MR; r++)
+        for (int j = 0; j < 4; j++) vst1q_f32(C + (size_t)r * ldc + j * 4, zpad ? vaddq_f32(c[r][j], z) : c[r][j]);
+}
+
+void sgemm_nopack(const float *A, int lda, int M, const float *B, int ldb, int N, int K, float *C, int ldc, bool zpad) {
+    if (N % 16) throw std::runtime_error("sgemm_nopack: N must be a multiple of 16");
+    for (int j = 0; j < N; j += 16) {
+        int m = 0;
+        for (; m + 4 <= M; m += 4) kern_np<4>(A + (size_t)m * lda, lda, B + j, ldb, K, C + (size_t)m * ldc + j, ldc, zpad);
+        switch (M - m) {
+            case 3: kern_np<3>(A + (size_t)m * lda, lda, B + j, ldb, K, C + (size_t)m * ldc + j, ldc, zpad); break;
+            case 2: kern_np<2>(A + (size_t)m * lda, lda, B + j, ldb, K, C + (size_t)m * ldc + j, ldc, zpad); break;
+            case 1: kern_np<1>(A + (size_t)m * lda, lda, B + j, ldb, K, C + (size_t)m * ldc + j, ldc, zpad); break;
+            default: break;
+        }
+    }
+}
+
 // ---------------------------------------------------------------- packed f16-weight GEMM
 
 void PackedF16::pack(const float *W, int n, int k) {
