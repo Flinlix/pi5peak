@@ -45,14 +45,27 @@ static void layernorm(const float *x, int n, const float *w, const float *b, flo
     }
 }
 
-// Interleaved-pair RoPE on one [8][64] row at position pos.
-static void rope(float *v, long pos) {
-    float c[32], s[32];
-    for (int i = 0; i < 32; i++) {
-        float inv_freq = 1.f / std::pow(10000.f, (float)i / 32.f);
-        float ang = (float)pos * inv_freq;
-        c[i] = std::cos(ang); s[i] = std::sin(ang);
-    }
+// Interleaved-pair RoPE. The angles of a position, cs = [cos 32][sin 32], are made once for all
+// layers and for q and k; inv_freq once (the same expressions as when each call made them).
+static const float *rope_inv_freq() {
+    static const std::vector<float> f = [] {
+        std::vector<float> v(32);
+        for (int i = 0; i < 32; i++) v[i] = 1.f / std::pow(10000.f, (float)i / 32.f);
+        return v;
+    }();
+    return f.data();
+}
+static void rope_angles(long pos0, int T, float *cs /*[T][64]*/) {
+    const float *inv_freq = rope_inv_freq();
+    for (int t = 0; t < T; t++)
+        for (int i = 0; i < 32; i++) {
+            float ang = (float)(pos0 + t) * inv_freq[i];
+            cs[t * 64 + i] = std::cos(ang); cs[t * 64 + 32 + i] = std::sin(ang);
+        }
+}
+// one [8][64] row
+static void rope(float *v, const float *cs) {
+    const float *c = cs, *s = cs + 32;
     for (int h = 0; h < kHeads; h++) {
         float *p = v + h * kHeadDim;
         for (int i = 0; i < 32; i++) {
@@ -365,6 +378,8 @@ void FlowState::reserve(int n, int layers) {
 void FlowLM::forward(FlowState &st, const float *xin, int T, float *out) const {
     st.reserve(st.len + T, w_.flow_layers);
     std::vector<float> x(xin, xin + (size_t)T * kD), h((size_t)T * kD), qkv((size_t)T * 3 * kD), a((size_t)T * kD), f((size_t)T * kFF);
+    std::vector<float> cs((size_t)T * 64);
+    rope_angles(st.len, T, cs.data());
     for (int l = 0; l < w_.flow_layers; l++) {
         const FlowLayerW &L = w_.L[l];
         for (int t = 0; t < T; t++) layernorm(&x[t * kD], kD, L.n1w.data(), L.n1b.data(), 1e-5f, &h[t * kD]);
@@ -372,7 +387,7 @@ void FlowLM::forward(FlowState &st, const float *xin, int T, float *out) const {
         for (int t = 0; t < T; t++) {
             float *q = &qkv[(size_t)t * 3 * kD], *k = q + kD, *v = q + 2 * kD;
             long pos = st.len + t;
-            rope(q, pos); rope(k, pos);
+            rope(q, &cs[(size_t)t * 64]); rope(k, &cs[(size_t)t * 64]);
             memcpy(st.K[l] + pos * kD, k, kD * 4);
             memcpy(st.V[l] + pos * kD, v, kD * 4);
         }
@@ -540,6 +555,8 @@ void Mimi::decode(const float *latent, float *pcm) {
         }
     }
     h_.resize((size_t)T * kD); qkv_.resize((size_t)T * 3 * kD); a_.resize((size_t)T * kD); f_.resize((size_t)T * kFF);
+    float cs[T * 64];
+    rope_angles(pos_, T, cs);
     for (int L_ = 0; L_ < kMimiLayers; L_++) {
         const MimiLayerW &M = w.M[L_];
         for (int t = 0; t < T; t++) layernorm(&x_[t * kD], kD, M.n1w.data(), M.n1b.data(), 1e-5f, &h_[t * kD]);
@@ -547,7 +564,7 @@ void Mimi::decode(const float *latent, float *pcm) {
         for (int t = 0; t < T; t++) {
             float *q = &qkv_[(size_t)t * 3 * kD], *k = q + kD, *v = q + 2 * kD;
             long pos = pos_ + t;
-            rope(q, pos); rope(k, pos);
+            rope(q, cs + t * 64); rope(k, cs + t * 64);
             memcpy(&Kc_[L_][(pos % kRing) * kD], k, kD * 4);
             memcpy(&Vc_[L_][(pos % kRing) * kD], v, kD * 4);
         }
