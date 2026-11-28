@@ -46,3 +46,12 @@ same transcript for 39 of the 40; in one German sentence "Tomatensauce" became
 0001 and 0004); bf16 moves the waveform to about 54 dB. The reference's q8 runtime, the quality
 floor, decodes with these same bf16 weights, so this is the floor's own Mimi precision, but it
 is not bit for bit; the owner's listening would decide.
+
+## Blind listening set (2026-11-28)
+
+12 blind pairs in `tts/build/listen_bf16/` (`pNN_x.wav`, `pNN_y.wav`; git-ignored, also as
+`tts/build/listen_bf16.zip`), the key apart in `tts/build/listen_bf16_key.txt`: 8 German sentences
+of `tests/bench_sentences_de.txt` (40m) and 4 English of `tests/bench_sentences_en.txt` (31M),
+drawn at random, voice Jette, seed 1, `p40 say` with and without `--mimi-bf16`; which of x and y
+is the f32 one was drawn at random for each pair. The two files of a pair have the same length
+and differ in their bytes in all 12.
