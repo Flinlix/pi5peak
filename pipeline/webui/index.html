@@ -331,13 +331,18 @@ function onEvent(ev, live) {
   switch (ev.type) {
     case "partial": if (cur && !cur.final) cur.user.textContent = ev.text || "…"; break;
     case "final":
+      if (!(ev.text || "").trim()) break;   // nothing heard: the turn event removes the bubble
       if (!cur || cur.final) turnStart();
       cur.user.textContent = ev.text; cur.user.classList.remove("partial"); cur.final = true; break;
     case "sentence": { const c = bot(); c.text += (c.text ? " " : "") + ev.text; c.body.textContent = c.text; break; }
     case "tool_call": { const c = bot(); c.bot.insertBefore(el("span", "tool", `${ev.name}(${Object.keys(ev.arguments || {}).length ? JSON.stringify(ev.arguments) : ""})`), c.body); break; }
     case "turn": {
       thinking = false;
-      if (!ev.transcript) { if (cur && !cur.final) cur.user.remove(); cur = null; if (live) hint("Nothing heard."); break; }
+      if (!(ev.transcript || "").trim()) {   // nothing heard: no bubbles
+        if (cur) { if (!cur.final) cur.user.remove(); if (cur.bot && !cur.text) cur.bot.remove(); }
+        cur = null; if (live) hint("Nothing heard."); break;
+      }
+      if (!ev.reply && !(cur && cur.bot)) { cur = null; break; }   // no reply (interrupted at once): no empty bubble
       const c = bot();
       if (ev.interrupted) {
         const heard = ev.heard || "", rest = ev.reply.startsWith(heard) ? ev.reply.slice(heard.length) : ev.reply;
