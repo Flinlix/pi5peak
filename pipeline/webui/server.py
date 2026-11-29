@@ -14,7 +14,8 @@ A browser allows the microphone only on https or localhost. Served beyond localh
 
 Browser <-> server, one WebSocket (/ws):
   text frames, JSON: browser -> {"type": "press" | "release" | "voice" (voice) | "begin"
-                     (system_prompt) | "mode" (mode: "push_to_talk" or "vad")};
+                     (system_prompt) | "mode" (mode: "push_to_talk" or "vad") | "wake_word"
+                     (wake_word)};
                      server -> the adapter's events (partial, final, sentence, tool_call, turn,
                      voice, error, ...) and {"type": "state", ...} on connect
   binary frames:     browser -> microphone, 16 kHz mono s16le;
@@ -59,6 +60,7 @@ from pi5peak import Event, Pi5peak, Voice  # noqa: E402
 DEFAULT_SYSTEM = "Du bist ein freundlicher Sprachassistent. Antworte kurz auf Deutsch, ohne Aufzählungen, Markdown oder Emojis."
 WS_GUID = "258EAFA5-E914-47DA-95CA-C5AB0DC85B11"
 MAX_SYSTEM_PROMPT = 4000   # characters
+MAX_WAKE_WORD = 200
 MAX_MESSAGE = 1 << 20   # a whole WebSocket message: the browser sends 80 ms of audio or a short JSON
 MIC_RATE = 32000        # bytes per second of 16 kHz s16le
 PREROLL = 300 * MIC_RATE // 1000   # the audio before a press that starts the utterance (the daemon's preroll_ms)
@@ -187,9 +189,10 @@ class Device:
         self.hands_free: WebSocket | None = None   # hands-free: the browser whose microphone feeds the daemon
         self.t_hf, self.hf_taken = 0.0, 0
         self.system_prompt = args.system or DEFAULT_SYSTEM
+        self.wake_word: str = args.wake_word   # as the daemon last confirmed it
         self.history: list[Event] = []   # events of the current conversation, replayed to a browser that connects
         self.v = Pi5peak({"system_prompt": self.system_prompt, "voice": args.voice,
-                         "max_reply_tokens": args.max_tokens}, tool_policy="registry", log=print)
+                         "max_reply_tokens": args.max_tokens, "wake_word": args.wake_word}, tool_policy="registry", log=print)
         self._tools()
         self.v.on("*", self._event)
 
@@ -228,7 +231,15 @@ class Device:
             return
         if t == "voice":
             ev = {"type": "voice", "voice": self._voice_info(self.v.voice or {})}
-        if t in ("final", "sentence", "tool_call", "turn", "error"):
+        if t == "wake_word":
+            self.wake_word = ev["wake_word"]
+        if t == "turn" and ev["stop"] == "no_wake_word":   # talk not meant for the assistant is not kept
+            with self.lock:
+                for i in range(len(self.history) - 1, -1, -1):
+                    if self.history[i]["type"] == "final":
+                        del self.history[i]
+                        break
+        elif t in ("final", "sentence", "tool_call", "turn", "error"):
             with self.lock:
                 self.history.append(ev)
                 del self.history[:-200]
@@ -253,7 +264,7 @@ class Device:
             hist = list(self.history)
             hf = self.hands_free
         return {"type": "state", "voices": voices, "voice": self._voice_info(self.v.voice or {}),
-                "system_prompt": self.system_prompt,
+                "system_prompt": self.system_prompt, "wake_word": self.wake_word,
                 "pressed": self.pressed, "history": hist,
                 "mode": "vad" if hf is not None else "push_to_talk", "mode_mine": hf is ws}
 
@@ -355,6 +366,12 @@ class Device:
             self.release(ws)
         elif t == "mode":
             self.set_mode(ws, m.get("mode"))
+        elif t == "wake_word":
+            word = m.get("wake_word")
+            if not isinstance(word, str) or len(word) > MAX_WAKE_WORD:
+                ws.send({"type": "error", "message": f"the wake word is limited to {MAX_WAKE_WORD} characters"})
+                return
+            self.v.set_wake_word(word)   # its event goes to every browser
         elif t == "voice":
             # catalog voices only: a path from a browser would let it probe and open any file
             want = str(m.get("voice", ""))
@@ -621,6 +638,7 @@ def main() -> None:
     ap.add_argument("--tls", action="store_true", help=f"https with a self-signed certificate ({CACHE})")
     ap.add_argument("--voice", default="Jette", help="catalog name, voice id or .safetensors path")
     ap.add_argument("--system", default=None, help="system prompt")
+    ap.add_argument("--wake-word", default="", help="hands-free: answer only questions with this word (commas separate alternatives)")
     ap.add_argument("--max-tokens", type=int, default=256)
     args = ap.parse_args()
     host = args.host or ("0.0.0.0" if args.tls else "127.0.0.1")

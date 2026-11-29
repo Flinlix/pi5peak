@@ -71,6 +71,7 @@
   #drawer .top { display: flex; align-items: center; justify-content: space-between; }
   #drawer h2 { font-size: 16px; margin: 0; }
   h3 { font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin: 0 0 8px; font-weight: 600; }
+  input[type="text"] { width: 100%; font: inherit; color: inherit; background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 8px; font-size: 13px; }
   textarea { width: 100%; min-height: 110px; background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 8px; resize: vertical; font-size: 13px; }
   .btn { border: 1px solid var(--line); background: var(--bg); border-radius: 8px; padding: 6px 12px; cursor: pointer; margin-top: 8px; }
   .small { font-size: 12px; color: var(--muted); margin-top: 6px; }
@@ -105,6 +106,11 @@
     <textarea id="system" spellcheck="false" aria-label="System prompt"></textarea>
     <button class="btn" id="beginBtn">New conversation</button>
     <div class="small">The system prompt applies from the next conversation. Tools: get_time, get_date.</div>
+  </div>
+  <div>
+    <h3>Hands-free</h3>
+    <input type="text" id="wake" maxlength="200" spellcheck="false" autocomplete="off" placeholder="Wake word, e.g. Jette" aria-label="Wake word">
+    <div class="small">Only questions with this word are answered (empty: all). Separate other spellings with commas. With the button, no word is needed.</div>
   </div>
   <div>
     <h3>Display</h3>
@@ -233,11 +239,16 @@ async function setHandsFree(on) {
   send({ type: "mode", mode: on ? "vad" : "push_to_talk" });
 }
 $("hf").onchange = e => setHandsFree(e.target.checked);
+function showEmpty() {
+  $("empty").textContent = !handsFree ? "Hold the button (or the space bar), speak, and let go."
+    : (wakeWord ? `Say “${wakeWord.split(",")[0].trim()}” in your question` : "Just speak") + "; a pause ends your turn. Tap the button to interrupt.";
+}
+function showWake(w) { wakeWord = w || ""; $("wake").value = wakeWord; showEmpty(); }
 function showMode(mode, mine) {
   handsFree = mode === "vad"; hfMine = handsFree && mine;
   $("hf").checked = handsFree;
   $("hf").disabled = !connected || (handsFree && !mine);   // another browser is hands-free
-  $("empty").textContent = handsFree ? "Just speak; a pause ends your turn. Tap the button to interrupt." : "Hold the button (or the space bar), speak, and let go.";
+  showEmpty();
   if (handsFree && !mine) hint("Another browser is hands-free.");
 }
 function hold() {
@@ -303,6 +314,7 @@ let hintT = 0;
 function hint(t, sticky) { $("hint").textContent = t; clearTimeout(hintT); if (t && !sticky) hintT = setTimeout(() => $("hint").textContent = "", 4000); }
 
 // ---------------------------------------------------------------- conversation
+let wakeWord = "";
 let cur = null;   // the open turn: {user, final, bot, body, text}
 function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
 // the chat follows its end while the reader is there: new messages, a partial that grows, the
@@ -341,6 +353,12 @@ function onEvent(ev, live) {
       if (!(ev.transcript || "").trim()) {   // nothing heard: no bubbles
         if (cur) { if (!cur.final) cur.user.remove(); if (cur.bot && !cur.text) cur.bot.remove(); }
         cur = null; if (live) hint("Nothing heard."); break;
+      }
+      if (ev.stop === "no_wake_word") {   // not meant for the assistant: no bubble
+        if (cur) cur.user.remove();
+        cur = null; if (live) hint("Not answered: no wake word.");
+        if (!$("chat").querySelector(".msg, .note")) $("empty").style.display = "";
+        break;
       }
       if (!ev.reply && !(cur && cur.bot)) { cur = null; break; }   // no reply (interrupted at once): no empty bubble
       const c = bot();
@@ -388,6 +406,7 @@ function openDrawer(on) { document.body.classList.toggle("open", on); }
 $("gear").onclick = () => openDrawer(true);
 $("close").onclick = $("scrim").onclick = () => openDrawer(false);
 addEventListener("keydown", e => { if (e.key === "Escape") openDrawer(false); });
+$("wake").onchange = e => send({ type: "wake_word", wake_word: e.target.value.trim() });
 $("beginBtn").onclick = () => { send({ type: "begin", system_prompt: $("system").value }); openDrawer(false); };
 $("timings").checked = localStorage.getItem("pi5peak.timings") === "1";
 document.body.classList.toggle("timings", $("timings").checked);
@@ -410,8 +429,9 @@ function connect() {
         setVoices(ev.voices, ev.voice); $("system").value = ev.system_prompt;
         clearChat(); for (const h of ev.history) onEvent(h, false);
         serverDown = ev.pressed;
-        showMode(ev.mode, ev.mode_mine);
+        showMode(ev.mode, ev.mode_mine); showWake(ev.wake_word);
         break;
+      case "wake_word": showWake(ev.wake_word); toast(wakeWord ? "Wake word: " + wakeWord : "No wake word"); break;
       case "mode": showMode(ev.mode, ev.mine); ptt.dataset.state = ""; toast(ev.mode === "vad" ? "Hands-free" : "Push-to-talk"); break;
       case "button":
         serverDown = ev.pressed;

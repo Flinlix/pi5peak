@@ -21,6 +21,17 @@ pause ends. `press` and `release` events with `source` `"vad"` mark the turns th
 ended; the voice activity detection is by energy (10 dB above the room's noise floor), so a
 loud room may start turns by itself.
 
+With `wake_word` (or {meth}`~pi5peak.Pi5peak.set_wake_word` at run time; the web UI's
+settings), the hands-free mode answers only a question whose transcript has the word, anywhere
+in it: "Jette, what time is it?" or "What time is it, Jette?". It matches whole words in any
+capitals; several words ("hey Jette") must follow each other. Commas separate alternatives:
+the transcriber decides how a name is spelled, so look at its transcripts and add the spellings
+it gives (`"Jette, Yette"`). Everything else ends with the `stop` `"no_wake_word"`: no answer,
+nothing in the conversation, and no drafting by the model. All speech is still transcribed on
+the device, and its `partial`, `final` and `turn` events still carry the text. A turn that a
+press began, or during which the button was pressed, needs no word, and in the push-to-talk
+mode none is needed. Each question needs the word, also right after an answer.
+
 ## The system prompt and context
 
 - `system_prompt` in the configuration starts the conversation;
@@ -51,6 +62,7 @@ none), so the model sees that it was interrupted. The `turn` event reports `inte
 | `vad_end_ms` | `600` | hands-free: the pause that ends a turn |
 | `vad_start_ms` | `100` | hands-free: the speech that starts one |
 | `vad_tail_ms` | `300` | hands-free: after the answer, the microphone is still not listened to this long |
+| `wake_word` | `""` | hands-free: only questions with this word are answered (above; `""`: all) |
 | `incremental_words` | `4` | the answer's first sentence is spoken once it has this many words and extended as the rest comes (`0`: once it is complete) |
 | `start_lead_tokens` | `4` | and once their speech lasts as long as the model takes for this many more tokens at its speed in this turn (at most 24 bytes; `0`: always 24 bytes) |
 | `preroll_ms` | `300` | audio before the press that belongs to the utterance |

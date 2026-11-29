@@ -39,5 +39,7 @@ chooses the speech model of its language; the language of the answers is the sys
 - "Hands-free" under the button: just speak, and a pause ends the question (the daemon's
   hands-free mode); the button then interrupts the answer. The browser that switched it on is the
   microphone until it switches it off or leaves.
+- "Wake word" in the settings (or `--wake-word`): hands-free, only questions with this word are
+  answered. It applies to every browser; what is not answered is not kept in the history.
 - Options: `--port`, `--host`, `--voice`, `--system` (the system prompt), `--max-tokens`.
 - `./install.sh --webui-service` runs it as the systemd service `pi5peak-webui`.

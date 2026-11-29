@@ -204,7 +204,7 @@ class Pi5peak:
     def on(self, event_type: str, fn: Handler | None = None) -> Handler | Callable[[Handler], Handler]:
         """Call ``fn(event)`` for each event of this type, on the adapter's reader thread (usable
         as a decorator). Types: ``ready``, ``partial``, ``final``, ``sentence``, ``tool_call``,
-        ``turn``, ``voice``, ``press``, ``release``, ``mode``, ``audio_out``, ``error``; ``"*"`` for
+        ``turn``, ``voice``, ``press``, ``release``, ``mode``, ``wake_word``, ``audio_out``, ``error``; ``"*"`` for
         all.
         A handler that raises is logged, the others still run. A handler holds up the events
         after it: work that takes long belongs on a thread of its own."""
@@ -391,6 +391,15 @@ class Pi5peak:
         if mode not in ("push_to_talk", "vad"):
             raise ValueError(f"mode must be 'push_to_talk' or 'vad', not {mode!r}")
         self._send({"type": "mode", "mode": mode})
+
+    def set_wake_word(self, wake_word: str) -> None:
+        """Hands-free, answer only the questions that contain this word, or these words in a row
+        (capitals and punctuation do not matter; commas separate alternatives, such as the
+        spellings the transcriber gives a name; ``""``: answer every question). A turn that a
+        press began is always answered. Takes effect at once; a ``wake_word`` event confirms it.
+        A question without the word ends with a ``turn`` event whose ``stop`` is
+        ``"no_wake_word"`` and stays out of the conversation."""
+        self._send({"type": "wake_word", "wake_word": wake_word})
 
     def send_audio(self, pcm16: bytes) -> None:
         """Microphone audio, 16 kHz mono signed 16-bit little-endian (when no ``capture`` device is

@@ -29,13 +29,18 @@ build/main.o: src/main.cpp $(wildcard src/*.h) $(ENGINE_H) ../pyproject.toml | b
 build/split_test: tests/split_test.cpp build/sentences.o | build
 	$(CXX) $(CXXFLAGS) $^ -o $@
 
+build/wake_test: tests/wake_test.cpp build/wake.o | build
+	$(CXX) $(CXXFLAGS) $^ -o $@
+
 # needs the models (../install.sh); about a minute
-test: build/pi5peak build/split_test
+test: build/pi5peak build/split_test build/wake_test
 	./build/split_test | diff -u tests/split_expected.txt -
+	./build/wake_test
 	python3 tests/engines_test.py
 	python3 tests/adapter_test.py
 	python3 tests/webui_test.py
 	python3 tests/handsfree_test.py
+	python3 tests/wake_word_test.py
 
 # another program to run the bench beside (decision 0033): build/loadgen MEM CPU SECONDS
 build/loadgen: tests/loadgen.cpp | build

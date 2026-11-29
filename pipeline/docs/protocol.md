@@ -15,6 +15,7 @@ UTF-8.
 | `{"type": "config", ...}` | first message: loads the engines, then `ready` |
 | `{"type": "press"}` / `{"type": "release"}` | software push-to-talk (hands-free: a press interrupts and opens a turn, a release is ignored) |
 | `{"type": "mode", "mode": M}` | `push_to_talk` or `vad` (hands-free), at once; a `mode` event confirms it |
+| `{"type": "wake_word", "wake_word": W}` | as the config key `wake_word`, at once; a `wake_word` event confirms it |
 | `{"type": "audio", "pcm": B64}` | 16 kHz mono s16le, when no capture device is configured (at most 60 s are kept for one press, see below) |
 | `{"type": "inject", "text": T}` | a system message for the model, no reply (between turns) |
 | `{"type": "begin", "system_prompt": T, "tools": [...]}` | a new conversation |
@@ -43,7 +44,10 @@ interrupted reply in the context; default `" …"`, `""` for none), `partial_ms`
 (0 to 60000), `mode` (`push_to_talk`, the default, or `vad`: hands-free), `vad_end_ms` (the
 silence that ends a hands-free turn, default 600, 100 to 10000), `vad_start_ms` (the speech that
 starts one, default 100, 20 to 2000), `vad_tail_ms` (how long after a reply the microphone is
-still not listened to, default 300, 0 to 10000), `nice` (the pipeline's threads, default -10,
+still not listened to, default 300, 0 to 10000), `wake_word` (a hands-free turn that speech began
+is answered only if its transcript has this word, or these words in a row; commas separate
+alternatives; default `""`: every turn; its `turn` event otherwise has the `stop`
+`no_wake_word`), `nice` (the pipeline's threads, default -10,
 -20 to 19; 0 leaves it), `tts_rt_priority` (the speech's threads at SCHED_RR, default 10, 0 to
 99; 0: off; both need a limit, see the guide's performance page, and without it the daemon says
 so on stderr), `mlock`, and the devices:
@@ -73,6 +77,7 @@ nothing behind: a corrected config may follow on the same connection.
 | `ready` (`load_ms`) | engines loaded |
 | `press` / `release` (`source: button` or `vad`) | the GPIO button changed, or hands-free the VAD began or ended a turn |
 | `mode` (`mode`) | the mode now in use (after a `mode` message) |
+| `wake_word` (`wake_word`) | the wake word now in use (after a `wake_word` message) |
 | `partial` (`text`) | transcript while the button is held |
 | `final` (`text`) | the user's utterance |
 | `sentence` (`text`) | a reply sentence going to TTS |

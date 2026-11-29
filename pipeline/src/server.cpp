@@ -292,7 +292,7 @@ int serve_main(const std::string &socket_path) {
         const Keys k{m, "config"};
         k.only({"type", "stt_model", "llm_model", "tts_models", "voice", "language", "tts_normalize", "system_prompt", "max_reply_tokens",
                 "cut_mark", "partial_ms", "partial_gap_ms", "speculate", "incremental_words", "start_lead_tokens", "trim_leading_silence", "preroll_ms", "mlock", "tools",
-                "mode", "vad_end_ms", "vad_start_ms", "vad_tail_ms", "nice", "tts_rt_priority",
+                "mode", "vad_end_ms", "vad_start_ms", "vad_tail_ms", "wake_word", "nice", "tts_rt_priority",
                 "tool_policy", "max_calls", "tool_timeout_s", "playback", "capture", "button"});
         Config cfg;
         cfg.stt_model = k.str("stt_model", cfg.stt_model);
@@ -315,6 +315,7 @@ int serve_main(const std::string &socket_path) {
         cfg.vad_end_ms = k.integer("vad_end_ms", cfg.vad_end_ms);
         cfg.vad_start_ms = k.integer("vad_start_ms", cfg.vad_start_ms);
         cfg.vad_tail_ms = k.integer("vad_tail_ms", cfg.vad_tail_ms);
+        cfg.wake_word = k.str("wake_word", cfg.wake_word);
         cfg.nice = k.integer("nice", cfg.nice);
         cfg.tts_rt_priority = k.integer("tts_rt_priority", cfg.tts_rt_priority);
         cfg.mlock = k.flag("mlock", cfg.mlock);
@@ -421,6 +422,12 @@ int serve_main(const std::string &socket_path) {
             k.only({"type", "mode"});
             p->set_mode(k.str("mode", ""));
             Json e = J(); put(e, "type", S("mode")); put(e, "mode", S(p->hands_free() ? "vad" : "push_to_talk")); c.send(e);
+        }
+        else if (type == "wake_word") {
+            k.only({"type", "wake_word"});
+            const std::string w = k.str("wake_word", "");
+            p->set_wake_word(w);
+            Json e = J(); put(e, "type", S("wake_word")); put(e, "wake_word", S(w)); c.send(e);
         }
         else if (type == "voice") { k.only({"type", "voice", "language"}); p->set_voice(k.str("voice", ""), k.str("language", "")); }
         else if (type == "begin") {

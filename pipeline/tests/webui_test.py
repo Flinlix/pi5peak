@@ -319,6 +319,30 @@ try:
     time.sleep(0.5)
     hands_free = (modes[:1] == [("vad", True)] and modes[-1][0] == "push_to_talk" and hf_buttons[:2] == [True, False]
                   and len(turns) == 4 and "Australien" in turns[3]["transcript"] and turns[3]["speech_end_ms"] >= 600)
+
+    # a wake word: set by one browser, told to all; hands-free, the question without it gets no
+    # answer, and a browser that connects later does not get its text
+    c.send({"type": "wake_word", "wake_word": "x" * 1000})
+    c.send({"type": "wake_word", "wake_word": "Jette"})
+    time.sleep(0.5)
+    told = [e["wake_word"] for e in events if e["type"] == "wake_word"] == ["Jette"]
+    wake_refused = any("the wake word is limited" in e for e in errors)
+    c.send({"type": "mode", "mode": "vad"})
+    turn_done.clear()
+    t1, i = time.time(), 0
+    while not turn_done.is_set() and time.time() < t1 + 40:
+        c.send_binary(pcm[i : i + 2560] if i < len(pcm) else b"\0" * 2560)
+        i += 2560
+        time.sleep(max(0, t1 + i / 32000 - time.time()))
+    c.send({"type": "mode", "mode": "push_to_talk"})
+    c4 = Client(PORT)
+    state = json.loads(c4.recv()[1])
+    finals = [e["text"] for e in state["history"] if e["type"] == "final"]
+    answered = [e["transcript"] for e in state["history"] if e["type"] == "turn"]
+    wake = (told and wake_refused and len(turns) == 5 and turns[4]["stop"] == "no_wake_word" and not turns[4]["reply"]
+            and "Australien" in turns[4]["transcript"] and state["wake_word"] == "Jette"
+            and finals == answered == [t["transcript"] for t in turns[:4]])
+    print(f"wake word {wake} (told {told}, too long refused {wake_refused}, stop {turns[-1]['stop']}, finals kept {finals})")
     print(
         f"turns {len(turns)}, reply audio {a1 / 24000:.1f} s + {(audio[0] - a1) / 24000:.1f} s; "
         f"foreign origin refused {foreign}, press ended on leave {left}, path refused {path_refused}, "
@@ -327,7 +351,8 @@ try:
     ok = (
         keys_ok
         and n_turns == 1
-        and len(turns) == 4
+        and len(turns) == 5
+        and wake
         and not turns[1]["transcript"]
         and a1 > 0
         and audio[0] > a1

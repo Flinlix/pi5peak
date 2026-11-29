@@ -75,6 +75,10 @@ struct Config {
     int vad_end_ms = 600;
     int vad_start_ms = 100;             // speech that starts a turn
     int vad_tail_ms = 300;
+    // hands-free: a turn that speech started is answered only if its transcript has this word (or
+    // words in a row); alternatives, e.g. the spellings the transcriber gives a name, are separated
+    // by commas. Empty: every turn is answered. A turn begun by a press needs no word (decision 0034)
+    std::string wake_word;
     // core plan (4 cores): STT on all four while it runs; during a reply the LLM on cores
     // 0-2 and TTS on core 3
     int stt_threads = 4;
@@ -141,6 +145,7 @@ public:
     void release();                     // ignored in the hands-free mode (the silence ends the turn)
     void set_mode(const std::string &mode);   // "push_to_talk" or "vad", at once (throws on another)
     bool hands_free() const { return vad_mode_.load(); }
+    void set_wake_word(const std::string &list);   // as Config::wake_word, at once (throws if it has no word)
     void audio(const float *pcm16k, int n);   // capture: kept as pre-roll while not pressed
     void inject(const std::string &system_text);
     // a new conversation (system prompt and tools; the LLM's tool policy stays)
@@ -261,7 +266,12 @@ private:
     // the hands-free mode (decision 0031): the capture's audio in 20 ms frames (under hf_m_,
     // taken before m_)
     void hands_free_audio(const float *x, int n, std::vector<bool> &began_ended);
-    void press_locked();                // press() with hf_m_ held
+    void press_locked(bool vad = false);   // press() with hf_m_ held (vad: speech began the turn)
+    // the current turn may be answered on this text (with m_ held): a button began it
+    // or joined it, no wake word is set, or the text has it
+    bool addressed_locked(const std::string &text) const;
+    std::vector<std::string> wake_words_;   // folded (under m_)
+    uint64_t addressed_seq_ = 0;        // the last press of a button (under m_)
     void audio_locked(const float *x, int n);   // audio() with m_ held
     void release_locked();
     std::atomic<bool> vad_mode_{false};

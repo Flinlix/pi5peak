@@ -13,6 +13,7 @@
 
 #include "../../tts/src/normalize.h"
 #include "sentences.h"
+#include "wake.h"
 
 namespace vp {
 
@@ -132,6 +133,7 @@ void check_config(const Config &c) {
     range("vad_end_ms", c.vad_end_ms, 100, 10000);
     range("vad_start_ms", c.vad_start_ms, 20, 2000);
     range("vad_tail_ms", c.vad_tail_ms, 0, 10000);
+    parse_wake_words(c.wake_word);   // throws if it names no word
     range("nice", c.nice, -20, 19);
     range("tts_rt_priority", c.tts_rt_priority, 0, 99);
     if (c.tts_normalize != "auto" && c.tts_normalize != "none")
@@ -157,6 +159,7 @@ static std::string model_dir(const Config &c, const std::string &language) {
 Pipeline::Pipeline(const Config &cfg, Sink &sink) : cfg_(cfg), sink_(sink), noise_(0.3f) {
     check_config(cfg_);   // before anything loads
     vad_mode_ = cfg_.mode == "vad";
+    set_wake_word(cfg_.wake_word);
     // before the engines start their threads, which inherit it
     if (cfg_.nice != 0) set_nice(cfg_.nice);
     const auto t0 = Clock::now();
@@ -216,11 +219,15 @@ void Pipeline::press() {
     press_locked();
 }
 
-void Pipeline::press_locked() {
+void Pipeline::press_locked(bool vad) {
     if (vad_mode_) { hf_turn_ = true; hf_speech_ = false; hf_turn_frames_ = 0; hf_run_ = 0; }
     {
         std::lock_guard<std::mutex> l(m_);
-        if (pressed_ || stop_) return;
+        if (stop_) return;
+        if (pressed_) {
+            if (!vad) addressed_seq_ = press_seq_;   // a button during a turn speech began: no wake word needed
+            return;
+        }
         pressed_ = true;
         // stop everything at once; the pipeline thread cleans up when it sees the event
         reply_cancel_ = true; tts_cancel_ = true; spec_stop_ = true;
@@ -230,6 +237,7 @@ void Pipeline::press_locked() {
         queue_lost_ = false;
         Event e(Ev::Press);
         e.seq = ++press_seq_;
+        if (!vad) addressed_seq_ = press_seq_;
         events_.push_back(std::move(e));
     }
     cv_.notify_all();
@@ -299,6 +307,16 @@ void Pipeline::set_mode(const std::string &mode) {
     hf_frame_.clear();
 }
 
+void Pipeline::set_wake_word(const std::string &list) {
+    std::vector<std::string> w = parse_wake_words(list);
+    std::lock_guard<std::mutex> l(m_);
+    wake_words_ = std::move(w);
+}
+
+bool Pipeline::addressed_locked(const std::string &text) const {
+    return wake_words_.empty() || turn_seq_ == addressed_seq_ || has_wake_word(text, wake_words_);
+}
+
 // A frame is speech 10 dB above the noise floor (and above -60 dBFS), as in stt::EnergyVad. The floor is the quietest
 // frame of the last 1.5 s: speech always has a dip between its words within that, a steady noise
 // (a fan, a street, a microphone whose gain the browser raised) becomes the floor 1.5 s after it
@@ -341,7 +359,7 @@ void Pipeline::hands_free_audio(const float *x, int n, std::vector<bool> &ev) {
         hf_frame_.clear();
         if (!hf_turn_) {
             hf_run_ = speech ? hf_run_ + 1 : std::max(0, hf_run_ - 1);
-            if (hf_run_ * 20 >= cfg_.vad_start_ms) { press_locked(); hf_speech_ = true; ev.push_back(true); }
+            if (hf_run_ * 20 >= cfg_.vad_start_ms) { press_locked(true); hf_speech_ = true; ev.push_back(true); }
             continue;
         }
         hf_turn_frames_++;
@@ -504,7 +522,9 @@ void Pipeline::orch_loop() {
                     }
                 }
                 // hands-free: the microphone is listened to again vad_tail_ms from now (the room's echo)
-                quiet_until_ = (Clock::now() + std::chrono::milliseconds(cfg_.vad_tail_ms)).time_since_epoch().count();
+                // (at once after a turn without the wake word: nothing was played, and the next words may have it)
+                if (cur_.stop != "no_wake_word")
+                    quiet_until_ = (Clock::now() + std::chrono::milliseconds(cfg_.vad_tail_ms)).time_since_epoch().count();
                 replying_--;
             } else if (have && ev.kind == Ev::Inject) {
                 injects_.push_back(ev.text);   // written between turns
@@ -612,6 +632,12 @@ void Pipeline::listen_step() {
 // LLM prefill of the partial and a speculative reply, until the next partial is due or the
 // button is released.
 void Pipeline::speculate(const std::string &partial, int64_t stop_at) {
+    {
+        // a draft is served only for the very text it answers, so one on a text without the wake
+        // word never would be: talk that is not meant for the assistant costs no LLM work
+        std::lock_guard<std::mutex> l(m_);
+        if (!addressed_locked(partial)) return;
+    }
     try {
         speculate_inner(partial, stop_at);
     } catch (const std::exception &e) {   // speculation is an optimization: listening goes on
@@ -682,6 +708,8 @@ void Pipeline::do_reply(const std::vector<float> &tail, bool lost, Clock::time_p
         std::lock_guard<std::mutex> l(m_);
         if (trim(final).empty() || reply_cancel_) {
             ts.stop = trim(final).empty() ? "no_speech" : "interrupted";
+        } else if (!addressed_locked(final)) {
+            ts.stop = "no_wake_word";   // not meant for the assistant: no reply, and not in the conversation
         } else {
             sink_.start_turn();
             {
