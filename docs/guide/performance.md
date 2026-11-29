@@ -52,6 +52,18 @@ the release the model has about 100 ms to draft before the release, so a draft i
 200-turn conversation with interruptions the time to first audio does not drift and the daemon
 stays at 2.6 GiB (a peak of 2632 MiB; decision 0005).
 
+### Over the project
+
+![The time from the release to the first audio sample, per step from 25 to 29 November 2026, against the reference runtimes at 2732 ms](../images/ttfa_progress.png)
+
+The time to the first audio sample on the German benchmark without tools, from the results in
+`pipeline/results` (`pipeline/tools/ttfa_chart.py` draws the chart; it needs matplotlib). Runs of
+one build differ, so each run's median is a dot of its own, beside the median and mean of all
+turns. The last step, five runs on 29 November (`results/final5`), has a median of 213 ms over its
+75 turns (the runs: 205 to 265 ms), a mean of 308 ms and no underruns. Besides what its label
+names, it has all changes since the step before. The table above was measured on 27 November, and
+its first column is the time to speech.
+
 ## In the other languages
 
 The same benchmark in each language: the 15 questions translated and spoken by a voice of that
