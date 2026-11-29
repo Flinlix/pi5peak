@@ -345,8 +345,11 @@ function onEvent(ev, live) {
         if (rest.trim()) c.body.appendChild(el("span", "cut", rest));
       } else if (ev.reply) c.body.textContent = ev.reply;
       const ms = ev.ms_from_release || {}, f = x => x >= 0 ? Math.round(x) + " ms" : "–";
-      c.bot.appendChild(el("div", "stats", `audio ${f(ms.audible)} after release · STT ${f(ms.stt)} · first sentence ${f(ms.first_sentence)}` +
-        (ev.interrupted ? " · interrupted" : "")));
+      // hands-free: the times run from the end of the pause, which began at the last word
+      const pause = ev.speech_end_ms ?? -1, steps = `STT ${f(ms.stt)} · first sentence ${f(ms.first_sentence)}`;
+      c.bot.appendChild(el("div", "stats", (pause >= 0
+        ? `audio ${f(ms.audible >= 0 ? pause + ms.audible : -1)} after your last word · pause ${f(pause)}, then audio ${f(ms.audible)} · ${steps}`
+        : `audio ${f(ms.audible)} after release · ${steps}`) + (ev.interrupted ? " · interrupted" : "")));
       cur = null;
       break;
     }
