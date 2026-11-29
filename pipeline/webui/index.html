@@ -16,7 +16,7 @@
   * { box-sizing: border-box; }
   html, body { margin: 0; height: 100%; }
   body { background: var(--bg); color: var(--ink); font: 16px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif;
-         display: grid; grid-template-rows: auto 1fr auto; }
+         display: grid; grid-template-rows: auto minmax(0, 1fr) auto; height: 100dvh; }
   select, textarea, button { font: inherit; color: inherit; }
 
   /* header: name, voice, settings */
@@ -305,11 +305,15 @@ function hint(t, sticky) { $("hint").textContent = t; clearTimeout(hintT); if (t
 // ---------------------------------------------------------------- conversation
 let cur = null;   // the open turn: {user, final, bot, body, text}
 function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+// the chat follows its end while the reader is there: new messages, a partial that grows, the
+// reply's sentences, the timings; scrolled up to read, it stays put
+let atEnd = true;
+$("log").addEventListener("scroll", () => { const log = $("log"); atEnd = log.scrollHeight - log.scrollTop - log.clientHeight < 80; });
+const follow = new ResizeObserver(() => { if (atEnd) $("log").scrollTop = $("log").scrollHeight; });
+follow.observe($("chat")); follow.observe($("log"));
 function add(node) {
-  const log = $("log"), stick = log.scrollHeight - log.scrollTop - log.clientHeight < 80;
   $("empty").style.display = "none";
   $("chat").appendChild(node);
-  if (stick) log.scrollTop = log.scrollHeight;
 }
 function clearChat() { for (const n of [...$("chat").querySelectorAll(".msg, .note")]) n.remove(); $("empty").style.display = ""; cur = null; }
 function turnStart() {
