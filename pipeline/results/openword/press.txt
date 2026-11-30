@@ -1,0 +1,15 @@
+== fragpress
+   runs: 20
+   presses with a line: 300
+   open-word start, first sentence: 221
+     the open word still there: 21
+     heard not empty: 139
+     both: 0
+   other start, first sentence: 78
+   after the first sentence: 1
+== basepress
+   runs: 5
+   presses with a line: 75
+   other start, first sentence: 75
+failing turns of the kind tested 0, other failing turns 0, failing runs 0
+RULE press: pass

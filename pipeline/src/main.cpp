@@ -196,7 +196,7 @@ int bench(int argc, char **argv) {
             t = turns[n_before];
         }
         printf("%d\t%.2f\t%d\t%.0f\t%.0f\t%.0f\t%.0f\t%.0f\t%d\t%s\t%d\t%s\t%d/%d\t%.0f\t%.0f\t%s\t%s\t%s\t%.0f\t%.1f\n", t.turn, t.audio_s, t.partials, t.stt_ms, t.first_text_ms, t.first_sentence_ms,
-               t.tts_first_ms, t.audible_ms, t.spec_tokens, t.incremental_words ? ("inc" + std::to_string(t.incremental_words) + "@" + std::to_string(t.incremental_bytes) + "b" + std::to_string((int)t.token_ms)).c_str() : "-", t.underruns, (t.interrupted ? "interrupted:" + t.heard : t.stop).c_str(),
+               t.tts_first_ms, t.audible_ms, t.spec_tokens, t.incremental_words ? ("inc" + std::to_string(t.incremental_words) + "@" + std::to_string(t.incremental_bytes) + (t.incremental_fragment ? "f" : "") + "b" + std::to_string((int)t.token_ms)).c_str() : "-", t.underruns, (t.interrupted ? "interrupted:" + t.heard : t.stop).c_str(),
                t.stale_accepted, t.stale_drafted, t.final_start_ms, t.stt_final_ms, t.transcript.c_str(), t.reply.c_str(), t.last_partial.c_str(), t.speech_end_ms, t.tts_frame_ms);
         fflush(stdout);
         if (!save_dir.empty()) {   // the reply as it was played (its gaps left out)

@@ -49,9 +49,11 @@ struct Config {
     int spec_tokens = 48;
     int first_clause_words = 0;         // TTS may start at the first clause of this many words (0: first sentence)
     // the first sentence of a reply is spoken from its first this many words on and extended as
-    // the rest arrives, each frame made shortly before it plays (0: from its end; decision 0014)
+    // the rest arrives, each frame made shortly before it plays (0: from its end; decision 0014).
+    // The last of them may be a word still being written (decision 0036)
     int incremental_words = 4;
-    int incremental_bytes = 24;         // and this many bytes of them (about 1.7 s of speech)
+    // and this many bytes of them (about 1.7 s of speech; of an open word at most 6 count, its space included)
+    int incremental_bytes = 24;
     // sooner (from 12 bytes on) once the speech the words in hand give lasts as long as the LLM
     // takes for this many more tokens at its rate in this turn (0: always incremental_bytes;
     // decision 0030)
@@ -121,6 +123,7 @@ struct TurnStats {
     int n_tool_calls = 0;
     int incremental_words = 0;          // the first sentence's speech began on this many of its words (0: when complete)
     int incremental_bytes = 0;          // and this many bytes
+    bool incremental_fragment = false;  // the last of them is a word that was still being written
     double token_ms = 0;                // the LLM's time a token when the speech began (start_lead_tokens)
     double silence_trimmed_ms = 0;      // the leading silence not played
     double speech_end_ms = -1;          // hands-free: the release came this long after the speech ended (-1: a release)
@@ -182,7 +185,9 @@ private:
     };
     struct Span { std::string text; int64_t start = 0, end = -1, cur = 0; };
     // grow: the first sentence so far, incomplete (the next item that is not grow completes it)
-    struct TtsItem { int turn; std::string text; bool end; bool grow = false; };
+    // tail: the bytes at the end of a growing text that are a word still being written (with the
+    // space before it): the model sees them, but the speech and the heard text stop before them
+    struct TtsItem { int turn; std::string text; bool end; bool grow = false; size_t tail = 0; };
     void orch_loop();
     void tts_loop();
     void listen_step();
@@ -194,7 +199,7 @@ private:
     bool speakable(const std::string &text) const;
     // the TTS engine of a language (its model folder, the pool as configured, its normalizer)
     std::unique_ptr<p40::Synth> make_tts(const std::string &language) const;
-    void tts_push(int turn, const std::string &text, bool end, bool grow = false);
+    void tts_push(int turn, const std::string &text, bool end, bool grow = false, size_t tail = 0);
     void tts_one_core();   // the boost's end: TTS on one thread, its other workers parked
     void frame_time(double ms);         // a frame's time after the boost, for TurnStats (TTS thread)
     double frame_sum_ = 0;              // this turn's frames after the boost (under tm_)

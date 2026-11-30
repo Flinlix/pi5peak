@@ -1,0 +1,11 @@
+== fragstall
+   runs: 10
+   presses with a line: 150
+   open-word start, first sentence: 109
+     the open word still there: 82
+     heard not empty: 109
+     both: 82
+   other start, first sentence: 40
+   after the first sentence: 1
+failing turns of the kind tested 0, other failing turns 0, failing runs 0
+RULE stall: pass

@@ -63,7 +63,7 @@ none), so the model sees that it was interrupted. The `turn` event reports `inte
 | `vad_start_ms` | `100` | hands-free: the speech that starts one |
 | `vad_tail_ms` | `300` | hands-free: after the answer, the microphone is still not listened to this long |
 | `wake_word` | `""` | hands-free: only questions with this word are answered (above; `""`: all) |
-| `incremental_words` | `4` | the answer's first sentence is spoken once it has this many words and extended as the rest comes (`0`: once it is complete) |
+| `incremental_words` | `4` | the answer's first sentence is spoken once it has this many words (the last one may still be being written) and extended as the rest comes (`0`: once it is complete) |
 | `start_lead_tokens` | `4` | and once their speech lasts as long as the model takes for this many more tokens at its speed in this turn (at most 24 bytes; `0`: always 24 bytes) |
 | `preroll_ms` | `300` | audio before the press that belongs to the utterance |
 | `cut_mark` | `" …"` | after the heard part of an interrupted answer |

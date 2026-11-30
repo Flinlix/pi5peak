@@ -54,7 +54,9 @@ While the button is held, the assistant transcribes the question so far and the 
 starts to answer it (a speculative reply). At the release the final transcript decides: if it is
 the same text, the reply is kept and goes on from the words drafted so far; if the user said
 something else, the reply is dropped and the model answers the whole question. Either way the
-speech starts once the reply has its first four words (and about a second of speech): the
+speech starts once the reply has its first four words, the last of which may still be being
+written (and about a second of speech; the open word itself is spoken only once it is complete,
+pipeline decision 0036): the
 speech model's state follows the text as it grows, exactly, so the sentence sounds as one spoken
 whole (pipeline decision 0014, tts decision 0005); a later sentence starts the same way if the
 one before it has nearly played.

@@ -147,7 +147,9 @@ Tools follow llama-cpp-conversation:
   in `results/`.
 - **Constraints:** no overclocking. The quality floors are given above; since 2026-11-30
   (owner) no change may add errors over the current build in any part, so the 0.2 points
-  above are no allowance for changes any more (decision 0035). Setup is
+  above are no allowance for changes any more (decision 0035). For the spoken audio the
+  owner's blind listening decides, over the errors of the replies transcribed again
+  (decision 0036). Setup is
   reproducible by script.
 - **Agents:** independent review and research agents at milestones.
 - **Asking the owner:** only for hardware, permissions and listening checks.

@@ -1,7 +1,7 @@
 # 0030: The speech starts on as many bytes as the LLM's rate needs
 
 Date: 2026-11-28. Status: accepted (measured in five languages; not exact; the owner's decision
-to try it and to switch on what is sooner).
+to try it and to switch on what is sooner). Since decision 0036 a last word still being written counts.
 
 The first sentence is spoken once it has 4 complete words and 24 bytes (decision 0014). 16
 bytes were about 90 ms sooner in German, but in Spanish the speech ran dry in one turn (decision

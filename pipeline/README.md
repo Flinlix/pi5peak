@@ -20,9 +20,9 @@ dispatches its events.
   60 s (decision 0010).
 - **On release:** one exact STT encode (int8; run medians 143 to 180 ms on the benchmark), then
   the reply streams sentence by sentence. The first sentence is spoken from its first four words
-  (and 24 bytes) on and extended as it grows, its first frames on all four cores while the LLM
-  waits; a later sentence starts the same way if the audio before it runs short (decisions 0002,
-  0014).
+  (the last one may still be being written) and 12 to 24 bytes on and extended as it grows, its first frames on all four cores while the LLM
+  waits; a later sentence, on complete words only, starts the same way if the audio before it
+  runs short (decisions 0002, 0014, 0030, 0036).
 - **A press at any moment:** playback drops, generation and synthesis stop within a step, the
   heard part of the reply stays in the LLM context with a cut mark and the rest is cut
   (decision 0006), and STT starts with 300 ms of pre-roll.

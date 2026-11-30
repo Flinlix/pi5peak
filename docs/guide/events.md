@@ -23,8 +23,8 @@ stderr, or to the `log` function given to {class}`~pi5peak.Pi5peak`), and the ot
 The `turn` event: `turn` (its number since the daemon started, from 1), `transcript`, `reply`,
 `heard`, `interrupted`, `stop` (`end`, `interrupted`, `token_limit`, `no_speech`, `no_wake_word`, ...), `tool_calls`,
 `audio_s`, `partials`, `spec_tokens` (answer tokens ready at the release),
-`incremental_words` (the words of the first sentence its speech began on; `0` if it began once
-the sentence was complete), `silence_trimmed_ms` (the silence before the first words that was
+`incremental_words` (the words of the first sentence its speech began on, a last one still being
+written included; `0` if it began once the sentence was complete), `silence_trimmed_ms` (the silence before the first words that was
 not played),
 `underruns` (times the playback ran dry), and `ms_from_release` with `stt`, `first_text`,
 `first_sentence`, `tts_first`, `audible` (the first audio) and `done`. Hands-free, the release

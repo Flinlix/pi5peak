@@ -41,7 +41,7 @@ full sliding-window cache and the prompt cache across turns (first sentence 2335
 q8 on 4 threads (121 ms to the first audio). With the same prompt and no tools pi5peak speaks 6.5
 times sooner. Most of it is its engines (2732 to 1409 ms to the first sample), then speaking from
 the answer's first words (pipeline decision 0014): the speech starts once the reply has four words
-and about a second of speech, and the speech model's state follows the text as it grows; the
+(since decision 0036 the last one may still be being written) and about a second of speech, and the speech model's state follows the text as it grows; the
 reference runtime can only synthesize a complete sentence, so the baseline waits for one. The work
 while the button is held gives the rest (762 to 444 ms).
 

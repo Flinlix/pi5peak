@@ -54,6 +54,22 @@ std::string complete_words(const std::string &p) {
     return cut == std::string::npos ? "" : trim(p.substr(0, cut));
 }
 
+// The word still being written: what follows the last space or line break, if it is letters only
+// (ASCII, and the two-byte Latin letters) and whole characters; otherwise empty.
+std::string open_word(const std::string &p) {
+    const size_t cut = p.find_last_of(" \n");
+    if (cut == std::string::npos || cut + 1 == p.size()) return "";
+    const std::string w = p.substr(cut + 1);
+    for (size_t i = 0; i < w.size(); i++) {
+        const unsigned char c = (unsigned char)w[i];
+        if ((c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z')) continue;
+        if (c < 0xC3 || c > 0xC9 || i + 1 == w.size()) return "";
+        const unsigned char d = (unsigned char)w[++i];
+        if ((d & 0xC0) != 0x80 || (c == 0xC3 && (d == 0x97 || d == 0xB7))) return "";   // U+00D7, U+00F7
+    }
+    return w;
+}
+
 int count_words(const std::string &g) {
     int words = 0;
     for (size_t i = 0; i < g.size(); i++) words += (i == 0 || g[i - 1] == ' ' || g[i - 1] == '\n') && g[i] != ' ' && g[i] != '\n';
@@ -671,8 +687,8 @@ void Pipeline::frame_time(double ms) {
     frame_n_++;
 }
 
-void Pipeline::tts_push(int turn, const std::string &text, bool end, bool grow) {
-    { std::lock_guard<std::mutex> l(tm_); tq_.push_back({turn, text, end, grow}); }
+void Pipeline::tts_push(int turn, const std::string &text, bool end, bool grow, size_t tail) {
+    { std::lock_guard<std::mutex> l(tm_); tq_.push_back({turn, text, end, grow, tail}); }
     tcv_.notify_all();
 }
 
@@ -734,6 +750,7 @@ void Pipeline::do_reply(const std::vector<float> &tail, bool lost, Clock::time_p
     SentenceSplitter split;
     split.first_clause_words = cfg_.first_clause_words;
     std::string grown;   // the sentence in progress as far as TTS has it while it is incomplete
+    size_t grown_tail = 0;   // its bytes that were a word still being written (TtsItem::tail)
     double last_piece = -1, tok_sum = 0;   // the LLM's rate in this turn (start_lead_tokens)
     int tok_n = 0;
     auto on_text = [&](const std::string &piece) {
@@ -752,6 +769,7 @@ void Pipeline::do_reply(const std::vector<float> &tail, bool lost, Clock::time_p
             tts_push(turn, s, false);
             const bool was_grown = !grown.empty();
             grown.clear();
+            grown_tail = 0;
             if (first && cfg_.tts_boost && !was_grown) {
                 // the LLM waits here while TTS renders the first chunk on all cores
                 if (cfg_.park_pools) llm_->park();
@@ -773,15 +791,44 @@ void Pipeline::do_reply(const std::vector<float> &tail, bool lost, Clock::time_p
             const std::string g = complete_words(split.pending());
             const int words = count_words(g);
             const double tok_ms = tok_n > 0 ? tok_sum / tok_n : token_ms_;
-            const bool enough = !grown.empty() || g.size() >= (size_t)cfg_.incremental_bytes ||
-                                (cfg_.start_lead_tokens > 0 && g.size() >= kMinStartBytes &&
-                                 start_speech_ms(g.size()) >= cfg_.start_lead_tokens * tok_ms + kBoostSlowMs);
-            if (words >= cfg_.incremental_words && enough && g != grown) {
-                const bool start = grown.empty() && ts.first_sentence_ms < 0;   // of the first sentence
-                if (start) { ts.incremental_words = words; ts.incremental_bytes = (int)g.size(); ts.token_ms = tok_ms; }
-                grown = g;
-                tts_push(turn, g, false, true);
-                if (start && cfg_.tts_boost) {
+            auto enough_for = [&](size_t bytes) {
+                return bytes >= (size_t)cfg_.incremental_bytes ||
+                       (cfg_.start_lead_tokens > 0 && bytes >= kMinStartBytes &&
+                        start_speech_ms(bytes) >= cfg_.start_lead_tokens * tok_ms + kBoostSlowMs);
+            };
+            const bool begins = grown.empty() && ts.first_sentence_ms < 0;   // of the first sentence
+            // after a start with an open word, the next version is the one with another whole word
+            const bool longer = grown_tail > 0 ? g.size() > grown.size() - grown_tail : g != grown;
+            bool send = words >= cfg_.incremental_words && (!grown.empty() || enough_for(g.size())) && longer;
+            size_t tail = 0;
+            std::string out = g;
+            int n_words = words;
+            size_t n_bytes = g.size();
+            if (!send && begins && words > 0) {
+                // the first sentence also starts with a word still being written as its last word.
+                // The speech stops at the end of the last complete word, and the open word lets it
+                // come that near (without it, it stops kLastBytes before): so many bytes count
+                const std::string open = open_word(split.pending());
+                const size_t reach = std::min(g.size() + 1 + open.size(), g.size() + (size_t)kLastBytes);
+                if (!open.empty() && words + 1 >= cfg_.incremental_words && enough_for(reach)) {
+                    send = true;
+                    tail = open.size() + 1;
+                    out = g + " " + open;
+                    n_words = words + 1;
+                    n_bytes = reach;
+                }
+            }
+            if (send) {
+                if (begins) {
+                    ts.incremental_words = n_words;
+                    ts.incremental_bytes = (int)n_bytes;
+                    ts.incremental_fragment = tail > 0;
+                    ts.token_ms = tok_ms;
+                }
+                grown = out;
+                grown_tail = tail;
+                tts_push(turn, out, false, true, tail);
+                if (begins && cfg_.tts_boost) {
                     // the LLM waits while TTS renders the first frames on all cores
                     if (cfg_.park_pools) llm_->park();
                     std::unique_lock<std::mutex> l(tm_);
@@ -965,6 +1012,8 @@ void Pipeline::speak_growing(const TtsItem &first) {
     auto spoken = [&](const p40::Utterance &u) { return (int)(u.stats.frames * kBytesPerFrame); };
     auto cancelled = [&] { return tts_cancel_ || first.turn != tts_turn_.load(); };
     std::string text = first.text;   // the newest text of the sentence
+    size_t tail = first.tail;        // its bytes that are a word still being written
+    auto whole = [&] { return text.substr(0, text.size() - tail); };   // without them
     bool complete = false;
     size_t si = 0;
     // under tm_: the newest text from the queue; an end item (the reply stopped without
@@ -972,16 +1021,16 @@ void Pipeline::speak_growing(const TtsItem &first) {
     auto take = [&] {
         while (!complete && !tq_.empty() && tq_.front().turn == first.turn) {
             const TtsItem &f = tq_.front();
-            if (f.end) { complete = true; break; }
-            text = f.text; complete = !f.grow;
+            if (f.end) { text = whole(); tail = 0; complete = true; break; }   // no half word is spoken
+            text = f.text; tail = f.tail; complete = !f.grow;
             tq_.pop_front();
         }
-        if (si < spans_.size()) spans_[si].text = text;
+        if (si < spans_.size()) spans_[si].text = whole();
     };
     bool boost = false, later = false;
     {
         std::lock_guard<std::mutex> l(tm_);
-        spans_.push_back({text, sink_.written(), -1, 0});
+        spans_.push_back({whole(), sink_.written(), -1, 0});
         si = spans_.size() - 1;
         take();
         later = first_done_;
@@ -1010,11 +1059,19 @@ void Pipeline::speak_growing(const TtsItem &first) {
     try {
         std::unique_ptr<p40::Utterance> u;
         std::string have;   // the utterance's text (normalized) while it is partial
+        size_t open = 0;    // the bytes of the tail it was made from
+        int stop = 0;       // the speech waits for text here (have's bytes)
+        auto set_stop = [&] {
+            open = tail;
+            stop = (int)have.size() - kLastBytes;
+            if (tail > 0) stop = std::min(stop, (int)norm(whole()).size());
+        };
         // nothing to say yet (e.g. only an emoji): wait for more text
         for (;;) {
             if (cancelled()) { ok = false; break; }
             if (complete) { u = tts_->start(text, noise_); break; }
             have = norm(text);
+            set_stop();
             if (!p40::prepare_text_prompt(have, nullptr).empty()) { u = tts_->start_partial(have, noise_); break; }
             std::unique_lock<std::mutex> l(tm_);
             tcv_.wait_for(l, std::chrono::milliseconds(10));
@@ -1028,11 +1085,13 @@ void Pipeline::speak_growing(const TtsItem &first) {
                 for (;;) {
                     take();
                     if (complete || cancelled()) break;
-                    const int at = spoken(*u), end = (int)have.size();
-                    if (at < end - kMarginBytes) break;                 // far enough from its end
+                    const int at = spoken(*u);
+                    if (at < stop - (kMarginBytes - kLastBytes)) break;   // far enough from its end
                     const std::string now = norm(text);
-                    if (now.size() > have.size()) { have = now; break; }  // more text: extend
-                    if (at < end - kLastBytes) break;                   // not at its end yet
+                    if (now.size() > have.size()) { have = now; set_stop(); break; }   // more text: extend
+                    // the open word was complete as it was: the same text, spoken to its end
+                    if (tail != open && now == have) set_stop();
+                    if (at < stop) break;                               // not at its end yet
                     tcv_.wait_for(l, std::chrono::milliseconds(10));    // wait for text
                 }
             }

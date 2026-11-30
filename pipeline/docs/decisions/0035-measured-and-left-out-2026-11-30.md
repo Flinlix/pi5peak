@@ -1,6 +1,7 @@
 # 0035: Measured and left out (2026-11-30): early stop, merged pass, pre-start, faster STT and TTS, hands-free early final
 
 Date: 2026-11-30. Status: rejected (nothing of it is in the code). The rule for errors is new.
+Decision 0037 corrects two statements below; decision 0036 adds to the rule for the spoken audio.
 
 ## The rule: no quality loss
 Owner, 2026-11-30: the errors must not get greater than the baseline's, in any part. This replaces
