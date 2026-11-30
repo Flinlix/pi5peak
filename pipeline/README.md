@@ -45,9 +45,9 @@ dispatches its events.
 | pi5peak without tools, before speaking from the first words, the LLM starting only at the release (`results/baseline_v1/pi5peak_notools_nospec.tsv`) | 1409 ms |
 | pi5peak without tools, before speaking from the first words, two runs (`results/baseline_v1/pi5peak_notools_1.tsv`, `_2`) | 1220 ms |
 | each sentence spoken only once it is complete, two runs (`results/incremental/inc0_r1.tsv`, `_r2`) | 1006 ms |
-| pi5peak without tools, the LLM starting only at the release (`results/final2/de_nospec.tsv`) | 732 ms |
-| **pi5peak** without tools, two runs (`results/final2/de_r1.tsv`, `_r2`) | **409 ms** (413, 404; speech at 453 and 434 ms) |
-| pi5peak with `--tools` (`results/final2/de_tools.tsv`) | 471 ms |
+| pi5peak without tools, the LLM starting only at the release (`results/final6/de_nospec.tsv`) | 534 ms |
+| **pi5peak** without tools, five runs (`results/final6/de_r1.tsv` to `_r5`) | **197 ms** (185 to 220; speech at 239 ms, the runs 226 to 278) |
+| pi5peak with `--tools` (`results/final6/de_tools.tsv`) | 205 ms |
 
 15 German questions spoken in real time (`bench/audio`, made by `tools/render_questions.py`),
 released 300 ms after the end of speech, one conversation, null sink (decision 0008). The

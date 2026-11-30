@@ -1,0 +1,3 @@
+main: 5 runs, 75 turns; median to speech 239 ms (runs 226, 244, 238, 236, 278), mean 296; first sample 197 ms (runs 196, 185, 194, 197, 220), mean 249, 118 to 561; underruns 0; open-word starts 70
+nospec: 1 runs, 15 turns; median to speech 604 ms (runs 604), mean 623; first sample 534 ms (runs 534), mean 584, 420 to 833; underruns 0; open-word starts 14
+tools: 1 runs, 15 turns; median to speech 305 ms (runs 305), mean 313; first sample 205 ms (runs 205), mean 261, 130 to 493; underruns 0; open-word starts 14

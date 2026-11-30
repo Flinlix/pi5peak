@@ -6,8 +6,8 @@ and speaks German, English, French, Spanish and Portuguese, each with a native s
 Speech recognition (parakeet-tdt-0.6b-v3), the language model (Gemma 4 E2B) and speech synthesis
 (Phonon, one model per language: 31M for English, 40m for the others) are engines written in C++ for the Pi 5's Cortex-A76 and run
 in one process that owns the microphone, the loudspeaker and the button and plans the four cores
-between them. It starts to speak **about 0.44 s after the push-to-talk button is released**
-(median on the benchmark), 6.5 times sooner than the same models in their reference runtimes,
+between them. It starts to speak **about 0.24 s after the push-to-talk button is released**
+(median on the benchmark), 12 times sooner than the same models in their reference runtimes,
 each tuned, run one after another: its speech starts on the first words of the answer and goes
 on as the language model writes the rest. Python configures it and adds what is particular to a
 use case: the system prompt, the tools, the devices and the voice.
@@ -35,13 +35,13 @@ released, with engines written for this one machine:
 |---|---|---|
 | the same models in their reference runtimes, each tuned, one after another: onnx-asr int8, llama.cpp with the MTP drafter (the same QAT Q4_0 weights, prompt cache), xn-ptts q8 | 2872 ms | 2732 ms |
 | the same untuned (llama.cpp Q4_K_M without a drafter) | | 2880 ms |
-| pi5peak with its language model starting only at the release | 762 ms | 732 ms |
-| **pi5peak** (two runs: 453 and 434 ms) | **444 ms** | 409 ms |
-| pi5peak with the benchmark's tools | 511 ms | 471 ms |
+| pi5peak with its language model starting only at the release | 604 ms | 534 ms |
+| **pi5peak** (five runs: 226 to 278 ms) | **239 ms** | 197 ms |
+| pi5peak with the benchmark's tools | 305 ms | 205 ms |
 
 15 German questions of one conversation, spoken in real time and released 300 ms after the end
 of speech, the same prompt for all, on an 8 GB Pi 5 (`pipeline/results/`, pipeline decisions
-0008, 0011 and 0014 to 0016; on 4 GB the first audio comes about 0.3 s later, decision 0007).
+0008, 0011, 0014 to 0016, 0030 and 0036; on 4 GB the first audio comes about 0.3 s later, decision 0007).
 Time to speech is when the voice is heard: the speech model begins every utterance with 120 to
 200 ms of silence (the reference runtime too), which pi5peak does not play (decision 0015). The
 engines give the most (2.7 s to 1.4 s to the first sample with each stage waiting for the one

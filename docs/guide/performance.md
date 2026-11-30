@@ -29,26 +29,26 @@ does not play it (pipeline decision 0015).
 | the same untuned (baseline v0: llama.cpp Q4_K_M without a drafter, default threads) | | 2880 ms |
 | pi5peak's engines with each sentence waiting until it is complete and the language model starting at the release (decision 0011) | | 1409 ms |
 | pi5peak without tools, each sentence spoken only once it is complete (`--incremental 0`, before decision 0015) | | 1006 ms |
-| pi5peak without tools, its language model starting only at the release (`--no-spec`) | 762 ms | 732 ms |
-| **pi5peak** without tools (`bench bench/audio/q*.wav`, two runs: 453, 434 ms) | **444 ms** | 409 ms (413, 404) |
-| pi5peak with `--tools` | 511 ms | 471 ms |
-| with the prompt under which the model calls tools | 582 ms | 552 ms (the tool turns: 840 and 759 ms) |
+| pi5peak without tools, its language model starting only at the release (`--no-spec`, one run) | 604 ms | 534 ms |
+| **pi5peak** without tools (`bench bench/audio/q*.wav`, five runs: 226, 244, 238, 236, 278 ms) | **239 ms** | 197 ms (196, 185, 194, 197, 220) |
+| pi5peak with `--tools` (one run) | 305 ms | 205 ms |
+| with the prompt under which the model calls tools (measured on 27 November 2026) | 582 ms | 552 ms (the tool turns: 840 and 759 ms) |
 
 The baseline v1 (`pipeline/tools/baseline_v1.py`, pipeline decision 0011) runs each stage at the
 best of the settings tried on these questions: onnx-asr int8 on 2 threads (273 ms), llama-server
 with the same QAT Q4_0 weights, Gemma 4's MTP drafter (3 tokens drafted), flash attention, the
 full sliding-window cache and the prompt cache across turns (first sentence 2335 ms), and xn-ptts
-q8 on 4 threads (121 ms to the first audio). With the same prompt and no tools pi5peak speaks 6.5
+q8 on 4 threads (121 ms to the first audio). With the same prompt and no tools pi5peak speaks 12
 times sooner. Most of it is its engines (2732 to 1409 ms to the first sample), then speaking from
 the answer's first words (pipeline decision 0014): the speech starts once the reply has four words
 (since decision 0036 the last one may still be being written) and about a second of speech, and the speech model's state follows the text as it grows; the
 reference runtime can only synthesize a complete sentence, so the baseline waits for one. The work
-while the button is held gives the rest (762 to 444 ms).
+while the button is held gives the rest (604 to 239 ms).
 
-Over the 30 turns of the two runs the first sample comes 161 to 1260 ms after the release (the
-longest when the answer's first words are slow to come). With 300 ms between the end of speech and
-the release the model has about 100 ms to draft before the release, so a draft is ready in 7 to
-10 of the 15 turns. How the benchmark was corrected to this condition: pipeline decision 0008. Over a
+The bold row and the rows with `--no-spec` and `--tools` were measured in the night to 1 December 2026
+(`pipeline/results/final6`, the default voice), the other rows earlier. Over the 75 turns of the five runs the first sample comes 118 to 561 ms after the release (the
+longest when the answer's first words are slow to come), and the playback never ran dry. The release comes 300 ms after the end of
+speech; a draft is ready then in 13 to 14 of the 15 turns. How the benchmark was corrected to this condition: pipeline decision 0008. Over a
 200-turn conversation with interruptions the time to first audio does not drift and the daemon
 stays at 2.6 GiB (a peak of 2632 MiB; decision 0005).
 
@@ -61,15 +61,16 @@ The time to the first audio sample on the German benchmark without tools, from t
 one build differ, so each run's median is a dot of its own, beside the median and mean of all
 turns. The last step, five runs on 29 November (`results/final5`), has a median of 213 ms over its
 75 turns (the runs: 205 to 265 ms), a mean of 308 ms and no underruns. Besides what its label
-names, it has all changes since the step before. The table above was measured on 27 November, and
-its first column is the time to speech.
+names, it has all changes since the step before. The chart does not have the build of 30 November
+(decision 0036, the table above) yet; the table's first column is the time to speech.
 
 ## In the other languages
 
 The same benchmark in each language: the 15 questions translated and spoken by a voice of that
 language (`pipeline/bench/audio_<lang>`), answered with the benchmark prompt translated
 (`pipeline/bench/system_<lang>.txt`) by a voice of that language, with its own speech model, one
-run each, without tools. For English with Zoey:
+run each, without tools, measured on 27 November 2026 (before decisions 0030 and 0036). For
+English with Zoey:
 
 ```bash
 ./build/pi5peak bench --lang en --voice ../tts/models/voices/NbpkqMVS3CJeq2j8.safetensors \
