@@ -1,0 +1,28 @@
+300 turns per build, 7464 words; errors base 138 (1.85 %), stt 140 (1.88 %), comb 138 (1.85 %)
+base errors per round: p1 35, p2 35, p3 35, p4 33
+
+== stt against base: texts differ 0 []; added underruns 0 []
+   de: base 41 -> stt 40
+   en: base 6 -> stt 8   ABOVE BASE: for the owner
+   fr: base 31 -> stt 32   ABOVE BASE: for the owner
+   es: base 40 -> stt 40
+   pt: base 20 -> stt 20
+   audio that a base run also gave: 139 of 300; turns whose start no base run had: 20 [('en', 'p1', 3), ('en', 'p1', 4), ('en', 'p1', 5), ('en', 'p2', 3), ('en', 'p2', 4), ('en', 'p2', 5), ('en', 'p3', 3), ('en', 'p3', 4), ('en', 'p3', 5), ('en', 'p4', 3), ('en', 'p4', 4), ('en', 'p4', 5), ('es', 'p1', 4), ('es', 'p1', 5), ('es', 'p2', 4), ('es', 'p2', 5), ('es', 'p3', 4), ('es', 'p3', 5), ('es', 'p4', 4), ('es', 'p4', 5)]
+REPORT stt (texts and underruns decide; the spoken errors go to the listening test): errors 138 -> 140
+
+== comb against base: texts differ 0 []; added underruns 0 []
+   de: base 41 -> comb 41
+   en: base 6 -> comb 9   ABOVE BASE: for the owner
+   fr: base 31 -> comb 28
+   es: base 40 -> comb 40
+   pt: base 20 -> comb 20
+   MORE THAN BASE EVER: ('en', 'p1', 10) 1 (base at most 0), start inc5@21f: The sky is blue because of a phenomenon called Raylay scattering, where the atmosphere scatters shorter wavelengths of light, like blue, more than longer wavelengths.
+   MORE THAN BASE EVER: ('en', 'p2', 10) 1 (base at most 0), start inc5@21f: The sky is blue because of a phenomenon called Raylay scattering, where the atmosphere scatters shorter wavelengths of light, like blue more than longer wavelengths.
+   audio that a base run also gave: 165 of 300; turns whose start no base run had: 24 [('en', 'p1', 3), ('en', 'p1', 4), ('en', 'p1', 5), ('en', 'p2', 3), ('en', 'p2', 4), ('en', 'p2', 5), ('en', 'p3', 3), ('en', 'p3', 4), ('en', 'p3', 5), ('en', 'p4', 3), ('en', 'p4', 4), ('en', 'p4', 5), ('es', 'p1', 4), ('es', 'p1', 5), ('es', 'p2', 4), ('es', 'p2', 5), ('es', 'p3', 4), ('es', 'p3', 5), ('es', 'p4', 4), ('es', 'p4', 5), ('pt', 'p1', 14), ('pt', 'p2', 14), ('pt', 'p3', 14), ('pt', 'p4', 14)]
+REPORT comb (texts and underruns decide; the spoken errors go to the listening test): 2 turns with more errors than any base run
+
+== questions whose errors differ between the builds (all 4 rounds)
+de question 11: base [1, 2, 1, 1], stt [1, 1, 1, 1], comb [1, 2, 1, 1]; all base runs [1, 1, 1, 1, 1, 1, 1, 2]
+en question 4: base [1, 0, 1, 0], stt [1, 1, 1, 1], comb [1, 1, 0, 1]; all base runs [0, 0, 0, 0, 1, 1, 1, 1]
+en question 11: base [0, 0, 0, 0], stt [0, 0, 0, 0], comb [1, 1, 0, 0]; all base runs [0, 0, 0, 0, 0, 0, 0, 0]
+fr question 6: base [2, 2, 2, 1], stt [2, 2, 2, 2], comb [1, 1, 1, 1]; all base runs [1, 1, 1, 2, 2, 2, 2, 2]

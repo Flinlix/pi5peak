@@ -1,0 +1,129 @@
+#### reopenshort: main stt
+== de_m24: 5 pairs
+  ERRORS: transcript+reply+stop identical 75/75 []; underruns main 0, stt 0 []; turns whose start no main run had: 5
+  TTFA mean 213 -> 220: +6.6 (SE 5.1) [-5, 4, 19, 17, -3], sooner in 2/5
+  run medians -19.6 (SE 7.7) [-38, -6, -7, -8, -39]; pooled median 196 -> 185
+  wait at release 34.3 -> 35.1 ms; stt final 99.1 -> 94.3
+== es_m24: 5 pairs
+  ERRORS: transcript+reply+stop identical 75/75 []; underruns main 0, stt 0 []; turns whose start no main run had: 0
+  TTFA mean 288 -> 258: -29.5 (SE 7.6) [-10, -47, -45, -32, -15], sooner in 5/5
+  run medians -22.2 (SE 14.4) [-32, -24, -69, -1, 15]; pooled median 209 -> 200
+  wait at release 36.2 -> 43.4 ms; stt final 103.8 -> 97.9
+== fr_m24: 5 pairs
+  ERRORS: transcript+reply+stop identical 75/75 []; underruns main 0, stt 0 []; turns whose start no main run had: 1
+  TTFA mean 285 -> 261: -24.6 (SE 6.8) [-31, -26, 1, -40, -26], sooner in 4/5
+  run medians -64.2 (SE 6.0) [-50, -68, -50, -77, -76]; pooled median 290 -> 221
+  wait at release 57.9 -> 43.5 ms; stt final 101.2 -> 95.9
+== all short pairs (15): -15.8 (SE 5.5), sooner in 11/15
+#### reopenshort: main comb
+== de_m24: 5 pairs
+  ERRORS: transcript+reply+stop identical 75/75 []; underruns main 0, comb 0 []; turns whose start no main run had: 5
+  TTFA mean 213 -> 201: -11.7 (SE 7.7) [-36, -23, 1, -3, 3], sooner in 3/5
+  run medians -55.0 (SE 0.8) [-58, -53, -55, -55, -54]; pooled median 196 -> 142
+  wait at release 34.3 -> 18.9 ms; stt final 99.1 -> 93.9
+== es_m24: 5 pairs
+  ERRORS: transcript+reply+stop identical 75/75 []; underruns main 0, comb 0 []; turns whose start no main run had: 0
+  TTFA mean 288 -> 269: -18.8 (SE 9.5) [0, -39, -37, -25, 7], sooner in 3/5
+  run medians -31.0 (SE 19.1) [-8, -62, -89, -9, 13]; pooled median 209 -> 196
+  wait at release 36.2 -> 47.5 ms; stt final 103.8 -> 98.1
+== fr_m24: 5 pairs
+  ERRORS: transcript+reply+stop identical 75/75 []; underruns main 0, comb 0 []; turns whose start no main run had: 0
+  TTFA mean 285 -> 231: -54.0 (SE 4.0) [-42, -61, -58, -63, -47], sooner in 5/5
+  run medians -79.4 (SE 0.7) [-78, -81, -78, -79, -81]; pooled median 290 -> 211
+  wait at release 57.9 -> 37.3 ms; stt final 101.2 -> 95.7
+== all short pairs (15): -28.2 (SE 6.4), sooner in 11/15
+#### reopenshort: stt comb
+== de_m24: 5 pairs
+  ERRORS: transcript+reply+stop identical 75/75 []; underruns stt 0, comb 0 []; turns whose start no stt run had: 2
+  TTFA mean 220 -> 201: -18.3 (SE 6.6) [-31, -28, -18, -20, 6], sooner in 4/5
+  run medians -35.4 (SE 7.4) [-20, -47, -48, -47, -15]; pooled median 185 -> 142
+  wait at release 35.1 -> 18.9 ms; stt final 94.3 -> 93.9
+== es_m24: 5 pairs
+  ERRORS: transcript+reply+stop identical 75/75 []; underruns stt 0, comb 0 []; turns whose start no stt run had: 0
+  TTFA mean 258 -> 269: +10.7 (SE 2.8) [10, 8, 8, 6, 21], sooner in 0/5
+  run medians -8.8 (SE 10.2) [24, -38, -20, -8, -2]; pooled median 200 -> 196
+  wait at release 43.4 -> 47.5 ms; stt final 97.9 -> 98.1
+== fr_m24: 5 pairs
+  ERRORS: transcript+reply+stop identical 75/75 []; underruns stt 0, comb 0 []; turns whose start no stt run had: 0
+  TTFA mean 261 -> 231: -29.4 (SE 8.2) [-11, -34, -58, -23, -20], sooner in 5/5
+  run medians -15.2 (SE 5.5) [-28, -13, -28, -2, -5]; pooled median 221 -> 211
+  wait at release 43.5 -> 37.3 ms; stt final 95.9 -> 95.7
+== all short pairs (15): -12.3 (SE 5.6), sooner in 9/15
+#### reopen: main stt
+== de_m120: 4 pairs
+  ERRORS: transcript+reply+stop identical 60/60 []; underruns main 0, stt 0 []; turns whose start no main run had: 0
+  TTFA mean 249 -> 243: -5.8 (SE 7.9) [-3, -23, -11, 14], sooner in 3/4
+  run medians -6.2 (SE 2.0) [-12, -4, -6, -3]; pooled median 192 -> 187
+  wait at release 33.6 -> 45.6 ms; stt final 99.1 -> 93.4
+== en_m120: 4 pairs
+  ERRORS: transcript+reply+stop identical 60/60 []; underruns main 0, stt 0 []; turns whose start no main run had: 12
+  TTFA mean 258 -> 256: -1.9 (SE 7.1) [7, 13, -19, -8], sooner in 2/4
+  run medians -8.8 (SE 22.7) [27, 33, -56, -39]; pooled median 249 -> 228
+  wait at release 51.0 -> 46.3 ms; stt final 95.2 -> 89.9
+== es_m120: 4 pairs
+  ERRORS: transcript+reply+stop identical 60/60 []; underruns main 0, stt 0 []; turns whose start no main run had: 8
+  TTFA mean 305 -> 279: -26.0 (SE 5.1) [-38, -30, -21, -15], sooner in 4/4
+  run medians -43.2 (SE 6.0) [-39, -61, -39, -34]; pooled median 261 -> 221
+  wait at release 29.4 -> 42.2 ms; stt final 103.8 -> 98.6
+== fr_m120: 4 pairs
+  ERRORS: transcript+reply+stop identical 60/60 []; underruns main 0, stt 0 []; turns whose start no main run had: 0
+  TTFA mean 357 -> 339: -18.6 (SE 8.5) [1, -12, -39, -24], sooner in 3/4
+  run medians -41.0 (SE 11.5) [-41, -15, -71, -37]; pooled median 329 -> 279
+  wait at release 47.5 -> 35.3 ms; stt final 101.1 -> 96.1
+== pt_m120: 4 pairs
+  ERRORS: transcript+reply+stop identical 60/60 []; underruns main 0, stt 0 []; turns whose start no main run had: 3
+  TTFA mean 281 -> 269: -12.0 (SE 3.5) [-12, -21, -10, -5], sooner in 4/4
+  run medians -14.0 (SE 4.1) [-20, -22, -8, -6]; pooled median 260 -> 245
+  wait at release 47.3 -> 46.4 ms; stt final 107.5 -> 103.1
+#### reopen: main comb
+== de_m120: 4 pairs
+  ERRORS: transcript+reply+stop identical 60/60 []; underruns main 0, comb 0 []; turns whose start no main run had: 0
+  TTFA mean 249 -> 212: -36.6 (SE 4.7) [-30, -50, -36, -30], sooner in 4/4
+  run medians -50.5 (SE 1.2) [-54, -49, -50, -49]; pooled median 192 -> 142
+  wait at release 33.6 -> 20.9 ms; stt final 99.1 -> 93.9
+== en_m120: 4 pairs
+  ERRORS: transcript+reply+stop identical 60/60 []; underruns main 0, comb 0 []; turns whose start no main run had: 14
+  TTFA mean 258 -> 224: -34.4 (SE 5.0) [-36, -34, -21, -46], sooner in 4/4
+  run medians -62.8 (SE 10.4) [-51, -94, -52, -54]; pooled median 249 -> 194
+  wait at release 51.0 -> 35.6 ms; stt final 95.2 -> 89.6
+== es_m120: 4 pairs
+  ERRORS: transcript+reply+stop identical 60/60 []; underruns main 0, comb 0 []; turns whose start no main run had: 8
+  TTFA mean 305 -> 265: -40.1 (SE 4.8) [-54, -37, -37, -32], sooner in 4/4
+  run medians -104.5 (SE 5.3) [-103, -120, -98, -97]; pooled median 261 -> 160
+  wait at release 29.4 -> 30.4 ms; stt final 103.8 -> 98.4
+== fr_m120: 4 pairs
+  ERRORS: transcript+reply+stop identical 60/60 []; underruns main 0, comb 0 []; turns whose start no main run had: 0
+  TTFA mean 357 -> 306: -51.8 (SE 9.4) [-54, -37, -77, -39], sooner in 4/4
+  run medians -50.8 (SE 7.0) [-60, -36, -65, -42]; pooled median 329 -> 268
+  wait at release 47.5 -> 31.4 ms; stt final 101.1 -> 95.5
+== pt_m120: 4 pairs
+  ERRORS: transcript+reply+stop identical 60/60 []; underruns main 0, comb 0 []; turns whose start no main run had: 6
+  TTFA mean 281 -> 269: -11.9 (SE 6.9) [-31, -2, -13, -1], sooner in 4/4
+  run medians -23.8 (SE 9.4) [-47, -25, -22, -1]; pooled median 260 -> 236
+  wait at release 47.3 -> 34.5 ms; stt final 107.5 -> 103.7
+#### reopen: stt comb
+== de_m120: 4 pairs
+  ERRORS: transcript+reply+stop identical 60/60 []; underruns stt 0, comb 0 []; turns whose start no stt run had: 2
+  TTFA mean 243 -> 212: -30.8 (SE 4.5) [-27, -27, -25, -44], sooner in 4/4
+  run medians -44.2 (SE 0.9) [-42, -45, -44, -46]; pooled median 187 -> 142
+  wait at release 45.6 -> 20.9 ms; stt final 93.4 -> 93.9
+== en_m120: 4 pairs
+  ERRORS: transcript+reply+stop identical 60/60 []; underruns stt 0, comb 0 []; turns whose start no stt run had: 2
+  TTFA mean 256 -> 224: -32.4 (SE 10.1) [-43, -47, -3, -37], sooner in 4/4
+  run medians -54.0 (SE 30.0) [-78, -127, 4, -15]; pooled median 228 -> 194
+  wait at release 46.3 -> 35.6 ms; stt final 89.9 -> 89.6
+== es_m120: 4 pairs
+  ERRORS: transcript+reply+stop identical 60/60 []; underruns stt 0, comb 0 []; turns whose start no stt run had: 0
+  TTFA mean 279 -> 265: -14.1 (SE 2.5) [-16, -7, -17, -17], sooner in 4/4
+  run medians -61.2 (SE 1.3) [-64, -59, -59, -63]; pooled median 221 -> 160
+  wait at release 42.2 -> 30.4 ms; stt final 98.6 -> 98.4
+== fr_m120: 4 pairs
+  ERRORS: transcript+reply+stop identical 60/60 []; underruns stt 0, comb 0 []; turns whose start no stt run had: 0
+  TTFA mean 339 -> 306: -33.2 (SE 8.9) [-55, -25, -38, -14], sooner in 4/4
+  run medians -9.8 (SE 6.3) [-19, -21, 6, -5]; pooled median 279 -> 268
+  wait at release 35.3 -> 31.4 ms; stt final 96.1 -> 95.5
+== pt_m120: 4 pairs
+  ERRORS: transcript+reply+stop identical 60/60 []; underruns stt 0, comb 0 []; turns whose start no stt run had: 4
+  TTFA mean 269 -> 269: +0.0 (SE 7.9) [-19, 19, -3, 4], sooner in 2/4
+  run medians -9.8 (SE 6.9) [-27, -3, -14, 5]; pooled median 245 -> 236
+  wait at release 46.4 -> 34.5 ms; stt final 103.1 -> 103.7

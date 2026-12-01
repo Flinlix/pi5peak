@@ -2,6 +2,7 @@
 
 Date: 2026-11-30. Status: rejected (nothing of it is in the code). The rule for errors is new.
 Decision 0037 corrects two statements below; decision 0036 adds to the rule for the spoken audio.
+The early stop and the faster transcriber were tested again in decision 0038, and left out again.
 
 ## The rule: no quality loss
 Owner, 2026-11-30: the errors must not get greater than the baseline's, in any part. This replaces
