@@ -27,6 +27,23 @@ int main() {
         {"R2", "Hallo R2, los", true},
         {"Jette", "Jette\xC3", false},                       // a cut UTF-8 sequence is part of the word
         {"", "Jette", false},                                // off: no words
+        {"az09", "Ja, AZ09!", true},                         // the first and last letters and digits are part of words
+        {"a", "Aa z", false},
+        {"z", "Zz 9", false},
+        {"0", "10", false},
+        {"9", "99", false},
+        {"drei", "zwei\u00D7drei", true},                    // the signs for times and divided by separate words
+        {"drei", "sechs\u00F7drei", true},
+        {"\u00E0 la", "\u00C0 la", true},                    // the first and last capitals with a lower case in Latin-1
+        {"\u00FEor", "\u00DEor", true},
+        {"\u00DFa", "\u00FFa", false},                       // these two are lower case already, 0x20 apart
+        {"ana", "\u0161ana", false},                         // a letter beyond Latin-1 is part of the word
+        {"ja", "ja\u20AC", false},                           // so is a sign that is no quote or dash
+        {"ja", "ja\u00A0nein", true},                        // a no-break space is not
+        {"ja", "ja\u2026", true},                            // and an ellipsis at the end of the text is not
+        {"ja nein", "ja\u2014nein", true},
+        {"x,y", "nur y", true},                              // alternatives of one letter, the last one too
+        {"x,y", "xy", false},
     };
     int bad = 0;
     for (const Case &c : cases) {

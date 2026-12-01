@@ -24,3 +24,183 @@
 [4] ¿Qué tal? La Sra. García vino. Bien -> |¿Qué tal?| |La Sra. García vino.| rest |Bien|
 [0] Olá! O Sr. Silva chegou. Sim -> |Olá!| |O Sr. Silva chegou.| rest |Sim|
 [4] Olá! O Sr. Silva chegou. Sim -> |Olá!| |O Sr. Silva chegou.| rest |Sim|
+[0/1] Erste Zeile\nzweite Zeile\n\nDritte -> |Erste Zeile| |zweite Zeile| rest |Dritte|
+[0/5] Erste Zeile\nzweite Zeile\n\nDritte -> |Erste Zeile| |zweite Zeile| rest |Dritte|
+[0/all] Erste Zeile\nzweite Zeile\n\nDritte -> |Erste Zeile| |zweite Zeile| rest |Dritte|
+[1/1] Erste Zeile\nzweite Zeile\n\nDritte -> |Erste Zeile| |zweite Zeile| rest |Dritte|
+[1/5] Erste Zeile\nzweite Zeile\n\nDritte -> |Erste Zeile| |zweite Zeile| rest |Dritte|
+[1/all] Erste Zeile\nzweite Zeile\n\nDritte -> |Erste Zeile| |zweite Zeile| rest |Dritte|
+[4/1] Erste Zeile\nzweite Zeile\n\nDritte -> |Erste Zeile| |zweite Zeile| rest |Dritte|
+[4/5] Erste Zeile\nzweite Zeile\n\nDritte -> |Erste Zeile| |zweite Zeile| rest |Dritte|
+[4/all] Erste Zeile\nzweite Zeile\n\nDritte -> |Erste Zeile| |zweite Zeile| rest |Dritte|
+[0/1] \n\n  Hallo.  Du -> |Hallo.| rest |Du|
+[0/5] \n\n  Hallo.  Du -> |Hallo.| rest |Du|
+[0/all] \n\n  Hallo.  Du -> |Hallo.| rest |Du|
+[1/1] \n\n  Hallo.  Du -> |Hallo.| rest |Du|
+[1/5] \n\n  Hallo.  Du -> |Hallo.| rest |Du|
+[1/all] \n\n  Hallo.  Du -> |Hallo.| rest |Du|
+[4/1] \n\n  Hallo.  Du -> |Hallo.| rest |Du|
+[4/5] \n\n  Hallo.  Du -> |Hallo.| rest |Du|
+[4/all] \n\n  Hallo.  Du -> |Hallo.| rest |Du|
+[0/1] ... -> rest |...|
+[0/5] ... -> rest |...|
+[0/all] ... -> rest |...|
+[1/1] ... -> rest |...|
+[1/5] ... -> rest |...|
+[1/all] ... -> rest |...|
+[4/1] ... -> rest |...|
+[4/5] ... -> rest |...|
+[4/all] ... -> rest |...|
+[0/1]    -> rest ||
+[0/5]    -> rest ||
+[0/all]    -> rest ||
+[1/1]    -> rest ||
+[1/5]    -> rest ||
+[1/all]    -> rest ||
+[4/1]    -> rest ||
+[4/5]    -> rest ||
+[4/all]    -> rest ||
+[0/1] 5. Mai. Gut. Ja -> |5. Mai.| |Gut.| rest |Ja|
+[0/5] 5. Mai. Gut. Ja -> |5. Mai.| |Gut.| rest |Ja|
+[0/all] 5. Mai. Gut. Ja -> |5. Mai.| |Gut.| rest |Ja|
+[1/1] 5. Mai. Gut. Ja -> |5. Mai.| |Gut.| rest |Ja|
+[1/5] 5. Mai. Gut. Ja -> |5. Mai.| |Gut.| rest |Ja|
+[1/all] 5. Mai. Gut. Ja -> |5. Mai.| |Gut.| rest |Ja|
+[4/1] 5. Mai. Gut. Ja -> |5. Mai.| |Gut.| rest |Ja|
+[4/5] 5. Mai. Gut. Ja -> |5. Mai.| |Gut.| rest |Ja|
+[4/all] 5. Mai. Gut. Ja -> |5. Mai.| |Gut.| rest |Ja|
+[0/1] A. Meier kommt. Ok -> |A.| |Meier kommt.| rest |Ok|
+[0/5] A. Meier kommt. Ok -> |A.| |Meier kommt.| rest |Ok|
+[0/all] A. Meier kommt. Ok -> |A.| |Meier kommt.| rest |Ok|
+[1/1] A. Meier kommt. Ok -> |A.| |Meier kommt.| rest |Ok|
+[1/5] A. Meier kommt. Ok -> |A.| |Meier kommt.| rest |Ok|
+[1/all] A. Meier kommt. Ok -> |A.| |Meier kommt.| rest |Ok|
+[4/1] A. Meier kommt. Ok -> |A.| |Meier kommt.| rest |Ok|
+[4/5] A. Meier kommt. Ok -> |A.| |Meier kommt.| rest |Ok|
+[4/all] A. Meier kommt. Ok -> |A.| |Meier kommt.| rest |Ok|
+[0/1] Ich bin X. Gut -> |Ich bin X.| rest |Gut|
+[0/5] Ich bin X. Gut -> |Ich bin X.| rest |Gut|
+[0/all] Ich bin X. Gut -> |Ich bin X.| rest |Gut|
+[1/1] Ich bin X. Gut -> |Ich bin X.| rest |Gut|
+[1/5] Ich bin X. Gut -> |Ich bin X.| rest |Gut|
+[1/all] Ich bin X. Gut -> |Ich bin X.| rest |Gut|
+[4/1] Ich bin X. Gut -> |Ich bin X.| rest |Gut|
+[4/5] Ich bin X. Gut -> |Ich bin X.| rest |Gut|
+[4/all] Ich bin X. Gut -> |Ich bin X.| rest |Gut|
+[0/1] Wow!!! Echt??? Ja -> |Wow!| |Echt?| rest |Ja| late |!!??|
+[0/5] Wow!!! Echt??? Ja -> |Wow!!| |Echt???| rest |Ja| late |!|
+[0/all] Wow!!! Echt??? Ja -> |Wow!!!| |Echt???| rest |Ja|
+[1/1] Wow!!! Echt??? Ja -> |Wow!| |Echt?| rest |Ja| late |!!??|
+[1/5] Wow!!! Echt??? Ja -> |Wow!!| |Echt???| rest |Ja| late |!|
+[1/all] Wow!!! Echt??? Ja -> |Wow!!!| |Echt???| rest |Ja|
+[4/1] Wow!!! Echt??? Ja -> |Wow!| |Echt?| rest |Ja| late |!!??|
+[4/5] Wow!!! Echt??? Ja -> |Wow!!| |Echt???| rest |Ja| late |!|
+[4/all] Wow!!! Echt??? Ja -> |Wow!!!| |Echt???| rest |Ja|
+[0/1] Er rief: "(Halt!)" Dann lief er. -> |Er rief: "(Halt!| |Dann lief er.| rest || late |)"|
+[0/5] Er rief: "(Halt!)" Dann lief er. -> |Er rief: "(Halt!)"| |Dann lief er.| rest ||
+[0/all] Er rief: "(Halt!)" Dann lief er. -> |Er rief: "(Halt!)"| |Dann lief er.| rest ||
+[1/1] Er rief: "(Halt!)" Dann lief er. -> |Er rief:| |(Halt!| |Dann lief er.| rest || late |")"|
+[1/5] Er rief: "(Halt!)" Dann lief er. -> |Er rief:| |(Halt!)"| |Dann lief er.| rest || late |"|
+[1/all] Er rief: "(Halt!)" Dann lief er. -> |Er rief:| |"(Halt!)"| |Dann lief er.| rest ||
+[4/1] Er rief: "(Halt!)" Dann lief er. -> |Er rief: "(Halt!| |Dann lief er.| rest || late |)"|
+[4/5] Er rief: "(Halt!)" Dann lief er. -> |Er rief: "(Halt!)"| |Dann lief er.| rest ||
+[4/all] Er rief: "(Halt!)" Dann lief er. -> |Er rief: "(Halt!)"| |Dann lief er.| rest ||
+[0/1] Na ja... Also gut. Ok -> |Na ja.| |Also gut.| rest |Ok| late |..|
+[0/5] Na ja... Also gut. Ok -> |Na ja...| |Also gut.| rest |Ok|
+[0/all] Na ja... Also gut. Ok -> |Na ja...| |Also gut.| rest |Ok|
+[1/1] Na ja... Also gut. Ok -> |Na ja.| |Also gut.| rest |Ok| late |..|
+[1/5] Na ja... Also gut. Ok -> |Na ja...| |Also gut.| rest |Ok|
+[1/all] Na ja... Also gut. Ok -> |Na ja...| |Also gut.| rest |Ok|
+[4/1] Na ja... Also gut. Ok -> |Na ja.| |Also gut.| rest |Ok| late |..|
+[4/5] Na ja... Also gut. Ok -> |Na ja...| |Also gut.| rest |Ok|
+[4/all] Na ja... Also gut. Ok -> |Na ja...| |Also gut.| rest |Ok|
+[0/1] Um 14:30 Uhr: los geht es jetzt. Ok -> |Um 14:30 Uhr: los geht es jetzt.| rest |Ok|
+[0/5] Um 14:30 Uhr: los geht es jetzt. Ok -> |Um 14:30 Uhr: los geht es jetzt.| rest |Ok|
+[0/all] Um 14:30 Uhr: los geht es jetzt. Ok -> |Um 14:30 Uhr: los geht es jetzt.| rest |Ok|
+[1/1] Um 14:30 Uhr: los geht es jetzt. Ok -> |Um 14:30 Uhr:| |los geht es jetzt.| rest |Ok|
+[1/5] Um 14:30 Uhr: los geht es jetzt. Ok -> |Um 14:30 Uhr:| |los geht es jetzt.| rest |Ok|
+[1/all] Um 14:30 Uhr: los geht es jetzt. Ok -> |Um 14:30 Uhr:| |los geht es jetzt.| rest |Ok|
+[4/1] Um 14:30 Uhr: los geht es jetzt. Ok -> |Um 14:30 Uhr:| |los geht es jetzt.| rest |Ok|
+[4/5] Um 14:30 Uhr: los geht es jetzt. Ok -> |Um 14:30 Uhr:| |los geht es jetzt.| rest |Ok|
+[4/all] Um 14:30 Uhr: los geht es jetzt. Ok -> |Um 14:30 Uhr:| |los geht es jetzt.| rest |Ok|
+[0/1] Das sind eins zwei 3,5 Kilo, danke. Ja -> |Das sind eins zwei 3,5 Kilo, danke.| rest |Ja|
+[0/5] Das sind eins zwei 3,5 Kilo, danke. Ja -> |Das sind eins zwei 3,5 Kilo, danke.| rest |Ja|
+[0/all] Das sind eins zwei 3,5 Kilo, danke. Ja -> |Das sind eins zwei 3,5 Kilo, danke.| rest |Ja|
+[1/1] Das sind eins zwei 3,5 Kilo, danke. Ja -> |Das sind eins zwei 3,5 Kilo,| |danke.| rest |Ja|
+[1/5] Das sind eins zwei 3,5 Kilo, danke. Ja -> |Das sind eins zwei 3,5 Kilo,| |danke.| rest |Ja|
+[1/all] Das sind eins zwei 3,5 Kilo, danke. Ja -> |Das sind eins zwei 3,5 Kilo,| |danke.| rest |Ja|
+[4/1] Das sind eins zwei 3,5 Kilo, danke. Ja -> |Das sind eins zwei 3,5 Kilo,| |danke.| rest |Ja|
+[4/5] Das sind eins zwei 3,5 Kilo, danke. Ja -> |Das sind eins zwei 3,5 Kilo,| |danke.| rest |Ja|
+[4/all] Das sind eins zwei 3,5 Kilo, danke. Ja -> |Das sind eins zwei 3,5 Kilo,| |danke.| rest |Ja|
+[0/1] Das Auto kostet 3, das Rad kostet 4. Ja -> rest |Das Auto kostet 3, das Rad kostet 4. Ja|
+[0/5] Das Auto kostet 3, das Rad kostet 4. Ja -> rest |Das Auto kostet 3, das Rad kostet 4. Ja|
+[0/all] Das Auto kostet 3, das Rad kostet 4. Ja -> rest |Das Auto kostet 3, das Rad kostet 4. Ja|
+[1/1] Das Auto kostet 3, das Rad kostet 4. Ja -> |Das Auto kostet 3,| rest |das Rad kostet 4. Ja|
+[1/5] Das Auto kostet 3, das Rad kostet 4. Ja -> |Das Auto kostet 3,| rest |das Rad kostet 4. Ja|
+[1/all] Das Auto kostet 3, das Rad kostet 4. Ja -> |Das Auto kostet 3,| rest |das Rad kostet 4. Ja|
+[4/1] Das Auto kostet 3, das Rad kostet 4. Ja -> |Das Auto kostet 3,| rest |das Rad kostet 4. Ja|
+[4/5] Das Auto kostet 3, das Rad kostet 4. Ja -> |Das Auto kostet 3,| rest |das Rad kostet 4. Ja|
+[4/all] Das Auto kostet 3, das Rad kostet 4. Ja -> |Das Auto kostet 3,| rest |das Rad kostet 4. Ja|
+[0/1] Wir gehen heute - wenn es geht - ins Kino. Ja -> |Wir gehen heute - wenn es geht - ins Kino.| rest |Ja|
+[0/5] Wir gehen heute - wenn es geht - ins Kino. Ja -> |Wir gehen heute - wenn es geht - ins Kino.| rest |Ja|
+[0/all] Wir gehen heute - wenn es geht - ins Kino. Ja -> |Wir gehen heute - wenn es geht - ins Kino.| rest |Ja|
+[1/1] Wir gehen heute - wenn es geht - ins Kino. Ja -> |Wir gehen heute -| |wenn es geht - ins Kino.| rest |Ja|
+[1/5] Wir gehen heute - wenn es geht - ins Kino. Ja -> |Wir gehen heute -| |wenn es geht - ins Kino.| rest |Ja|
+[1/all] Wir gehen heute - wenn es geht - ins Kino. Ja -> |Wir gehen heute -| |wenn es geht - ins Kino.| rest |Ja|
+[4/1] Wir gehen heute - wenn es geht - ins Kino. Ja -> |Wir gehen heute - wenn es geht -| |ins Kino.| rest |Ja|
+[4/5] Wir gehen heute - wenn es geht - ins Kino. Ja -> |Wir gehen heute - wenn es geht -| |ins Kino.| rest |Ja|
+[4/all] Wir gehen heute - wenn es geht - ins Kino. Ja -> |Wir gehen heute - wenn es geht -| |ins Kino.| rest |Ja|
+[0/1] Wir gehen - ja - heim; dann essen wir; und schlafen. Ok -> |Wir gehen - ja - heim; dann essen wir; und schlafen.| rest |Ok|
+[0/5] Wir gehen - ja - heim; dann essen wir; und schlafen. Ok -> |Wir gehen - ja - heim; dann essen wir; und schlafen.| rest |Ok|
+[0/all] Wir gehen - ja - heim; dann essen wir; und schlafen. Ok -> |Wir gehen - ja - heim; dann essen wir; und schlafen.| rest |Ok|
+[1/1] Wir gehen - ja - heim; dann essen wir; und schlafen. Ok -> |Wir gehen -| |ja - heim; dann essen wir; und schlafen.| rest |Ok|
+[1/5] Wir gehen - ja - heim; dann essen wir; und schlafen. Ok -> |Wir gehen -| |ja - heim; dann essen wir; und schlafen.| rest |Ok|
+[1/all] Wir gehen - ja - heim; dann essen wir; und schlafen. Ok -> |Wir gehen -| |ja - heim; dann essen wir; und schlafen.| rest |Ok|
+[4/1] Wir gehen - ja - heim; dann essen wir; und schlafen. Ok -> |Wir gehen - ja -| |heim; dann essen wir; und schlafen.| rest |Ok|
+[4/5] Wir gehen - ja - heim; dann essen wir; und schlafen. Ok -> |Wir gehen - ja -| |heim; dann essen wir; und schlafen.| rest |Ok|
+[4/all] Wir gehen - ja - heim; dann essen wir; und schlafen. Ok -> |Wir gehen - ja -| |heim; dann essen wir; und schlafen.| rest |Ok|
+[0/1] Rock-Musik ist gut, ich mag's sehr, ja. Ok -> |Rock-Musik ist gut, ich mag's sehr, ja.| rest |Ok|
+[0/5] Rock-Musik ist gut, ich mag's sehr, ja. Ok -> |Rock-Musik ist gut, ich mag's sehr, ja.| rest |Ok|
+[0/all] Rock-Musik ist gut, ich mag's sehr, ja. Ok -> |Rock-Musik ist gut, ich mag's sehr, ja.| rest |Ok|
+[1/1] Rock-Musik ist gut, ich mag's sehr, ja. Ok -> |Rock-Musik ist gut,| |ich mag's sehr, ja.| rest |Ok|
+[1/5] Rock-Musik ist gut, ich mag's sehr, ja. Ok -> |Rock-Musik ist gut,| |ich mag's sehr, ja.| rest |Ok|
+[1/all] Rock-Musik ist gut, ich mag's sehr, ja. Ok -> |Rock-Musik ist gut,| |ich mag's sehr, ja.| rest |Ok|
+[4/1] Rock-Musik ist gut, ich mag's sehr, ja. Ok -> |Rock-Musik ist gut, ich mag's sehr,| |ja.| rest |Ok|
+[4/5] Rock-Musik ist gut, ich mag's sehr, ja. Ok -> |Rock-Musik ist gut, ich mag's sehr,| |ja.| rest |Ok|
+[4/all] Rock-Musik ist gut, ich mag's sehr, ja. Ok -> |Rock-Musik ist gut, ich mag's sehr,| |ja.| rest |Ok|
+[0/1] Über uns, älter als wir alle, ja. Ok -> |Über uns, älter als wir alle, ja.| rest |Ok|
+[0/5] Über uns, älter als wir alle, ja. Ok -> |Über uns, älter als wir alle, ja.| rest |Ok|
+[0/all] Über uns, älter als wir alle, ja. Ok -> |Über uns, älter als wir alle, ja.| rest |Ok|
+[1/1] Über uns, älter als wir alle, ja. Ok -> |Über uns,| |älter als wir alle, ja.| rest |Ok|
+[1/5] Über uns, älter als wir alle, ja. Ok -> |Über uns,| |älter als wir alle, ja.| rest |Ok|
+[1/all] Über uns, älter als wir alle, ja. Ok -> |Über uns,| |älter als wir alle, ja.| rest |Ok|
+[4/1] Über uns, älter als wir alle, ja. Ok -> |Über uns, älter als wir alle,| |ja.| rest |Ok|
+[4/5] Über uns, älter als wir alle, ja. Ok -> |Über uns, älter als wir alle,| |ja.| rest |Ok|
+[4/all] Über uns, älter als wir alle, ja. Ok -> |Über uns, älter als wir alle,| |ja.| rest |Ok|
+[0/1] Eins, zwei, drei, vier, fünf. Ok -> |Eins, zwei, drei, vier, fünf.| rest |Ok|
+[0/5] Eins, zwei, drei, vier, fünf. Ok -> |Eins, zwei, drei, vier, fünf.| rest |Ok|
+[0/all] Eins, zwei, drei, vier, fünf. Ok -> |Eins, zwei, drei, vier, fünf.| rest |Ok|
+[1/1] Eins, zwei, drei, vier, fünf. Ok -> |Eins,| |zwei, drei, vier, fünf.| rest |Ok|
+[1/5] Eins, zwei, drei, vier, fünf. Ok -> |Eins,| |zwei, drei, vier, fünf.| rest |Ok|
+[1/all] Eins, zwei, drei, vier, fünf. Ok -> |Eins,| |zwei, drei, vier, fünf.| rest |Ok|
+[4/1] Eins, zwei, drei, vier, fünf. Ok -> |Eins, zwei, drei, vier,| |fünf.| rest |Ok|
+[4/5] Eins, zwei, drei, vier, fünf. Ok -> |Eins, zwei, drei, vier,| |fünf.| rest |Ok|
+[4/all] Eins, zwei, drei, vier, fünf. Ok -> |Eins, zwei, drei, vier,| |fünf.| rest |Ok|
+[0/1] Er kam – sah – siegte – ging. Ok -> |Er kam – sah – siegte – ging.| rest |Ok|
+[0/5] Er kam – sah – siegte – ging. Ok -> |Er kam – sah – siegte – ging.| rest |Ok|
+[0/all] Er kam – sah – siegte – ging. Ok -> |Er kam – sah – siegte – ging.| rest |Ok|
+[1/1] Er kam – sah – siegte – ging. Ok -> |Er kam –| |sah – siegte – ging.| rest |Ok|
+[1/5] Er kam – sah – siegte – ging. Ok -> |Er kam –| |sah – siegte – ging.| rest |Ok|
+[1/all] Er kam – sah – siegte – ging. Ok -> |Er kam –| |sah – siegte – ging.| rest |Ok|
+[4/1] Er kam – sah – siegte – ging. Ok -> |Er kam – sah –| |siegte – ging.| rest |Ok|
+[4/5] Er kam – sah – siegte – ging. Ok -> |Er kam – sah –| |siegte – ging.| rest |Ok|
+[4/all] Er kam – sah – siegte – ging. Ok -> |Er kam – sah –| |siegte – ging.| rest |Ok|
+[0/1] Kurz. Ein langer Satz, der weitergeht, kommt. Ok -> |Kurz.| |Ein langer Satz, der weitergeht, kommt.| rest |Ok|
+[0/5] Kurz. Ein langer Satz, der weitergeht, kommt. Ok -> |Kurz.| |Ein langer Satz, der weitergeht, kommt.| rest |Ok|
+[0/all] Kurz. Ein langer Satz, der weitergeht, kommt. Ok -> |Kurz.| |Ein langer Satz, der weitergeht, kommt.| rest |Ok|
+[1/1] Kurz. Ein langer Satz, der weitergeht, kommt. Ok -> |Kurz.| |Ein langer Satz, der weitergeht, kommt.| rest |Ok|
+[1/5] Kurz. Ein langer Satz, der weitergeht, kommt. Ok -> |Kurz.| |Ein langer Satz, der weitergeht, kommt.| rest |Ok|
+[1/all] Kurz. Ein langer Satz, der weitergeht, kommt. Ok -> |Kurz.| |Ein langer Satz, der weitergeht, kommt.| rest |Ok|
+[4/1] Kurz. Ein langer Satz, der weitergeht, kommt. Ok -> |Kurz.| |Ein langer Satz, der weitergeht, kommt.| rest |Ok|
+[4/5] Kurz. Ein langer Satz, der weitergeht, kommt. Ok -> |Kurz.| |Ein langer Satz, der weitergeht, kommt.| rest |Ok|
+[4/all] Kurz. Ein langer Satz, der weitergeht, kommt. Ok -> |Kurz.| |Ein langer Satz, der weitergeht, kommt.| rest |Ok|

@@ -32,8 +32,10 @@ are shown (Python by its stacks, C++ by gdb if it is installed), and they are en
 | `stt`: `make test` | the thread pool; the incremental mel spectrogram equals the offline one |
 | `tts`: `make test` | the thread pool; an utterance extended to a longer text goes on bit for bit as the text and its frames give step by step (`tests/incremental_test.cpp`); the text normalization of each language equals the reference's (`tests/norm_expected_<lang>.txt`) |
 | `llm`: `make test tools-check tool-test` | the thread pool (jobs on every thread count; a worker left out of the jobs sleeps); the cache equals the chat template's render after every kind of turn; tool declarations and calls as the template writes them; tool turns with the real model |
+| `tests/fuzz.py --replay` | every broken input found by `make fuzz` is read or refused with an error, by a build with sanitizers |
 | `pipeline/tests/split_test` | the sentence splitter, against `tests/split_expected.txt` |
 | `pipeline/tests/wake_test` | the wake word's matching: whole words, capitals, accents, punctuation |
+| `pipeline/tests/tool_spec_test.py` | the specs of tools from their Python functions, what is refused, and how a call's arguments are converted |
 | `pipeline/tests/engines_test.py` | speech recognition gives the recorded transcripts of the 15 questions; speech synthesis the recorded samples on 1 and 4 threads |
 | `pipeline/tests/adapter_test.py` | the package end to end: a tool turn, a voice switch |
 | `pipeline/tests/webui_test.py` | the web UI's server as a browser drives it |
@@ -41,6 +43,23 @@ are shown (Python by its stacks, C++ by gdb if it is installed), and they are en
 | `pipeline/tests/wake_word_test.py` | the wake word: what is answered, what is not, and a press that needs none |
 | `tests/docs_examples_test.py` | the Python examples of the README and the guides; those with devices up to opening them, their settings checked by the daemon |
 | `tests/examples_test.py` | the examples without hardware |
+
+## Longer checks, by hand
+
+Run these before a release, and after larger changes to the code they cover. Stop the web UI
+first: they use all cores.
+
+- **`make sanitize`** runs each part's `make test` in a separate build with AddressSanitizer and
+  UndefinedBehaviorSanitizer, which find memory errors, leaks and undefined behavior. The build is
+  slower and rounds a little differently, so the recorded audio and one check that a draft is
+  ready in time are left out. ThreadSanitizer, which would look for data races, does not start on
+  the Pi 5's standard kernel (it does not support its 47 bits of address space).
+- **`make fuzz`** changes small valid files at random (WAV, the model files' formats, JSON, text)
+  and reads them with the sanitizers, a minute for each kind. Every failure's shortest input is
+  kept in `tests/found_inputs/`. Commit it with the fix: `make test` reads it from then on.
+- **`make mutation`** makes one small mistake at a time in the sentence splitter, the wake word's
+  matching and the tool specs, and lists those that their tests do not notice. Some of them change
+  nothing that can be seen, so read the list before adding a test.
 
 ## Decisions and releases
 

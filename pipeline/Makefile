@@ -42,6 +42,7 @@ build/wake_test: tests/wake_test.cpp build/wake.o | build
 test: build/pi5peak build/split_test build/wake_test
 	$(T) ./build/split_test | diff -u tests/split_expected.txt -
 	$(T) ./build/wake_test
+	$(T) python3 tests/tool_spec_test.py
 	$(TM) python3 tests/engines_test.py
 	$(TM) python3 tests/adapter_test.py
 	$(TM) python3 tests/webui_test.py

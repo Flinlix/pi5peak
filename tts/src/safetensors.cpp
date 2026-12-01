@@ -5,6 +5,7 @@
 #include <sys/stat.h>
 #include <unistd.h>
 
+#include <cmath>
 #include <cstring>
 #include <stdexcept>
 
@@ -25,6 +26,13 @@ SafeTensors::SafeTensors(const std::string &path) : path_(path) {
     try { parse(); } catch (...) { munmap(map_, size_); map_ = nullptr; throw; }
 }
 
+// A size or an offset: a whole number that a double holds exactly (so not negative, infinite or NaN).
+static int64_t whole(const Json &j, const std::string &where) {
+    const double v = j.number();
+    if (!(v >= 0 && v <= 9007199254740992.0) || v != std::floor(v)) throw std::runtime_error(where + ": a size that is no whole number from 0 to 2^53");
+    return (int64_t)v;
+}
+
 void SafeTensors::parse() {
     const std::string &path = path_;
     const uint8_t *p = (const uint8_t *)map_;
@@ -38,14 +46,17 @@ void SafeTensors::parse() {
         if (kv.first == "__metadata__") continue;
         StTensor t;
         t.dtype = kv.second.at("dtype").string();
-        for (auto &d : kv.second.at("shape").arr) t.shape.push_back((int64_t)d.number());
+        for (auto &d : kv.second.at("shape").arr) t.shape.push_back(whole(d, path + ": " + kv.first));
         const Json &off = kv.second.at("data_offsets");
-        size_t a = (size_t)off[0].number(), b = (size_t)off[1].number();
+        const size_t a = (size_t)whole(off[0], path + ": " + kv.first), b = (size_t)whole(off[1], path + ": " + kv.first);
         if (a > b || b > data_size) throw std::runtime_error(path + ": bad offsets for " + kv.first);
         t.data = base + a; t.nbytes = b - a;
         size_t es = t.dtype == "F32" ? 4 : (t.dtype == "BF16" || t.dtype == "F16") ? 2 : 0;
         if (!es) throw std::runtime_error(path + ": unsupported dtype " + t.dtype + " for " + kv.first);
-        if (t.numel() * es != t.nbytes) throw std::runtime_error(path + ": size mismatch for " + kv.first);
+        size_t bytes = es;
+        bool too_big = false;
+        for (int64_t d : t.shape) too_big = __builtin_mul_overflow(bytes, (size_t)d, &bytes) || too_big;
+        if (too_big || bytes != t.nbytes) throw std::runtime_error(path + ": size mismatch for " + kv.first);
         t_[kv.first] = t;
     }
 }
@@ -70,9 +81,10 @@ std::vector<float> SafeTensors::f32(const std::string &name, size_t expect) cons
     std::vector<float> o(n);
     if (t.dtype == "F32") memcpy(o.data(), t.data, n * 4);
     else {
-        const uint16_t *s = (const uint16_t *)t.data;
-        if (t.dtype == "BF16") for (size_t i = 0; i < n; i++) o[i] = bf16_to_f32(s[i]);
-        else for (size_t i = 0; i < n; i++) o[i] = f16_to_f32(s[i]);
+        // copied: after a header of an odd length the values are not aligned
+        auto at = [&](size_t i) { uint16_t h; memcpy(&h, t.data + 2 * i, 2); return h; };
+        if (t.dtype == "BF16") for (size_t i = 0; i < n; i++) o[i] = bf16_to_f32(at(i));
+        else for (size_t i = 0; i < n; i++) o[i] = f16_to_f32(at(i));
     }
     return o;
 }

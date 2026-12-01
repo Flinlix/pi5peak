@@ -50,7 +50,7 @@ transcript follows as fast as possible.
 3. A cancel (a new press, a reset) ends work within one chunk.
    Checked by: no automatic test.
 4. What cannot be done is refused with its cause, never approximated silently.
-   Checked by: no automatic test.
+   Checked by: `../tests/fuzz_inputs.cpp` (broken WAV, checkpoint and vocabulary files).
 5. Every loop ends, and every error names its cause.
    Checked by: `tests/pool_test.cpp` (the thread pool only).
 6. Decisions are recorded in `docs/decisions/`, one record per decision with the

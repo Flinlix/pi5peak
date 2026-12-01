@@ -7,6 +7,10 @@ what they compute shows here.
 - TTS: one sentence with a fixed seed must give exactly the same samples (the WAV's SHA-256),
   on 1 and on 4 threads.
 
+The samples are those of the normal build: how the compiler joins multiplications and additions
+(-ffp-contract) changes their last bits. With PI5PEAK_OTHER_BUILD=1 (tests/sanitize.py) they are only
+compared between 1 and 4 threads.
+
 After a deliberate change to an engine, write the new outputs with --update and say why in the
 commit.
 """
@@ -53,11 +57,13 @@ print(f"stt: {len(want) - fails} of {len(want)} transcripts as recorded")
 hashes = {t: tts(t) for t in (1, 4)}
 if update:
     print(f"tts: set TTS_SHA256 = {hashes[1]!r} in {__file__}")
+other_build = os.environ.get("PI5PEAK_OTHER_BUILD") == "1"
+want_tts, source = (hashes[1], "1 thread") if other_build else (TTS_SHA256, "recorded")
 for t, h in hashes.items():
-    if h != TTS_SHA256:
+    if h != want_tts:
         fails += 1
-        print(f"FAIL tts on {t} thread(s): sha256 {h}, recorded {TTS_SHA256}")
-if all(h == TTS_SHA256 for h in hashes.values()):
-    print("tts: the same samples on 1 and 4 threads as recorded")
+        print(f"FAIL tts on {t} thread(s): sha256 {h}, {source} {want_tts}")
+if all(h == want_tts for h in hashes.values()):
+    print("tts: the same samples on 1 and 4 threads" + (" (another build: not compared with the recorded ones)" if other_build else " as recorded"))
 print("PASS" if not fails else f"{fails} FAILED")
 sys.exit(1 if fails else 0)

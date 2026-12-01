@@ -111,10 +111,12 @@ struct Machine {
                 case 'M': { P v = mk(Obj::Int); uint8_t a = u8(), b = u8(); v->i = a | (b << 8); stack.push_back(v); break; }
                 case 'J': { P v = mk(Obj::Int); v->i = (int32_t)u32(); stack.push_back(v); break; }
                 case 0x8a: {                                                  // LONG1
-                    int n = u8(); int64_t v = 0;
-                    for (int k = 0; k < n; k++) v |= (int64_t)u8() << (8 * k);
-                    if (n > 0 && n < 8 && (v >> (8 * n - 1)) & 1) v -= (int64_t)1 << (8 * n);
-                    P o = mk(Obj::Int); o->i = v; stack.push_back(o); break;
+                    const int n = u8();
+                    if (n > 8) fail("an integer of more than 8 bytes");
+                    uint64_t v = 0;
+                    for (int k = 0; k < n; k++) v |= (uint64_t)u8() << (8 * k);
+                    if (n > 0 && n < 8 && (v >> (8 * n - 1)) & 1) v -= (uint64_t)1 << (8 * n);
+                    P o = mk(Obj::Int); o->i = (int64_t)v; stack.push_back(o); break;
                 }
                 case 'G': {                                                   // BINFLOAT (big endian)
                     uint64_t b = 0; for (int k = 0; k < 8; k++) b = (b << 8) | u8();
@@ -226,8 +228,11 @@ TorchCkpt::TorchCkpt(const std::string &path) : path_(path) {
         // the elements the tensor reaches, in checked arithmetic (the sizes come from the file)
         const std::string &tn = kv.first->s;
         if (o.offset < 0 || t.shape.size() != t.stride.size()) throw std::runtime_error(path + ": bad tensor layout: " + tn);
-        size_t span = 1, bytes = 0, off_bytes = 0;
+        size_t span = 1, bytes = 0, off_bytes = 0, count = 1;
         bool bad = __builtin_mul_overflow((size_t)o.offset, t.elem, &off_bytes);
+        // with strides of 0 a small storage can be any number of elements: not more than the file's bytes
+        for (int64_t d : t.shape) if (d < 0 || __builtin_mul_overflow(count, (size_t)d, &count)) { bad = true; break; }
+        bad = bad || count > size_;
         for (size_t i = 0; i < t.shape.size() && !bad; i++) {
             if (t.shape[i] < 0 || t.stride[i] < 0) { bad = true; break; }
             size_t step = 0;
@@ -255,14 +260,14 @@ std::vector<float> TorchCkpt::f32(const std::string &n, size_t expect) const {
     if (expect && N != expect) throw std::runtime_error(n + ": " + std::to_string(N) + " elements, expected " + std::to_string(expect));
     if (t.dtype != "F32") throw std::runtime_error(n + ": dtype " + t.dtype + ", expected F32");
     std::vector<float> o(N);
+    if (N == 0) return o;
     if (t.contiguous()) { memcpy(o.data(), t.data, N * 4); return o; }
     // general strided copy
     std::vector<int64_t> idx(t.shape.size(), 0);
-    const float *src = (const float *)t.data;
     for (size_t k = 0; k < N; k++) {
         int64_t off = 0;
         for (size_t d = 0; d < idx.size(); d++) off += idx[d] * t.stride[d];
-        o[k] = src[off];
+        memcpy(&o[k], t.data + 4 * off, 4);   // the storage of a file made elsewhere may not be aligned
         for (int d = (int)idx.size() - 1; d >= 0; d--) { if (++idx[d] < t.shape[d]) break; idx[d] = 0; }
     }
     return o;

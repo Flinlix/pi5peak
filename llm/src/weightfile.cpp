@@ -68,13 +68,14 @@ WeightFile::WeightFile(const std::string &path) {
     memcpy(hdr, map_, sizeof(hdr));
     if (hdr[0] != kMagic || hdr[1] != kVersion) throw std::runtime_error(path + ": not a g4w v1 file (convert again)");
     if ((uint64_t)hdr[2] * sizeof(Entry) > size_ - sizeof(hdr)) throw std::runtime_error(path + ": truncated table");
-    const Entry *tab = (const Entry *)(map_ + sizeof(hdr));
     for (uint32_t i = 0; i < hdr[2]; i++) {
-        if (memchr(tab[i].name, 0, sizeof(tab[i].name)) == nullptr) throw std::runtime_error(path + ": corrupt entry name");
-        if (tab[i].offset > size_ || tab[i].size > size_ - tab[i].offset) throw std::runtime_error(path + ": truncated (" + tab[i].name + ")");
-        Blob b; b.data = map_ + tab[i].offset; b.size = tab[i].size;
-        memcpy(b.meta, tab[i].meta, sizeof(b.meta));
-        index_[tab[i].name] = b;
+        Entry e;   // a copy: the table begins after the 12-byte header, so its entries are not aligned
+        memcpy(&e, map_ + sizeof(hdr) + (size_t)i * sizeof(Entry), sizeof(e));
+        if (memchr(e.name, 0, sizeof(e.name)) == nullptr) throw std::runtime_error(path + ": corrupt entry name");
+        if (e.offset > size_ || e.size > size_ - e.offset) throw std::runtime_error(path + ": truncated (" + e.name + ")");
+        Blob b; b.data = map_ + e.offset; b.size = e.size;
+        memcpy(b.meta, e.meta, sizeof(b.meta));
+        index_[e.name] = b;
     }
 }
 

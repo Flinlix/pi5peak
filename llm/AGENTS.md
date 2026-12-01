@@ -63,7 +63,7 @@ its tool semantics are in `docs/tool-semantics-reference.md`.
    as generated.
    Checked by: `tests/session_test.cpp`, `tests/tool_test.cpp`, `tests/tools_unit.cpp`.
 7. **What cannot be done is refused with its cause**, never approximated silently.
-   Checked by: `tests/tool_test.cpp`, `tests/tools_unit.cpp` (tool calls only).
+   Checked by: `tests/tool_test.cpp`, `tests/tools_unit.cpp` (tool calls), `../tests/fuzz_inputs.cpp` (broken weight files and JSON, any text).
 8. **Every loop ends**; every error names its cause.
    Checked by: `tests/pool_test.cpp` (the thread pool only).
 9. **Decisions are recorded** in `docs/decisions/`, one record per decision, with the

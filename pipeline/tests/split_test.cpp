@@ -3,7 +3,10 @@
 // tests/split_expected.txt. Terminators and closing quotes that arrive after a sentence was
 // handed to TTS are dropped from it (the sentence is not held back for them), as the expected
 // output shows for "Wirklich?!" and "»Ja.«"; take_late() hands them out for the heard text ("late").
+// Then more texts (line ends, dashes, numbers, closing quotes, ...) in pieces of 1 byte, of 5 bytes
+// and as a whole, since where a piece ends can change the result.
 #include <cstdio>
+#include <string>
 #include "../src/sentences.h"
 int main() {
     const char *tests[] = {"Der Mond ist am 15. Mai voll. Dann", "Das kostet ca. 3,5 Euro, mehr nicht. Ok", "Hallo, ich bin dein Assistent und helfe dir gern. Ja", "Wirklich?! Ja.", "Das ist z.B. so... und so.", "Er sagte: \xC2\xBBJa.\xC2\xAB Dann ging er.", "Das heißt d.h. etwas. Gut", "Es ist 14:32 Uhr und spät genug – wirklich, ja.", "Wie bitte?! Nein.",
@@ -19,6 +22,24 @@ int main() {
         }
         printf(" rest |%s|", s.flush().c_str());
         if (!late.empty()) printf(" late |%s|", late.c_str());
+        printf("\n");
+    }
+    const char *more[] = {"Erste Zeile\nzweite Zeile\n\nDritte", "\n\n  Hallo.  Du", "...", "  ", "5. Mai. Gut. Ja", "A. Meier kommt. Ok", "Ich bin X. Gut",
+                          "Wow!!! Echt??? Ja", "Er rief: \"(Halt!)\" Dann lief er.", "Na ja... Also gut. Ok", "Um 14:30 Uhr: los geht es jetzt. Ok",
+                          "Das sind eins zwei 3,5 Kilo, danke. Ja", "Das Auto kostet 3, das Rad kostet 4. Ja", "Wir gehen heute - wenn es geht - ins Kino. Ja",
+                          "Wir gehen - ja - heim; dann essen wir; und schlafen. Ok", "Rock-Musik ist gut, ich mag's sehr, ja. Ok", "\xC3\x9C" "ber uns, \xC3\xA4lter als wir alle, ja. Ok",
+                          "Eins, zwei, drei, vier, f\xC3\xBCnf. Ok", "Er kam \xE2\x80\x93 sah \xE2\x80\x93 siegte \xE2\x80\x93 ging. Ok", "Kurz. Ein langer Satz, der weitergeht, kommt. Ok"};
+    for (const char *t : more) for (int cw : {0, 1, 4}) for (size_t size : {(size_t)1, (size_t)5, std::string(t).size()}) {
+        vp::SentenceSplitter s; s.first_clause_words = cw;
+        const std::string str(t);
+        std::string line = "[" + std::to_string(cw) + "/" + (size == str.size() ? "all" : std::to_string(size)) + "] " + str + " ->", late;
+        for (size_t i = 0; i < str.size(); i += size) {
+            for (auto &x : s.add(str.substr(i, size))) line += " |" + x + "|";
+            late += s.take_late();
+        }
+        line += " rest |" + s.flush() + "|" + (late.empty() ? "" : " late |" + late + "|");
+        line += s.flush().empty() ? "" : " (not empty after flush)";
+        for (char c : line) c == '\n' ? printf("\\n") : printf("%c", c);
         printf("\n");
     }
 }

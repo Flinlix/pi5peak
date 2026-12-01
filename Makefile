@@ -7,6 +7,8 @@
 #                 about 2 minutes. The comparisons with the reference runtimes are not part of
 #                 it (each part's scripts/setup-reference.sh). The pre-push hook runs it and
 #                 make docs.
+#   make sanitize, make fuzz, make mutation
+#                 longer checks, by hand and before a release (docs/guide/development.md)
 #
 # The Python tools come from the development environment (./install.sh --dev puts them in .venv).
 
@@ -33,6 +35,7 @@ check:
 
 test: all check
 	$(T) $(PYTHON) tests/limited_test.py
+	$(T) $(PYTHON) tests/fuzz.py --replay
 	$(MAKE) -C stt test
 	$(MAKE) -C tts test
 	$(MAKE) -C llm test tools-check tool-test
@@ -44,4 +47,14 @@ docs:
 	@$(PYTHON) -c "import sphinx" 2>/dev/null || { echo "make docs needs the development tools (Sphinx): ./install.sh --dev" >&2; exit 1; }
 	$(PYTHON) -m sphinx -W --keep-going -q -b dirhtml docs build/site
 
-.PHONY: all check test docs
+# by hand: each can take long, and they use all cores
+sanitize:
+	python3 tests/sanitize.py
+
+fuzz:
+	python3 tests/fuzz.py --models
+
+mutation:
+	python3 tests/mutation.py
+
+.PHONY: all check test docs sanitize fuzz mutation

@@ -1,5 +1,7 @@
 #include "tokenizer.h"
 
+#include <algorithm>
+#include <cmath>
 #include <cstdio>
 #include <stdexcept>
 
@@ -21,8 +23,10 @@ Tokenizer::Tokenizer(const std::string &path) {
     Json t = Json::parse(read_file(path));
     const Json &m = t.at("model");
     if (m.at("type").string() != "Unigram") throw std::runtime_error(path + ": not a Unigram tokenizer");
-    unk_id_ = (int32_t)m.at("unk_id").number();
     const Json &v = m.at("vocab");
+    const double unk = m.at("unk_id").number();   // text the vocabulary does not cover becomes this token
+    if (!(unk >= 0 && unk < (double)std::min<size_t>(v.size(), INT32_MAX)) || unk != std::floor(unk)) throw std::runtime_error(path + ": unk_id is not a token of the vocabulary");
+    unk_id_ = (int32_t)unk;
     double min_score = 1e300;
     for (size_t i = 0; i < v.size(); i++) {
         pieces_.push_back(v[i][0].string());
