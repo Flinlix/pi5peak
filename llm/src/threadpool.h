@@ -27,6 +27,7 @@ public:
 
 private:
     void worker(int id);
+    void end();   // the workers stop and are joined
     int first_cpu_ = 0;
     int n_;
     std::vector<std::thread> threads_;

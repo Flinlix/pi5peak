@@ -91,7 +91,9 @@ struct Weights {
     void load(const TorchCkpt &c, Prec enc = Prec::F32, int i8_block = 256);
     // Pre-converted weight file (kernel layouts), written once and loaded without conversion.
     void save(const std::string &path) const;
-    void load_file(const std::string &path);
+    void load_file(const std::string &path);   // then derive(), once the sizes are known to be right
+    void derive();                     // the layouts made from what is stored
+    uint64_t shape = 0;                // load_file: a hash of every size in the file (Recognizer checks it)
     template <class Ar> void serialize(Ar &ar);
 };
 

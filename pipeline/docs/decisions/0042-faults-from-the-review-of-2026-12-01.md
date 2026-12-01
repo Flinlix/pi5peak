@@ -86,3 +86,42 @@ No way around the access key was found. The same tests show these:
 
 One TLS connection is read and written by two threads. A test of 12 s in both directions found no fault, and it is
 left as it is.
+
+## Files and start-up
+`tests/files_test.cpp` needs no models. The code before fails 11 of its 16 cases, and it passes all now.
+The weight files stay valid: none is converted again, and what is read from them is the same.
+- **A full disk:** the LLM's converter checked none of its writes but the last, so a short weight file
+  replaced the good one, without an error (a limit of 1 MB on the file in the test). `p40 say -o` and the
+  bench's `--save` ended without an error, too.
+- **Two processes that wrote the same file** (weights, voices, snapshots) used the same temporary name:
+  about 20 of 50 writes failed in the test, and once a reader found a file that was neither's.
+  Each engine has a `newfile.h` now: a name of its own for each write, every write checked, on
+  the disk before it takes its name, and what a killed process left is removed after an hour. The files
+  have the permissions they had before, as the umask says.
+- **Damaged weight files of the STT and TTS:** a length in the file was trusted up to some GB, and the sizes
+  of the parts were not looked at, so that work could read beyond them. A length is limited by the file, and a
+  hash of all sizes must be that of the model (the STT's int8 file, the TTS's two). The TTS converts
+  its checkpoint again, as it did for other damage; the STT's error says to delete the file. `tests/fuzz.py` has
+  both formats (`pkw`, `p40w`). It found at once that the STT's loader used a convolution before
+  the sizes were known. With the fix, 71,200 and 142,200 inputs passed in 60 s each.
+- **The STT's vocabulary** must have 8192 tokens, as each token is looked up in it, and
+  `fetch-models.sh` unpacks one again that is not whole.
+- **The voice cache** was checked by its size only: a file of zeros was used as the voice
+  (`tts/tests/voice_cache_test.cpp`; the code before fails 2 of 3). It ends with a checksum now. Its key has the
+  checkpoint's size and hash, where it had only 4 numbers of the weights (they differ in all five models, so
+  no voice was used under another one). Each voice is primed once more, and the old files in
+  `~/.cache/p40` are not used any more. For all 20 cached voices whose voice and model are
+  installed, freshly primed data was bit for bit that of the cache, with 1 and with 4 threads: the speech is the same.
+- **A voice that cannot be prepared** leaves the one in use as it was (by reading only).
+- **A thread that cannot start** ended the process in all three pools. It is an error now. So is
+  one in the LLM's conversion of a GGUF file, and one for a damaged weight file while the
+  weights are still read ahead (these two by reading only).
+- **The LLM's own server:** a socket path over 107 bytes was cut, and it listened on another path than it said
+  (tried with both builds). It is refused. A client that left just as its question began no longer leaves a
+  reply running, and a first pass that fails leaves no reply marked as running (both by reading only).
+- `p40 say` refuses a second text and an empty list of noise, and an error in a JSON file names the file.
+
+Every model was converted again from its checkpoint, in a folder of its own: the STT's and the LLM's file and
+the TTS's five are byte for byte those made before. `make test` (15 transcripts and the speech as
+recorded) and `make failures` (26 of 26) pass, and the memory checks of all four parts give no report.
+The models and caches in use are unchanged but for five new files of voices.

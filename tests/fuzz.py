@@ -35,8 +35,8 @@ from typing import Any
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(ROOT, "build", "fuzz")
 FOUND = os.path.join(ROOT, "tests", "found_inputs")
-SOURCES = ["tests/fuzz_inputs.cpp", "stt/src/audio.cpp", "stt/src/ckpt.cpp",
-           *(f"tts/src/{n}.cpp" for n in ("json", "normalize", "safetensors", "tokenizer")),
+SOURCES = ["tests/fuzz_inputs.cpp", *(f"stt/src/{n}.cpp" for n in ("audio", "ckpt", "kernels", "model", "threadpool")),
+           *(f"tts/src/{n}.cpp" for n in ("json", "kernels", "model", "normalize", "safetensors", "threadpool", "tokenizer")),
            *(f"llm/src/{n}.cpp" for n in ("gguf", "json", "tokenizer", "tools", "weightfile")),
            *(f"pipeline/src/{n}.cpp" for n in ("sentences", "wake"))]
 FLAGS = ["-O1", "-g", "-std=c++17", "-pthread", "-mcpu=cortex-a76", "-fno-omit-frame-pointer",
@@ -141,6 +141,15 @@ def gguf_file() -> bytes:
     tensors = s("t0") + struct.pack("<IQIQ", 1, 4, 0, 0) + s("t1") + struct.pack("<IQQIQ", 2, 32, 1, 8, 32)
     head = struct.pack("<IIQQ", 0x46554747, 3, 2, len(kv)) + b"".join(kv) + tensors
     return head + bytes(-len(head) % 32) + struct.pack("<4f", 1, 2, 3, 4) + bytes(16) + bytes(range(34))
+
+
+def made(binary: str, kind: str) -> bytes:
+    """A small valid weight file, written by the engine's own code."""
+    with tempfile.TemporaryDirectory(prefix="pi5peak-fuzz-") as d:
+        path = os.path.join(d, kind)
+        subprocess.run([binary, "--make", kind, path], check=True)
+        with open(path, "rb") as f:
+            return f.read()
 
 
 def seeds() -> dict[str, list[bytes]]:
@@ -308,11 +317,12 @@ def main() -> int:
     ap.add_argument("--replay", action="store_true")
     ap.add_argument("kinds", nargs="*")
     args = ap.parse_args()
-    valid = seeds()
+    binary = build()
+    valid = {**seeds(), **{kind: [made(binary, kind)] for kind in ("pkw", "p40w")}}
     kinds = args.kinds or list(valid)
     if unknown := [k for k in kinds if k not in valid]:
         ap.error(f"unknown kind {unknown[0]} ({', '.join(valid)})")
-    reader = Reader(build(), args.models)
+    reader = Reader(binary, args.models)
     fails = 0
     for kind in kinds:   # the seeds must be read, not refused: or the changes would test nothing
         with tempfile.TemporaryDirectory(prefix="pi5peak-fuzz-") as d:

@@ -253,10 +253,10 @@ private:
         }
     }
 
-    // a reply is cancelled by any cancelling command that came after it
+    // a reply is cancelled by any cancelling command that came after it, and by the client's end
     void arm_cancel(const Cmd &c) {
         std::lock_guard<std::mutex> lk(mu_);
-        cancel_.store(cancel_seq_ > c.seq);
+        cancel_.store(stop_ || cancel_seq_ > c.seq);
     }
     void handle(const Cmd &c) {
         if (c.type == "system" || c.type == "reset") {
@@ -320,8 +320,12 @@ int serve_main(Session &s, const std::string &listen, const std::string &system_
     int lfd;
     if (listen.rfind("unix:", 0) == 0) {
         std::string path = listen.substr(5);
-        lfd = socket(AF_UNIX, SOCK_STREAM, 0);
         sockaddr_un a{}; a.sun_family = AF_UNIX;
+        if (path.size() >= sizeof a.sun_path) {   // cut, it would be another file's
+            fprintf(stderr, "g4: --listen %s: the path is longer than %zu bytes\n", listen.c_str(), sizeof a.sun_path - 1);
+            return 1;
+        }
+        lfd = socket(AF_UNIX, SOCK_STREAM, 0);
         strncpy(a.sun_path, path.c_str(), sizeof(a.sun_path) - 1);
         // a socket left by an earlier server is replaced; any other file at the path is not removed
         struct stat st;

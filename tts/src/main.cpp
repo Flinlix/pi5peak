@@ -52,7 +52,8 @@ int main(int argc, char **argv) {
             else if (a == "--noise-out") noise_out = next();
             else if (a == "--noise-in") noise_in = next();
             else if (!a.empty() && a[0] == '-') throw std::runtime_error("unknown option " + a);
-            else text = a;
+            else if (text.empty()) text = a;
+            else throw std::runtime_error("a second text: \"" + a + "\" (put a text of several words in quotes)");
         }
         if (model.empty()) model = std::string("models/") + lang_code(lang);
         auto normalizer = [lang](const std::string &t) { return normalize_text(t, lang); };
@@ -88,6 +89,7 @@ int main(int argc, char **argv) {
             Json j = Json::parse(read_file(noise_in));
             std::vector<float> v;
             for (auto &e : j.arr) v.push_back((float)e.number());
+            if (v.empty()) throw std::runtime_error(noise_in + ": no list of numbers");
             noise.replay(v);
         }
         noise.record = !noise_out.empty();

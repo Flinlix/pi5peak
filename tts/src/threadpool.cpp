@@ -25,11 +25,18 @@ static void pin(int cpu) {
 
 ThreadPool::ThreadPool(int n, int first_cpu) : n_(n) {
     if (n < 1 || n > 15) throw std::runtime_error("thread pool: 1..15 threads");
-    for (int i = 1; i < n; i++)
-        threads_.emplace_back([this, i, first_cpu] { pin(first_cpu < 0 ? -1 : first_cpu + i); worker(i); });
+    try {
+        for (int i = 1; i < n; i++)
+            threads_.emplace_back([this, i, first_cpu] { pin(first_cpu < 0 ? -1 : first_cpu + i); worker(i); });
+    } catch (...) {   // one could not start: no destructor runs, and a thread not joined would end the process
+        end();
+        throw;
+    }
 }
 
-ThreadPool::~ThreadPool() {
+ThreadPool::~ThreadPool() { end(); }
+
+void ThreadPool::end() {
     stop_.store(true);
     gen_.fetch_add(16);
     futex_wake(&gen_);

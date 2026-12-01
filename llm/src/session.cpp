@@ -9,6 +9,7 @@
 
 #include "gguf.h"
 #include "mtp.h"
+#include "newfile.h"
 #include "threadpool.h"
 #include "tokenizer.h"
 #include "weightfile.h"
@@ -60,9 +61,14 @@ Session::Session(const SessionConfig &cfg) : cfg_(cfg), rng_(cfg.seed) {
         for (const char *m : {"lm_screen2", "ple_proj", "mtp.pre", "mtp.post", "mtp.centroids"}) hot.push_back(m);
         const bool lock = cfg_.mlock;
         prefault_ = std::thread([this, wf, hot, lock] { warm_locked_ = wf->prefault(hot, lock) && lock; });
-        if (cfg_.use_mtp && Drafter::present(*wf)) drafter_ = std::make_unique<Drafter>(*wf, *model_);
-        if (drafter_) drafter_->set_threads(pool_.get(), cfg_.threads_draft);
-        tok_ = std::make_unique<Tokenizer>(*wf);
+        try {
+            if (cfg_.use_mtp && Drafter::present(*wf)) drafter_ = std::make_unique<Drafter>(*wf, *model_);
+            if (drafter_) drafter_->set_threads(pool_.get(), cfg_.threads_draft);
+            tok_ = std::make_unique<Tokenizer>(*wf);
+        } catch (...) {   // no destructor runs for a constructor that throws: a running thread would end the process
+            prefault_.join();
+            throw;
+        }
     } else {
         if (cfg_.use_mtp && !cfg_.drafter_path.empty()) drafter_ = std::make_unique<Drafter>(cfg_.drafter_path, *model_);
         if (drafter_) drafter_->set_threads(pool_.get(), cfg_.threads_draft);
@@ -164,9 +170,9 @@ void Session::save_snapshot() {
     std::string cmd_dir = dir;
     for (size_t i = 1; i <= cmd_dir.size(); i++)
         if (i == cmd_dir.size() || cmd_dir[i] == '/') mkdir(cmd_dir.substr(0, i).c_str(), 0755);
-    std::string tmp = p + ".tmp";
-    FILE *f = fopen(tmp.c_str(), "wb");
-    if (!f) return;
+    std::unique_ptr<NewFile> file;
+    try { file = std::make_unique<NewFile>(p); } catch (const std::exception &) { return; }   // it only saves time at the next start
+    FILE *f = file->f;
     uint32_t n = cache_.size();
     fwrite(&n, 4, 1, f);
     fwrite(cache_.data(), 4, n, f);
@@ -175,9 +181,8 @@ void Session::save_snapshot() {
         fwrite(model_->kv_k(l), 2, cnt, f);
         fwrite(model_->kv_v(l), 2, cnt, f);
     }
-    const bool written = !ferror(f);   // a full disk must not leave a short file behind
-    if (fclose(f) == 0 && written && rename(tmp.c_str(), p.c_str()) == 0) prune_snapshots(dir, p);
-    else unlink(tmp.c_str());
+    try { file->commit(); } catch (const std::exception &) { return; }   // (e.g. a full disk: no short file is left)
+    prune_snapshots(dir, p);
 }
 
 
@@ -443,8 +448,9 @@ bool Session::gen_start(const std::string &utext, bool spec, const std::atomic<b
         cut_to(std::min<int>((int)cache_.size(), user_text_start_ + (int)toks.size() - (int)kGenPrompt.size()));
         return false;
     }
-    gen_.active = true;
+    // (active only once the pass is done: one that throws leaves no reply)
     if (nd == 0) {
+        gen_.active = true;
         gen_.st.t_prefill_ms = now_ms() - gen_.t0;
         gen_.reply_start = (int)cache_.size();
         gen_.h.assign(model_->hidden(0), model_->hidden(0) + kEmbd);
@@ -468,6 +474,7 @@ bool Session::gen_start(const std::string &utext, bool spec, const std::atomic<b
     const int pos = (int)cache_.size();
     int32_t bonus = -1;
     int a = accept_drafts(vc, vt, nd, bonus, u0);
+    gen_.active = true;
     gen_.st.n_stale_drafted = nd; gen_.st.n_stale_accepted = a;
     cache_.insert(cache_.end(), vt.begin(), vt.begin() + a + 1);
     gen_.st.t_prefill_ms = now_ms() - gen_.t0;

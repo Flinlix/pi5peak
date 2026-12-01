@@ -39,7 +39,8 @@ void SafeTensors::parse() {
     if (size_ < 8) throw std::runtime_error(path + ": too short for safetensors");
     uint64_t hn; memcpy(&hn, p, 8);
     if (hn > size_ - 8) throw std::runtime_error(path + ": header length out of range");
-    Json h = Json::parse((const char *)p + 8, hn);
+    Json h;
+    try { h = Json::parse((const char *)p + 8, hn); } catch (const std::exception &e) { throw std::runtime_error(path + ": " + e.what()); }
     const uint8_t *base = p + 8 + hn;
     size_t data_size = size_ - 8 - hn;
     for (auto &kv : h.obj) {

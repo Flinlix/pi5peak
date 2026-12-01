@@ -1,5 +1,7 @@
 #include "weightfile.h"
 
+#include "newfile.h"
+
 #include <fcntl.h>
 #include <sys/mman.h>
 #include <sys/stat.h>
@@ -28,9 +30,8 @@ void WeightWriter::add(const std::string &name, const void *data, size_t size, i
 }
 
 void WeightWriter::write(const std::string &path) const {
-    std::string tmp = path + ".tmp";
-    FILE *f = fopen(tmp.c_str(), "wb");
-    if (!f) throw std::runtime_error("cannot write " + tmp);
+    NewFile file(path);
+    FILE *f = file.f;   // (commit() checks every write below)
     uint32_t hdr[3] = {kMagic, kVersion, (uint32_t)entries_.size()};
     std::vector<Entry> table(entries_.size());
     uint64_t off = sizeof(hdr) + sizeof(Entry) * entries_.size();
@@ -52,8 +53,7 @@ void WeightWriter::write(const std::string &path) const {
         fwrite(entries_[i].p, 1, entries_[i].n, f);
         pos = table[i].offset + entries_[i].n;
     }
-    if (fclose(f) != 0) throw std::runtime_error("write failed: " + tmp);
-    if (rename(tmp.c_str(), path.c_str()) != 0) throw std::runtime_error("rename failed: " + path);
+    file.commit();
 }
 
 WeightFile::WeightFile(const std::string &path) {
@@ -63,6 +63,11 @@ WeightFile::WeightFile(const std::string &path) {
     map_ = (uint8_t *)mmap(nullptr, size_, PROT_READ, MAP_SHARED, fd, 0);
     close(fd);
     if (map_ == MAP_FAILED) { map_ = nullptr; throw std::runtime_error("mmap failed: " + path); }
+    // a constructor that throws runs no destructor: unmap here before the error goes on
+    try { index(path); } catch (...) { munmap(map_, size_); map_ = nullptr; throw; }
+}
+
+void WeightFile::index(const std::string &path) {
     uint32_t hdr[3];
     if (size_ < sizeof(hdr)) throw std::runtime_error(path + ": too small for a g4w file");
     memcpy(hdr, map_, sizeof(hdr));

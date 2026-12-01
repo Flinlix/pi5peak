@@ -27,6 +27,7 @@ public:
 
 private:
     void worker(int id);
+    void end();   // the workers stop and are joined
     int n_;
     std::vector<std::thread> threads_;
     const std::function<void(int, int)> *job_ = nullptr;

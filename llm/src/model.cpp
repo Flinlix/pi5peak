@@ -8,6 +8,8 @@
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
+#include <exception>
+#include <mutex>
 #include <stdexcept>
 
 #include "gguf.h"
@@ -148,9 +150,12 @@ void Model::load(const Gguf &g) {
 #endif
         repack_q4_0(t.data, (int)t.ne[1], (int)t.ne[0], m);
     };
-    // per-layer tensors, repacked in parallel
+    // per-layer tensors, repacked in parallel (an exception must not leave a job: a worker's would
+    // end the process, and this thread's would leave the others at work on what is gone)
+    std::exception_ptr failed;
+    std::mutex failed_m;
     pool_.run(pool_.size(), [&](int tid, int nth) {
-        for (int l = tid; l < kLayers; l += nth) {
+        for (int l = tid; l < kLayers; l += nth) try {
             LayerW &L = L_[l];
             std::string p = "blk." + std::to_string(l) + ".";
             if (l < kKvLayers) {
@@ -182,8 +187,13 @@ void Model::load(const Gguf &g) {
             L.post_ffw_norm = f32(p + "post_ffw_norm.weight");
             L.post_norm = f32(p + "post_norm.weight");
             L.out_scale = *f32(p + "layer_output_scale.weight");
+        } catch (...) {
+            std::lock_guard<std::mutex> lk(failed_m);
+            if (!failed) failed = std::current_exception();
+            return;
         }
     });
+    if (failed) std::rethrow_exception(failed);
     auto &te = g.need("token_embd.weight");
     if (te.type != GGML_Q8_0) throw std::runtime_error("token_embd: expected Q8_0");
     tok_embd_ = Q8Mat{(int)te.ne[1], (int)te.ne[0], te.data};

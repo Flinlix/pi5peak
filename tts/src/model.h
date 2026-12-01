@@ -80,6 +80,7 @@ struct Weights {
     // Pre-converted weight file (kernel layouts): write once, then load without any conversion.
     void save(const std::string &path) const;
     void load_file(const std::string &path);
+    uint64_t shape = 0;                // load_file: a hash of every size in the file (Synth checks it)
     template <class Ar> void serialize(Ar &ar);
     bool flow_q8 = true;
     float duration_delta = 0;

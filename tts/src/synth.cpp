@@ -13,6 +13,7 @@
 #include <cstring>
 #include <stdexcept>
 
+#include "newfile.h"
 #include "normalize.h"
 #include "safetensors.h"
 #include "threadpool.h"
@@ -196,6 +197,14 @@ Synth::Synth(const std::string &dir, int threads, bool flow_q8, float duration_d
         fclose(f);
         try {
             w_.load_file(wf);
+            // the sizes of everything in it (Weights::shape), so that no work reads beyond a tensor
+            // of a damaged file: 9 flow layers (40m) and 6 (31M). They change with the file's
+            // version: this error tells the new ones, from files just converted
+            const uint64_t shape = w_.flow_layers == 9 ? 0xf62c2621a8e327b5ull : w_.flow_layers == 6 ? 0xe3ac9350cabffd20ull : 0;
+            if (flow_q8 && w_.shape != shape) {
+                char found[32]; snprintf(found, sizeof found, "0x%016llx", (unsigned long long)w_.shape);
+                throw std::runtime_error(wf + ": its parts have other sizes than the model's (" + found + ")");
+            }
             loaded = w_.source_size == size && w_.source_hash == hash;
             if (!loaded) fprintf(stderr, "note: %s was converted from another checkpoint; converting %s again\n", wf.c_str(), ckpt.c_str());
         } catch (const std::exception &e) {
@@ -226,38 +235,52 @@ void Synth::set_voice(const std::string &path) {
     mix(sw.data(), sw.size() * 4);
     mix(&w_.flow_q8, sizeof w_.flow_q8);
     mix(w_.cond.data(), 16);
+    mix(&w_.source_size, sizeof w_.source_size);   // the checkpoint: a replaced model primes its voices again
+    mix(&w_.source_hash, sizeof w_.source_hash);
     std::string dir;
     if (const char *x = getenv("XDG_CACHE_HOME")) dir = std::string(x) + "/p40";
     else if (const char *home = getenv("HOME")) dir = std::string(home) + "/.cache/p40";
     char name[64]; snprintf(name, sizeof name, "/voice-%016llx.kv", (unsigned long long)h);
     const std::string cache = dir + name;
-    voice_ = FlowState();
-    voice_.reserve(kVoiceRows, w_.flow_layers);
-    voice_id_++;
+    // the voice in use stays until the new one is whole: a failure on the way leaves it as it is
+    FlowState voice;
+    voice.reserve(kVoiceRows, w_.flow_layers);
+    auto use = [&] { voice_ = std::move(voice); voice_id_++; have_voice_ = true; };
     const size_t n = (size_t)kVoiceRows * kD;
+    // the file ends with a checksum of its rows (FNV-1a over 8 bytes at a time): a damaged one is made again
+    auto checksum = [&](const FlowState &st) {
+        uint64_t sum = 1469598103934665603ull;
+        for (int l = 0; l < w_.flow_layers; l++)
+            for (const float *p : {st.K[l], st.V[l]})
+                for (size_t i = 0; i < n; i += 2) { uint64_t x; memcpy(&x, p + i, 8); sum ^= x; sum *= 1099511628211ull; }
+        return sum;
+    };
     if (FILE *f = fopen(cache.c_str(), "rb")) {
         bool ok = true;
         for (int l = 0; l < w_.flow_layers && ok; l++)
-            ok = fread(voice_.K[l], 4, n, f) == n && fread(voice_.V[l], 4, n, f) == n;
+            ok = fread(voice.K[l], 4, n, f) == n && fread(voice.V[l], 4, n, f) == n;
+        uint64_t sum;
         char extra;
-        ok = ok && fread(&extra, 1, 1, f) == 0;
+        ok = ok && fread(&sum, 8, 1, f) == 1 && fread(&extra, 1, 1, f) == 0 && sum == checksum(voice);
         fclose(f);
-        if (ok) { voice_.len = kVoiceRows; have_voice_ = true; return; }
+        if (ok) { voice.len = kVoiceRows; use(); return; }
     }
-    lm_->prime_voice(voice_, sw.data());
-    have_voice_ = true;
+    lm_->prime_voice(voice, sw.data());
+    use();
     if (!dir.empty()) {
         std::string cmd_dir = dir;
         mkdir(cmd_dir.substr(0, cmd_dir.rfind('/')).c_str(), 0755);
         mkdir(cmd_dir.c_str(), 0755);
-        std::string tmp = cache + ".tmp";
-        if (FILE *f = fopen(tmp.c_str(), "wb")) {
-            bool ok = true;
-            for (int l = 0; l < w_.flow_layers; l++)
-                ok = ok && fwrite(voice_.K[l], 4, n, f) == n && fwrite(voice_.V[l], 4, n, f) == n;
-            if (fclose(f) == 0 && ok) rename(tmp.c_str(), cache.c_str());
-            else remove(tmp.c_str());
-        }
+        try {
+            NewFile file(cache);
+            for (int l = 0; l < w_.flow_layers; l++) {
+                fwrite(voice_.K[l], 4, n, file.f);
+                fwrite(voice_.V[l], 4, n, file.f);
+            }
+            const uint64_t sum = checksum(voice_);
+            fwrite(&sum, 8, 1, file.f);
+            file.commit();   // (checks every write)
+        } catch (const std::exception &) {}   // it only saves time at the next start
     }
 }
 
@@ -428,7 +451,8 @@ void write_wav(const std::string &path, const std::vector<float> &pcm, int rate)
         int16_t s = (int16_t)(c * 32767.f);
         fwrite(&s, 2, 1, f);
     }
-    fclose(f);
+    const bool ok = !ferror(f);
+    if (fclose(f) != 0 || !ok) throw std::runtime_error("cannot write all of " + path);
 }
 
 }  // namespace p40

@@ -9,8 +9,12 @@ cd "$(dirname "$0")/.."
 REV=541d1f99c6b0c3cd0b11a95167540bb8edefd82b   # 2026-08-05
 NEMO=models/parakeet-tdt-0.6b-v3.nemo
 NEMO_SHA256=3cbdc85877e668ca7b82d0d56770eb1fac76691f55d6b97545e8d61ca588d10d
+VOCAB=0ee587b5d4b94f48993dcccf9868ea77_tokenizer.vocab
+VOCAB_SHA256=41130ff456706304a1adec782ccc9e003c4d417e8e324353d281be958cac4e17
 mkdir -p models
-if [ ! -f models/nemo/model_weights.ckpt ]; then
+# unpacked already: the checkpoint is there (it is moved last), and the vocabulary is whole (a short
+# one, after a crash, is unpacked again)
+if [ ! -f models/nemo/model_weights.ckpt ] || ! echo "$VOCAB_SHA256  models/nemo/$VOCAB" | sha256sum -c --quiet - >/dev/null 2>&1; then
     if [ ! -s $NEMO ]; then
         curl -fL --retry 3 -o $NEMO.part https://huggingface.co/nvidia/parakeet-tdt-0.6b-v3/resolve/$REV/parakeet-tdt-0.6b-v3.nemo
         echo "$NEMO_SHA256  $NEMO.part" | sha256sum -c --quiet - \

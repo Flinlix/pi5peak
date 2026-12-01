@@ -38,8 +38,13 @@ build/split_test: tests/split_test.cpp build/sentences.o | build
 build/wake_test: tests/wake_test.cpp build/wake.o | build
 	$(CXX) $(CXXFLAGS) $^ -o $@
 
-# needs the models (../install.sh); about a minute
-test: build/pi5peak build/split_test build/wake_test
+# what the engines write and how they fail, without the models (decision 0042)
+build/files_test: ../tests/files_test.cpp $(LIBS) $(ENGINE_H) | build
+	$(CXX) $(CXXFLAGS) $< $(LIBS) -ldl -o $@
+
+# needs the models (../install.sh)
+test: build/pi5peak build/split_test build/wake_test build/files_test
+	$(T) ./build/files_test
 	$(T) ./build/split_test | diff -u tests/split_expected.txt -
 	$(T) ./build/wake_test
 	$(T) python3 tests/tool_spec_test.py

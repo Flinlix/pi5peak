@@ -41,6 +41,7 @@ public:
     size_t size() const { return size_; }
 
 private:
+    void index(const std::string &path);   // the table, each entry checked against the file
     uint8_t *map_ = nullptr;
     size_t size_ = 0;
     std::unordered_map<std::string, Blob> index_;

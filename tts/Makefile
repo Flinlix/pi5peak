@@ -38,6 +38,8 @@ build/membw: tests/membw.cpp | build
 	$(CXX) $(CXXFLAGS) $< -o $@
 build/incremental_probe: tests/incremental_probe.cpp $(OBJ)
 	$(CXX) $(CXXFLAGS) -Isrc $^ -o $@
+build/voice_cache_test: tests/voice_cache_test.cpp $(OBJ)
+	$(CXX) $(CXXFLAGS) -Isrc $^ -o $@
 build/q8_round_check: tests/q8_round_check.cpp $(OBJ)
 	$(CXX) $(CXXFLAGS) -Isrc $^ -o $@
 build/pool_test: tests/pool_test.cpp build/threadpool.o
@@ -50,10 +52,11 @@ build/pool_test: tests/pool_test.cpp build/threadpool.o
 NORM_LANGS := de en fr es pt
 # the corpus of a language: tests/norm_corpus.txt (de) or tests/norm_corpus_<lang>.txt
 NORM_CORPUS = c=tests/norm_corpus_$$l.txt; [ $$l != de ] || c=tests/norm_corpus.txt
-test: build/pool_test build/norm_dump build/incremental_test build/q8_round_check
+test: build/pool_test build/norm_dump build/incremental_test build/q8_round_check build/voice_cache_test
 	$(T) ./build/pool_test
 	$(TM) ./build/q8_round_check
 	$(TM) ./build/incremental_test models/de models/voices/4Mn9VfG2wsLLEzi5.safetensors
+	$(TM) ./build/voice_cache_test models/de models/voices/4Mn9VfG2wsLLEzi5.safetensors
 	for l in $(NORM_LANGS); do $(NORM_CORPUS); \
 	    $(T) ./build/norm_dump $$l < $$c | diff -u tests/norm_expected_$$l.txt - || exit 1; \
 	    echo "normalization $$l: as the reference ($$(wc -l < $$c) lines)"; done

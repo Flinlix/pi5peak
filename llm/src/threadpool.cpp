@@ -29,10 +29,17 @@ ThreadPool::ThreadPool(int n, int first_cpu) : first_cpu_(first_cpu), n_(n) {
     // gen_ holds the job's thread count in 4 bits (see worker()): 16 would carry into the job
     // counter, no worker would take part and run() would wait forever
     if (n < 1 || n > 15) throw std::runtime_error("thread pool: 1..15 threads, not " + std::to_string(n));
-    for (int i = 1; i < n; i++) threads_.emplace_back([this, i] { worker(i); });
+    try {
+        for (int i = 1; i < n; i++) threads_.emplace_back([this, i] { worker(i); });
+    } catch (...) {   // one could not start: no destructor runs, and a thread not joined would end the process
+        end();
+        throw;
+    }
 }
 
-ThreadPool::~ThreadPool() {
+ThreadPool::~ThreadPool() { end(); }
+
+void ThreadPool::end() {
     stop_.store(true);
     gen_.store(((gen_.load() >> 4) + 1) << 4);
     for (int i = 1; i < n_; i++) { wake_[i].v.fetch_add(1); futex_wake_all(&wake_[i].v); }

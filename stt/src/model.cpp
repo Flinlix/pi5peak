@@ -12,6 +12,7 @@
 #include <stdexcept>
 
 #include "ckpt.h"
+#include "newfile.h"
 #include "threadpool.h"
 
 namespace stt {
@@ -206,11 +207,20 @@ struct Writer {
 struct Reader {
     FILE *f;
     uint32_t ver = kVersion;
-    void raw(void *p, size_t n) { if (n && fread(p, 1, n, f) != n) throw std::runtime_error("weight file: truncated"); }
-    void i(int &v) { raw(&v, 4); }
+    uint64_t left = 0;                 // the file's bytes that are still to come
+    uint64_t shape = 1469598103934665603ull;   // a hash (FNV-1a) of every size in the file, in order
+    void size(uint64_t v) { for (int k = 0; k < 8; k++) { shape ^= (v >> (8 * k)) & 255; shape *= 1099511628211ull; } }
+    void raw(void *p, size_t n) {
+        if (n > left) throw std::runtime_error("weight file: truncated");
+        errno = 0;
+        if (n && fread(p, 1, n, f) != n) throw std::runtime_error(ferror(f) ? std::string("cannot read it: ") + strerror(errno) : "weight file: truncated");
+        left -= n;
+    }
+    void i(int &v) { raw(&v, 4); size((uint64_t)(int64_t)v); }
     template <class T> void vec(std::vector<T> &v) {
         uint64_t n; raw(&n, 8);
-        if (n > (1ull << 32)) throw std::runtime_error("weight file: corrupt length");
+        if (n > left / sizeof(T)) throw std::runtime_error("weight file: a length beyond its end");
+        size(n);
         v.resize(n); raw(v.data(), n * sizeof(T));
     }
 };
@@ -245,49 +255,38 @@ template <class Ar> void Weights::serialize(Ar &ar) {
 }
 
 void Weights::save(const std::string &path) const {
-    std::string tmp = path + ".tmp";
-    FILE *f = fopen(tmp.c_str(), "wb");
-    if (!f) throw std::runtime_error("cannot write " + tmp + ": " + strerror(errno));
-    // The caller goes on without the file when this throws (a full disk, say) and the next start
-    // tries again, so a failure closes the file and removes the partial one, which is as large
-    // as the weights.
-    try {
-        Writer w{f};
-        uint32_t hdr[2] = {kMagic, kVersion};
-        w.raw(hdr, 8);
-        const_cast<Weights *>(this)->serialize(w);
-    } catch (...) {
-        fclose(f);
-        remove(tmp.c_str());
-        throw;
-    }
-    if (fclose(f) != 0) {
-        std::string why = strerror(errno);
-        remove(tmp.c_str());
-        throw std::runtime_error("weight file: close failed: " + why);
-    }
-    if (rename(tmp.c_str(), path.c_str()) != 0) {
-        std::string why = strerror(errno);
-        remove(tmp.c_str());
-        throw std::runtime_error("cannot rename " + tmp + ": " + why);
-    }
+    // The caller goes on without the file when this throws (a full disk, say), and the next start
+    // tries again. Nothing of it is left then: it is as large as the weights.
+    NewFile file(path);
+    Writer w{file.f};
+    uint32_t hdr[2] = {kMagic, kVersion};
+    w.raw(hdr, 8);
+    const_cast<Weights *>(this)->serialize(w);
+    file.commit();
 }
 
 void Weights::load_file(const std::string &path) {
     FILE *f = fopen(path.c_str(), "rb");
     if (!f) throw std::runtime_error("cannot open " + path);
     Reader r{f};
+    struct stat st;
+    if (fstat(fileno(f), &st) == 0) r.left = (uint64_t)st.st_size;
     try {
         uint32_t hdr[2];
         r.raw(hdr, 8);
-        if (hdr[0] != kMagic || hdr[1] != kVersion) throw std::runtime_error("not a pk weight file of version " + std::to_string(kVersion) + " (delete it to rebuild it from the checkpoint)");
+        if (hdr[0] != kMagic || hdr[1] != kVersion) throw std::runtime_error("not a pk weight file of version " + std::to_string(kVersion));
         r.ver = hdr[1];
         serialize(r);
         char extra;
         if (fread(&extra, 1, 1, f) == 1) throw std::runtime_error("trailing data");
-    } catch (const std::exception &e) { fclose(f); throw std::runtime_error(path + ": " + e.what()); }
+    } catch (const std::exception &e) { fclose(f); throw std::runtime_error(path + ": " + e.what() + " (delete it to make it again from the checkpoint)"); }
     fclose(f);
-    for (auto &L_ : L) {   // derived layout, not stored
+    shape = r.shape;
+}
+
+void Weights::derive() {
+    for (auto &L_ : L) {
+        if (L_.dw_w.size() != (size_t)kConvK * kD) throw std::runtime_error("weight file: a convolution has another size than the model's");
         L_.dw_wt.resize(kConvK * kD);
         for (int ch = 0; ch < kD; ch++) for (int j = 0; j < kConvK; j++) L_.dw_wt[(size_t)j * kD + ch] = L_.dw_w[ch * kConvK + j];
     }

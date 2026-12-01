@@ -1,6 +1,7 @@
 // Feeds files to the code that reads outside data (tests/fuzz.py makes them). Each must be read, or
 // refused with a C++ exception; a crash, a sanitizer report or 10 s on one file is a failure.
 //   fuzz_inputs KIND FILE...   prints "FILE" before each, so that the last one printed is the one that failed
+//   fuzz_inputs --make KIND FILE   writes a small valid file (pkw and p40w, with the engines' own code)
 // With the environment variable PI5PEAK_FUZZ_MODELS=DIR (the repository's root), the kind "text" also
 // goes through the two tokenizers of the installed models.
 #include <unistd.h>
@@ -25,7 +26,9 @@
 #include "../pipeline/src/wake.h"
 #include "../stt/src/audio.h"
 #include "../stt/src/ckpt.h"
+#include "../stt/src/model.h"
 #include "../tts/src/json.h"
+#include "../tts/src/model.h"
 #include "../tts/src/normalize.h"
 #include "../tts/src/safetensors.h"
 #include "../tts/src/tokenizer.h"
@@ -73,6 +76,33 @@ static void g4w(const std::string &f) {
     const g4::WeightFile w(f);
     for (const char *name : {"a", "b"})
         if (w.has(name)) use(w.get(name).data, w.get(name).size);
+}
+static void pkw(const std::string &f) {
+    stt::Weights w;
+    w.load_file(f);
+    use(w.embed.data(), w.embed.size() * sizeof(float));
+    use(w.j_out.b.data(), w.j_out.b.size() * sizeof(float));
+    sink = sink + w.shape;
+    try { w.derive(); } catch (const std::exception &) {}   // the valid file is too small for it, too
+}
+static void p40w(const std::string &f) {
+    p40::Weights w;
+    w.load_file(f);
+    use(w.text_emb.data(), w.text_emb.size() * sizeof(float));
+    use(w.upsample.data(), w.upsample.size() * sizeof(float));
+    sink = sink + w.shape;
+}
+static void make(const std::string &kind, const std::string &f) {
+    if (kind == "pkw") {
+        stt::Weights w;
+        w.fb = {1, 2, 3}; w.embed = {4, 5}; w.j_out.b = {6};
+        w.save(f);
+    } else {
+        p40::Weights w;
+        w.flow_layers = 2;
+        w.text_emb = {1, 2, 3}; w.upsample = {4, 5};
+        w.save(f);
+    }
 }
 static void gguf(const std::string &f) {
     const g4::Gguf g(f);
@@ -142,8 +172,12 @@ static void text(const std::string &f) {
 
 int main(int argc, char **argv) {
     const std::map<std::string, void (*)(const std::string &)> kinds = {
-        {"wav", wav}, {"ckpt", ckpt}, {"vocab", vocab}, {"safetensors", safetensors}, {"g4w", g4w},
+        {"wav", wav}, {"ckpt", ckpt}, {"vocab", vocab}, {"safetensors", safetensors}, {"g4w", g4w}, {"pkw", pkw}, {"p40w", p40w},
         {"gguf", gguf}, {"json", json}, {"tokenizer", tokenizer}, {"text", text}};
+    if (argc == 4 && std::string(argv[1]) == "--make" && (std::string(argv[2]) == "pkw" || std::string(argv[2]) == "p40w")) {
+        make(argv[2], argv[3]);
+        return 0;
+    }
     if (argc < 3 || !kinds.count(argv[1])) {
         fprintf(stderr, "usage: fuzz_inputs KIND FILE...\n");
         return 2;

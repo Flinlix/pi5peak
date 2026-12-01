@@ -42,6 +42,7 @@ are shown (Python by its stacks, C++ by gdb if it is installed), and they are en
 | `pipeline/tests/adapter_test.py` | the package end to end: a tool turn, a voice switch |
 | `pipeline/tests/webui_test.py` | the web UI's server as a browser drives it |
 | `pipeline/tests/handsfree_test.py` | the hands-free mode: speech starts a turn and a pause ends it, no turn while a reply plays, steady noise |
+| `tests/files_test.cpp` (in `pipeline`'s) | a full disk, two writers of one file, leftovers of a killed one, and a thread that cannot start, in all three engines |
 | `pipeline/tests/handsfree_turns_test.py` | how hands-free turns begin and end: a press and 8 s to speak, a press in the pause, a switch of the mode, 60 s of speech, large blocks |
 | `pipeline/tests/wake_word_test.py` | the wake word: what is answered, what is not, and a press that needs none |
 | `pipeline/tests/sequence_test.py` | random sequences of actions (four fixed ones, and those that failed before): turns, errors and a question at the end |

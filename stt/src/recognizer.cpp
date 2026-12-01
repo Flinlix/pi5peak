@@ -14,6 +14,11 @@ static double now_ms() {
     return std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now().time_since_epoch()).count();
 }
 
+// The sizes of everything in the weight file the pipeline uses (Weights::shape), so that no work
+// reads beyond a tensor of a damaged file. It changes with the file's version: the error below
+// tells the new one, from a file that was just converted. Other precisions (for measurements) are not checked.
+static constexpr uint64_t kShapeI8b256 = 0x755b62553b3d8832ull;
+
 static std::string prec_name(Prec p, int block) {
     switch (p) {
         case Prec::F32: return "f32";
@@ -34,6 +39,11 @@ Recognizer::Recognizer(const std::string &dir, RecognizerConfig cfg) : cfg_(cfg)
     if (FILE *f = fopen(wf.c_str(), "rb")) {
         fclose(f);
         w_.load_file(wf);
+        if (cfg_.prec == Prec::I8 && cfg_.i8_block == 256 && w_.shape != kShapeI8b256) {
+            char found[32]; snprintf(found, sizeof found, "0x%016llx", (unsigned long long)w_.shape);
+            throw std::runtime_error(wf + ": its parts have other sizes than the model's (" + found + ") (delete it to make it again from the checkpoint)");
+        }
+        w_.derive();
     } else {
         TorchCkpt ck(dir + "/model_weights.ckpt");
         w_.load(ck, cfg_.prec, cfg_.i8_block);
@@ -50,6 +60,8 @@ Recognizer::Recognizer(const std::string &dir, RecognizerConfig cfg) : cfg_(cfg)
     }
     if (vp.empty()) throw std::runtime_error("no *_tokenizer.vocab in " + dir);
     vocab_ = std::make_unique<Vocab>(vp);
+    if (vocab_->size() != kVocab)   // the decoder's tokens are looked up in it
+        throw std::runtime_error(vp + " has " + std::to_string(vocab_->size()) + " tokens, not " + std::to_string(kVocab) + " (stt/scripts/fetch-models.sh unpacks it again)");
     enc_ = std::make_unique<Encoder>(w_, c);
     dec_ = std::make_unique<Decoder>(w_, c);
     if (cfg_.warmup) transcribe(std::vector<float>(16000, 0.f));   // touches every weight once
