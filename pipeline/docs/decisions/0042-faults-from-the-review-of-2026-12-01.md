@@ -125,3 +125,44 @@ Every model was converted again from its checkpoint, in a folder of its own: the
 the TTS's five are byte for byte those made before. `make test` (15 transcripts and the speech as
 recorded) and `make failures` (26 of 26) pass, and the memory checks of all four parts give no report.
 The models and caches in use are unchanged but for five new files of voices.
+
+## The language model: tools, injected texts and the context
+`llm/tests/turns_test.cpp` runs the real session, tools and JSON with a stand-in for the model, which answers
+from a script, so it needs no weights. Where it can be, the context must be that of the same
+conversation without the fault. The code before (with the fixes above) fails 20 of its 22 cases, and it
+passes all now. Of the other two, one shows what stays as it was, and the other (a first pass that
+fails) fails on the code before the fixes above. These faults needed a rare case, and most need tools.
+- **A text to inject that did not fit, failed or was cancelled** left the context without the opening of the user's
+  turn, and the next question was read in another role. Whether it can fit, with a question and its reply, is
+  looked at before anything is changed, and after a failure or a cancel the opening is written again. In the
+  pipeline, the texts queued behind it are no longer lost.
+- **A tool's failure that cannot be written** (with NaN in it) lost the call that waited for it; trying again could
+  crash. It is told to the model as a failure, as under `registry`. A result whose decode fails can be given again.
+- **A press while a long tool result was decoded** waited for all of it (5 passes for 600 tokens in the test).
+  It waits for one pass now. The rest of the result is decoded with the work ahead.
+- **A new question while a call waited, in a nearly full context:** 77 of 475 sizes in the test blocked every question
+  after it, until a new conversation. The turn now ends before the call if there is no room to answer it.
+- **A question after a result without its reply** (`yield`) dropped the whole turn before it. A
+  result that did not fit ended as a normal turn; its reply says `context_full` now.
+- **With a temperature above 0** (not the pipeline) a call could be drawn where none may be, and its tool could
+  run. Now none is drawn, and none runs.
+- **Calls that end oddly:** a turn's end inside a call gave another context with drafts than without; a press just
+  before a speculated call kept it open; a call in a thought that was not closed, and a thought's
+  tag inside a call, ran to the reply's limit; the name of a tool that does not exist could
+  write the template's tags (no tool ran).
+- **Whole numbers from 2^53 on** changed in a tool's arguments and results. They keep their digits.
+
+The replies are the same: 14 and 39 questions (`llm/bench/conversation.txt` and `conversation_long.txt`), each plain,
+without the drafter, and word by word with speculation, give byte for byte the replies of the code before.
+
+These are by reading only, as they need a rare moment:
+- The speech of an old turn could end the new turn's boost, and only speed was lost.
+- A cancel at the daemon's end could be lost, so that it waited for the final transcript or a reply.
+- The bench's callbacks used data that was gone before the pipeline ended.
+
+For text that is still growing, the TTS adds no full stop. It left the one for Hindi and the one for Chinese and
+Japanese. They are removed now (tried with both builds). The five languages have neither, and their text and speech stay the same.
+
+With these, `make test` (15 transcripts and the speech as recorded), `make failures` (26 of 26) and 83 new random
+sequences of actions pass, and the memory checks of all four parts give no report. In 60 s each, 102,000
+inputs of JSON, 114,200 of the tokenizer and 19,900 of text showed no failure. The models and caches are unchanged.

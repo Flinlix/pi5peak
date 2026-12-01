@@ -224,7 +224,7 @@ void Pipeline::shutdown() {
         if (stop_) return;
         stop_ = true;
         reply_cancel_ = true; tts_cancel_ = true; spec_stop_ = true;
-        if (stream_) stream_->cancel();
+        if (stream_) stream_->end();
     }
     cv_.notify_all();
     { std::lock_guard<std::mutex> l(tm_); }
@@ -554,9 +554,10 @@ void Pipeline::orch_loop() {
                     // a later press (its event queued behind this one) keeps its cancel in force:
                     // this utterance gets its transcript but no reply
                     const bool later = press_seq_ != ev.seq;
-                    reply_cancel_ = later;
-                    spec_stop_ = later || !pressed_;              // released already: no speculation
+                    reply_cancel_ = later || stop_;               // (a shutdown's stays in force, too)
+                    spec_stop_ = later || !pressed_ || stop_;     // released already: no speculation
                     if (later || !pressed_) stream_->cancel();    // (no partial either; the final follows)
+                    if (stop_) stream_->end();
                 }
                 listening_ = true;
                 turn_seq_ = ev.seq;
@@ -604,7 +605,13 @@ void Pipeline::orch_loop() {
                 }
                 std::vector<std::string> inj;
                 inj.swap(injects_);
-                for (auto &t : inj) llm_->inject(t, nullptr);
+                for (auto &t : inj) {
+                    try {
+                        llm_->inject(t, nullptr);
+                    } catch (const std::exception &e) {   // the others are still written
+                        if (on_error) on_error(e.what());
+                    }
+                }
                 llm_->idle_work(&reply_cancel_);
             }
         } catch (const std::exception &e) {
@@ -808,8 +815,8 @@ void Pipeline::do_reply(const std::vector<float> &tail, bool lost, Clock::time_p
                 frame_n_ = 0;
                 first_done_ = false;
                 trimmed_ms_ = 0;
+                tts_turn_ = turn;   // with first_done_: the turn before must not set it from here on
             }
-            tts_turn_ = turn;
             tts_cancel_ = false;
         }
     }
@@ -941,7 +948,7 @@ void Pipeline::do_reply(const std::vector<float> &tail, bool lost, Clock::time_p
         } else {
             res = "{\"error\": \"tool_raised\", \"message\": \"no handler for yielded calls\"}";
         }
-        llm_->inject_tool_result(c.id, res);
+        llm_->inject_tool_result(c.id, res, &reply_cancel_);
         r = llm_->continue_reply(on_text, &reply_cancel_);
         ts.n_tool_calls += (int)r.tool_calls.size();
     }
@@ -1052,7 +1059,7 @@ bool Pipeline::put_audio(int turn, size_t si, bool boost, const float *x, int n,
     }
     const bool w = sink_.write(x, n);
     std::lock_guard<std::mutex> l(tm_);
-    if (!first_done_ && ends_first) {   // the first chunk is out (or refused)
+    if (!first_done_ && ends_first && turn == tts_turn_.load()) {   // the first chunk is out (or refused)
         first_done_ = true;
         if (boost) tts_one_core();
         tcv_.notify_all();
@@ -1137,7 +1144,7 @@ void Pipeline::speak_growing(const TtsItem &first) {
         std::lock_guard<std::mutex> l(tm_);
         if (boost) tts_one_core();
         boost = false;
-        if (!first_done_) { first_done_ = true; tcv_.notify_all(); }
+        if (!first_done_ && first.turn == tts_turn_.load()) { first_done_ = true; tcv_.notify_all(); }
     };
     if (boost) tts_->set_threads(4);
     bool ok = true;
@@ -1274,7 +1281,8 @@ void Pipeline::tts_loop() {
                 ok = put(buf.data(), n);
                 if (boost && (sink_.written() - sink_.played() >= kBoostLead || u->stats.frames >= kBoostFrames)) {
                     std::lock_guard<std::mutex> l(tm_);
-                    if (!first_done_) { first_done_ = true; tts_one_core(); tcv_.notify_all(); }
+                    tts_one_core();
+                    if (!first_done_ && item.turn == tts_turn_.load()) { first_done_ = true; tcv_.notify_all(); }
                     boost = false;
                 }
             }
@@ -1287,7 +1295,7 @@ void Pipeline::tts_loop() {
         if (ok) flush_gate(item.turn, si);
         std::lock_guard<std::mutex> l(tm_);
         if (boost) tts_one_core();   // a boost that ended with the sentence
-        if (!first_done_) {   // the LLM goes on
+        if (!first_done_ && item.turn == tts_turn_.load()) {   // the LLM goes on
             first_done_ = true;
             tcv_.notify_all();
         }

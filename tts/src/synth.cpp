@@ -371,6 +371,13 @@ int Utterance::next(float *pcm) {
 static std::string prepare_partial(const std::string &text) {
     std::string t = prepare_text_prompt(text, nullptr);
     if (!t.empty() && t.back() == '.' && (text.empty() || trim(text).back() != '.')) t.pop_back();
+    // and the stop it adds to other scripts (none of the five languages has one)
+    for (const std::string stop : {"\xE0\xA5\xA4", "\xE3\x80\x82"}) {
+        auto ends = [&](const std::string &s) { return s.size() >= stop.size() && s.compare(s.size() - stop.size(), stop.size(), stop) == 0; };
+        if (!ends(t) || ends(trim(text))) continue;
+        t.resize(t.size() - stop.size());
+        while (!t.empty() && t.back() == ' ') t.pop_back();   // (and the space before it)
+    }
     return t;
 }
 

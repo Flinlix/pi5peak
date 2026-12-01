@@ -15,7 +15,7 @@ struct Json {
     bool b = false;
     double num = 0;
     bool integer = false;   // a number written without fraction or exponent
-    std::string str;
+    std::string str;        // a string; or the digits of an integer a double may not hold (2^53 and more)
     std::vector<Json> arr;
     std::vector<std::pair<std::string, Json>> obj;  // insertion order kept
 

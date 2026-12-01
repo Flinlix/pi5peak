@@ -127,6 +127,7 @@ bool Stream::partial_now() {
 std::string Stream::finish() {
     const double t0 = now_ms();
     cancel_.store(false);   // a cancel aimed at a running partial does not stop the final
+    if (ended_.load()) cancel_.store(true);   // end() does (it sets ended_ first, so that none is lost)
     std::string f = transcribe(true);
     stats.ms_final = now_ms() - t0;
     return f;

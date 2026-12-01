@@ -34,6 +34,9 @@ build/tok_dump: tests/tok_dump.cpp $(OBJ)
 
 build/session_test: tests/session_test.cpp $(OBJ)
 	$(CXX) $(CXXFLAGS) $^ -o $@
+# the real session, tools and JSON with a stand-in for the model
+build/turns_test: tests/turns_test.cpp $(addprefix build/obj/,session.o tools.o json.o threadpool.o weightfile.o)
+	$(CXX) $(CXXFLAGS) $^ -o $@
 build/spec_test: tests/spec_test.cpp $(OBJ)
 	$(CXX) $(CXXFLAGS) $^ -o $@
 build/ppl: tests/ppl.cpp $(OBJ)
@@ -81,8 +84,9 @@ build/gemv_bw: tests/gemv_bw.cpp $(OBJ)
 bench-kernels: build/draft_time build/gemm_bw build/gemv_bw build/fwd_bench
 
 # needs models/gemma4-e2b.g4w; tokenizer check against llama.cpp needs `make ref`
-test: build/session_test build/tok_dump build/pool_test
+test: build/session_test build/tok_dump build/pool_test build/turns_test
 	$(T) ./build/pool_test
+	$(T) ./build/turns_test
 	$(TM) ./build/session_test models/gemma4-e2b.g4w
 
 # reference tools linked against llama.cpp (validation only)

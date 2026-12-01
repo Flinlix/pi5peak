@@ -31,6 +31,7 @@ public:
     bool partial_now();                 // a partial of all audio so far, now; true if it changed
     const std::string &partial() const { return partial_; }
     std::string finish();               // the end of the audio: final transcript
+    void end() { ended_.store(true); cancel_.store(true); }   // no more is needed: finish() is cancelled, too
     void cancel() { cancel_.store(true); }   // ends a running partial between encoder layers (Cancelled); finish() clears it
     // The raw log-mel cache [m][128]: the complete frames after push(), all frames after
     // finish(). For tests (tests/mel_check.cpp checks it against the offline mel_frames).
@@ -50,7 +51,7 @@ private:
     int n_mel_ = 0;
     size_t partial_at_ = 0;             // audio samples covered by the last partial
     std::string partial_;
-    std::atomic<bool> cancel_{false};
+    std::atomic<bool> cancel_{false}, ended_{false};
 };
 
 std::string asr_text(const Vocab &v, const std::vector<int> &ids);

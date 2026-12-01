@@ -112,6 +112,7 @@ struct Parser {
             j.kind = Json::Num; j.num = strtod(t.c_str(), &end);
             j.integer = t.find_first_of(".eE") == std::string::npos;
             if (!end || *end) fail("bad number");
+            if (j.integer && std::isfinite(j.num) && std::fabs(j.num) >= 9.007199254740992e15 && t[t[0] == '-'] != '0') j.str = t;
         } else fail("unexpected character");
         return j;
     }
@@ -176,6 +177,7 @@ void dump_val(const Json &j, std::string &o) {
         case Json::Num: {
             if (std::isnan(j.num) || std::isinf(j.num)) throw std::runtime_error("json: NaN or infinity cannot be written");
             char b[32];
+            if (j.integer && !j.str.empty()) { o += j.str; break; }
             if (j.integer && std::fabs(j.num) < 9.007199254740992e15) snprintf(b, sizeof b, "%lld", (long long)j.num);
             else {   // shortest repr that reads back, as Python's float repr
                 for (int prec = 1; prec <= 17; prec++) { snprintf(b, sizeof b, "%.*g", prec, j.num); if (strtod(b, nullptr) == j.num) break; }

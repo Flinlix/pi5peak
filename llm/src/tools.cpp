@@ -31,6 +31,7 @@ std::string upper(const Json *j) {
     return s;
 }
 std::string num_text(const Json &j) {
+    if (j.integer && !j.str.empty()) return j.str;
     char b[32];
     if (j.integer && std::fabs(j.num) < 9.007199254740992e15) snprintf(b, sizeof b, "%lld", (long long)j.num);
     else {

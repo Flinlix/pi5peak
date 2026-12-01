@@ -132,10 +132,10 @@ int bench(int argc, char **argv) {
     if (cfg.tts_boost && (cfg.tts_threads != Config().tts_threads || cfg.tts_first_cpu != Config().tts_first_cpu))
         throw std::runtime_error("--tts-threads needs --no-boost (the boost runs its own pool of 4)");
     SavingSink sink(delay_ms);
+    std::mutex m; std::condition_variable cv;   // before the pipeline, whose threads use them until it ends
+    std::vector<TurnStats> turns;
     Pipeline p(cfg, sink);
     fprintf(stderr, "load %.0f ms\n", p.load_ms);
-    std::mutex m; std::condition_variable cv;
-    std::vector<TurnStats> turns;
     p.on_turn = [&](const TurnStats &t) { std::lock_guard<std::mutex> l(m); turns.push_back(t); cv.notify_all(); };
     p.on_error = [&](const std::string &e) { fprintf(stderr, "error: %s\n", e.c_str()); };
     p.start();

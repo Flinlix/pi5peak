@@ -31,7 +31,7 @@ are shown (Python by its stacks, C++ by gdb if it is installed), and they are en
 | ruff, mypy (strict) | the Python package, the web UI server and the examples |
 | `stt`: `make test` | the thread pool; the incremental mel spectrogram equals the offline one |
 | `tts`: `make test` | the thread pool; an utterance extended to a longer text goes on bit for bit as the text and its frames give step by step (`tests/incremental_test.cpp`); the text normalization of each language equals the reference's (`tests/norm_expected_<lang>.txt`) |
-| `llm`: `make test tools-check tool-test` | the thread pool (jobs on every thread count; a worker left out of the jobs sleeps); the cache equals the chat template's render after every kind of turn; tool declarations and calls as the template writes them; tool turns with the real model |
+| `llm`: `make test tools-check tool-test` | the thread pool (jobs on every thread count; a worker left out of the jobs sleeps); turns that go wrong, with a stand-in for the model (`tests/turns_test.cpp`: injected texts and tool results that fail, do not fit or are cancelled, odd calls); the cache equals the chat template's render after every kind of turn; tool declarations and calls as the template writes them; tool turns with the real model |
 | `tests/fuzz.py --replay` | every broken input found by `make fuzz` is read or refused with an error, by a build with sanitizers |
 | `pipeline/tests/split_test` | the sentence splitter, against `tests/split_expected.txt` |
 | `pipeline/tests/wake_test` | the wake word's matching: whole words, capitals, accents, punctuation |

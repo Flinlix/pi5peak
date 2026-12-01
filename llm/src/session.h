@@ -82,7 +82,9 @@ public:
     void set_tool_options(const ToolOptions &o);
     // yield: the result of the oldest owed call (text or JSON; a JSON object with "error" is a
     // failure), then continue_reply() goes on with the same turn.
-    void inject_tool_result(const std::string &call_id, const std::string &result);
+    // Cancelled while the result is decoded: continue_reply() ends the reply as interrupted, and the
+    // rest of the result is decoded with the work ahead.
+    void inject_tool_result(const std::string &call_id, const std::string &result, const std::atomic<bool> *cancel = nullptr);
     ReplyStats continue_reply(const TextCallback &on_text, const std::atomic<bool> *cancel = nullptr);
     bool tool_results_owed() const { return gen_.active && gen_.waiting; }
     // A system message between turns (context for the model), without a reply.
@@ -129,6 +131,7 @@ private:
         bool active = false, spec = false, done = false, has_content = false;
         // tools
         bool in_call = false, waiting = false, withhold = false, after_result = false, in_thought = false;
+        bool resumable = false;   // yield: the result is written, continue_reply() is due
         int call_start = -1, calls_left = 0, unreadable_run = 0, last_tool_end = 0;
         std::string call_text;
         std::vector<ToolCall> owed;
@@ -149,7 +152,8 @@ private:
     enum Emit { E_STOP, E_GO, E_CALL, E_PAUSE };
     Emit gen_emit(int32_t t, const TextCallback &on_text, const std::atomic<bool> *cancel);
     void handle_call(const std::atomic<bool> *cancel);
-    void write_response(const std::string &name, const std::string &text, bool with_open);
+    void write_response(const std::string &name, const std::string &text, bool with_open, const std::atomic<bool> *cancel);
+    void drop_open_call();
     void close_open_tool_turn();
     int32_t banned() const;
     bool gen_step(const TextCallback &on_text, const std::atomic<bool> *cancel);
