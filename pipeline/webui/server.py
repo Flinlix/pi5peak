@@ -56,8 +56,9 @@ ROOT = os.path.dirname(HERE)
 sys.path.insert(0, os.path.join(ROOT, "python"))
 from pi5peak import Event, Pi5peak, Voice  # noqa: E402
 
-# the prompt with which Gemma E2B calls its tools (decision 0003: "in ganzen Sätzen" keeps it from calling)
-DEFAULT_SYSTEM = "Du bist ein freundlicher Sprachassistent. Antworte kurz auf Deutsch, ohne Aufzählungen, Markdown oder Emojis."
+# the prompt with which Gemma E2B calls its tools (decision 0003: "in ganzen Sätzen" keeps it from calling);
+# without "kurz" for longer answers, and why no sentence tells it to call them: decision 0039
+DEFAULT_SYSTEM = "Du bist ein freundlicher Sprachassistent. Antworte auf Deutsch, ohne Aufzählungen, Markdown oder Emojis."
 WS_GUID = "258EAFA5-E914-47DA-95CA-C5AB0DC85B11"
 MAX_SYSTEM_PROMPT = 4000   # characters
 MAX_WAKE_WORD = 200

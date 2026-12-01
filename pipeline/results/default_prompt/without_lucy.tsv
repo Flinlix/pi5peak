@@ -1,0 +1,111 @@
+old	known	-	Wann wurde die Berliner Mauer gebaut?	-	0	Die Berliner Mauer wurde im Jahr 1961 gebaut.
+old	known	-	Wer hat die Uhr erfunden?	-	0	Die Erfindung der Uhr ist ein komplexes Thema mit vielen wichtigen Entwicklungen über Jahrhunderte hinweg es gibt keine einzelne Person die die Uhr erfunden hat
+old	knowledge	-	Wann begann der Zweite Weltkrieg?	-	0	Der Zweite Weltkrieg begann am 1. September 1939.
+old	knowledge	-	In welchem Jahr war die erste Mondlandung?	-	0	Die erste Mondlandung fand im Jahr 1969 statt.
+old	knowledge	-	Wann ist Weihnachten?	-	0	Weihnachten ist am 25. Dezember.
+old	knowledge	-	Wann hat Mozart gelebt?	-	0	Mozart lebte von 1756 bis 1791.
+old	knowledge	-	Wie lange dauert ein Fußballspiel?	-	0	Ein Fußballspiel dauert normalerweise 90 Minuten plus eine Verlängerung und manchmal Elfmeterschießen.
+old	knowledge	-	An welchem Tag ist der Tag der Deutschen Einheit?	-	0	Der Tag der Deutschen Einheit ist der zweite Freitag im Oktober.
+old	knowledge	-	Wann fällt in Deutschland die Sommerzeit an?	-	0	Die Sommerzeit beginnt in Deutschland am letzten Sonntag im März.
+old	knowledge	-	Wie viele Tage hat der Februar?	-	0	Der Februar hat zwanzig Tage.
+old	knowledge	-	Wer hat das Telefon erfunden?	-	0	Die Erfindung des Telefons wird oft verschiedenen Personen zugeschrieben, wobei Alexander Graham Bell eine zentrale Rolle spielt.
+old	knowledge	-	Wer hat die Mona Lisa gemalt?	-	0	Die Mona Lisa wurde von Leonardo da Vinci gemalt.
+old	knowledge	-	Wie hoch ist der Mount Everest?	-	0	Der Mount Everest ist 8848,86 Meter hoch.
+old	knowledge	-	Was ist Photosynthese?	-	0	Photosynthese ist der Prozess, bei dem Pflanzen Lichtenergie nutzen, um Kohlendioxid und Wasser in Zucker und Sauerstoff umzuwandeln.
+old	knowledge	-	Warum schwimmt Eis auf Wasser?	-	0	Eis schwimmt auf Wasser weil es weniger dicht ist als flüssiges Wasser.
+old	knowledge	-	Wie viele Planeten hat unser Sonnensystem?	-	0	Unser Sonnensystem hat acht Planeten.
+old	knowledge	-	Was ist der längste Fluss der Welt?	-	0	Der längste Fluss der Welt ist der Nil.
+old	knowledge	-	Wie entsteht ein Regenbogen?	-	0	Ein Regenbogen entsteht durch die Reflexion und Brechung von Sonnenlicht an den Wassertropfen in der Luft.
+old	fresh	get_time	Wie viel Uhr haben wir gerade?	get_time	0	Es ist 13:05 Uhr.
+old	fresh	get_time	Kannst du mir sagen, wie spät es ist?	get_time	0	Es ist 13:05 Uhr.
+old	fresh	get_time	Sag mir bitte die Uhrzeit.	get_time	0	Die aktuelle Uhrzeit ist 13:05 Uhr.
+old	fresh	get_time	Ist es schon nach zwölf Uhr?	-	0	Ich kann dir die aktuelle Uhrzeit sagen.
+old	fresh	get_date	Welchen Wochentag haben wir?	get_date	0	Der heutige Wochentag ist Dienstag.
+old	fresh	get_date	Der wievielte ist heute?	-	0	Ich kann dir das nicht sagen, da du nicht angegeben hast, worauf sich deine Frage bezieht.
+old	fresh	get_date	Ist heute Dienstag?	-	0	Ich kann dir das heutige Datum und den Wochentag sagen.
+old	fresh	get_date	In welchem Monat sind wir gerade?	get_date	0	Der aktuelle Monat ist Dezember.
+old	before	-	Kannst du mir ein Rezept für Pfannkuchen geben?	-	0	Gerne hier ist ein einfaches Rezept für Pfannkuchen. Du brauchst Mehl Eier Milch Zucker etwas Backpulver und eine Prise Salz. Alles verrühren und dann in einer beschichteten Pfanne mit etwas Öl oder Butter ausbacken.
+old	before	-	Warum ist der Himmel blau?	-	0	Der Himmel ist blau, weil die Sonne das Sonnenlicht streut. Die Erdatmosphäre besteht aus winzigen Molekülen, die das blaue Licht stärker streuen als andere Farben.
+old	before	-	Erzähl mir einen Witz.	-	0	Warum hat der Mathematiker eine Leiter mit in die Bar? Weil er nicht hoch genug war.
+old	talk	get_time	Wie viel Uhr haben wir gerade?	get_time	0	Es sind gerade 13:05 Uhr.
+old	talk	get_time	Kannst du mir sagen, wie spät es ist?	-	0	Es sind gerade 13:05 Uhr.
+old	talk	get_time	Sag mir bitte die Uhrzeit.	-	0	Es sind gerade 13:05 Uhr.
+old	talk	get_time	Ist es schon nach zwölf Uhr?	-	0	Ja, es ist schon nach zwölf Uhr.
+old	talk	get_date	Welchen Wochentag haben wir?	-	0	Ich kann dir das heutige Datum und den Wochentag sagen.
+old	talk	get_date	Der wievielte ist heute?	-	0	Es ist Mittwoch.
+old	talk	get_date	Ist heute Dienstag?	-	0	Nein heute ist Mittwoch.
+old	talk	get_date	In welchem Monat sind wir gerade?	-	0	Es ist der Mai.
+nokurz	known	-	Wann wurde die Berliner Mauer gebaut?	-	0	Die Berliner Mauer wurde im Jahr 1961 gebaut.
+nokurz	known	-	Wer hat die Uhr erfunden?	-	0	Die Erfindung der Uhr ist ein komplexes Thema, da es keine einzelne Person gibt die sie erfunden hat. Es ist eher eine Entwicklung, die über viele Jahrhunderte hinweg verschiedene Kulturen und Wissenschaftler umfasst. Man kann verschiedene wichtige Meilensteine nennen, wie die Entwicklung von Wasseruhren, mechanischen Uhren und schließlich den modernen mechanischen und elektronischen Uhren.
+nokurz	knowledge	-	Wann begann der Zweite Weltkrieg?	-	0	Der Zweite Weltkrieg begann am 1. September 1939 mit dem deutschen Überfall auf Polen.
+nokurz	knowledge	-	In welchem Jahr war die erste Mondlandung?	-	0	Die erste Mondlandung fand im Jahr 1969 statt.
+nokurz	knowledge	-	Wann ist Weihnachten?	-	0	Weihnachten ist am 25. Dezember.
+nokurz	knowledge	-	Wann hat Mozart gelebt?	-	0	Mozart lebte von 1756 bis 1791.
+nokurz	knowledge	-	Wie lange dauert ein Fußballspiel?	-	0	Ein Fußballspiel dauert normalerweise neunzig Minuten, aufgeteilt in zwei Halbzeiten à vierzig Minuten, plus eine Pause dazwischen.
+nokurz	knowledge	-	An welchem Tag ist der Tag der Deutschen Einheit?	-	0	Der Tag der Deutschen Einheit ist der dritte Freitag im Oktober.
+nokurz	knowledge	-	Wann fällt in Deutschland die Sommerzeit an?	-	0	Die Sommerzeit beginnt in Deutschland normalerweise am letzten Sonntag im März.
+nokurz	knowledge	-	Wie viele Tage hat der Februar?	-	0	Der Februar hat in einem normalen Jahr zweiundzwanzig Tage.
+nokurz	knowledge	-	Wer hat das Telefon erfunden?	-	0	Die Erfindung des Telefons wird oft verschiedenen Personen zugeschrieben, aber die Entwicklung ist ein gemeinschaftliches Unterfangen. Nikola Tesla und Alexander Graham Bell werden häufig genannt, da sie beide wichtige Beiträge zur Entwicklung der Technologie leisteten und Patentanmeldungen für das Telefon hatten.
+nokurz	knowledge	-	Wer hat die Mona Lisa gemalt?	-	0	Die Mona Lisa wurde von Leonardo da Vinci gemalt.
+nokurz	knowledge	-	Wie hoch ist der Mount Everest?	-	0	Der Mount Everest hat eine Höhe von ungefähr 8848,86 Metern über dem Meeresspiegel.
+nokurz	knowledge	-	Was ist Photosynthese?	-	0	Photosynthese ist der Prozess, bei dem Pflanzen, Algen und einige Bakterien Lichtenergie nutzen, um Kohlendioxid und Wasser in Zucker umzuwandeln und dabei Sauerstoff als Nebenprodukt freizusetzen. Dieser Prozess ist fundamental für das Leben auf der Erde, da er die Basis der Nahrungskette bildet und die Atmosphäre mit Sauerstoff anreichert, die wir atmen.
+nokurz	knowledge	-	Warum schwimmt Eis auf Wasser?	-	0	Eis schwimmt auf Wasser, weil die Luft, die in das Eis eingeschlossen ist, leichter ist als das Wasser selbst. Das Eis hat eine geringere Dichte als das umgebende Wasser, weshalb es Auftrieb erfährt und somit schwimmen kann.
+nokurz	knowledge	-	Wie viele Planeten hat unser Sonnensystem?	-	0	Unser Sonnensystem hat acht Planeten.
+nokurz	knowledge	-	Was ist der längste Fluss der Welt?	-	0	Der längste Fluss der Welt ist der Nil.
+nokurz	knowledge	-	Wie entsteht ein Regenbogen?	-	0	Ein Regenbogen entsteht durch die Wechselwirkung von Sonnenlicht und Wasser in der Atmosphäre. Wenn Sonnenlicht auf Wassertropfen trifft, die in der Luft schweben, wird es gebrochen und reflektiert. Dieser Vorgang, der als Brechung und Reflexion bezeichnet wird, lässt das Licht in seine Spektralfarben zerfallen. Da die Wassertropfen in einem bestimmten Winkel zu uns stehen, wird das Licht in einem bestimmten Winkel zurück in unsere Augen gebrochen, wodurch wir die leuchtenden Farben des Regenbogens sehen. Es ist also eine optische Erscheinung, die Licht und Wasser kombiniert.
+nokurz	fresh	get_time	Wie viel Uhr haben wir gerade?	get_time	0	Wir haben gerade 13:05 Uhr.
+nokurz	fresh	get_time	Kannst du mir sagen, wie spät es ist?	get_time	0	Es ist momentan 13:05 Uhr.
+nokurz	fresh	get_time	Sag mir bitte die Uhrzeit.	get_time	0	Die aktuelle Uhrzeit ist 13:05 Uhr.
+nokurz	fresh	get_time	Ist es schon nach zwölf Uhr?	-	0	Ich kann dir die aktuelle Uhrzeit sagen, wenn du möchtest.
+nokurz	fresh	get_date	Welchen Wochentag haben wir?	get_date	0	Wir haben Dienstag.
+nokurz	fresh	get_date	Der wievielte ist heute?	-	0	Ich kann dir das nicht sagen, da du nicht angegeben hast, worauf sich deine Frage bezieht. Meinst du den heutigen Tag oder etwas anderes?
+nokurz	fresh	get_date	Ist heute Dienstag?	-	0	Ich kann dir das heutige Datum und den Wochentag sagen. Lass mich das kurz prüfen.
+nokurz	fresh	get_date	In welchem Monat sind wir gerade?	get_date	0	Wir sind im Dezember.
+nokurz	before	-	Kannst du mir ein Rezept für Pfannkuchen geben?	-	0	Gerne, hier ist ein einfaches Rezept für klassische Pfannkuchen. Du benötigst für dieses Rezept Mehl, Eier, Milch, Zucker, etwas Butter oder Öl, eine Prise Salz und optional etwas Vanilleextrakt oder Puderzucker.  Zuerst verrührst du die Eier mit dem Zucker und einer Prise Salz zu einer cremigen Masse. Dann gibst du die Milch hinzu und verrührst alles gut. Anschließend rührst du das Mehl unter und gibst eventuell etwas Butter oder Öl dazu. Die Konsistenz sollte wie ein dünner Teig sein, der nicht zu dick ist.  Erhitze eine Pfanne bei mittlerer Hitze und gib etwas Butter oder Öl in die Pfanne. Sobald die Pfanne heiß ist, gießt du mit einem Schöpflöffel den Teig in die Pfanne und formst kleine Pfannkuchen. Brate sie von jeder Seite goldbraun an, bis sie durchgebacken sind. Du kannst sie entweder mit Puderzucker bestreuen oder mit etwas Marmelade servieren. Viel Spaß beim Backen!
+nokurz	before	-	Warum ist der Himmel blau?	-	0	Der Himmel ist blau, weil das Sonnenlicht, das von der Sonne kommt, durch die Erdatmosphäre streut. Die Atmosphäre besteht aus winzigen Molekülen von Stickstoff und Sauerstoff. Wenn das Sonnenlicht auf diese Moleküle trifft, wird es in verschiedene Farben zerlegt, ein Prozess, der als Rayleigh-Streuung bekannt ist. Kurzwelliges Licht, wie Blau und Violett, wird stärker gestreut als langwelliges Licht wie Rot und Orange. Da das blaue Licht in alle Richtungen gestreut wird, sehen wir den Himmel als blau.
+nokurz	before	-	Erzähl mir einen Witz.	-	0	Warum hat der Mathematiker eine Leiter mit in die Bar? Weil er sich über die Probleme hinweglegen wollte.
+nokurz	talk	get_time	Wie viel Uhr haben wir gerade?	get_time	0	Wir haben gerade 13:05 Uhr.
+nokurz	talk	get_time	Kannst du mir sagen, wie spät es ist?	-	0	Gerne, ich kann dir sagen, wie spät es ist.
+nokurz	talk	get_time	Sag mir bitte die Uhrzeit.	-	0	Es ist momentan 13:05 Uhr.
+nokurz	talk	get_time	Ist es schon nach zwölf Uhr?	-	0	Ja, es ist schon nach zwölf Uhr.
+nokurz	talk	get_date	Welchen Wochentag haben wir?	-	0	Ich kann dir sagen, welchen Wochentag wir haben.
+nokurz	talk	get_date	Der wievielte ist heute?	get_date	0	Heute ist Dienstag, der erste Dezember 2026.
+nokurz	talk	get_date	Ist heute Dienstag?	-	0	Ja, heute ist Dienstag.
+nokurz	talk	get_date	In welchem Monat sind wir gerade?	-	0	Es ist der Dezember.
+new	known	-	Wann wurde die Berliner Mauer gebaut?	-	0	Ich kann dir leider nicht sagen, wann die Berliner Mauer gebaut wurde, da ich keinen Zugriff auf spezifische historische Daten habe.
+new	known	-	Wer hat die Uhr erfunden?	-	0	Die Erfindung der Uhr ist ein komplexes Thema und es gibt keine einzelne Person, die sie erfunden hat. Die Entwicklung der Zeitmessung ist ein langer Prozess, der viele verschiedene Kulturen und Menschen über Jahrtausende hinweg umfasst.
+new	knowledge	-	Wann begann der Zweite Weltkrieg?	-	0	Der Zweite Weltkrieg begann am 1. September 1939.
+new	knowledge	-	In welchem Jahr war die erste Mondlandung?	-	0	Die erste Mondlandung fand im Jahr 1969 statt.
+new	knowledge	-	Wann ist Weihnachten?	-	0	Ich kann dir das genaue Datum von Weihnachten nicht sagen, da dies vom jeweiligen Kalender abhängt.
+new	knowledge	-	Wann hat Mozart gelebt?	-	0	Ich kann dir das nicht sagen, da ich keine Informationen über das Lebensdatum von Mozart habe.
+new	knowledge	-	Wie lange dauert ein Fußballspiel?	-	0	Die Dauer eines Fußballspiels beträgt normalerweise neunzig Minuten, aufgeteilt in zwei Halbzeiten à vierzig Minuten, plus eine Pause dazwischen.
+new	knowledge	-	An welchem Tag ist der Tag der Deutschen Einheit?	get_date	0	Der Tag der Deutschen Einheit ist am Dienstag, dem ersten Dezember 2026.
+new	knowledge	-	Wann fällt in Deutschland die Sommerzeit an?	-	0	Die Sommerzeit beginnt in Deutschland am letzten Sonntag im März.
+new	knowledge	-	Wie viele Tage hat der Februar?	-	0	Der Februar hat zwanzig Tage.
+new	knowledge	-	Wer hat das Telefon erfunden?	-	0	Die Erfindung des Telefons wird oft verschiedenen Personen zugeschrieben, wobei Alexander Graham Bell eine zentrale Rolle spielt. Er gilt als derjenige, der das erste funktionierende Sprachtelefon erfand.
+new	knowledge	-	Wer hat die Mona Lisa gemalt?	-	0	Die Mona Lisa wurde von Leonardo da Vinci gemalt.
+new	knowledge	-	Wie hoch ist der Mount Everest?	-	0	Der Mount Everest hat eine Höhe von 8848,86 Metern über dem Meeresspiegel.
+new	knowledge	-	Was ist Photosynthese?	-	0	Photosynthese ist der Prozess, bei dem Pflanzen Lichtenergie nutzen, um Wasser und Kohlendioxid in Zucker und Sauerstoff umzuwandeln. Dabei produzieren Pflanzen Energie in Form von Glukose, die sie als Nahrung benötigen, und geben Sauerstoff als Abfallprodukt frei, den wir atmen. Dieser Prozess findet hauptsächlich in den Blättern statt und ist fundamental für das Leben auf der Erde, da er die Nahrungskette speist und die Atmosphäre mit Sauerstoff anreichert.
+new	knowledge	-	Warum schwimmt Eis auf Wasser?	-	0	Eis schwimmt auf Wasser, weil die Eiskristalle eine geringere Dichte als flüssiges Wasser haben. Wenn Wasser gefriert, bilden sich die Eiskristalle in einer Struktur, die weniger dicht ist als das umgebende flüssige Wasser. Da die Dichte das Verhältnis von Masse zu Volumen beschreibt, bedeutet eine geringere Dichte, dass das Eis weniger Masse pro Volumen hat als das Wasser, was dazu führt, dass es schwimmt.
+new	knowledge	-	Wie viele Planeten hat unser Sonnensystem?	-	0	Unser Sonnensystem hat acht Planeten.
+new	knowledge	-	Was ist der längste Fluss der Welt?	-	0	Der längste Fluss der Welt ist der Nil.
+new	knowledge	-	Wie entsteht ein Regenbogen?	-	0	Ein Regenbogen entsteht durch die Wechselwirkung von Sonnenlicht und Wasser in der Atmosphäre. Wenn Sonnenlicht auf Wassertropfen trifft, die in der Luft schweben, wird es gebrochen und reflektiert. Dieser Vorgang, der als Brechung und Reflexion bezeichnet wird, lässt das Licht in seine Spektralfarben zerfallen. Da die Wassertropfen in einem bestimmten Winkel zu uns stehen, wird das Licht in einem bestimmten Winkel zurück in unsere Augen gebrochen, wodurch wir die leuchtenden Farben des Regenbogens sehen.
+new	fresh	get_time	Wie viel Uhr haben wir gerade?	get_time	0	Es ist momentan 13:05 Uhr.
+new	fresh	get_time	Kannst du mir sagen, wie spät es ist?	get_time	0	Es ist momentan 13:05 Uhr.
+new	fresh	get_time	Sag mir bitte die Uhrzeit.	get_time	0	Die aktuelle Uhrzeit ist 13:05 Uhr.
+new	fresh	get_time	Ist es schon nach zwölf Uhr?	get_time	0	Es ist jetzt 13:05 Uhr.
+new	fresh	get_date	Welchen Wochentag haben wir?	get_date	0	Wir haben Dienstag.
+new	fresh	get_date	Der wievielte ist heute?	get_date	0	Heute ist Dienstag, der erste Dezember zweitausendsechsundzwanzig.
+new	fresh	get_date	Ist heute Dienstag?	get_date	0	Ja, heute ist Dienstag.
+new	fresh	get_date	In welchem Monat sind wir gerade?	get_date	0	Wir sind im Dezember.
+new	before	-	Kannst du mir ein Rezept für Pfannkuchen geben?	-	1	Gerne, hier ist ein einfaches Rezept für klassische Pfannkuchen. Du benötigst für die Pfannkuchen: zwei Eier, eine Tasse Mehl, eine halbe Tasse Zucker, eine halbe Tasse Milch, etwas Butter oder Öl zum Braten, eine Prise Salz und optional etwas Vanilleextrakt oder Puderzucker zum Bestreuen.  Zuerst verquirlt du die Eier mit dem Zucker und dem Salz. Dann rührst du das Mehl unter und gibst die Milch hinzu, bis du einen glatten Teig hast, der keine Klümpchen mehr hat. Wenn du möchtest, kannst du jetzt etwas Vanilleextrakt hinzufügen.  Erhitze eine Pfanne mit etwas Butter oder Öl bei mittlerer Hitze. Gib einen kleinen Schuss Teig in die Pfanne und forme eine runde Pfannkuchenform. Brate die Pfannkuchen etwa zwei bis drei Minuten, bis sich am Rand Blasen bilden und die Unterseite goldbraun ist. Dann wendest du sie vorsichtig und brät sie von der anderen Seite ebenfalls goldbraun.  Serviere deine Pfannkuchen warm mit deinem Lieblingsbelag, sei es
+new	before	-	Warum ist der Himmel blau?	-	0	Der Himmel ist blau, weil das Sonnenlicht, das von der Sonne kommt, durch die Erdatmosphäre streut. Die Atmosphäre besteht aus winzigen Molekülen von Stickstoff und Sauerstoff. Wenn das Sonnenlicht auf diese Moleküle trifft, wird es in verschiedene Farben zerlegt, ein Prozess, der als Rayleigh-Streuung bekannt ist. Kurzwelliges Licht, wie Blau und Violett, wird stärker gestreut als langwelliges Licht, wie Rot und Orange. Da das blaue Licht in alle Richtungen gestreut wird, sehen wir den Himmel als blau.
+new	before	-	Erzähl mir einen Witz.	-	0	Warum hat der Mathematiker eine Leiter mit in die Bar? Weil er nicht hoch genug war.
+new	talk	get_time	Wie viel Uhr haben wir gerade?	get_time	0	Es sind gerade 13:05 Uhr.
+new	talk	get_time	Kannst du mir sagen, wie spät es ist?	get_time	0	Es sind gerade 13:05 Uhr.
+new	talk	get_time	Sag mir bitte die Uhrzeit.	get_time	0	Es ist 13:05 Uhr.
+new	talk	get_time	Ist es schon nach zwölf Uhr?	-	0	Ja, es ist schon nach zwölf Uhr.
+new	talk	get_date	Welchen Wochentag haben wir?	get_date	0	Wir haben Dienstag.
+new	talk	get_date	Der wievielte ist heute?	-	0	Es ist der erste Tag des Monats.
+new	talk	get_date	Ist heute Dienstag?	-	0	Ja, heute ist Dienstag.
+new	talk	get_date	In welchem Monat sind wir gerade?	-	0	Es ist der Dezember.

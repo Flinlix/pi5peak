@@ -1,0 +1,60 @@
+default	fresh	Wie spät ist es?	calls: get_time(ok) 	stop 0	Es ist 13:05 Uhr.
+default	fresh	Lucy, wie spät ist es?	calls: NONE	stop 0	Es ist 14:30 Uhr.
+default	fresh	Wie ist die Zeit?	calls: get_time(ok) 	stop 0	Die Zeit ist 13:05 Uhr.
+default	fresh	Lucy, wie ist die Zeit?	calls: get_time(ok) 	stop 0	Die Zeit ist 13:05 Uhr.
+default	fresh	Welcher Tag ist heute?	calls: get_date(ok) 	stop 0	Heute ist Dienstag, der 1. Dezember 2026.
+default	fresh	Lucy, welcher Tag ist heute?	calls: NONE	stop 0	Heute ist Mittwoch.
+default	fresh	Welches Datum haben wir heute?	calls: get_date(ok) 	stop 0	Heute ist Dienstag, der 1. Dezember 2026.
+default	fresh	Lucy, welches Datum haben wir heute?	calls: get_date(ok) 	stop 0	Heute ist Dienstag, der 1. Dezember 2026.
+user	fresh	Wie spät ist es?	calls: get_time(ok) 	stop 0	Es ist momentan 13:05 Uhr.
+user	fresh	Lucy, wie spät ist es?	calls: NONE	stop 0	Es tut mir leid, ich kann dir die genaue Uhrzeit nicht sagen, da ich keinen Zugriff auf eine Echtzeituhr habe. Ich kann dir aber sagen, wann es heute ist, wenn du möchtest.
+user	fresh	Wie ist die Zeit?	calls: get_time(ok) 	stop 0	Die aktuelle Zeit ist 13:05 Uhr.
+user	fresh	Lucy, wie ist die Zeit?	calls: NONE	stop 0	Ich kann dir die aktuelle Uhrzeit sagen.
+user	fresh	Welcher Tag ist heute?	calls: get_date(ok) 	stop 0	Der heutige Tag ist Dienstag, der 1. Dezember 2026.
+user	fresh	Lucy, welcher Tag ist heute?	calls: NONE	stop 0	Ich kann dir das heutige Datum und den Wochentag sagen.
+user	fresh	Welches Datum haben wir heute?	calls: get_date(ok) 	stop 0	Das heutige Datum ist Dienstag, der 1. Dezember 2026.
+user	fresh	Lucy, welches Datum haben wir heute?	calls: get_date(ok) 	stop 0	Das heutige Datum ist Dienstag, der 1. Dezember 2026.
+user+hint	fresh	Wie spät ist es?	calls: get_time(ok) 	stop 0	Es ist momentan 13:05 Uhr.
+user+hint	fresh	Lucy, wie spät ist es?	calls: get_time(ok) 	stop 0	Es ist momentan 13:05 Uhr.
+user+hint	fresh	Wie ist die Zeit?	calls: get_time(ok) 	stop 0	Die aktuelle Zeit ist 13:05 Uhr.
+user+hint	fresh	Lucy, wie ist die Zeit?	calls: get_time(ok) 	stop 0	Die aktuelle Zeit ist 13:05 Uhr.
+user+hint	fresh	Welcher Tag ist heute?	calls: get_date(ok) 	stop 0	Der heutige Tag ist Dienstag, der 1. Dezember 2026.
+user+hint	fresh	Lucy, welcher Tag ist heute?	calls: NONE	stop 0	Heute ist Mittwoch.
+user+hint	fresh	Welches Datum haben wir heute?	calls: get_date(ok) 	stop 0	Das heutige Datum ist Dienstag, der 1. Dezember 2026.
+user+hint	fresh	Lucy, welches Datum haben wir heute?	calls: get_date(ok) 	stop 0	Das heutige Datum ist Dienstag, der 1. Dezember 2026.
+user+direct	fresh	Wie spät ist es?	calls: get_time(ok) 	stop 0	Es ist momentan 13:05 Uhr.
+user+direct	fresh	Lucy, wie spät ist es?	calls: get_time(ok) 	stop 0	Es ist momentan 13:05 Uhr.
+user+direct	fresh	Wie ist die Zeit?	calls: get_time(ok) 	stop 0	Die aktuelle Zeit ist 13:05 Uhr.
+user+direct	fresh	Lucy, wie ist die Zeit?	calls: get_time(ok) 	stop 0	Die aktuelle Zeit ist 13:05 Uhr.
+user+direct	fresh	Welcher Tag ist heute?	calls: get_date(ok) 	stop 0	Heute ist Dienstag, der 1. Dezember 2026.
+user+direct	fresh	Lucy, welcher Tag ist heute?	calls: get_date(ok) 	stop 0	Heute ist Dienstag, der 1. Dezember 2026.
+user+direct	fresh	Welches Datum haben wir heute?	calls: get_date(ok) 	stop 0	Heute ist Dienstag, der 1. Dezember 2026.
+user+direct	fresh	Lucy, welches Datum haben wir heute?	calls: get_date(ok) 	stop 0	Heute ist Dienstag, der 1. Dezember 2026.
+default	replay	Hi, wie geht es dir?	calls: NONE	stop 0	Mir geht es gut danke. Wie kann ich dir helfen?
+default	replay	Wie funktioniert eine Glühbirne?	calls: NONE	stop 0	Eine Glühbirne funktioniert durch den Strom, der durch eine
+default	replay	Hm, okay. Und wie viel Strom braucht so eine Glühbirne?	calls: NONE	stop 0	Die benötigte Stromstärke hängt von der Wattzahl der Glü
+default	replay	Lucy, wie wird das Wetter morgen?	calls: NONE	stop 0	Ich kann dir das Wetter morgen nicht sagen.
+default	replay	Lucy, wie spät ist es?	calls: NONE	stop 0	Ich kann dir die aktuelle Uhrzeit sagen.
+default	replay	Lucy, wie ist die Zeit?	calls: NONE	stop 0	Es ist jetzt 14:30 Uhr.
+default	replay	Lucy, welcher Tag ist heute?	calls: NONE	stop 0	Heute ist Mittwoch.
+user	replay	Hi, wie geht es dir?	calls: NONE	stop 0	Mir geht es gut, danke der Nachfrage. Ich bin ein großes Sp
+user	replay	Wie funktioniert eine Glühbirne?	calls: NONE	stop 0	Eine Glühbirne funktioniert im Grunde durch die Umwandlung 
+user	replay	Hm, okay. Und wie viel Strom braucht so eine Glühbirne?	calls: NONE	stop 0	Die benötigte Stromstärke hängt stark von der Wattzahl de
+user	replay	Lucy, wie wird das Wetter morgen?	calls: NONE	stop 0	Es tut mir leid, aber ich habe keinen Zugriff auf aktuelle W
+user	replay	Lucy, wie spät ist es?	calls: NONE	stop 0	Ich kann dir die aktuelle Uhrzeit sagen. Lass mich kurz prüfen.
+user	replay	Lucy, wie ist die Zeit?	calls: NONE	stop 0	Es tut mir leid, ich habe keine Möglichkeit, die genaue Uhrzeit in Echtzeit abzurufen, da ich keine Verbindung zu externen Systemen habe, die mir die aktuelle Zeit liefern könnten. Ich kann dir aber sagen, ob du möchtest, dass ich dir das Datum oder den Wochentag sage.
+user	replay	Lucy, welcher Tag ist heute?	calls: NONE	stop 0	Ich kann dir das heutige Datum und den Wochentag sagen. Lass mich das kurz überprüfen.
+user+hint	replay	Hi, wie geht es dir?	calls: NONE	stop 0	Mir geht es gut, danke der Nachfrage. Ich bin ein freundlich
+user+hint	replay	Wie funktioniert eine Glühbirne?	calls: NONE	stop 0	Eine Glühbirne funktioniert im Grunde durch die Umwandlung 
+user+hint	replay	Hm, okay. Und wie viel Strom braucht so eine Glühbirne?	calls: NONE	stop 0	Die benötigte Stromstärke hängt stark von der Wattzahl de
+user+hint	replay	Lucy, wie wird das Wetter morgen?	calls: NONE	stop 0	Es tut mir leid, aber ich habe keinen Zugriff auf aktuelle W
+user+hint	replay	Lucy, wie spät ist es?	calls: NONE	stop 0	Ich kann dir die aktuelle Uhrzeit sagen. Lass mich kurz nach der Zeit fragen.
+user+hint	replay	Lucy, wie ist die Zeit?	calls: get_time(ok) 	stop 0	Es ist momentan 13:05 Uhr.
+user+hint	replay	Lucy, welcher Tag ist heute?	calls: get_date(ok) 	stop 0	Heute ist Dienstag, der 1. Dezember 2026.
+user+direct	replay	Hi, wie geht es dir?	calls: NONE	stop 0	Mir geht es gut, danke der Nachfrage. Ich bin ein freundlich
+user+direct	replay	Wie funktioniert eine Glühbirne?	calls: NONE	stop 0	Eine Glühbirne funktioniert im Grunde durch die Umwandlung 
+user+direct	replay	Hm, okay. Und wie viel Strom braucht so eine Glühbirne?	calls: NONE	stop 0	Die benötigte Stromstärke hängt stark von der Wattzahl de
+user+direct	replay	Lucy, wie wird das Wetter morgen?	calls: NONE	stop 0	Ich kann dir das Wetter morgen nicht sagen, da ich keinen Zu
+user+direct	replay	Lucy, wie spät ist es?	calls: get_time(ok) 	stop 0	Es ist momentan 13:05 Uhr.
+user+direct	replay	Lucy, wie ist die Zeit?	calls: get_time(ok) 	stop 0	Es ist momentan 13:05 Uhr.
+user+direct	replay	Lucy, welcher Tag ist heute?	calls: get_date(ok) 	stop 0	Heute ist Dienstag, der 1. Dezember 2026.

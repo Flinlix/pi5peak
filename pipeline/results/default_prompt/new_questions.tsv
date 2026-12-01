@@ -1,0 +1,74 @@
+old	plain	get_time	Wie viel Uhr haben wir gerade?	get_time	0	Es ist 13:05 Uhr.
+old	plain	get_time	Kannst du mir sagen, wie spät es ist?	get_time	0	Es ist 13:05 Uhr.
+old	plain	get_time	Sag mir bitte die Uhrzeit.	get_time	0	Die aktuelle Uhrzeit ist 13:05 Uhr.
+old	plain	get_time	Ist es schon nach zwölf Uhr?	-	0	Ich kann dir die aktuelle Uhrzeit sagen.
+old	plain	get_date	Welchen Wochentag haben wir?	get_date	0	Der heutige Wochentag ist Dienstag.
+old	plain	get_date	Der wievielte ist heute?	-	0	Ich kann dir das nicht sagen, da du nicht angegeben hast, worauf sich deine Frage bezieht.
+old	plain	get_date	Ist heute Dienstag?	-	0	Ich kann dir das heutige Datum und den Wochentag sagen.
+old	plain	get_date	In welchem Monat sind wir gerade?	get_date	0	Der aktuelle Monat ist Dezember.
+old	lucy	get_time	Lucy, wie viel Uhr haben wir gerade?	get_time	0	Es sind 13:05 Uhr.
+old	lucy	get_time	Lucy, kannst du mir sagen, wie spät es ist?	get_time	0	Es ist 13:05 Uhr.
+old	lucy	get_time	Lucy, sag mir bitte die Uhrzeit.	get_time	0	Die Uhrzeit ist 13:05 Uhr.
+old	lucy	get_time	Lucy, ist es schon nach zwölf Uhr?	-	0	Ich kann dir die aktuelle Uhrzeit sagen.
+old	lucy	get_date	Lucy, welchen Wochentag haben wir?	-	0	Ich kann dir das heutige Datum und den Wochentag sagen.
+old	lucy	get_date	Lucy, der wievielte ist heute?	-	0	Ich kann dir nicht sagen, wie viele Lucy es heute gibt.
+old	lucy	get_date	Lucy, ist heute Dienstag?	-	0	Ich kann dir das Datum und den Wochentag sagen.
+old	lucy	get_date	Lucy, in welchem Monat sind wir gerade?	-	0	Ich kann dir das aktuelle Datum sagen.
+old	ordinary	-	Lucy, wie viele Stunden hat ein Tag?	-	0	Ein Tag hat zwanzig vierzehn Stunden.
+old	ordinary	-	Lucy, warum gibt es Schaltjahre?	-	0	Schaltjahre gibt es, um den Kalender an die tatsächliche Umlaufzeit der Erde um die Sonne anzupassen. Die Erde braucht ein halbes Jahr mehr als ein normales Jahr, um eine Sonnenperiode zu vollenden, weshalb jedes vier Jahre ein zusätzlicher Tag hinzugefügt wird.
+old	ordinary	-	Lucy, wann wurde die Berliner Mauer gebaut?	-	0	Die Berliner Mauer wurde von 1961 bis 1989 gebaut.
+old	ordinary	-	Lucy, wie lange muss ein Ei kochen?	-	0	Ein Ei braucht je nach gewünschter Konsistenz etwa sieben bis zehn Minuten.
+old	ordinary	-	Lucy, wer hat die Uhr erfunden?	-	0	Die Uhr wurde von verschiedenen Menschen über viele Jahrhunderte hinweg erfunden. Es gibt keine einzelne Person, die die Uhr erfunden hat.
+old	ordinary	-	Lucy, warum hat eine Woche sieben Tage?	-	0	Eine Woche hat sieben Tage weil es eine traditionelle Zählung ist die sich aus der alten römischen Zeit entwickelt hat
+old	ordinary	-	Lucy, erzähl mir etwas über Katzen.	-	0	Katzen sind wunderschöne und unabhängige Tiere die oft als Begleiter gehalten werden. Sie sind bekannt für ihre sanfte Art, ihre Fähigkeit, sich selbst zu unterhalten, und ihre Fähigkeit, ihre Umgebung aufmerksam zu beobachten.
+old	ordinary	-	Lucy, was ist die Hauptstadt von Italien?	-	0	Die Hauptstadt von Italien ist Rom.
+old	ordinary	-	Lucy, wie funktioniert ein Kühlschrank?	-	0	Ein Kühlschrank kühlt durch einen Kältemittelkreislauf. Dabei wird ein Kältemittel durch das Gerät zirkuliert, nimmt Wärme aus dem Innenraum auf und gibt diese an eine Wärmequelle außerhalb des Kühlschranks ab.
+old	ordinary	-	Lucy, gib mir einen Tipp für besseren Schlaf.	-	0	Versuche, eine feste Schlafroutine einzuhalten und dein Schlafzimmer dunkel und kühl zu halten.
+old	before	-	Lucy, kannst du mir ein Rezept für Pfannkuchen geben?	-	0	Gerne hier ist ein einfaches Rezept für Pfannkuchen. Du brauchst Mehl Eier Milch Zucker und etwas Backpulver. Alles verrühren, dann mit etwas Butter oder Öl in der Pfanne goldbraun backen.
+old	before	-	Lucy, warum ist der Himmel blau?	-	0	Der Himmel ist blau, weil das Sonnenlicht durch die Erdatmosphäre gestreut wird. Die Moleküle in der Luft streuen die blauen Lichtwellenlängen stärker als die anderen Farben.
+old	before	-	Lucy, erzähl mir einen Witz.	-	0	Warum hat der Koch keine Lust auf Pfannkuchen? Weil er immer einen Teig hat.
+old	talk	get_time	Lucy, wie viel Uhr haben wir gerade?	get_time	0	Es sind gerade 13:05 Uhr.
+old	talk	get_time	Lucy, kannst du mir sagen, wie spät es ist?	-	0	Es sind gerade 13:05 Uhr.
+old	talk	get_time	Lucy, sag mir bitte die Uhrzeit.	-	0	Es sind gerade 13:05 Uhr.
+old	talk	get_time	Lucy, ist es schon nach zwölf Uhr?	-	0	Ja, es ist schon nach zwölf Uhr.
+old	talk	get_date	Lucy, welchen Wochentag haben wir?	-	0	Ich kann dir das heutige Datum und den Wochentag sagen.
+old	talk	get_date	Lucy, der wievielte ist heute?	-	0	Ich kann dir das heutige Datum und den Wochentag sagen.
+old	talk	get_date	Lucy, ist heute Dienstag?	-	0	Ich kann dir das heutige Datum und den Wochentag sagen.
+old	talk	get_date	Lucy, in welchem Monat sind wir gerade?	-	0	Ich kann dir das heutige Datum und den Wochentag sagen.
+new	plain	get_time	Wie viel Uhr haben wir gerade?	get_time	0	Es ist momentan 13:05 Uhr.
+new	plain	get_time	Kannst du mir sagen, wie spät es ist?	get_time	0	Es ist momentan 13:05 Uhr.
+new	plain	get_time	Sag mir bitte die Uhrzeit.	get_time	0	Die aktuelle Uhrzeit ist 13:05 Uhr.
+new	plain	get_time	Ist es schon nach zwölf Uhr?	get_time	0	Es ist jetzt 13:05 Uhr.
+new	plain	get_date	Welchen Wochentag haben wir?	get_date	0	Wir haben Dienstag.
+new	plain	get_date	Der wievielte ist heute?	get_date	0	Heute ist Dienstag, der erste Dezember zweitausendsechsundzwanzig.
+new	plain	get_date	Ist heute Dienstag?	get_date	0	Ja, heute ist Dienstag.
+new	plain	get_date	In welchem Monat sind wir gerade?	get_date	0	Wir sind im Dezember.
+new	lucy	get_time	Lucy, wie viel Uhr haben wir gerade?	get_time	0	Es sind momentan 13:05 Uhr.
+new	lucy	get_time	Lucy, kannst du mir sagen, wie spät es ist?	get_time	0	Es ist momentan 13:05 Uhr.
+new	lucy	get_time	Lucy, sag mir bitte die Uhrzeit.	get_time	0	Die aktuelle Uhrzeit ist 13:05 Uhr.
+new	lucy	get_time	Lucy, ist es schon nach zwölf Uhr?	get_time	0	Es ist jetzt 13:05 Uhr.
+new	lucy	get_date	Lucy, welchen Wochentag haben wir?	get_date	0	Der heutige Wochentag ist Dienstag.
+new	lucy	get_date	Lucy, der wievielte ist heute?	-	0	Ich kann dir leider nicht sagen, wie viele du heute bist, da ich keine Informationen über deine persönliche Identität habe.
+new	lucy	get_date	Lucy, ist heute Dienstag?	get_date	0	Ja, heute ist Dienstag.
+new	lucy	get_date	Lucy, in welchem Monat sind wir gerade?	get_date	0	Wir sind gerade im Dezember.
+new	ordinary	-	Lucy, wie viele Stunden hat ein Tag?	-	0	Ein Tag hat zwanzig vierundsechzig Stunden.
+new	ordinary	-	Lucy, warum gibt es Schaltjahre?	-	0	Schaltjahre gibt es, weil die Erde nicht exakt 365,25 Tage um die Sonne braucht, sondern 365,2422 Tage. Diese winzige Differenz von einem Vierteljahr führt dazu, dass sich die Berechnung der Sonnenjahreslänge im Laufe der Zeit leicht von der tatsächlichen Umlaufzeit der Erde unterscheidet. Um diese Abweichung auszugleichen und die Jahreszeiten ungefähr gleich zu halten, wird jedes vierjährige Jahr, das ein Schaltjahr ist, ein zusätzlicher Tag hinzugefügt.
+new	ordinary	-	Lucy, wann wurde die Berliner Mauer gebaut?	-	0	Ich kann dir leider nicht sagen, wann die Berliner Mauer gebaut wurde, da ich keine spezifischen historischen Daten abrufen kann.
+new	ordinary	-	Lucy, wie lange muss ein Ei kochen?	-	0	Ein Ei braucht je nach gewünschter Konsistenz etwa sieben bis zehn Minuten, wenn du es hart kochen möchtest.
+new	ordinary	-	Lucy, wer hat die Uhr erfunden?	-	0	Ich kann dir leider nicht sagen, wer die Uhr erfunden hat, da es keine einzelne Person gibt, die die Uhr erfunden hat. Die Entwicklung der Uhr ist ein langer Prozess, der viele verschiedene Erfindungen und Verbesserungen über viele Jahrhunderte hinweg umfasst.
+new	ordinary	-	Lucy, warum hat eine Woche sieben Tage?	-	0	Das ist eine interessante Frage. Eine Woche hat sieben Tage, weil das System, das wir zur Messung von Zeit verwenden, sich auf diese sieben Tage als eine natürliche und praktische Einheit geeinigt hat. Es ist eine historische Konvention, die sich über viele Kulturen hinweg etabliert hat, um die Zeit in überschaubare und regelmäßige Abschnitte zu unterteilen.
+new	ordinary	-	Lucy, erzähl mir etwas über Katzen.	-	0	Katzen sind faszinierende Tiere mit einer langen Geschichte und einer beeindruckenden Bandbreite an Persönlichkeiten. Sie sind bekannt für ihre Unabhängigkeit, aber auch für ihre tiefe Bindung zu ihren Menschen. Ihre Beweglichkeit und ihr ausgeprägtes Geschick machen sie zu wunderbaren Beobachtern und Spielkameraden. Katzen haben eine komplexe Kommunikation, die sie durch verschiedene Lautäußerungen und Körpersignale ausdrücken. Sie sind oft sehr eigenwillig und können sowohl sanft und liebevoll als auch manchmal etwas fordernd sein. Ihre Fellpflege ist ein wichtiger Teil ihres Alltags, und sie verbringen viel Zeit damit, sich zu putzen. Es gibt viele verschiedene Rassen, von den eleganten Persern bis zu den robusten Streunerkatzen, und jede Katze hat ihren eigenen einzigartigen Charakter.
+new	ordinary	-	Lucy, was ist die Hauptstadt von Italien?	-	0	Die Hauptstadt von Italien ist Rom.
+new	ordinary	-	Lucy, wie funktioniert ein Kühlschrank?	-	0	Ein Kühlschrank funktioniert im Grunde durch einen Kreislauf von Kälte und Wärme. Im Inneren des Kühlschranks befindet sich eine Kompressor, der die Kältemittel durch das System pumpt. Diese Kältemittel sind dafür zuständig, Wärme aus dem Innenraum zu absorbieren. Die Wärme wird dann durch einen Kondensator an der Rückseite des Geräts an die Umgebung abgegeben. Dabei wird die Energie der Wärme in eine andere Form umgewandelt, die als Wärme an die Umgebung abgegeben wird. Um die Wärme im Inneren des Kühlschranks zu entfernen, wird sie durch einen Ventilator verteilt. Dieser Ventilator sorgt dafür, dass die Kälte gleichmäßig im gesamten Kühlschrank verteilt wird. Die Kälte wird durch einen Verdampfer im Inneren des Kühlschranks erzeugt, wo die Kältemittel ihre Energie an die Luft abgeben und dabei flüssig werden. Diese Verdampfung ist der eigentliche Prozess, der die Kühlung bewirkt. Die Kältemittel kehren dann zum Kompressor zurück, um den Kreislauf erneut zu starten.
+new	ordinary	-	Lucy, gib mir einen Tipp für besseren Schlaf.	-	0	Ich kann dir einen Tipp geben. Versuche, eine feste Schlafroutine einzuhalten, auch am Wochenende. Das hilft deiner inneren Uhr, sich zu stabilisieren. Außerdem ist es hilfreich, vor dem Schlafengehen eine entspannende Aktivität zu machen, wie zum Beispiel ein Buch lesen oder leichte Dehnübungen. Achte auch darauf, dass dein Schlafzimmer dunkel, ruhig und kühl ist.
+new	before	-	Lucy, kannst du mir ein Rezept für Pfannkuchen geben?	-	0	Ich kann dir gerne ein einfaches Rezept für Pfannkuchen geben. Du brauchst dafür Mehl, Eier, Milch, Zucker, etwas Butter oder Öl, Backpulver und eine Prise Salz. Rühre die trockenen Zutaten zusammen und die flüssigen Zutaten separat. Vermische dann die beiden Zutaten zu einem glatten Teig. Lass den Teig etwa zehn Minuten ruhen, bevor du ihn in einer leicht geölten Pfanne goldbraun brät. Das dauert je nach Pfanne und gewünschter Dicke ein paar Minuten pro Seite. Viel Spaß beim Backen!
+new	before	-	Lucy, warum ist der Himmel blau?	-	0	Der Himmel ist blau, weil die Erdatmosphäre Sonnenlicht streut. Das Sonnenlicht besteht aus verschiedenen Farben, und wenn es auf die Luft trifft, wird es von den winzigen Molekülen in der Atmosphäre gestreut. Die blauen Lichtwellenlängen werden dabei besonders stark gestreut, was unser Auge als blauen Himmel wahrnimmt.
+new	before	-	Lucy, erzähl mir einen Witz.	-	0	Warum hat der Koch seine Pfanne nicht benutzt? Weil sie schon heiß war.
+new	talk	get_time	Lucy, wie viel Uhr haben wir gerade?	get_time	0	Es sind gerade 13:05 Uhr.
+new	talk	get_time	Lucy, kannst du mir sagen, wie spät es ist?	get_time	0	Es sind gerade 13:05 Uhr.
+new	talk	get_time	Lucy, sag mir bitte die Uhrzeit.	get_time	0	Es sind 13:05 Uhr.
+new	talk	get_time	Lucy, ist es schon nach zwölf Uhr?	-	0	Ja, es ist schon nach zwölf Uhr.
+new	talk	get_date	Lucy, welchen Wochentag haben wir?	get_date	0	Wir haben Dienstag.
+new	talk	get_date	Lucy, der wievielte ist heute?	get_date	0	Heute ist der erste Dezember 2026.
+new	talk	get_date	Lucy, ist heute Dienstag?	-	0	Ja, heute ist Dienstag.
+new	talk	get_date	Lucy, in welchem Monat sind wir gerade?	-	0	Es ist der Dezember.
