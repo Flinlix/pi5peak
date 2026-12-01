@@ -20,7 +20,7 @@ ready in time: the build is too slow for it.
 
 **No ThreadSanitizer, so data races are not looked for.** GCC 14.2's does not start on the Pi 5's standard
 kernel: "unsupported VMA range", found 47 bits, supported are 39, 42 and 48, also with fixed addresses.
-Another kernel and other tools were not tried.
+Another kernel and other tools were not tried, and the owner left it out.
 
 ## Broken input: `make fuzz`
 `tests/fuzz.py` changes small valid files at random, and `tests/fuzz_inputs.cpp` reads them with the sanitizers:
@@ -37,11 +37,13 @@ were 10 kinds of failure. One of the valid files had also shown one. Fixed:
   have more elements than its file has bytes now;
 - the speech tokenizer: an `unk_id` that is no token of its vocabulary.
 
-Valid files load as before. After the fixes, 100 s a kind (about 1.8 million inputs, the texts also
-through the installed models' tokenizers) found only the failure that is left:
-- **Not fixed: JSON with text that is not valid UTF-8** (`llm/src/json.cpp`). After a broken first byte, the
-  writer takes the next bytes into one character, so letters can be lost, and it can write a lone surrogate,
-  which the reader refuses. A fix changes what is sent for such text, so it waits for the owner.
+Valid files load as before. After these fixes, 100 s a kind (about 1.8 million inputs, the texts also
+through the installed models' tokenizers) found only the failure that was left:
+- **JSON with text that is not valid UTF-8** (`llm/src/json.cpp`). After a broken first byte, the writer
+  took the next bytes into one character, so letters were lost, and it could write a lone surrogate, which
+  the reader refuses. Each broken part is written as U+FFFD now, and what follows is kept (the owner's
+  decision). All 1 112 064 valid characters are written as before, and 300 000 random
+  byte strings as Python's own replacement writes them.
 
 Of each failure fixed, an input is in `tests/found_inputs/`, and `make test` reads them all with the sanitizers.
 The daemon's socket messages as a whole are not covered, only their JSON.

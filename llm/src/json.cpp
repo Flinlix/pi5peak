@@ -127,15 +127,30 @@ Json Json::parse(const char *s, size_t n) {
 }
 
 namespace {
+// The character at s[i] and its length in bytes. What is not valid UTF-8 (also a surrogate, or a
+// character cut off) is read as U+FFFD for each maximal part, as normalize_text in tts does.
+size_t read_utf8(const std::string &s, size_t i, uint32_t &cp) {
+    const unsigned char c = (unsigned char)s[i];
+    cp = c;
+    if (c < 0x80) return 1;
+    const size_t len = c >= 0xC2 && c <= 0xDF ? 2 : c >= 0xE0 && c <= 0xEF ? 3 : c >= 0xF0 && c <= 0xF4 ? 4 : 1;
+    cp = len == 2 ? c & 31 : len == 3 ? c & 15 : c & 7;
+    for (size_t k = 1; k < len; k++) {
+        const unsigned char d = i + k < s.size() ? (unsigned char)s[i + k] : 0;
+        // the second byte's range leaves out overlong forms, surrogates and what is above U+10FFFF
+        const unsigned char lo = k > 1 ? 0x80 : c == 0xE0 ? 0xA0 : c == 0xF0 ? 0x90 : 0x80;
+        const unsigned char hi = k > 1 ? 0xBF : c == 0xED ? 0x9F : c == 0xF4 ? 0x8F : 0xBF;
+        if (d < lo || d > hi) { cp = 0xFFFD; return k; }
+        cp = cp << 6 | (d & 63);
+    }
+    if (len == 1) cp = 0xFFFD;   // a byte that begins no character
+    return len;
+}
 void dump_str(const std::string &s, std::string &o) {
     o += '"';
     for (size_t i = 0; i < s.size();) {
-        unsigned char c = (unsigned char)s[i];
-        uint32_t cp = c; size_t len = 1;
-        if (c >= 0xF0 && i + 3 < s.size() + 0) { cp = ((c & 7) << 18) | ((s[i + 1] & 63) << 12) | ((s[i + 2] & 63) << 6) | (s[i + 3] & 63); len = 4; }
-        else if (c >= 0xE0 && i + 2 < s.size()) { cp = ((c & 15) << 12) | ((s[i + 1] & 63) << 6) | (s[i + 2] & 63); len = 3; }
-        else if (c >= 0xC0 && i + 1 < s.size()) { cp = ((c & 31) << 6) | (s[i + 1] & 63); len = 2; }
-        i += len;
+        uint32_t cp;
+        i += read_utf8(s, i, cp);
         char b[16];
         switch (cp) {
             case '"': o += "\\\""; continue;
