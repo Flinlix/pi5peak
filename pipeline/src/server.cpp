@@ -195,7 +195,7 @@ std::string wait_result(Conn &c, ToolWait &tw, const g4::ToolCall &call, const s
     // the call ends here whatever its outcome: a later answer to it is refused, not kept
     auto end = [&](std::string r) { tw.waiting.erase(call.id); tw.results.erase(call.id); return r; };
     auto end_unanswered = [&](std::string r) { tw.end_unanswered(call.id); return end(std::move(r)); };
-    const auto until = std::chrono::steady_clock::now() + std::chrono::milliseconds((int64_t)(timeout_s * 1000));
+    const auto until = std::chrono::steady_clock::now() + std::chrono::milliseconds((int64_t)(std::min(timeout_s, 1e9) * 1000));   // the clock's nanoseconds overflow past 9.2e9 s
     for (;;) {
         auto it = tw.results.find(call.id);
         if (it != tw.results.end()) return end(it->second);
@@ -275,12 +275,12 @@ int serve_main(const std::string &socket_path) {
     // the devices call into the pipeline once it exists (they open first, so that a device that
     // fails costs no model load)
     std::atomic<Pipeline *> target{nullptr};
+    ToolWait tw;   // before p, whose thread uses them until it is joined
+    double tool_timeout = 60;
     std::unique_ptr<Sink> sink;
     std::unique_ptr<Pipeline> p;
     std::unique_ptr<AlsaSource> cap;
     std::unique_ptr<Button> btn;
-    ToolWait tw;
-    double tool_timeout = 60;
     bool quit = false;
     std::string buf;
     char rb[65536];
@@ -375,14 +375,15 @@ int serve_main(const std::string &socket_path) {
                 c.send(e);
             });
         }
-        if (cc) cap = std::make_unique<AlsaSource>(*cc, [&target](const float *x, int n) { if (Pipeline *P = target.load()) P->audio(x, n); }, device_error);
+        if (cc) cap = std::make_unique<AlsaSource>(*cc, [&target](const float *x, int n) { if (Pipeline *P = target.load()) P->audio(x, n); },
+                                                   [&target, device_error](const std::string &m) { device_error(m); if (Pipeline *P = target.load()) P->capture_failed(); });
         if (bc) {
             btn = std::make_unique<Button>(*bc, [&target, &c](bool down) {
                 Pipeline *P = target.load();
                 if (!P) return;   // still loading
                 if (down) P->press(); else P->release();
                 Json e = J(); put(e, "type", S(down ? "press" : "release")); put(e, "source", S("button")); c.send(e);
-            });
+            }, device_error);
         }
         p = std::make_unique<Pipeline>(cfg, *sink);
         p->on_partial = [&c](const std::string &t) { Json e = J(); put(e, "type", S("partial")); put(e, "text", S(t)); c.send(e); };

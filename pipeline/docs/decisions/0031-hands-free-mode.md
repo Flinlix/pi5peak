@@ -18,7 +18,7 @@ Half duplex: without echo cancellation the microphone hears the reply from the s
 VAD would take it for the user. From each release to the end of its turn (the reply played) and
 `vad_tail_ms` (300) after it, the frames are not looked at. A press (the button, the package's
 `press`, a tap in the web UI) still interrupts the reply at any moment and opens a turn, which
-the next pause ends; a release is ignored (a press with no speech within 8 s ends as no speech).
+the next pause ends; a release is ignored (a press with no speech within 8 s ends as no speech; until decision 0042 it ended after `vad_end_ms`).
 In the web UI the browser plays the reply with its own echo cancellation on, which a later voice
 barge-in could use; echo cancellation on the Pi (an adaptive filter on the playback signal,
 about 1 to 3 % of a core) needs the owner's microphone and speaker to tune.

@@ -12,7 +12,8 @@
 
 namespace vp {
 
-Button::Button(const ButtonConfig &c, std::function<void(bool)> on_change) : cfg_(c), on_change_(std::move(on_change)) {
+Button::Button(const ButtonConfig &c, std::function<void(bool)> on_change, std::function<void(const std::string &)> on_error)
+    : cfg_(c), on_change_(std::move(on_change)), on_error_(std::move(on_error)) {
     int chip = open(cfg_.chip.c_str(), O_RDONLY | O_CLOEXEC);
     if (chip < 0) throw std::runtime_error("button: cannot open " + cfg_.chip + ": " + strerror(errno));
     gpio_v2_line_request req;
@@ -57,7 +58,16 @@ void Button::run() {
         int r = poll(&p, 1, 100);   // wakes every 100 ms to see stop_
         if (r <= 0) continue;
         gpio_v2_line_event ev;
-        if (read(fd_, &ev, sizeof ev) != (ssize_t)sizeof ev) continue;
+        errno = 0;
+        const ssize_t got = (p.revents & POLLIN) ? read(fd_, &ev, sizeof ev) : -1;
+        if (got != (ssize_t)sizeof ev) {
+            if (got < 0 && (errno == EINTR || errno == EAGAIN)) continue;
+            // the line is gone (poll would return at once from now on)
+            if (state_.exchange(false)) on_change_(false);
+            if (on_error_) on_error_("button: line " + std::to_string(cfg_.line) + " of " + cfg_.chip + " is lost" +
+                                     (errno ? std::string(": ") + strerror(errno) : "") + " (the button is off)");
+            return;
+        }
         const bool down = ev.id == GPIO_V2_LINE_EVENT_RISING_EDGE;   // logical edge (active-low applied)
         if (down == state_) continue;
         state_ = down;

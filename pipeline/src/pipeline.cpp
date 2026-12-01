@@ -201,6 +201,11 @@ Pipeline::Pipeline(const Config &cfg, Sink &sink) : cfg_(cfg), sink_(sink), nois
     tts_->set_voice(cfg_.voice);
     llm_->wait_warm();
     llm_->begin(cfg_.system_prompt, cfg_.tools);
+    if (cfg_.tool_options.runner)
+        cfg_.tool_options.runner = [this, run = cfg_.tool_options.runner](const g4::ToolCall &c) {
+            if (before_tool_) before_tool_();
+            return run(c);
+        };
     llm_->set_tool_options(cfg_.tool_options);
     load_ms = ms_since(t0);
 }
@@ -236,15 +241,15 @@ void Pipeline::press() {
 }
 
 void Pipeline::press_locked(bool vad) {
-    if (vad_mode_) { hf_turn_ = true; hf_speech_ = false; hf_turn_frames_ = 0; hf_run_ = 0; }
     {
         std::lock_guard<std::mutex> l(m_);
         if (stop_) return;
-        if (pressed_) {
+        if (pressed_) {   // the open turn goes on, with the speech heard in it so far
             if (!vad) addressed_seq_ = press_seq_;   // a button during a turn speech began: no wake word needed
             return;
         }
         pressed_ = true;
+        if (vad_mode_) { hf_turn_ = true; hf_speech_ = false; hf_turn_frames_ = 0; hf_run_ = 0; }
         // stop everything at once; the pipeline thread cleans up when it sees the event
         reply_cancel_ = true; tts_cancel_ = true; spec_stop_ = true;
         sink_.drop();
@@ -265,9 +270,23 @@ void Pipeline::press_locked(bool vad) {
 
 void Pipeline::release() {
     std::lock_guard<std::mutex> h(hf_m_);
-    if (vad_mode_) return;   // the silence ends a hands-free turn
+    if (vad_mode_ && !mic_lost_) return;   // the silence ends a hands-free turn (if there is a microphone to hear it)
+    hf_turn_ = false;
     hf_speech_end_ms_ = -1;
     release_locked();
+}
+
+void Pipeline::capture_failed() {
+    {
+        std::lock_guard<std::mutex> h(hf_m_);
+        mic_lost_ = true;
+        if (!vad_mode_ || !hf_turn_) return;
+        hf_turn_ = false;   // no silence would end it
+        hf_run_ = 0;
+        hf_speech_end_ms_ = -1;
+        release_locked();
+    }
+    if (on_vad) on_vad(false);
 }
 
 void Pipeline::release_locked() {
@@ -296,6 +315,15 @@ void Pipeline::release_locked() {
 }
 
 void Pipeline::audio(const float *x, int n) {
+    // Hands-free, a turn begins and ends inside a block, and the pre-roll holds only 300 ms: a large
+    // block goes in parts, or the beginning of the speech in it would leave the pre-roll before the
+    // VAD has seen it. Parts of 80 ms, the web UI's blocks: smaller ones are taken as they come.
+    constexpr int kPart = 1280;
+    for (; vad_mode_ && n > kPart; x += kPart, n -= kPart) audio_part(x, kPart);
+    audio_part(x, n);
+}
+
+void Pipeline::audio_part(const float *x, int n) {
     {
         std::lock_guard<std::mutex> l(m_);
         audio_locked(x, n);
@@ -320,6 +348,7 @@ void Pipeline::set_mode(const std::string &mode) {
     hf_speech_ = hf_turn_;
     hf_run_ = 0;
     hf_turn_frames_ = 0;
+    hf_quiet_ = 0;   // not the silence before the last switch, which would end this turn at once
     hf_frame_.clear();
 }
 
@@ -338,7 +367,7 @@ bool Pipeline::addressed_locked(const std::string &text) const {
 // (a fan, a street, a microphone whose gain the browser raised) becomes the floor 1.5 s after it
 // begins, however loud. stt::EnergyVad's absolute -35 dBFS (for push-to-talk's first frames) and
 // its slowly rising floor take such a noise for speech for minutes. A noise that begins suddenly
-// can start one turn, which ends without words (hands_free_text_end, or once it is the floor).
+// can start one turn, which ends without words (hands_free_end, or once it is the floor).
 bool Pipeline::hands_free_frame(const float *x, int n) {
     constexpr int kRing = (int)(sizeof hf_ring_ / sizeof hf_ring_[0]);
     double acc = 0;
@@ -379,7 +408,11 @@ void Pipeline::hands_free_audio(const float *x, int n, std::vector<bool> &ev) {
             continue;
         }
         hf_turn_frames_++;
-        if (speech) hf_speech_ = true;
+        // after a press, speech is what would also begin a turn: the sound of the tap is not
+        if (!hf_speech_) {
+            hf_run_ = speech ? hf_run_ + 1 : std::max(0, hf_run_ - 1);
+            hf_speech_ = hf_run_ * 20 >= cfg_.vad_start_ms;
+        }
         const double silent_ms = hf_quiet_ * 20.0;
         if ((hf_speech_ && silent_ms >= cfg_.vad_end_ms) || (!hf_speech_ && hf_turn_frames_ >= kNoSpeechFrames)) {
             hf_speech_end_ms_ = hf_speech_ ? silent_ms : -1;
@@ -391,9 +424,10 @@ void Pipeline::hands_free_audio(const float *x, int n, std::vector<bool> &ev) {
     }
 }
 
-// The transcript has stayed the same over vad_end_ms of audio although the energy VAD still hears
-// sound (a fan, a street, a microphone's gain raised by the browser): the turn ends as after a pause.
-void Pipeline::hands_free_text_end() {
+// The open hands-free turn ends as after a pause, although the energy VAD still hears sound: its
+// transcript has stayed the same over vad_end_ms of audio (a fan, a street, a microphone's gain
+// raised by the browser), or it has reached the transcriber's 60 s (a radio). Pipeline thread.
+void Pipeline::hands_free_end(double speech_end_ms) {
     {
         std::lock_guard<std::mutex> h(hf_m_);
         if (!vad_mode_ || !hf_turn_) return;
@@ -401,7 +435,7 @@ void Pipeline::hands_free_text_end() {
             std::lock_guard<std::mutex> l(m_);
             if (press_seq_ != turn_seq_) return;   // a later press: not this turn's to end
         }
-        hf_speech_end_ms_ = (pushed_ - hf_text_at_) / 16.0;
+        hf_speech_end_ms_ = speech_end_ms;
         hf_turn_ = false;
         hf_run_ = 0;
         release_locked();
@@ -583,7 +617,11 @@ void Pipeline::end_failed_reply() {
     if (tts_turn_ != turn) return;   // it failed before its speech
     tts_push(turn, "", true);
     while (!reply_cancel_ && !(tts_done_turn_ == turn && sink_.idle())) std::this_thread::sleep_for(std::chrono::milliseconds(5));
-    if (reply_cancel_) cur_.interrupted = true;
+    if (reply_cancel_) {
+        cur_.interrupted = true;
+        cur_.heard = heard_text();
+    }
+    playback_stats(cur_);
 }
 
 void Pipeline::drain_audio() {
@@ -607,6 +645,7 @@ void Pipeline::push_audio(const std::vector<float> &a, bool lost) {
     if ((lost || n < (int64_t)a.size()) && !capped_) {
         capped_ = true;
         if (on_error) on_error("stt: the utterance is longer than the transcriber's 60 s: the audio past 60 s is dropped, and the transcript is of the first 60 s");
+        hands_free_end(0);   // no partial follows, so only a pause would end it
     }
     if (n <= 0) return;
     stream_->push(a.data(), (int)n);
@@ -644,11 +683,13 @@ void Pipeline::listen_step() {
         partial_due_ = partial_at_ + 16 * std::max<int64_t>(cfg_.partial_ms, gap);
         if (vad_mode_) {
             const std::string &t = stream_->partial();
-            if (hf_text_n_++ == 0 || t != hf_text_) {
+            bool speech;   // before there is any (after a press), the same empty text ends nothing
+            { std::lock_guard<std::mutex> h(hf_m_); speech = hf_speech_; }
+            if (!speech || hf_text_n_++ == 0 || t != hf_text_) {
                 hf_text_ = t;
                 hf_text_at_ = partial_at_;
             } else if (partial_at_ - hf_text_at_ >= (int64_t)cfg_.vad_end_ms * 16) {
-                hands_free_text_end();
+                hands_free_end((pushed_ - hf_text_at_) / 16.0);
             }
         }
     }
@@ -720,6 +761,7 @@ void Pipeline::do_reply(const std::vector<float> &tail, bool lost, Clock::time_p
     push_audio(tail, lost);
     ts.audio_s = pushed_ / 16000.0;
     std::string final;
+    bool stt_failed = false;
     if (!vad_.any_speech()) {
         // no frame with speech energy (a tap of the button): no transcript (the model would
         // read something into silence, e.g. "Mm.")
@@ -728,7 +770,9 @@ void Pipeline::do_reply(const std::vector<float> &tail, bool lost, Clock::time_p
         try {
             final = stream_->finish();
             if (cfg_.park_pools) stt_->park();
+        } catch (const stt::Cancelled &) {   // the shutdown's
         } catch (const std::exception &e) {
+            stt_failed = true;
             if (on_error) on_error(std::string("stt: ") + e.what());
         }
     }
@@ -743,7 +787,9 @@ void Pipeline::do_reply(const std::vector<float> &tail, bool lost, Clock::time_p
         // the lock order is m_ then tm_ (the TTS thread never takes m_)
         std::lock_guard<std::mutex> l(m_);
         if (trim(final).empty() || reply_cancel_) {
-            ts.stop = trim(final).empty() ? "no_speech" : "interrupted";
+            // a failed final is no silence; a press that came meanwhile has interrupted the turn
+            ts.stop = !trim(final).empty() || (stt_failed && reply_cancel_) ? "interrupted" : stt_failed ? "error" : "no_speech";
+            ts.interrupted = ts.stop == "interrupted";
         } else if (!addressed_locked(final)) {
             ts.stop = "no_wake_word";   // not meant for the assistant: no reply, and not in the conversation
         } else {
@@ -857,6 +903,23 @@ void Pipeline::do_reply(const std::vector<float> &tail, bool lost, Clock::time_p
             }
         }
     };
+    // the text before a tool call is said now, not once the tool has returned; also without a full stop
+    auto flush_text = [&] {
+        if (reply_cancel_) return;
+        const std::string rest = split.flush();
+        if (rest.empty()) return;
+        if (ts.first_sentence_ms < 0) ts.first_sentence_ms = since_release();
+        if (on_sentence) on_sentence(rest);
+        late_.emplace_back();
+        tts_push(turn, rest, false);
+        grown.clear();
+        grown_tail = 0;
+    };
+    struct ToolFlush {   // also taken back when the reply throws: it uses this turn's variables
+        std::function<void()> &f;
+        ToolFlush(std::function<void()> &f_, std::function<void()> g) : f(f_) { f = std::move(g); }
+        ~ToolFlush() { f = nullptr; }
+    } tool_flush(before_tool_, flush_text);
     g4::ReplyStats r = llm_->reply(final, on_text, &reply_cancel_);
     ts.spec_tokens = r.n_spec_tokens;
     ts.stale_drafted = r.n_stale_drafted;
@@ -868,6 +931,7 @@ void Pipeline::do_reply(const std::vector<float> &tail, bool lost, Clock::time_p
         const g4::ToolCall &c = r.tool_calls.back();
         std::string res;
         if (cfg_.yield_handler) {
+            flush_text();
             res = cfg_.yield_handler(c);
         } else {
             res = "{\"error\": \"tool_raised\", \"message\": \"no handler for yielded calls\"}";
@@ -878,15 +942,7 @@ void Pipeline::do_reply(const std::vector<float> &tail, bool lost, Clock::time_p
     }
     if (tok_n > 0) token_ms_ = tok_sum / tok_n;   // for a turn whose first pieces all come at once
     ts.stop = stop_name(r.stop);
-    if (!reply_cancel_) {
-        std::string rest = split.flush();
-        if (!rest.empty()) {
-            if (ts.first_sentence_ms < 0) ts.first_sentence_ms = since_release();
-            if (on_sentence) on_sentence(rest);
-            late_.emplace_back();
-            tts_push(turn, rest, false);
-        }
-    }
+    flush_text();
     tts_push(turn, "", true);
     // the reply plays; the LLM decodes ahead meanwhile; a press ends it
     for (;;) {
@@ -899,6 +955,12 @@ void Pipeline::do_reply(const std::vector<float> &tail, bool lost, Clock::time_p
         ts.heard = heard_text();
         if (!llm_->tool_results_owed()) llm_->truncate_last_reply(ts.heard, cfg_.cut_mark);
     }
+    playback_stats(ts);
+    if (on_turn) on_turn(ts);
+}
+
+// The turn's values that the speech and the playback give, once its audio has ended.
+void Pipeline::playback_stats(TurnStats &ts) {
     const auto fa = sink_.first_audible();
     if (fa != Clock::time_point{}) ts.audible_ms = std::chrono::duration<double, std::milli>(fa - rel_).count();
     {
@@ -909,7 +971,6 @@ void Pipeline::do_reply(const std::vector<float> &tail, bool lost, Clock::time_p
     }
     ts.underruns = sink_.underruns();
     ts.done_ms = since_release();
-    if (on_turn) on_turn(ts);
 }
 
 // What the listener heard: whole sentences played, and of the sentence that was playing the

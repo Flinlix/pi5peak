@@ -40,6 +40,7 @@ are shown (Python by its stacks, C++ by gdb if it is installed), and they are en
 | `pipeline/tests/adapter_test.py` | the package end to end: a tool turn, a voice switch |
 | `pipeline/tests/webui_test.py` | the web UI's server as a browser drives it |
 | `pipeline/tests/handsfree_test.py` | the hands-free mode: speech starts a turn and a pause ends it, no turn while a reply plays, steady noise |
+| `pipeline/tests/handsfree_turns_test.py` | how hands-free turns begin and end: a press and 8 s to speak, a press in the pause, a switch of the mode, 60 s of speech, large blocks |
 | `pipeline/tests/wake_word_test.py` | the wake word: what is answered, what is not, and a press that needs none |
 | `pipeline/tests/sequence_test.py` | random sequences of actions (four fixed ones, and those that failed before): turns, errors and a question at the end |
 | `tests/docs_examples_test.py` | the Python examples of the README and the guides; those with devices up to opening them, their settings checked by the daemon |
@@ -65,8 +66,8 @@ first: they use all cores.
   of its own: in the speech recognition, the LLM, the speech output and the sound device. Then a tool
   fails or hangs, and a client goes away. Each time there must be an error that names the failure,
   the turn must end, and a voice change and the next question must work. The linker puts the failures in
-  (`tests/fail_wrap.cpp`), so the normal daemon has none of it. A failing microphone or
-  button, and failures while the engines load, are not covered.
+  (`tests/fail_wrap.cpp`), so the normal daemon has none of it. A button whose chip
+  goes away and failures while the engines load are not covered.
 - **`make sequences`** (`pipeline/tests/sequence_test.py`) does random actions for 30 minutes: presses and
   releases in any order, audio, the modes, the wake word, voices, new conversations and messages that must
   be refused. The turns must end once each, and a question at the end must get its spoken

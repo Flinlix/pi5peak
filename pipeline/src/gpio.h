@@ -18,14 +18,16 @@ struct ButtonConfig {
 
 class Button {
 public:
-    // on_change(true) on press, on_change(false) on release, from the button's thread.
-    Button(const ButtonConfig &c, std::function<void(bool)> on_change);
+    // on_change(true) on press, on_change(false) on release, from the button's thread. If the chip
+    // goes away (a USB expander), a held button is released and on_error is called, once.
+    Button(const ButtonConfig &c, std::function<void(bool)> on_change, std::function<void(const std::string &)> on_error = {});
     ~Button();
 
 private:
     void run();
     ButtonConfig cfg_;
     std::function<void(bool)> on_change_;
+    std::function<void(const std::string &)> on_error_;
     int fd_ = -1;
     std::atomic<bool> stop_{false}, state_{false};
     std::thread th_;

@@ -150,6 +150,7 @@ public:
     bool hands_free() const { return vad_mode_.load(); }
     void set_wake_word(const std::string &list);   // as Config::wake_word, at once (throws if it has no word)
     void audio(const float *pcm16k, int n);   // capture: kept as pre-roll while not pressed
+    void capture_failed();              // no more audio comes: an open hands-free turn ends, later ones at a release
     void inject(const std::string &system_text);
     // a new conversation (system prompt and tools; the LLM's tool policy stays)
     void begin(const std::string &system_prompt, const std::vector<g4::ToolSpec> &tools);
@@ -195,6 +196,8 @@ private:
     void speculate(const std::string &partial, int64_t stop_at);
     void speculate_inner(const std::string &partial, int64_t stop_at);
     void end_failed_reply();
+    void playback_stats(TurnStats &ts);
+    std::function<void()> before_tool_;   // in a reply: says its text so far, before a tool runs (pipeline thread)
     void drain_audio();
     void push_audio(const std::vector<float> &a, bool lost);
     bool speakable(const std::string &text) const;
@@ -279,6 +282,7 @@ private:
     bool addressed_locked(const std::string &text) const;
     std::vector<std::string> wake_words_;   // folded (under m_)
     uint64_t addressed_seq_ = 0;        // the last press of a button (under m_)
+    void audio_part(const float *x, int n);
     void audio_locked(const float *x, int n);   // audio() with m_ held
     void release_locked();
     std::atomic<bool> vad_mode_{false};
@@ -296,7 +300,9 @@ private:
     double hf_speech_end_ms_ = -1;      // the last release's silence after the speech
     // a hands-free turn also ends when its transcript has not changed for vad_end_ms of audio:
     // a room's noise passes the energy VAD but gives no words (pipeline thread)
-    void hands_free_text_end();
+    void hands_free_end(double speech_end_ms);
+    bool mic_lost_ = false;             // capture_failed()
+    // the pipeline thread's
     std::string hf_text_;
     int64_t hf_text_at_ = 0;            // pushed_ of the partial that first gave hf_text_
     int hf_text_n_ = 0;                 // partials of this turn so far

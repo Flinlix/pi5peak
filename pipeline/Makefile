@@ -47,6 +47,7 @@ test: build/pi5peak build/split_test build/wake_test
 	$(TM) python3 tests/adapter_test.py
 	$(TM) python3 tests/webui_test.py
 	$(TM) python3 tests/handsfree_test.py
+	$(TM) python3 tests/handsfree_turns_test.py
 	$(TM) python3 tests/wake_word_test.py
 	$(TM) python3 tests/sequence_test.py
 

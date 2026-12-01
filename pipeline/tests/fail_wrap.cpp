@@ -86,6 +86,14 @@ WRAP2("tts.extend", void, _ZN3p409Utterance6extendERKNSt7__cxx1112basic_stringIc
 WRAP2("tts.start_partial", std::unique_ptr<p40::Utterance>, _ZNK3p405Synth13start_partialERKNSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEEERNS_5NoiseE, const p40::Synth, const Str &, p40::Noise &)
 WRAP2("tts.start", std::unique_ptr<p40::Utterance>, _ZNK3p405Synth5startERKNSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEEERNS_5NoiseE, const p40::Synth, const Str &, p40::Noise &)
 
+// ALSA's "null" microphone gives silence at once; here it gives it at the real rate
+extern "C" long __real_snd_pcm_readi(void *, void *, unsigned long);
+extern "C" long __wrap_snd_pcm_readi(void *pcm, void *data, unsigned long frames) {
+    if (fails("alsa.read")) return -ENODEV;
+    std::this_thread::sleep_for(std::chrono::microseconds(frames * 1000000 / 16000));
+    return __real_snd_pcm_readi(pcm, data, frames);
+}
+
 // ALSA's "null" device takes everything at once; here it takes it at the real rate, as a speaker
 extern "C" long __real_snd_pcm_writei(void *, const void *, unsigned long);
 extern "C" long __wrap_snd_pcm_writei(void *pcm, const void *data, unsigned long frames) {

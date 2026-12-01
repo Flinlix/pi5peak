@@ -7,7 +7,7 @@ After each failure: it did happen, an error event named it, the turn ended, a vo
 done without another press, the next question gets its transcript, an answer and speech, and the
 turns that ended are 1, 2, 3, ... once each. After a reply that failed, the turn ends only once its speech
 is played (hands-free, the microphone would hear it), and a press ends it at once. Every
-case runs, also after one failed. Not covered: a failing microphone or button, and failures
+case runs, also after one failed. Not covered: a button whose chip goes away, and failures
 while the engines load.
 
     python3 tests/failure_test.py [CASE...]    # needs the models, a few minutes; by hand and before a release
@@ -169,7 +169,39 @@ def point_case(d: Daemon, point: str, n: int, how: str) -> list[str]:
         time.sleep(0.05)
     if not any(f"made to fail: {point}" in m for m in d.errors(since)):
         problems.append(f"no error names it; errors: {d.errors(since)}")
+    if point in ("stt.stream", "stt.finish"):   # no transcript, but not for want of speech
+        stops = [e["stop"] for e in d.events[since:] if e["type"] == "turn"]
+        if stops != ["error"]:
+            problems.append(f"the turn's stop is {stops}, not error")
     recovers(d, problems)
+    return problems
+
+
+def microphone_case(folder: str) -> list[str]:
+    """The microphone fails in a hands-free turn: no silence can end it any more."""
+    problems: list[str] = []
+    d = Daemon(folder, {"capture": {"device": "null"}, "mode": "vad"})
+    d.v.open()
+    try:
+        time.sleep(0.5)
+        since = len(d.events)
+        d.v.press()
+        time.sleep(0.5)
+        d.arm("alsa.read", 1)
+        if d.wait("turn", since, 5) is None:   # (its 8 s without speech would end it, too)
+            problems.append("the open turn does not end")
+        if not d.hit():
+            return ["the failure was not reached, so nothing was tested"]
+        if not any("capture on null failed" in m for m in d.errors(since)):
+            problems.append(f"no error names it; errors: {d.errors(since)}")
+        since = len(d.events)
+        d.v.press()
+        time.sleep(0.3)
+        d.v.release()
+        if d.wait("turn", since, 5) is None:
+            problems.append("a later turn does not end at its release")
+    finally:
+        d.v.close()
     return problems
 
 
@@ -301,6 +333,9 @@ def main() -> int:
                 if chosen(name):
                     report(name, tool_case(d, answer, mode))
             d.v.close()
+
+        if chosen("microphone: fails in a hands-free turn"):
+            report("microphone: fails in a hands-free turn", microphone_case(folder))
 
         if chosen("sound device: fails while a reply plays"):
             problems = []

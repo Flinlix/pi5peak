@@ -14,3 +14,4 @@
 -Wl,--wrap=_ZNK3p405Synth13start_partialERKNSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEEERNS_5NoiseE
 -Wl,--wrap=_ZNK3p405Synth5startERKNSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEEERNS_5NoiseE
 -Wl,--wrap=_ZNK3stt10Recognizer6streamENS_12StreamConfigE
+-Wl,--wrap=snd_pcm_readi
