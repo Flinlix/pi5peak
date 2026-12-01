@@ -37,6 +37,7 @@ test: all check
 	$(MAKE) -C llm test tools-check tool-test
 	$(MAKE) -C pipeline test
 	python3 tests/limited.py 900 $(PYTHON) tests/examples_test.py
+	$(T) $(PYTHON) tests/docs_examples_test.py
 
 docs:
 	@$(PYTHON) -c "import sphinx" 2>/dev/null || { echo "make docs needs the development tools (Sphinx): ./install.sh --dev" >&2; exit 1; }

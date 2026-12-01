@@ -38,6 +38,7 @@ are shown (Python by its stacks, C++ by gdb if it is installed), and they are en
 | `pipeline/tests/webui_test.py` | the web UI's server as a browser drives it |
 | `pipeline/tests/handsfree_test.py` | the hands-free mode: speech starts a turn and a pause ends it, no turn while a reply plays, steady noise |
 | `pipeline/tests/wake_word_test.py` | the wake word: what is answered, what is not, and a press that needs none |
+| `tests/docs_examples_test.py` | the Python examples of the README and the guides; those with devices up to opening them, their settings checked by the daemon |
 | `tests/examples_test.py` | the examples without hardware |
 
 ## Decisions and releases
