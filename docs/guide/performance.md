@@ -54,15 +54,18 @@ stays at 2.6 GiB (a peak of 2632 MiB; decision 0005).
 
 ### Over the project
 
-![The time from the release to the first audio sample, per step from 25 to 29 November 2026, against the reference runtimes at 2732 ms](../images/ttfa_progress.png)
+![The time from the release to the first audio sample, per step from 25 to 30 November 2026, against the reference runtimes at 2732 ms](../images/ttfa_progress.png)
 
 The time to the first audio sample on the German benchmark without tools, from the results in
 `pipeline/results` (`pipeline/tools/ttfa_chart.py` draws the chart; it needs matplotlib). Runs of
 one build differ, so each run's median is a dot of its own, beside the median and mean of all
-turns. The last step, five runs on 29 November (`results/final5`), has a median of 213 ms over its
-75 turns (the runs: 205 to 265 ms), a mean of 308 ms and no underruns. Besides what its label
-names, it has all changes since the step before. The chart does not have the build of 30 November
-(decision 0036, the table above) yet; the table's first column is the time to speech.
+turns. The last step is the build of 30 November (decision 0036), five runs in the night to
+1 December (`results/final6`, the bold row of the table above): a median of 197 ms over its 75 turns
+(the runs: 185 to 220 ms), a mean of 249 ms and no underruns. The step before, five runs on
+29 November (`results/final5`), has a median of 213 ms (the runs: 205 to 265 ms) and a mean of
+308 ms. These were not run in alternating order. What decision 0036 alone gains, it
+measured that way. Besides what its label names, each step has all changes since the one before. The table's first column is the time
+to speech, the chart's times are those to the first sample.
 
 ## In the other languages
 

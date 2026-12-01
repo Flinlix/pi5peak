@@ -29,6 +29,7 @@ STEPS = [
     ("Nov 28", "transcripts\nevery 300 ms", ["series/final_r1.tsv", "series/final_r2.tsv"]),
     ("Nov 28", "start by the\nmodel's speed", ["startlead/delead4_r1.tsv", "startlead/delead4_r2.tsv"]),
     ("Nov 29", "longer drafting,\nfaster transcript", [f"final5/de_r{r}.tsv" for r in range(1, 6)]),
+    ("Nov 30", "starts before the\nlast word is done", [f"final6/de_r{r}.tsv" for r in range(1, 6)]),
 ]
 INK, MUTED, GRID, SURFACE, BLUE, ORANGE = "#191919", "#666666", "#e6e6e6", "#ffffff", "#257de0", "#f47230"
 
@@ -55,7 +56,7 @@ def main() -> None:
         print(f"{day} {what!r}: {len(rs)} runs, median {a:.0f} ms (runs: {each}), mean {b:.0f} ms")
 
     x = range(len(STEPS))
-    fig, ax = plt.subplots(figsize=(12, 6.4), dpi=130, facecolor=SURFACE)
+    fig, ax = plt.subplots(figsize=(13, 6.4), dpi=130, facecolor=SURFACE)
     ax.set_facecolor(SURFACE)
     ax.axhline(base, color=MUTED, lw=1.2, ls=(0, (4, 3)), zorder=1)
     ax.text(len(STEPS) - 0.55, base + 40, f"the reference runtimes, tuned, one after another: {base:.0f} ms", ha="right", color=MUTED)
@@ -64,7 +65,7 @@ def main() -> None:
     dots = [(i, statistics.median(r)) for i, rs in enumerate(runs) for r in rs]
     ax.scatter([d[0] + 0.12 for d in dots], [d[1] for d in dots], s=26, facecolor=SURFACE, edgecolor=BLUE, lw=1.2, zorder=5, label="median of each run")
     for i in (0, 1, len(STEPS) - 1):
-        ax.annotate(f"{med[i]:.0f} ms", (i, med[i]), xytext=(0, -22), textcoords="offset points", ha="center", color=INK, fontsize=11)
+        ax.annotate(f"{med[i]:.0f} ms", (i, med[i]), xytext=(0, -18 if i == len(STEPS) - 1 else -22), textcoords="offset points", ha="center", color=INK, fontsize=11)
     ax.set_xticks(list(x), [f"{day}\n{what}" for day, what, _ in STEPS], fontsize=9.5, color=INK)
     ax.set_xlim(-0.45, len(STEPS) - 0.5)
     ax.set_ylim(0, 3000)
