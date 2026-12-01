@@ -44,22 +44,31 @@ its tool semantics are in `docs/tool-semantics-reference.md`.
 
 1. **Prefill as little as possible.** The KV cache survives across turns, and only
    tokens that are genuinely new are decoded.
+   Checked by: no automatic test (measured, `results/`).
 2. **Decode ahead.** After each reply, the template text up to the next question
    (`<turn|>\n<|turn>user\n`) is decoded while the reply is being spoken, so a question
    waits only for its own tokens.
+   Checked by: `tests/session_test.cpp` (the next turn's opening is in the cache after the work ahead).
 3. **Stream every token as soon as nothing can change it.** A token's text is shown
    before the next decode starts.
+   Checked by: no automatic test.
 4. **The memory rolls.** When the context fills, whole oldest exchanges are dropped
    (never the system turn) and the survivors are shifted, not decoded again.
+   Checked by: no automatic test (`pipeline/tools/long_run.py`, by hand, goes through evictions).
 5. **A cancel ends a reply within one token**, and a long decode within one chunk.
    An interrupted reply is truncated to what reached the listener, and the cache
    matches it.
+   Checked by: `tests/session_test.cpp` (the cache after a cancelled prefill and after truncations; not how fast a cancel is).
 6. **The cache is the template's render, token for token**, except for a reply kept
    as generated.
+   Checked by: `tests/session_test.cpp`, `tests/tool_test.cpp`, `tests/tools_unit.cpp`.
 7. **What cannot be done is refused with its cause**, never approximated silently.
+   Checked by: `tests/tool_test.cpp`, `tests/tools_unit.cpp` (tool calls only).
 8. **Every loop ends**; every error names its cause.
+   Checked by: `tests/pool_test.cpp` (the thread pool only).
 9. **Decisions are recorded** in `docs/decisions/`, one record per decision, with the
    measurement that justified it. The record is updated in the same commit as the code.
+   Checked by: no automatic test.
 
 ## Measuring
 

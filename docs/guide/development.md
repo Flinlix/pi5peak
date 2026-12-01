@@ -20,14 +20,18 @@ part of `make test`: they need each part's `scripts/setup-reference.sh` first. N
 |---|---|
 | `tests/prose_check.py` | no em dash in prose (Markdown outside code, comments) |
 | `tests/version_check.py` | `CITATION.cff` states the version of `pyproject.toml` |
+| `tests/rules_check.py` | every rule in the parts' `AGENTS.md` names existing tests or says that it has none; this table names the tests |
 | ruff, mypy (strict) | the Python package, the web UI server and the examples |
 | `stt`: `make test` | the thread pool; the incremental mel spectrogram equals the offline one |
 | `tts`: `make test` | the thread pool; an utterance extended to a longer text goes on bit for bit as the text and its frames give step by step (`tests/incremental_test.cpp`); the text normalization of each language equals the reference's (`tests/norm_expected_<lang>.txt`) |
 | `llm`: `make test tools-check tool-test` | the thread pool (jobs on every thread count; a worker left out of the jobs sleeps); the cache equals the chat template's render after every kind of turn; tool declarations and calls as the template writes them; tool turns with the real model |
 | `pipeline/tests/split_test` | the sentence splitter, against `tests/split_expected.txt` |
+| `pipeline/tests/wake_test` | the wake word's matching: whole words, capitals, accents, punctuation |
 | `pipeline/tests/engines_test.py` | speech recognition gives the recorded transcripts of the 15 questions; speech synthesis the recorded samples on 1 and 4 threads |
 | `pipeline/tests/adapter_test.py` | the package end to end: a tool turn, a voice switch |
 | `pipeline/tests/webui_test.py` | the web UI's server as a browser drives it |
+| `pipeline/tests/handsfree_test.py` | the hands-free mode: speech starts a turn and a pause ends it, no turn while a reply plays, steady noise |
+| `pipeline/tests/wake_word_test.py` | the wake word: what is answered, what is not, and a press that needs none |
 | `tests/examples_test.py` | the examples without hardware |
 
 ## Decisions and releases

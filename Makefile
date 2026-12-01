@@ -23,6 +23,7 @@ check:
 	@$(PYTHON) -c "import ruff, mypy" 2>/dev/null || { echo "make check needs the development tools (ruff, mypy): ./install.sh --dev" >&2; exit 1; }
 	$(PYTHON) tests/prose_check.py
 	$(PYTHON) tests/version_check.py
+	$(PYTHON) tests/rules_check.py
 	$(PYTHON) -m ruff check .
 	$(PYTHON) -m mypy
 

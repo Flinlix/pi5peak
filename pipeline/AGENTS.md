@@ -34,15 +34,23 @@ The full plan, as approved by the owner, is `docs/plan.md`.
 
 ## Rules
 
-- **The engines stay independent.** They do not reference one another; only `pipeline/`
-  depends on them, as libraries with their own public headers.
-- **Process as little as possible after release.** Everything that can be done while
-  the user speaks is done then: STT chunks, LLM partial prefill and speculation. (TTS
-  pre-rendering of the speculated first sentence was done too until it cost more than it
-  gained: decision 0016.)
-- **Stream every chunk as soon as nothing can change it.**
-- **What cannot be done is refused with its cause. Every loop ends.**
-- **Decisions are recorded** in `docs/decisions/` with the measurement behind them.
-- **Measuring:** a fixed spoken benchmark conversation is fed in real time, one
-  benchmark at a time, with the governor set to `performance`. Results go in `results/`.
-- **Commits** carry no Claude attribution.
+1. **The engines stay independent.** They do not reference one another; only `pipeline/`
+   depends on them, as libraries with their own public headers.
+   Checked by: no automatic test.
+2. **Process as little as possible after release.** Everything that can be done while
+   the user speaks is done then: STT chunks, LLM partial prefill and speculation. (TTS
+   pre-rendering of the speculated first sentence was done too until it cost more than it
+   gained: decision 0016.)
+   Checked by: no automatic test (measured, `results/`).
+3. **Stream every chunk as soon as nothing can change it.**
+   Checked by: no automatic test.
+4. **What cannot be done is refused with its cause. Every loop ends.**
+   Checked by: `tests/wake_word_test.py`, `tests/webui_test.py` (a wake word without a letter, a voice given as a path and the web UI's access; not that every loop ends).
+5. **Decisions are recorded** in `docs/decisions/` with the measurement behind them.
+   Checked by: no automatic test.
+6. **Measuring:** a fixed spoken benchmark conversation is fed in real time, one
+   benchmark at a time, with the governor set to `performance`. Results go in `results/`.
+   Checked by: no automatic test.
+7. **Commits** carry no Claude attribution.
+   Checked by: no automatic test.
+
