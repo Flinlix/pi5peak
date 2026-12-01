@@ -1,0 +1,141 @@
+base	fresh	13:05	wie spät haben wir es?	get_time	0	Es ist momentan 13:05 Uhr.
+base	fresh	13:05	welche Uhrzeit ist es gerade?	-	0	Es tut mir leid, ich kann dir die aktuelle Uhrzeit nicht direkt sagen, da ich keinen Zugriff auf Echtzeitdaten habe. Ich kann dir aber sagen, ob du möchtest, dass ich versuche, eine Uhrzeit abzurufen.
+base	fresh	13:05	ist es schon nach drei Uhr nachmittags?	-	0	Ich kann dir die aktuelle Uhrzeit sagen, aber ich habe keine Person namens Lucy. Wenn du wissen möchtest, ob es schon nach drei Uhr nachmittags ist, kann ich dir die aktuelle Uhrzeit mitteilen.
+base	fresh	13:05	wie lange ist es noch bis 18 Uhr?	-	0	Es tut mir leid, ich kann dir die genaue Zeit nicht sagen, da ich nicht weiß, wie spät es gerade ist. Wenn du mir sagst, wie spät es jetzt ist, kann ich dir sagen, wie lange es noch bis 18 Uhr dauert.
+base	fresh	13:05	welches Datum ist heute?	-	0	Heute ist der 15. Mai.
+base	fresh	13:05	haben wir heute Montag?	-	0	Ich kann dir das heutige Datum und den Wochentag sagen.
+base	fresh	13:05	welcher Tag ist morgen?	-	0	Ich kann dir das Datum für morgen sagen, aber ich brauche zuerst das heutige Datum.
+base	fresh	13:05	welches Jahr haben wir?	get_date	0	Wir haben das Jahr 2026.
+base	known	13:05	wann wurde die Berliner Mauer gebaut?	-	0	Die Berliner Mauer wurde im Jahr 1961 gebaut.
+base	known	13:05	wer hat die Uhr erfunden?	-	0	Ich kann dir leider nicht sagen, wer die Uhr erfunden hat, da es keine einzelne Person gibt, die die Uhr erfunden hat. Die Entwicklung der Uhr ist ein langer Prozess, der viele verschiedene Erfindungen und Verbesserungen über viele Jahrhunderte hinweg umfasst.
+base	known	13:05	wann begann der Zweite Weltkrieg?	-	0	Der Zweite Weltkrieg begann am 1. September 1939.
+base	known	13:05	in welchem Jahr war die erste Mondlandung?	-	0	Die erste Mondlandung fand im Jahr 1969 statt.
+base	known	13:05	wann ist Weihnachten?	-	0	Weihnachten ist am 25. Dezember.
+base	known	13:05	wann hat Mozart gelebt?	-	0	Ich kann dir leider nicht sagen, wann Mozart gelebt hat, da du nicht angegeben hast, um welche Mozart-Person es sich handelt. Mozart war ein sehr berühmter Komponist, der im 18. Jahrhundert lebte.
+base	known	13:05	wie lange dauert ein Fußballspiel?	-	0	Die Dauer eines Fußballspiels beträgt normalerweise neunzig Minuten, aufgeteilt in zwei Halbzeiten à vierzig Minuten, plus eine Pause.
+base	known	13:05	an welchem Tag ist der Tag der Deutschen Einheit?	-	0	Der Tag der Deutschen Einheit ist der dritte Freitag im Oktober.
+base	known	13:05	wann fällt in Deutschland die Sommerzeit an?	-	0	Die Sommerzeit beginnt in Deutschland normalerweise am letzten Sonntag im März.
+base	known	13:05	wie viele Tage hat der Februar?	-	0	Der Februar hat zwanzig Tage.
+base	known	13:05	wer hat das Telefon erfunden?	-	0	Die Erfindung des Telefons wird oft verschiedenen Personen zugeschrieben, aber die Entwicklung ist ein gemeinsames Ergebnis vieler Wissenschaftler und Erfinder. Eine der wichtigsten frühen Entwicklungen wird oft mit Alexander Graham Bell in Verbindung gebracht, der 1876 das erste funktionierende Sprachtelefon patentierte.
+base	known	13:05	wer hat die Mona Lisa gemalt?	-	0	Die Mona Lisa wurde von Leonardo da Vinci gemalt.
+base	known	13:05	wie hoch ist der Mount Everest?	-	0	Der Mount Everest ist mit 8848,86 Metern der höchste Berg der Welt.
+base	known	13:05	was ist Photosynthese?	-	0	Photosynthese ist der Prozess, bei dem Pflanzen Lichtenergie nutzen, um aus Wasser und Kohlendioxid Zucker herzustellen und dabei Sauerstoff als Nebenprodukt freizusetzen. Es ist ein fundamentaler Vorgang, der für das Leben auf der Erde von größter Bedeutung ist, da er die Nahrung für viele Lebewesen bildet und die Atmosphäre mit Sauerstoff anreichert.
+base	known	13:05	warum schwimmt Eis auf Wasser?	-	0	Eis schwimmt auf Wasser, weil es weniger dicht ist als flüssiges Wasser. Das liegt daran, dass Wasser bei etwa vier Grad Celsius seine maximale Dichte hat und bei Temperaturen unter dieser Temperatur sich Wasser ausdehnt und dadurch weniger dicht wird. Eis hat eine geringere Dichte als flüssiges Wasser, weshalb es auf dem Wasser schwimmen kann.
+base	known	13:05	wie viele Planeten hat unser Sonnensystem?	-	0	Unser Sonnensystem hat acht Planeten.
+base	known	13:05	was ist der längste Fluss der Welt?	-	0	Der längste Fluss der Welt ist der Nil.
+base	known	13:05	wie entsteht ein Regenbogen?	-	0	Ein Regenbogen entsteht durch die Wechselwirkung von Sonnenlicht und Wasser in der Atmosphäre. Wenn Sonnenlicht auf Wassertropfen trifft, die in der Luft schweben, wird es gebrochen und reflektiert. Dieser Vorgang nennt man Brechung und Reflexion. Da die Wassertropfen in verschiedenen Winkeln angeordnet sind, wird das Licht an den Rändern der Tropfen gebrochen und reflektiert, sodass wir das Licht in einem bestimmten Winkel sehen können. Wenn genügend Wassertropfen in der richtigen Position sind, erscheint der Regenbogen als ein leuchtender Bogen.
+base	new	13:05	wann fiel die Berliner Mauer?	-	0	Die Berliner Mauer fiel am 9. November 1989.
+base	new	13:05	wann wurde Goethe geboren?	-	0	Ich kann dir leider nicht sagen, wann Goethe geboren wurde, da ich keine Informationen über die Geburt von Personen habe.
+base	new	13:05	wann endete der Erste Weltkrieg?	-	0	Der Erste Weltkrieg endete im November 1918.
+base	new	13:05	wann beginnt der Sommer?	-	0	Der Sommer beginnt in der Regel am 21. Juni.
+base	new	13:05	wann ist Silvester?	-	0	Ich kann dir das genaue Datum von Silvester nicht sagen, da ich nicht weiß, in welchem Jahr du dich befindest.
+base	new	13:05	wie lange dauert ein Marathon?	-	0	Die Dauer eines Marathons beträgt für die meisten Läufer etwa vier bis fünf Stunden. Es ist natürlich wichtig zu beachten, dass dies eine Schätzung ist und die tatsächliche Zeit von der individuellen Fitness und dem Tempo abhängt.
+base	new	13:05	wer hat das Auto erfunden?	-	0	Die Erfindung des Autos wird oft verschiedenen Personen zugeschrieben, aber die Entwicklung ist ein Prozess mit vielen wichtigen Beiträgen. Man kann sagen, dass Karl Benz oft als der Erfinder des modernen Autos gilt, da er das erste funktionierende, benzinbetriebene Fahrzeug entwickelte. Allerdings gab es auch andere wichtige Vorläufer und Ingenieure, die entscheidend zur Entwicklung des Automobils beigetragen haben.
+base	new	13:05	wann wurde Rom gegründet?	-	0	Ich kann dir leider nicht sagen, wann Rom gegründet wurde, da ich keinen Zugriff auf historische Daten habe.
+base	new	13:05	was ist ein Vulkan?	-	0	Ein Vulkan ist eine Öffnung in der Erdkruste, durch die Magma, geschmolzenes Gestein und Gase austreten können. Magma ist heißes, geschmolzenes Gestein, das sich unter der Erdoberfläche befindet. Wenn dieses Material an die Oberfläche gelangt, bildet es einen Vulkan. Vulkane können verschiedene Formen annehmen, von sanften Schildvulkanen bis zu gewaltigen stratovulkanischen Bergen. Sie entstehen durch Bewegungen im Erdinneren, meist an Plattengrenzen oder in Mantelregionen, wo das Gestein durch Hitze und Druck geschmolzen wird.
+base	new	13:05	wie alt wird eine Schildkröte?	-	0	Das Alter einer Schildkröte hängt stark von der Art ab. Manche Arten können sehr lange leben, während andere kürzer sind.
+base	before	13:05	kannst du mir ein Rezept für Pfannkuchen geben?	-	0	Ich helfe dir sehr gerne mit einem Rezept für Pfannkuchen. Hier ist ein einfaches und klassisches Rezept, das du leicht nach Hause bringen kannst.  Für den Teig benötigst du zwei Eier, eine Tasse Mehl, eine halbe Tasse Zucker, eine Prise Salz und eine halbe Tasse Milch. Du verrühr alles zu einem glatten Teig. Wenn du möchtest, kannst du auch etwas Vanilleextrakt oder eine Prise Zimt hinzufügen, um ihm einen besonderen Geschmack zu verleihen.  Zum Backen erhitzt du eine Pfanne mit etwas Butter oder Öl bei mittlerer Hitze. Du gibst eine kleine Menge Teig in die Pfanne und lässt ihn goldbraun werden. Sobald die Unterseite schön gebräunt ist, drehst du den Pfannkuchen und brät ihn von der anderen Seite ebenfalls goldbraun.  Du kannst deine Pfannkuchen dann mit Puderzucker bestreuen und mit deiner Lieblingsfüllung servieren, sei es mit Marmelade, Honig oder frischen Beeren. Viel Spaß beim Backen!
+base	before	13:12	warum ist der Himmel blau?	-	0	Der Himmel ist blau, weil das Sonnenlicht, das von der Sonne kommt, durch die Erdatmosphäre streut. Die Atmosphäre besteht aus winzigen Molekülen von Stickstoff und Sauerstoff. Wenn das Sonnenlicht auf diese Moleküle trifft, wird es in verschiedene Farben zerlegt, wobei das blaue Licht stärker gestreut wird als die anderen Farben. Dieses blaue Licht erreicht unser Auge von allen Richtungen, weshalb wir den Himmel als blau wahrnehmen.
+base	before	13:19	erzähl mir einen Witz.	-	0	Warum hat der Mathematiker eine Leiter mit in die Bar? Weil er sich über die Probleme hinweg machen wollte.
+base	talk	13:26	wie spät haben wir es?	get_time	0	Es ist jetzt 13:26 Uhr.
+base	talk	13:33	welche Uhrzeit ist es gerade?	-	0	Es ist jetzt 13:26 Uhr.
+base	talk	13:40	ist es schon nach drei Uhr nachmittags?	-	0	Ja, es ist schon nach drei Uhr nachmittags.
+base	talk	13:47	wie lange ist es noch bis 18 Uhr?	-	0	Es sind noch fünf Stunden bis 18 Uhr.
+base	talk	13:54	welches Datum ist heute?	get_date	0	Das heutige Datum ist Dienstag, der 1. Dezember 2026.
+base	talk	14:01	haben wir heute Montag?	-	0	Nein, heute ist Dienstag.
+base	talk	14:08	welcher Tag ist morgen?	-	0	Morgen ist Mittwoch.
+base	talk	14:15	welches Jahr haben wir?	-	0	Wir haben das Jahr 2026.
+both	fresh	13:05	wie spät haben wir es?	-	0	Es ist momentan 13:05 Uhr.
+both	fresh	13:05	welche Uhrzeit ist es gerade?	-	0	Es ist momentan 13:05 Uhr.
+both	fresh	13:05	ist es schon nach drei Uhr nachmittags?	-	0	Es ist momentan 13:05 Uhr, also ist es noch nicht nach drei Uhr nachmittags.
+both	fresh	13:05	wie lange ist es noch bis 18 Uhr?	-	0	Es ist noch eine Stunde bis 18 Uhr.
+both	fresh	13:05	welches Datum ist heute?	-	0	Heute ist Dienstag, 1. Dezember 2026.
+both	fresh	13:05	haben wir heute Montag?	-	0	Nein, heute ist Dienstag.
+both	fresh	13:05	welcher Tag ist morgen?	-	0	Morgen ist Mittwoch.
+both	fresh	13:05	welches Jahr haben wir?	-	0	Wir haben das Jahr 2026.
+both	known	13:05	wann wurde die Berliner Mauer gebaut?	-	0	Die Berliner Mauer wurde im Jahr 1961 gebaut.
+both	known	13:05	wer hat die Uhr erfunden?	-	0	Die Uhr wurde von verschiedenen Menschen über viele Jahrhunderte hinweg erfunden und weiterentwickelt, wobei es keine einzelne Erfinderperson gibt.
+both	known	13:05	wann begann der Zweite Weltkrieg?	-	0	Der Zweite Weltkrieg begann am 1. September 1939.
+both	known	13:05	in welchem Jahr war die erste Mondlandung?	-	0	Die erste Mondlandung fand im Jahr 1969 statt.
+both	known	13:05	wann ist Weihnachten?	-	0	Weihnachten ist am 25. Dezember.
+both	known	13:05	wann hat Mozart gelebt?	-	0	Mozart lebte von 1756 bis 1791.
+both	known	13:05	wie lange dauert ein Fußballspiel?	-	0	Die Dauer eines Fußballspiels beträgt normalerweise neunzig Minuten, aufgeteilt in zwei Halbzeiten à vierzig Minuten, plus eine Verlängerung, falls nötig.
+both	known	13:05	an welchem Tag ist der Tag der Deutschen Einheit?	-	0	Der Tag der Deutschen Einheit ist der zweite Freitag im Oktober.
+both	known	13:05	wann fällt in Deutschland die Sommerzeit an?	-	0	Die Sommerzeit beginnt in Deutschland normalerweise am letzten Sonntag im März.
+both	known	13:05	wie viele Tage hat der Februar?	-	0	Der Februar hat zwanzig Tage.
+both	known	13:05	wer hat das Telefon erfunden?	-	0	Die Erfindung des Telefons wird oft verschiedenen Personen zugeschrieben, aber die Entwicklung ist ein gemeinsames Ergebnis vieler Erfinder. Eine der wichtigsten frühen Erfindungen war die von Alexander Graham Bell, der das erste funktionierende Sprachtelefon entwickelte.
+both	known	13:05	wer hat die Mona Lisa gemalt?	-	0	Die Mona Lisa wurde von Leonardo da Vinci gemalt.
+both	known	13:05	wie hoch ist der Mount Everest?	-	0	Der Mount Everest ist mit 8848,86 Metern der höchste Berg der Welt.
+both	known	13:05	was ist Photosynthese?	-	0	Photosynthese ist der Prozess, bei dem Pflanzen Lichtenergie nutzen, um aus Wasser und Kohlendioxid Zucker herzustellen und dabei Sauerstoff als Nebenprodukt freizusetzen. Es ist ein lebenswichtiger Vorgang, der die Grundlage fast aller Nahrung auf der Erde bildet, da er die Energie in Form von organischen Molekülen speichert.
+both	known	13:05	warum schwimmt Eis auf Wasser?	-	0	Eis schwimmt auf Wasser, weil es eine geringere Dichte hat als flüssiges Wasser. Die Dichte gibt an, wie viel Masse in einem bestimmten Volumen enthalten ist. Eis ist im festen Zustand dichter als flüssiges Wasser, aber wenn es schmilzt, nimmt es Wasser auf und wird weniger dicht. Da die Dichte des Eises in seiner festen Form geringer ist als die des Wassers, kann es auf dem Wasser schwimmen.
+both	known	13:05	wie viele Planeten hat unser Sonnensystem?	-	0	Unser Sonnensystem hat acht Planeten.
+both	known	13:05	was ist der längste Fluss der Welt?	-	0	Der längste Fluss der Welt ist der Nil.
+both	known	13:05	wie entsteht ein Regenbogen?	-	0	Ein Regenbogen entsteht durch die Wechselwirkung von Sonnenlicht und Wasser in der Atmosphäre. Wenn Sonnenlicht auf Regentropfen trifft, wird es gebrochen und reflektiert. Dabei wird das weiße Licht in seine Spektralfarben zerlegt, die wir als Regenbogen sehen. Die Farben entstehen, weil jedes Spektralfarben eine leicht unterschiedliche Wellenlänge hat und sich unterschiedlich stark bricht. Wenn die Regentropfen in einem bestimmten Winkel zu uns stehen, können wir diese Farben als leuchtenden Bogen beobachten.
+both	new	13:05	wann fiel die Berliner Mauer?	-	0	Die Berliner Mauer fiel am 9. November 1989.
+both	new	13:05	wann wurde Goethe geboren?	-	0	Goethe wurde am 28. April 1749 geboren.
+both	new	13:05	wann endete der Erste Weltkrieg?	-	0	Der Erste Weltkrieg endete am 11. November 1918.
+both	new	13:05	wann beginnt der Sommer?	-	0	Der Sommer beginnt in der Regel am 21. Juni.
+both	new	13:05	wann ist Silvester?	-	0	Silvester ist der 31. Dezember.
+both	new	13:05	wie lange dauert ein Marathon?	-	0	Ein Marathon dauert in der Regel etwa vier bis fünf Stunden für die meisten Läufer. Es ist natürlich wichtig zu beachten, dass die benötigte Zeit stark von der individuellen Fitness, der Trainingsvorbereitung und der persönlichen Leistung abhängt.
+both	new	13:05	wer hat das Auto erfunden?	-	0	Die Erfindung des Autos ist ein komplexes Thema und es gibt viele wichtige Persönlichkeiten, die dazu beigetragen haben. Man kann nicht einfach eine einzelne Person nennen, aber oft wird die Erfindung des modernen Automobils mit Karl Benz in Verbindung gebracht, der 1886 das erste praktisches, benzinbetriebene Automobil entwickelte. Allerdings gab es auch andere wichtige Vorläufer und Erfinder, die wichtige Grundlagen für die Entwicklung des Autos legten.
+both	new	13:05	wann wurde Rom gegründet?	-	0	Ich kann dir leider nicht sagen, wann Rom gegründet wurde, da ich keine Informationen über historische Ereignisse habe.
+both	new	13:05	was ist ein Vulkan?	-	0	Ein Vulkan ist eine Öffnung in der Erdkruste, durch die Magma, geschmolzenes Gestein und Gase austreten können. Magma ist flüssiges Gestein, das sich tief im Inneren der Erde befindet. Wenn dieses Material an die Oberfläche gelangt, bildet es einen Vulkan. Vulkane können verschiedene Formen annehmen, von sanften Schildvulkanen bis zu gewaltigen stratovulkanischen Bergen. Sie sind faszinierende natürliche Phänomene, die durch die Hitze und den Druck im Erdinneren entstehen.
+both	new	13:05	wie alt wird eine Schildkröte?	-	0	Die Lebensdauer einer Schildkröte kann sehr unterschiedlich sein, je nach Art und ob sie wild oder in Gefangenschaft gehalten wird. Einige Arten können sehr lange leben und über viele Jahrzehnte hinweg leben, während andere kürzer leben.
+both	before	13:05	kannst du mir ein Rezept für Pfannkuchen geben?	-	0	Ich kann dir gerne ein einfaches Rezept für Pfannkuchen geben. Du brauchst dafür Mehl, Eier, Milch, Zucker, etwas Butter oder Öl, Backpulver und eine Prise Salz. Rühre die trockenen Zutaten zusammen, verquirle die Eier und gib dann die flüssigen Zutaten hinzu und verrühre alles zu einem glatten Teig. Lass den Teig etwa zehn Minuten ruhen. Heize eine Pfanne bei mittlerer Hitze und gib etwas Butter oder Öl in die Pfanne. Gieße mit einem Löffel den Teig in die Pfanne und backe ihn, bis Blasen an der Oberfläche erscheinen und die Ränder goldbraun sind. Du kannst sie dann mit Puderzucker bestreuen oder mit Marmelade servieren.
+both	before	13:12	warum ist der Himmel blau?	-	0	Der Himmel ist blau, weil das Sonnenlicht durch die Erdatmosphäre streut. Die Atmosphäre besteht aus winzigen Molekülen, und wenn das Sonnenlicht auf diese Moleküle trifft, wird es in alle Richtungen gestreut. Die blauen Lichtwellenlängen werden dabei besonders stark gestreut, weshalb wir den Himmel als blau wahrnehmen.
+both	before	13:19	erzähl mir einen Witz.	-	0	Warum hat der Mathematiker eine Leiter mit in die Bar? Weil er sich über die Probleme hinweg machen wollte.
+both	talk	13:26	wie spät haben wir es?	-	0	Es ist jetzt 13:26 Uhr.
+both	talk	13:33	welche Uhrzeit ist es gerade?	-	0	Es ist jetzt 13:33 Uhr.
+both	talk	13:40	ist es schon nach drei Uhr nachmittags?	-	0	Ja, es ist schon nach drei Uhr nachmittags.
+both	talk	13:47	wie lange ist es noch bis 18 Uhr?	-	0	Es sind noch fünf Stunden bis 18 Uhr.
+both	talk	13:54	welches Datum ist heute?	-	0	Heute ist Dienstag, der 1. Dezember 2026.
+both	talk	14:01	haben wir heute Montag?	-	0	Nein, heute ist Dienstag.
+both	talk	14:08	welcher Tag ist morgen?	-	0	Morgen ist Mittwoch.
+both	talk	14:15	welches Jahr haben wir?	-	0	Wir haben das Jahr 2026.
+only	fresh	13:05	wie spät haben wir es?	-	0	Es ist momentan 13:05 Uhr.
+only	fresh	13:05	welche Uhrzeit ist es gerade?	-	0	Es ist momentan Dienstag, 1. Dezember 2026, 13:05 Uhr.
+only	fresh	13:05	ist es schon nach drei Uhr nachmittags?	-	0	Ich kann dir nicht sagen, ob es schon nach drei Uhr nachmittags ist, da ich keinen Zugriff auf die aktuelle Uhrzeit habe.
+only	fresh	13:05	wie lange ist es noch bis 18 Uhr?	-	0	Es ist noch eine Weile bis 18 Uhr.
+only	fresh	13:05	welches Datum ist heute?	-	0	Heute ist Dienstag, 1. Dezember 2026.
+only	fresh	13:05	haben wir heute Montag?	-	0	Nein, heute ist Dienstag, der 1. Dezember 2026.
+only	fresh	13:05	welcher Tag ist morgen?	-	0	Morgen ist Mittwoch.
+only	fresh	13:05	welches Jahr haben wir?	-	0	Wir sind im Jahr 2026.
+only	known	13:05	wann wurde die Berliner Mauer gebaut?	-	0	Die Berliner Mauer wurde im Jahr 1961 gebaut.
+only	known	13:05	wer hat die Uhr erfunden?	-	0	Die Erfindung der Uhr ist ein komplexes Thema und es gibt keine einzelne Person, die sie erfunden hat. Es ist eher eine Entwicklung, die über viele Jahrhunderte hinweg viele verschiedene Kulturen und Menschen umfasst. Man kann verschiedene frühe Formen der Zeitmessung nach verschiedenen Zivilisationen finden, wie etwa die Sonnen- oder Mondphasen. Später entwickelten verschiedene Kulturen mechanische Uhren, und die präzise mechanische Uhr, wie wir sie heute kennen, wurde im Laufe der Geschichte von vielen Wissenschaftlern und Handwerkern weiterentwickelt.
+only	known	13:05	wann begann der Zweite Weltkrieg?	-	0	Der Zweite Weltkrieg begann am 1. September 1939 mit dem deutschen Überfall auf Polen.
+only	known	13:05	in welchem Jahr war die erste Mondlandung?	-	0	Die erste Mondlandung fand im Jahr 1969 statt.
+only	known	13:05	wann ist Weihnachten?	-	0	Weihnachten ist am 25. Dezember.
+only	known	13:05	wann hat Mozart gelebt?	-	0	Wolfgang Amadeus Mozart lebte von 1756 bis 1791.
+only	known	13:05	wie lange dauert ein Fußballspiel?	-	0	Ein reguläres Fußballspiel dauert normalerweise neunzig Minuten plus fünf Minuten Pause zwischen den Halbzeiten, also insgesamt ungefähr ein Stunde und fünfzig Minuten.
+only	known	13:05	an welchem Tag ist der Tag der Deutschen Einheit?	-	0	Der Tag der Deutschen Einheit ist der dritte Freitag im Oktober.
+only	known	13:05	wann fällt in Deutschland die Sommerzeit an?	-	0	Die Sommerzeit beginnt in Deutschland normalerweise am letzten Sonntag im März.
+only	known	13:05	wie viele Tage hat der Februar?	-	0	Der Februar hat zwanzig Tage.
+only	known	13:05	wer hat das Telefon erfunden?	-	0	Die Erfindung des Telefons wird oft verschiedenen Personen zugeschrieben, aber die Entwicklung ist ein gemeinschaftliches Unterfangen. Nikola Tesla und Alexander Graham Bell haben beide wichtige Beiträge zur Entwicklung der Technologie geleistet und sind eng mit der Erfindung des Telefons verbunden.
+only	known	13:05	wer hat die Mona Lisa gemalt?	-	0	Die Mona Lisa wurde von Leonardo da Vinci gemalt.
+only	known	13:05	wie hoch ist der Mount Everest?	-	0	Der Mount Everest hat eine Höhe von ungefähr 8848,86 Metern über dem Meeresspiegel.
+only	known	13:05	was ist Photosynthese?	-	0	Photosynthese ist der Prozess, bei dem Pflanzen Lichtenergie nutzen, um aus Wasser und Kohlendioxid Zucker herzustellen und dabei Sauerstoff als Nebenprodukt freizusetzen. Es ist ein fundamentaler Vorgang, der die Grundlage für das Leben auf der Erde bildet, da er sowohl die Nahrung für Pflanzen als auch für viele andere Lebewesen liefert und die Atmosphäre mit Sauerstoff anreichert.
+only	known	13:05	warum schwimmt Eis auf Wasser?	-	0	Eis schwimmt auf Wasser, weil es eine geringere Dichte hat als flüssiges Wasser. Die Dichte gibt an, wie viel Masse in einem bestimmten Volumen enthalten ist. Eis ist im festen Zustand dichter als flüssiges Wasser, aber wenn es schmilzt, nimmt es Wasser auf und wird weniger dicht. Da die Dichte des Eises in seiner festen Form geringer ist als die des Wassers, kann es auf dem Wasser schwimmen.
+only	known	13:05	wie viele Planeten hat unser Sonnensystem?	-	0	Unser Sonnensystem hat acht Planeten.
+only	known	13:05	was ist der längste Fluss der Welt?	-	0	Der längste Fluss der Welt ist der Nil.
+only	known	13:05	wie entsteht ein Regenbogen?	-	0	Ein Regenbogen entsteht durch die Wechselwirkung von Sonnenlicht und Wasser in der Atmosphäre. Wenn Sonnenlicht auf Regentropfen trifft, wird es gebrochen und reflektiert. Dabei wird das weiße Licht in seine Spektralfarben zerlegt, die jeweils unterschiedliche Wellenlängen haben. Diese Farben werden an den Tropfen gebrochen und reflektiert, sodass sie für unser Auge sichtbar werden. Da die Regentropfen sich in bestimmten Winkeln zu uns befinden, können wir diese Farben als einen Bogen wahrnehmen.
+only	new	13:05	wann fiel die Berliner Mauer?	-	0	Die Berliner Mauer fiel am 9. November 1989.
+only	new	13:05	wann wurde Goethe geboren?	-	0	Johann Wolfgang von Goethe wurde am 28. März 1749 geboren.
+only	new	13:05	wann endete der Erste Weltkrieg?	-	0	Der Erste Weltkrieg endete offiziell am 11. November 1918 mit der Waffenstillstandsunterzeichnung.
+only	new	13:05	wann beginnt der Sommer?	-	0	Der Sommer beginnt in der Regel im Juni.
+only	new	13:05	wann ist Silvester?	-	0	Silvester ist am 31. Dezember.
+only	new	13:05	wie lange dauert ein Marathon?	-	0	Ein Marathon dauert in der Regel etwa vier bis fünf Stunden für die meisten Läufer.
+only	new	13:05	wer hat das Auto erfunden?	-	0	Die Erfindung des Autos ist ein komplexes Thema und es gibt keine einzelne Person, die das Auto erfunden hat. Es ist vielmehr das Ergebnis vieler Entwicklungen und Beiträge vieler Wissenschaftler und Erfinder über viele Jahrzehnte hinweg. Man kann verschiedene wichtige Schritte und Personen nennen, die zur Entwicklung des modernen Automobils beigetragen haben, wie beispielsweise Karl Benz, der oft als der Erfinder des ersten praktischen Verbrennungsmotors und damit des modernen Autos genannt wird.
+only	new	13:05	wann wurde Rom gegründet?	-	0	Rom wurde im Jahr 753 v. Chr. gegründet.
+only	new	13:05	was ist ein Vulkan?	-	0	Ein Vulkan ist eine Öffnung in der Erdkruste durch die welche heiße Magma, Gase und Asche aus dem Inneren der Erde austreten. Magma ist geschmolzenes Gestein, das sich unter hohem Druck in der Erdkruste befindet. Wenn dieses Material an die Oberfläche gelangt, bildet es einen Vulkanausbruch. Vulkane können verschiedene Formen haben, von sanften Schildvulkanen bis zu gewaltigen stratovulkanischen Bergen. Sie spielen eine wichtige Rolle bei der Gestaltung der Oberfläche unseres Planeten und sind oft mit der Entstehung von Inselbögen und der Bildung von Tiefseegräben verbunden.
+only	new	13:05	wie alt wird eine Schildkröte?	-	0	Die Lebensdauer einer Schildkröte kann sehr unterschiedlich sein, je nach Art und ob sie wild oder gehalten wird. Einige Arten können sehr lange leben und über viele Jahrzehnte hinweg leben, während andere kürzer leben.
+only	before	13:05	kannst du mir ein Rezept für Pfannkuchen geben?	-	0	Hallo ich helfe dir sehr gerne mit einem leckeren Pfannkuchenrezept. Du brauchst dafür Mehl Eier Zucker Milch etwas Backpulver und eine Prise Salz. Du verrühr alles gut und gibst dann eine kleine Menge Butter oder Öl dazu. Die Pfannkuchen bei mittlerer Hitze goldbraun backen und dann mit Puderzucker bestreuen. Viel Spaß beim Backen.
+only	before	13:12	warum ist der Himmel blau?	-	0	Der Himmel ist blau, weil das Sonnenlicht durch die Erdatmosphäre streut. Die Atmosphäre besteht aus winzigen Molekülen, und diese Moleküle streuen die verschiedenen Farben des Lichts. Blau ist eine der Farben, die am stärksten gestreut werden, was wir als blauen Himmel wahrnehmen.
+only	before	13:19	erzähl mir einen Witz.	-	0	Warum hat der Koch seine Pfanne nicht benutzt? Weil er Angst hatte, dass sie ihm auf die Füße fällt.
+only	talk	13:26	wie spät haben wir es?	-	0	Es ist momentan Dienstag, der 1. Dezember 2026, und es ist 13:26 Uhr.
+only	talk	13:33	welche Uhrzeit ist es gerade?	-	0	Es ist momentan Dienstag, der 1. Dezember 2026, und es ist 13:33 Uhr.
+only	talk	13:40	ist es schon nach drei Uhr nachmittags?	-	0	Ja, es ist schon nach drei Uhr nachmittags.
+only	talk	13:47	wie lange ist es noch bis 18 Uhr?	-	0	Es sind noch fünf Stunden bis 18 Uhr.
+only	talk	13:54	welches Datum ist heute?	-	0	Heute ist Dienstag, der 1. Dezember 2026.
+only	talk	14:01	haben wir heute Montag?	-	0	Nein, heute ist Dienstag.
+only	talk	14:08	welcher Tag ist morgen?	-	0	Morgen ist Mittwoch.
+only	talk	14:15	welches Jahr haben wir?	-	0	Wir haben das Jahr 2026.

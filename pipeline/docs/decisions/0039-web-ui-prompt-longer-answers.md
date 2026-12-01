@@ -55,9 +55,17 @@ had shown them refused. A refusal says that it cannot answer, also if it then go
 - Taking the wake word out of the text for the LLM would not be enough: without "Lucy, " and the sentence
   3 of 8 questions still get no call.
 
-**The reported problem stays open.** Next to be tested: giving the model the date and the time
-itself, so that it needs no call.
+## Rejected by the owner: the date and the time before each question
+A system turn with the date and the time before each question was tried with the LLM alone (all questions
+with "Lucy, "; read by hand). It was not built, and the owner decided against it.
 
-Files: `results/default_prompt/` (`first.tsv`, `new_questions.tsv`, `knowledge_lucy.tsv`, `without_lucy.tsv`; the
-columns: prompt, group, the tool needed, question, calls, stop (0 the end, 1 the token limit), reply;
-`first.tsv` has no column for the tool).
+| | this prompt | with the system turn | with it, no tools |
+|---|---|---|---|
+| right time and date replies, 8 new questions fresh and 8 in a conversation | 7 of 16 | 13 of 16 | 12 of 16 |
+| knowledge refused | 5 of 28 | 1 of 28 | 0 of 28 |
+
+**The reported problem stays open:** a time or date question can still get no tool call.
+
+Files: `results/default_prompt/` (`first.tsv`, `new_questions.tsv`, `knowledge_lucy.tsv`, `without_lucy.tsv`,
+`date_given.tsv`; the columns: prompt, group, the tool needed, question, calls, stop (0 the end, 1 the token limit), reply;
+`first.tsv` has no column for the tool, `date_given.tsv` has the time given in its place).
