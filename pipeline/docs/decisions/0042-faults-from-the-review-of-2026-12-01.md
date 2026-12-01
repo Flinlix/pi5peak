@@ -166,3 +166,23 @@ Japanese. They are removed now (tried with both builds). The five languages have
 With these, `make test` (15 transcripts and the speech as recorded), `make failures` (26 of 26) and 83 new random
 sequences of actions pass, and the memory checks of all four parts give no report. In 60 s each, 102,000
 inputs of JSON, 114,200 of the tokenizer and 19,900 of text showed no failure. The models and caches are unchanged.
+
+## Documentation
+The numbers were recalculated from the recorded results, and the other claims compared with the code.
+- **A cold start takes about 23 s**, not 10 s (eight loads of 23.2 to 23.5 s with the page cache dropped,
+  decision 0017; a real restart of the Pi was not timed).
+- **Medians:** `tools/long_run.py` took the upper of the two middle values. 0041 has 196.5 ms
+  (186.5 at the start, 204.5 at the end) instead of 198 (188, 214), and 0005 has 326.5 ms (394.5, 326) instead of 328 (421, 332).
+- **The 4 GB numbers** say that they come from an 8 GB Pi with less free memory, and when. "No run had an underrun"
+  was true of the two runs compared only. An earlier run had 3, and a later one 1.
+- **The LLM's results with 0 ms** used a match that was removed since (llm decision 0020), and say so now.
+- **Hands-free:** the guide has every way a turn ends and the limit of -60 dBFS, which 0031 denied.
+- **`stop`, `interrupted` and `heard`:** a turn can be interrupted and its `stop` still be `end`.
+- **Beside another program:** the date and the 2 underruns of one run are given.
+- **Records of the engines:** the weights of the STT and TTS are read into memory, only the LLM's are mapped (0007 and both
+  `AGENTS.md`). The compiler does use FMA with `-std=c++17` (tts 0010), and its outputs were the same.
+- The rest: `CITATION.cff` (0.24 s and 12 times), the speech recognizer's time now, the silence before a reply (its last 30 ms are
+  played), later sentences that start early, the transcript at the end of speech (removed by 0019), the
+  priorities that the installer allows, and the messages for missing and damaged models.
+
+onnx-asr drops the space before a pound sign ("kostet£5"), and the STT keeps it. The transcripts stay as they are.

@@ -19,8 +19,8 @@ context (eviction from 3072) filled many times over.
 
 No swap; at least 5.4 GiB of the 8 GB Pi stayed available. The growth in the first turns is the
 KV cache and work buffers being touched; it levels off once the context has been full (from
-about turn 140 under 2 MiB per 50 turns: +1.3 MiB from turn 140 to 190, +1.1 MiB from 150 to 200). TTFA did not drift: median 421 ms over turns 1-30,
-332 ms over the last 30 (328 ms overall; this prompt and the repeated questions make many
+about turn 140 under 2 MiB per 50 turns: +1.3 MiB from turn 140 to 190, +1.1 MiB from 150 to 200). TTFA did not drift: median 394.5 ms over turns 1-30,
+326 ms over the last 30 (326.5 ms overall; corrected on 1 December 2026, the script gave the upper of the two middle values: 421, 332 and 328; this prompt and the repeated questions make many
 replies speculation hits). No errors, no context-full stops. An earlier run with a script bug
 (far more interruptions) peaked at 2607 MiB.
 

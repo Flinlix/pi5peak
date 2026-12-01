@@ -17,9 +17,9 @@ These are measured on `bench/conversation.txt` (a system prompt plus 14 spoken-s
 | v0: llama.cpp, KV kept across turns, next turn decoded ahead | 340 ms | 1477 ms | – | – |
 | g4, final transcript only | 149 ms | 724 ms | 698 ms | 899 ms |
 | g4, STT partials prefilled while the user speaks | 111 ms | 684 ms | 644 ms | 822 ms |
-| g4, partials + eager speculation (STT partials lowercase, no punctuation; 300 ms endpointing) | 0 ms | 0 ms | 45 ms | 129 ms |
+| g4, partials + eager speculation (STT partials lowercase, no punctuation; 300 ms endpointing), with the normalized match (removed since, decision 0020) | 0 ms | 0 ms | 45 ms | 129 ms |
 | g4, eager, but the last word appears only in the final | 216 ms | 552 ms | 489 ms | 749 ms |
-| the same as the eager row, through `g4 serve` (client side, TCP + JSON; before stale drafts) | – | 121 ms | 188 ms | – |
+| the same as the eager row (with the normalized match, too), through `g4 serve` (client side, TCP + JSON; before stale drafts) | – | 121 ms | 188 ms | – |
 
 On the longer `bench/conversation_long.txt` (39 turns, about 1.8k tokens in the cache at the end):
 
@@ -27,7 +27,7 @@ On the longer `bench/conversation_long.txt` (39 turns, about 1.8k tokens in the 
 |---|---|---|---|
 | v0: llama.cpp (as above) | 1743 ms | 1728 ms | 2328 ms |
 | g4, final transcript only | 672 ms | 724 ms | 1142 ms |
-| g4, partials + eager (STT partials lowercase, no punctuation) | 0 ms | 121 ms | 398 ms |
+| g4, partials + eager (STT partials lowercase, no punctuation), with the normalized match (removed since, decision 0020) | 0 ms | 121 ms | 398 ms |
 
 Raw outputs are in `results/final_*.txt`.
 

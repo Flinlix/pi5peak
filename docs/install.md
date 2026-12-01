@@ -13,6 +13,7 @@
 | packages | `build-essential`, `git`, `curl`, `ca-certificates`, `python3`, `python3-venv`, `python3-jinja2`, `libasound2-dev`, `alsa-utils`, `openssl` |
 | CPU governor | a systemd unit sets `performance` at boot; the clock is not raised |
 | groups | adds the user to `audio` (sound devices) and `gpio` (the button); they apply at the next login |
+| priorities | allows the user nice -10 and real-time priority 20 (`/etc/security/limits.d/pi5peak.conf`), so that other programs do not slow the assistant down; from the next login |
 | token | checks access to each gated speech synthesis model (the 40m of German, French, Spanish and Portuguese) before any download (only while one is not downloaded); `HF_TOKEN` wins over a stored token and is used for that run only; a token entered is stored once it is checked |
 | models | parakeet-tdt-0.6b-v3 (2.4 GB), Gemma 4 E2B QAT Q4_0 and its drafter (2.9 GB), Phonon 40m for de, fr, es and pt and Phonon 31M for en (or those of `--languages`; 100 to 120 MB each) and the 102 voices, each from a fixed revision of its repository and checked by its SHA-256 |
 | Python | the package `pi5peak` in `.venv`, installed editable so it finds the daemon in the checkout |

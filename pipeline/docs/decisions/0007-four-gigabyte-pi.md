@@ -25,10 +25,11 @@ so the test is harder than a real 4 GB board.
 Both benchmark runs began with the weights out of memory (the 3.2 GB lock had pushed them out), so
 both load times are cold reads; loading takes about 1 s when the weights are in memory.
 
-The weights are memory-mapped, so nothing fails when they do not all fit: the kernel drops pages
+The LLM's weights are memory-mapped (those of the STT and TTS are read into memory; corrected on
+1 December 2026), so nothing fails when they do not all fit: the kernel drops pages
 and reads them again from the SD card when they are needed. The engines' own memory is about
-0.9 GB; the rest is the mapped weights (LLM 3.1 GB, STT 0.74 GB, TTS 0.1 GB), of which the hot
-part stays. With 3.6 GB the LLM's pages are read again during replies, which costs the first
+0.9 GB, with the weights of the STT (0.74 GB) and the TTS (0.1 GB); the rest is the LLM's mapped
+weights (3.1 GB), of which the hot part stays. With 3.6 GB the LLM's pages are read again during replies, which costs the first
 sentence about 0.4 s; the speech engines and the turn logic are unaffected.
 
 Consequences: install.sh warns below 7 GB but goes on; the README says that 4 GB works and 8 GB

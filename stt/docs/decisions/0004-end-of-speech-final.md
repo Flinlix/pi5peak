@@ -25,5 +25,5 @@ whole clip's (the per-utterance feature normalization sees different audio).
 ## Decision
 The final transcript stays an exact encode of everything at release. The end-of-speech
 transcript is used only for LLM speculation during the silence before the release (a wrong
-guess costs only that work). A better VAD could be measured again; the gain is bounded by the
+guess costs only that work; since 27 November 2026 not for that either, pipeline decision 0019). A better VAD could be measured again; the gain is bounded by the
 pause between the end of speech and the release.

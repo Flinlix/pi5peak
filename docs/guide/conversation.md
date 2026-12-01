@@ -5,8 +5,8 @@
 Hold the button and speak. While it is held, the speech is transcribed every 300 ms
 (`partial` events), and the language model reads each transcript and drafts its answer. On
 release, one last exact transcription (`final`), and the answer streams sentence by sentence
-(`sentence` events); the first sentence is spoken from its first words on, the others once
-they are complete. A `turn` event closes the turn with its timings.
+(`sentence` events). The first sentence is spoken from its first words on. A later one starts
+the same way if the one before it has nearly played, and else once it is complete. A `turn` event closes the turn with its timings.
 
 ## Hands-free
 
@@ -18,8 +18,16 @@ for the answer, but the model drafts on the transcript during it. While the answ
 hear the answer and take it for the user. A press (the button, {meth}`~pi5peak.Pi5peak.press`,
 a tap in the web UI) still interrupts the answer at any moment and opens a turn, which the next
 pause ends. `press` and `release` events with `source` `"vad"` mark the turns the VAD began and
-ended; the voice activity detection is by energy (10 dB above the room's noise floor), so a
-loud room may start turns by itself.
+ended; the voice activity detection is by energy (above -60 dBFS, and 10 dB above the room's noise
+floor), so a loud room may start turns by itself, and very quiet speech may start none.
+
+A turn also ends:
+
+- when its transcript has stayed the same for `vad_end_ms` of audio, although there still is sound (a
+  steady noise). This can also end a turn while someone speaks;
+- 8 s after a press, if nobody has begun to speak (as `no_speech`);
+- after 60 s of audio, which is all the transcriber takes;
+- when the microphone fails (as `error`).
 
 With `wake_word` (or {meth}`~pi5peak.Pi5peak.set_wake_word` at run time; the web UI's
 settings), the hands-free mode answers only a question whose transcript has the word, anywhere
@@ -46,8 +54,9 @@ mode none is needed. Each question needs the word, also right after an answer.
 A press at any moment stops the answer: playback drops at once, generation and synthesis stop
 within one step, and listening starts with the 300 ms before the press. Only what the listener
 heard of the answer stays in the model's context, followed by `cut_mark` (`" …"`, `""` for
-none), so the model sees that it was interrupted. The `turn` event reports `interrupted` and
-`heard`.
+none), so the model sees that it was interrupted. The `turn` event has `interrupted` true and, if the
+reply had begun, the part that was heard in `heard`. Its `stop` says how the model's reply ended, so it is
+`end` if the model had finished and only the playback was cut off.
 
 ## Tuning keys
 

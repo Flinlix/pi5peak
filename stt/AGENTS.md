@@ -20,7 +20,7 @@ transcript follows as fast as possible.
    int8 on the full test sets (owner's decision, 2026-11-24, docs/decisions/0002).
 3. **Partials while held** (for the LLM's speculation), cheap enough not to starve the
    other stages.
-4. **Fast startup.** Pre-converted weights (mmap, kernel layout).
+4. **Fast startup.** Pre-converted weights in the kernels' layout (read into memory, not memory-mapped).
 
 ## Fixed constraints (owner's decisions, 2026-11-24)
 
@@ -29,8 +29,8 @@ transcript follows as fast as possible.
 - **Model:** `nvidia/parakeet-tdt-0.6b-v3` (FastConformer + TDT, 25 European
   languages). German and English are both kept working and measured.
 - **Input:** push-to-talk; the release marks the end of speech. An energy detector
-  (`src/vad.*`) finds pauses while the button is held, so the transcript can be computed
-  at once (the pipeline speculates on it), and skips utterances without speech.
+  (`src/vad.*`) skips utterances without speech. (Until pipeline decision 0019 it also found
+  pauses while the button was held, to compute the transcript at once.)
 - **Deliverable:** a standalone C/C++ library and CLI. This includes conversion: the
   `.nemo` checkpoint is read in C++. NeMo and onnx-asr (in `third_party/`) are only the
   correctness reference and the speed baseline, never runtime dependencies.

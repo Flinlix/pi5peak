@@ -10,8 +10,8 @@ once with the same expression, and a forward computes the angles of each of its 
 
 ## Exact
 
-The same functions on the same inputs, in the same order of operations (`-std=c++17` does not
-contract to FMA), so the same values. The 80 outputs of decision 0007 are bit for bit as before,
+The same functions on the same inputs, in the same order of operations (whether the compiler
+contracts them to FMA, as GCC does here, is the same for both: the outputs below show it), so the same values. The 80 outputs of decision 0007 are bit for bit as before,
 and `tests/incremental_test` passes for `models/de` and `models/en`.
 
 ## Measured

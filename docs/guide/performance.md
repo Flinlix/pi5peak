@@ -43,14 +43,14 @@ times sooner. Most of it is its engines (2732 to 1409 ms to the first sample), t
 the answer's first words (pipeline decision 0014): the speech starts once the reply has four words
 (since decision 0036 the last one may still be being written) and about a second of speech, and the speech model's state follows the text as it grows; the
 reference runtime can only synthesize a complete sentence, so the baseline waits for one. The work
-while the button is held gives the rest (604 to 239 ms).
+while the button is held gives the rest (534 to 197 ms to the first sample, 604 to 239 ms to the speech).
 
 The bold row and the rows with `--no-spec` and `--tools` were measured in the night to 1 December 2026
 (`pipeline/results/final6`, the default voice), the other rows earlier. Over the 75 turns of the five runs the first sample comes 118 to 561 ms after the release (the
 longest when the answer's first words are slow to come), and the playback never ran dry. The release comes 300 ms after the end of
 speech; a draft is ready then in 13 to 14 of the 15 turns. How the benchmark was corrected to this condition: pipeline decision 0008. Over a
 200-turn conversation with interruptions the time to first audio does not drift and the daemon
-stays at 2.6 GiB (a peak of 2632 MiB; decision 0005).
+stays at 2.6 GiB (peaks of 2632 and 2641 MiB in two such runs; decisions 0005 and 0041).
 
 ### Over the project
 
@@ -98,10 +98,14 @@ peak memory stays at 2.4 to 2.5 GiB (2471 to 2592 MiB; pipeline decision 0009).
 
 ## On a 4 GB Pi 5
 
-With 3.6 GB available (what a 4 GB Pi 5 has after booting) everything runs, including the weight
+Measured on 25 November 2026 on an 8 GB Pi with 3.6 GB available (what a 4 GB Pi 5 has after
+booting), not on a 4 GB one: everything runs, including the weight
 conversions; the median time to first audio was 752 ms against 424 ms on 8 GB in the same hour,
 because the language model's weights are partly read again from the SD card during a reply
-(12 544 pages against 241; pipeline decision 0007). No run had an underrun.
+(12 544 pages against 241; pipeline decision 0007). These two runs had no underrun, an earlier
+one with 3.6 GB had 3. On 27 November, with 3.5 GB, the median was 536 and 498 ms (one underrun in the
+first run), without a run on 8 GB beside them; what was read from the card was mostly rows the
+model needs rarely and had not read yet (pipeline decision 0017).
 
 ## Beside another program
 
@@ -110,19 +114,19 @@ The pipeline runs its threads at nice -10 (`nice`) and the speech at a real-time
 installer allows both (`/etc/security/limits.d/pi5peak.conf`, from the next login, and
 `LimitNICE`, `LimitRTPRIO` in the web UI service). Without the limits the daemon says so on
 stderr. Beside a program that keeps one core busy the first audio comes a median of 362 ms after
-the release (285 ms alone), and the speech never stops; what a program costs that streams memory
+the release (285 ms alone), without an underrun (all measured on 28 November 2026); what a program costs that streams memory
 (about 7 GB/s, half of what the Pi has) is the language model's share of the bandwidth: 557 ms
-beside one such thread, 739 ms beside two and a busy core (pipeline decision 0033). `make -C
+beside one such thread, 739 ms beside two and a busy core, with 2 underruns (pipeline decision 0033). `make -C
 pipeline build/loadgen` builds the load the benchmark measured beside.
 
 ## The engines
 
 | | measured |
 |---|---|
-| speech recognition, release to transcript (4 s FLEURS question, stt decision 0003) | 252 to 265 ms (onnx-asr int8: 435 to 503 ms) |
+| speech recognition, release to transcript (4 s FLEURS question, stt decision 0003) | 252 to 265 ms (onnx-asr int8: 435 to 503 ms), on 24 November 2026; on the benchmark's questions now a median of 111 to 135 ms (the five runs of `results/final6`) |
 | speech recognition, word errors on FLEURS | German 5.22 %, English 5.48 % (onnx-asr int8: 7.20 %, 7.40 %) |
 | speech synthesis, a sentence's first audio | 32 ms on four cores (xn-ptts: 115 ms) |
-| loading the engines | about 1 s once the weight files exist and are in memory; about 10 s after a reboot (read from the SD card) |
+| loading the engines | about 1 s once the weight files exist and are in memory; about 23 s when none of them is, as after a reboot (2.0 GB read from the SD card, decision 0017) |
 
 How each number came about, and what was tried and dropped, is in the
 [decision records](../decisions/index.md).

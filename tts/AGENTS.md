@@ -10,7 +10,7 @@ come in, and streamed 24 kHz PCM goes out. A cancel can come at any moment.
 2. **Never run dry.** Streaming must stay faster than real time while the LLM decodes on
    the other cores. The real-time factor is measured with the LLM running alongside, not
    only alone.
-3. **Fast startup.** The weights are pre-converted (mmap, kernel layout), and each
+3. **Fast startup.** The weights are pre-converted to the kernels' layout (read into memory, not memory-mapped), and each
    voice's primed prompt is cached on disk.
 4. **Cancel within one frame.**
 

@@ -18,7 +18,7 @@ dispatches its events.
   is written but runs only after the release. An utterance stops at the recognizer's 60 s, the
   pre-roll included: the rest is dropped with one `error`, and the release answers the first
   60 s (decision 0010).
-- **On release:** one exact STT encode (int8; run medians 143 to 180 ms on the benchmark), then
+- **On release:** one exact STT encode (int8; run medians 111 to 135 ms on the benchmark, `results/final6`), then
   the reply streams sentence by sentence. The first sentence is spoken from its first four words
   (the last one may still be being written) and 12 to 24 bytes on and extended as it grows, its first frames on all four cores while the LLM
   waits; a later sentence, on complete words only, starts the same way if the audio before it

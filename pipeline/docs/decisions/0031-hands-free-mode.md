@@ -48,8 +48,8 @@ owner's first test in the browser (its automatic gain on) two hands-free turns n
 reached the 60 s limit: the room's noise counted as speech. Now:
 
 - The hands-free VAD's floor is the quietest frame of the last 1.5 s: speech has a dip between its
-  words within that, a steady noise is floor 1.5 s after it begins, however loud; there is no
-  absolute threshold. A noise that begins suddenly can start one turn, which ends without words.
+  words within that, a steady noise is floor 1.5 s after it begins, however loud; the only
+  absolute threshold is -60 dBFS (decision 0037). A noise that begins suddenly can start one turn, which ends without words.
 - A turn also ends when a partial computed `vad_end_ms` of audio after the transcript last
   changed still gives the same text: a noise passes an energy VAD but gives no words.
   `speech_end_ms` is then the audio since the text last changed.

@@ -67,9 +67,9 @@ The same seed gives the same actions, but not the same timing. It does not repla
 | own memory, highest of turns 31 to 60 | 980.5 MiB |
 | own memory, highest of the last 30 turns | 988.4 MiB (**+8.0 MiB**; the same from turn 120 on) |
 | RSS at the end, which is its peak | 2641 MiB, no swap |
-| stops | 196 `end`, 4 `interrupted` |
+| stops | 196 `end` (39 of them interrupted as they were played), 4 `interrupted`: 43 turns interrupted in all |
 | errors, underruns | none |
-| first audio, median (turns 1 to 30, the last 30) | 198 ms (188, 214) |
+| first audio, median (turns 1 to 30, the last 30) | 196.5 ms (186.5, 204.5); corrected: the script gave the upper of the two middle values, 198 (188, 214) |
 
 Only one turn called a tool, so a long run with many tool calls is not covered.
 The run's default output is `build/long_run.tsv` now, so that it does not replace a recorded result.

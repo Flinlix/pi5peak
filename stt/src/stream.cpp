@@ -15,6 +15,8 @@ static double now_ms() {
 static inline int down(int n) { return (n - 1) / 2 + 1; }
 
 // onnx-asr's text rule: drop a leading space and every space not followed by a word character.
+// Only the signs below are no word characters here, so others keep the space before them, as in
+// "kostet £5" (onnx-asr: "kostet£5"). This is kept (pipeline decision 0042).
 static bool word_start(const std::string &s, size_t i) {
     unsigned char c = s[i];
     if (c < 0x80) return isalnum(c) || c == '_';

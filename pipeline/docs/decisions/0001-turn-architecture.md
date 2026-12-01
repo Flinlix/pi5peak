@@ -11,7 +11,7 @@ Measured with the benchmark questions before decision 0008, whose speech ended a
   a TTS thread turns sentences into 80 ms frames; the sink plays them.
 - While the button is held: exact STT re-encodes every `partial_ms` of new audio; each new
   partial is prefilled into the LLM and answered speculatively until the next partial is due;
-  the speculated first sentence is pre-rendered by TTS (first 4 frames). At the end of speech
+  the speculated first sentence is pre-rendered by TTS (first 4 frames). At the end of speech (until decision 0019)
   (energy VAD, `eos_ms` of silence) the transcript is computed at once and the speculation
   runs on through the silence.
 - On release: the final transcript (exact), the LLM reply (a speculation for the same text

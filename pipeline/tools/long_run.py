@@ -19,6 +19,7 @@ It fails (exit status 1) if one of these does not hold (decision 0041):
 """
 
 import os
+import statistics
 import sys
 import threading
 import time
@@ -190,7 +191,7 @@ first, last = [e for e, _ in turns[:30]], [e for e, _ in turns[-30:]]
 
 
 def med(xs: list[Any]) -> Any:
-    return sorted(xs)[len(xs) // 2] if xs else -1
+    return statistics.median(xs) if xs else -1
 
 
 summary = (

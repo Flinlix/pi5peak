@@ -43,7 +43,7 @@ released, with engines written for this one machine:
 of speech, the same prompt for all, on an 8 GB Pi 5 (`pipeline/results/`, pipeline decisions
 0008, 0011, 0014 to 0016, 0030 and 0036; on 4 GB the first audio comes about 0.3 s later, decision 0007).
 Time to speech is when the voice is heard: the speech model begins every utterance with 120 to
-200 ms of silence (the reference runtime too), which pi5peak does not play (decision 0015). The
+200 ms of silence (the reference runtime too), of which pi5peak plays the last 30 ms (decision 0015). The
 engines give the most (2.7 s to 1.4 s to the first sample with each stage waiting for the one
 before, decision 0011), above all the language model: about 130 ms per token in llama.cpp with
 its drafter on these answers, 60 to 70 ms in pi5peak's. Speaking from the first words of the
@@ -65,7 +65,7 @@ Quality is kept, not traded:
 
 - **Speech recognition** gets 5.22 % word errors in German and 5.48 % in English on FLEURS
   (onnx-asr int8: 7.20 % and 7.40 %), and gives the transcript of a 4 s question 252 to 265 ms
-  after the release (onnx-asr int8: 435 to 503 ms).
+  after the release (onnx-asr int8: 435 to 503 ms; measured on 24 November 2026).
 - **The language model** is Gemma 4 E2B as Google quantized it (QAT Q4_0). Its own MTP drafter
   guesses the next tokens and the model checks them in one step (speculative decoding), so the
   reply is the one the model alone gives, only sooner.
@@ -74,7 +74,8 @@ Quality is kept, not traded:
   reference runtime: 115 ms), then streams it chunk by chunk. Started on a sentence's first words
   and extended as the rest comes, it sounds the same as the whole sentence (a blind listening
   test of seven pairs).
-- **Memory** stays at 2.6 GiB over a 200-turn conversation with interruptions and tools.
+- **Memory** stays at 2.6 GiB over a 200-turn conversation with interruptions (a peak of 2641 MiB;
+  one of its turns called a tool).
 <!-- end: why -->
 
 ## Install
@@ -129,7 +130,7 @@ def get_time() -> str:
 assistant.on("final", lambda e: print("you:", e["text"]))
 assistant.on("sentence", lambda e: print("  ->", e["text"]))
 
-with assistant:          # starts the engines (about 1 s; about 10 s after a reboot)
+with assistant:          # starts the engines (about 1 s; about 23 s after a reboot)
     assistant.wait()     # hold the button, speak, let go
 ```
 
@@ -161,7 +162,8 @@ share it only on a trusted network.
 - **Raspberry Pi 5** with 4 GB or more. The engines are written for its Cortex-A76 (NEON and
   dot-product instructions); other boards are not supported. With 8 GB or more the times above
   hold (measured on 8 GB); on 4 GB everything runs, and the first audio comes about 0.3 s later
-  (the model's weights are read again from the SD card; pipeline decision 0007).
+  (measured on 25 November 2026 on an 8 GB Pi with the free memory of a 4 GB one, as parts of the
+  language model are read from the SD card during a reply; pipeline decisions 0007 and 0017).
 - **Audio:** any ALSA capture and playback device; measured with the ReSpeaker 4-mic USB array.
 - **Button:** any GPIO line (chip, line, pull, debounce, active level), or software push-to-talk.
 
