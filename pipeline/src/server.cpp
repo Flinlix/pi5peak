@@ -143,19 +143,31 @@ private:
     std::function<void(const float *, int)> send_;
 };
 
+// A client that takes nothing for kSendLimitS is cut off: its full socket would hold up the button,
+// the microphone and the commands, which all have something to send. (After a message sent in
+// part nothing more can follow.)
 struct Conn {
+    static constexpr int kSendLimitS = 30;
     int fd = -1;
+    bool broken = false;
     std::mutex wm;
     bool send(const Json &j) {
         std::string s = j.dump() + "\n";
         std::lock_guard<std::mutex> l(wm);
         size_t o = 0;
-        while (o < s.size()) {
+        while (!broken && o < s.size()) {
             ssize_t w = ::write(fd, s.data() + o, s.size() - o);
-            if (w <= 0) { if (errno == EINTR) continue; return false; }
+            if (w < 0 && errno == EINTR) continue;
+            if (w <= 0) {
+                if (w < 0 && (errno == EAGAIN || errno == EWOULDBLOCK))
+                    fprintf(stderr, "pi5peak: the client took nothing for %d s: its connection ends\n", kSendLimitS);
+                broken = true;
+                ::shutdown(fd, SHUT_RDWR);   // the main thread's read ends, and the daemon with it
+                break;
+            }
             o += (size_t)w;
         }
-        return true;
+        return !broken;
     }
 };
 
@@ -269,6 +281,8 @@ int serve_main(const std::string &socket_path) {
         unlink(socket_path.c_str());
         throw std::runtime_error(std::string("accept: ") + strerror(e));
     }
+    const timeval limit{Conn::kSendLimitS, 0};
+    setsockopt(c.fd, SOL_SOCKET, SO_SNDTIMEO, &limit, sizeof limit);
     // one connection: a second client is refused at once instead of waiting in the backlog
     close(ls);
     unlink(socket_path.c_str());

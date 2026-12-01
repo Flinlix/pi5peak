@@ -336,20 +336,25 @@ void Pipeline::audio_part(const float *x, int n) {
 
 void Pipeline::set_mode(const std::string &mode) {
     if (mode != "push_to_talk" && mode != "vad") throw std::runtime_error("mode must be \"push_to_talk\" or \"vad\", not \"" + mode + "\"");
-    std::lock_guard<std::mutex> h(hf_m_);
     const bool vad = mode == "vad";
-    if (vad == vad_mode_) return;
-    bool held;
-    { std::lock_guard<std::mutex> l(m_); held = pressed_; }
-    if (!vad && hf_turn_ && held) { hf_speech_end_ms_ = -1; release_locked(); }   // the open hands-free turn ends now
-    vad_mode_ = vad;
-    // a turn held by the button goes on hands-free: the silence ends it
-    hf_turn_ = vad && held;
-    hf_speech_ = hf_turn_;
-    hf_run_ = 0;
-    hf_turn_frames_ = 0;
-    hf_quiet_ = 0;   // not the silence before the last switch, which would end this turn at once
-    hf_frame_.clear();
+    bool ended = false;   // the open hands-free turn ends now
+    {
+        std::lock_guard<std::mutex> h(hf_m_);
+        if (vad == vad_mode_) return;
+        bool held;
+        { std::lock_guard<std::mutex> l(m_); held = pressed_; }
+        ended = !vad && hf_turn_ && held;
+        if (ended) { hf_speech_end_ms_ = -1; release_locked(); }
+        vad_mode_ = vad;
+        // a turn held by the button goes on hands-free: the silence ends it
+        hf_turn_ = vad && held;
+        hf_speech_ = hf_turn_;
+        hf_run_ = 0;
+        hf_turn_frames_ = 0;
+        hf_quiet_ = 0;   // not the silence before the last switch, which would end this turn at once
+        hf_frame_.clear();
+    }
+    if (ended && on_vad) on_vad(false);
 }
 
 void Pipeline::set_wake_word(const std::string &list) {

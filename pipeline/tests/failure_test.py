@@ -13,6 +13,8 @@ while the engines load.
     python3 tests/failure_test.py [CASE...]    # needs the models, a few minutes; by hand and before a release
 """
 import os
+import socket
+import subprocess
 import sys
 import tempfile
 import threading
@@ -253,6 +255,44 @@ def failed_reply_case(d: Daemon, press: bool) -> list[str]:
     return problems
 
 
+def client_reads_nothing_case(folder: str) -> list[str]:
+    """A client that sends but reads nothing: the daemon ends after 30 s, instead of waiting for it for good."""
+    path = os.path.join(folder, "sock")
+    p = subprocess.Popen([BINARY, "serve", "--socket", path], cwd=PIPE)
+    try:
+        end = time.monotonic() + 10
+        while not os.path.exists(path) and time.monotonic() < end:
+            time.sleep(0.05)
+        s = socket.socket(socket.AF_UNIX)
+        s.connect(path)
+        s.sendall(b'{"type": "config"}\n')
+        f = s.makefile("rb")
+        while b'"ready"' not in f.readline():
+            pass
+        # each line gets an error, which is not read: soon the daemon waits in a send
+        s.settimeout(1.0)
+        t = time.monotonic()
+        try:
+            while time.monotonic() - t < 60:
+                try:
+                    s.sendall(b'{"type": "nothing"}\n' * 100)
+                except TimeoutError:
+                    if p.poll() is not None:
+                        break
+        except OSError:   # it has ended the connection
+            pass
+        try:
+            p.wait(5)
+        except subprocess.TimeoutExpired:
+            return ["the daemon still runs after 60 s"]
+        took = time.monotonic() - t
+        return [] if 25 < took < 45 and p.returncode == 0 else [f"it ended after {took:.0f} s with status {p.returncode}"]
+    finally:
+        if p.poll() is None:
+            p.kill()
+            p.wait()
+
+
 def tool_case(d: Daemon, answer: list[Any], mode: str) -> list[str]:
     answer[0] = mode
     problems: list[str] = []
@@ -376,6 +416,8 @@ def main() -> int:
             recovers(d, problems)
             d.v.close()
             report("client: goes away in a reply", problems)
+        if chosen("client: reads nothing"):
+            report("client: reads nothing", client_reads_nothing_case(folder))
     print(f"{ran} cases, " + (f"{failed} FAILED" if failed else "all passed"))
     return 1 if failed or not ran else 0
 

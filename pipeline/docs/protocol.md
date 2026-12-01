@@ -5,7 +5,8 @@ package `python/pi5peak`, which starts one daemon for each `Pi5peak` object). On
 connects, the socket file is removed, so a second client is refused. A socket file already at
 `PATH` (left by an earlier daemon) is replaced; any other file there is not removed, and the
 daemon refuses to start. The daemon ends when this connection closes: after a `shutdown`
-message, or when the client goes away or crashes. Each message is one JSON object per line,
+message, when the client goes away or crashes, or when it takes none of the daemon's events
+for 30 s (its full socket would hold up the button and the microphone). Each message is one JSON object per line,
 UTF-8.
 
 ## Adapter -> daemon
@@ -13,8 +14,8 @@ UTF-8.
 | message | meaning |
 |---|---|
 | `{"type": "config", ...}` | first message: loads the engines, then `ready` |
-| `{"type": "press"}` / `{"type": "release"}` | software push-to-talk (hands-free: a press interrupts and opens a turn, a release is ignored) |
-| `{"type": "mode", "mode": M}` | `push_to_talk` or `vad` (hands-free), at once; a `mode` event confirms it |
+| `{"type": "press"}` / `{"type": "release"}` | software push-to-talk (hands-free: a press interrupts and opens a turn, a release is ignored, unless the microphone has failed) |
+| `{"type": "mode", "mode": M}` | `push_to_talk` or `vad` (hands-free), at once; a `mode` event confirms it. To `push_to_talk`, an open hands-free turn ends (a `release` event) |
 | `{"type": "wake_word", "wake_word": W}` | as the config key `wake_word`, at once; a `wake_word` event confirms it |
 | `{"type": "audio", "pcm": B64}` | 16 kHz mono s16le, when no capture device is configured (at most 60 s are kept for one press, see below) |
 | `{"type": "inject", "text": T}` | a system message for the model, no reply (between turns) |

@@ -34,6 +34,10 @@ chooses the speech model of its language; the language of the answers is the sys
   off.
 - Only a page from the server itself may open its WebSocket, so another website open in the
   same browser cannot reach the assistant.
+- A browser whose connection is lost is noticed after about 20 s, and the button or the hands-free
+  mode is free again. Before their key is checked, at most 64 connections may be open, and 16
+  from one address. No other page may show this one in a frame.
+- If the daemon ends on its own, the server ends with an error, and the service starts both again.
 - Several browsers can be open at once and see the same conversation. The browser that holds
   the button is the microphone for that question; the others' microphones are not used.
 - "Hands-free" under the button: just speak, and a pause ends the question (the daemon's

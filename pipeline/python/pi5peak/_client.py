@@ -260,6 +260,9 @@ class Pi5peak:
             self._proc = subprocess.Popen([str(binary), "serve", "--socket", path],
                                           cwd=_pipeline_dir(binary))
             self._sock = self._connect(path, deadline)
+            if self._dir:   # connected, so the socket's name is not needed, and nothing is left behind if this program is killed
+                shutil.rmtree(self._dir, ignore_errors=True)
+                self._dir = None
             self._reader = threading.Thread(target=self._read_loop, args=(self._sock,), daemon=True)
             self._reader.start()
             self.voice = voice
@@ -325,12 +328,22 @@ class Pi5peak:
     def _stop(self, graceful: bool) -> None:
         """End the connection, the reader and the daemon: asked to shut down (graceful), or
         terminated (it may be loading and not reading); killed if it does not end."""
-        with self._wlock:
-            sock, self._sock = self._sock, None
-        if sock:
-            if graceful:
+        # a daemon that does not read can hold up a command, which holds the lock: after a second the
+        # connection ends without it, and that wakes the command (and ends the daemon, like "shutdown")
+        free = self._wlock.acquire(timeout=1.0)
+        if not free:
+            if (stuck := self._sock) is not None:
                 try:
-                    sock.sendall(b'{"type": "shutdown"}\n')
+                    stuck.shutdown(socket.SHUT_RDWR)
+                except OSError:
+                    pass
+            self._wlock.acquire()
+        sock, self._sock = self._sock, None
+        self._wlock.release()
+        if sock:
+            if graceful and free:
+                try:
+                    sock.send(b'{"type": "shutdown"}\n', socket.MSG_DONTWAIT)
                 except OSError:
                     pass
             try:
@@ -503,11 +516,12 @@ class Pi5peak:
         else:
             print(f"pi5peak: {line}", file=sys.stderr, flush=True)
 
-    def _send(self, obj: dict[str, Any]) -> None:
+    def _send(self, obj: dict[str, Any], to: socket.socket | None = None) -> None:
+        """Send a message to the daemon; with ``to``, only if that is still its connection."""
         # no NaN or Infinity: the daemon's JSON has neither, and its error would not name the value
         data = (json.dumps(obj, ensure_ascii=False, allow_nan=False) + "\n").encode("utf-8")
         with self._wlock:
-            if not self._sock:
+            if not self._sock or (to is not None and self._sock is not to):
                 raise RuntimeError("not open")
             try:
                 self._sock.sendall(data)
@@ -536,7 +550,7 @@ class Pi5peak:
                 while b"\n" in buf:
                     line, buf = buf.split(b"\n", 1)
                     if line.strip():
-                        self._dispatch(line)
+                        self._dispatch(line, sock)
         except Exception as e:  # the reader must not die and leave open(), wait() and the commands hanging
             self._warn(f"the event reader stopped: {type(e).__name__}: {e}")
         finally:
@@ -551,7 +565,7 @@ class Pi5peak:
                 self._settled.set()
                 self._closed.set()
 
-    def _dispatch(self, line: bytes) -> None:
+    def _dispatch(self, line: bytes, sock: socket.socket) -> None:
         """One line of the daemon: its event's effect here, then the handlers."""
         try:
             ev: Event = json.loads(line)
@@ -579,14 +593,15 @@ class Pi5peak:
             ev["name"] = self.voice.get("name")
             self.language = ev.get("language", self.language)
         elif t == "tool_call" and self._policy == "registry":
-            threading.Thread(target=self._run_tool, args=(ev,), daemon=True).start()
+            threading.Thread(target=self._run_tool, args=(ev, sock), daemon=True).start()
         self._emit(ev)
 
-    def _run_tool(self, ev: Event) -> None:
+    def _run_tool(self, ev: Event, sock: socket.socket) -> None:
         name, args, cid = ev["name"], ev.get("arguments") or {}, ev["id"]
         result = self._call(name, args)
         try:
-            self._send({"type": "tool_result", "id": cid, "result": result})
+            # only to the daemon that called: the next one's calls have the same ids
+            self._send({"type": "tool_result", "id": cid, "result": result}, sock)
         except (OSError, RuntimeError):
             pass
 
@@ -607,7 +622,9 @@ class Pi5peak:
             self._warn(f"tool {name} raised {type(e).__name__}: {e}")
             return json.dumps({"error": "tool_raised", "message": f"{type(e).__name__}: {e}"})
         try:
-            return _result_text(r)
+            text = _result_text(r)
+            text.encode("utf-8")   # a lone surrogate (as in a file name that is not UTF-8) cannot be sent
+            return text
         except (TypeError, ValueError) as e:
             self._warn(f"tool {name} returned what JSON cannot write: {type(e).__name__}: {e}")
             return json.dumps({"error": "unwritable_result", "message": f"a tool result must be text or what JSON can write: {type(e).__name__}: {e}"})

@@ -38,3 +38,44 @@ five fail (the 0.6 s in two cases); with the fixes all its cases pass.
 - **A `tool_timeout_s` above 9.2e9 s** overflowed and could end at once; it counts as 1e9 s.
 - **A button whose chip goes away** (a USB expander) kept a core busy. It is released, with one
   `error` (by reading only, without such a chip).
+
+## The web UI and the Python package
+`tests/webui_unit_test.py` (the real server, a stand-in for the package) and `tests/client_test.py` (the
+real package, a small program in place of the daemon) need no models. The code before fails 11 of
+the 12 cases and 5 of the 5. The other case, a browser that connects while events come, needs a rare order.
+- **A browser whose network was cut kept the button or the hands-free mode**, for good if nothing was
+  sent to it. Keepalive and `TCP_USER_TIMEOUT` end such a connection after about 20 s (a test checks the
+  options; a real network loss was not tried). A browser too slow for its events is cut off, so
+  that it connects again.
+- **The server went on after its daemon had ended.** It ends with an error now, so that a service starts both again.
+- **Two browsers' commands could reach the daemon in another order** than they were decided in, and a
+  question was lost. One command is done at a time. A browser that connects gets each event once.
+- **A new conversation during a reply** showed the rest of that reply. It is left out now.
+- **`close()`, and an `open()` out of time, could wait forever** for a daemon that read nothing. After a
+  second the connection ends. **The daemon** ends when its client takes nothing for 30 s: the
+  button, the microphone and the commands had to wait for it (`tests/failure_test.py`; before, it
+  still ran after 60 s).
+- **A tool that returned after its daemon was closed** could answer the next daemon's call, as their ids
+  are the same. **A result with a lone surrogate** was never sent, and the call waited for its
+  timeout. The connection's temporary folder is removed at once, and nothing is loaded if the port is taken.
+- **A switch from hands-free to push-to-talk in a turn** ended it without its `release` event.
+
+The page was checked with a JavaScript engine and a small stand-in for a browser: the page before
+fails 6 of 8 situations, and it passes all 8 now. **It was not tried in a real browser.** An interrupted
+reply is shown once and struck through, and no "…" stays. A reply is heard after hands-free was
+switched off in a turn, and after a press that another browser's press refused. "Nothing heard." comes only when that
+is the cause. The space bar talks again after a setting was used, but not on other buttons. A
+suspended microphone is started again at a press, and one that has stopped is asked for anew (that
+one by reading only).
+
+## Security of the web UI
+No way around the access key was found. The same tests show these:
+- A system prompt that cannot be written as UTF-8 was kept, and no browser could connect after it. It is
+  refused. It needed the key, or an account on the Pi when served only there.
+- Connections whose key is not checked yet are limited to 64, and 16 from one address. Their
+  headers may take 32 KB in all (6.5 MB each before), and a longer request is refused.
+- With `--tls`, only an `https` origin may open the WebSocket.
+- No other page may show the web UI in a frame.
+
+One TLS connection is read and written by two threads. A test of 12 s in both directions found no fault, and it is
+left as it is.

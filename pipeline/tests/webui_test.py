@@ -56,8 +56,9 @@ class StubDevice:
     def __init__(self):
         self.lock, self.clients = threading.Lock(), set()
 
-    def state(self, ws):
-        return {"type": "state"}
+    def join(self, ws):
+        ws.send({"type": "state"})
+        self.clients.add(ws)
 
     def handle(self, ws, op, data):
         pass

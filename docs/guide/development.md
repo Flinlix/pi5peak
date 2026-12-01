@@ -36,6 +36,8 @@ are shown (Python by its stacks, C++ by gdb if it is installed), and they are en
 | `pipeline/tests/split_test` | the sentence splitter, against `tests/split_expected.txt` |
 | `pipeline/tests/wake_test` | the wake word's matching: whole words, capitals, accents, punctuation |
 | `pipeline/tests/tool_spec_test.py` | the specs of tools from their Python functions, what is refused, and how a call's arguments are converted |
+| `pipeline/tests/client_test.py` | the package with a small program as its daemon: one that reads nothing, late and unsendable tool results |
+| `pipeline/tests/webui_unit_test.py` | the web UI's server without the models: browsers that come, go, stall or press at once, what must be refused, a daemon that ends |
 | `pipeline/tests/engines_test.py` | speech recognition gives the recorded transcripts of the 15 questions; speech synthesis the recorded samples on 1 and 4 threads |
 | `pipeline/tests/adapter_test.py` | the package end to end: a tool turn, a voice switch |
 | `pipeline/tests/webui_test.py` | the web UI's server as a browser drives it |

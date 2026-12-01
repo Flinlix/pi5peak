@@ -219,8 +219,19 @@ async function micOn() {
   src.connect(node);
   node.connect(ctx.destination);   // silent (the worklet writes no output); keeps the node processing
   if (ctx.state === "suspended") await ctx.resume();
-  mic = { ctx, stream, node };
+  const m = { ctx, stream, node };
+  mic = m;
+  for (const track of stream.getAudioTracks()) track.onended = () => {   // unplugged, or its permission taken back
+    ctx.close();
+    if (mic !== m) return;
+    mic = null; micLevel = 0;
+    hint("The microphone has stopped.", true);
+    letGo();
+    if (hfMine) send({ type: "mode", mode: "push_to_talk" });
+  };
 }
+// the system can suspend it, e.g. while the phone was locked; a press may start it again
+function micResume() { if (mic && mic.ctx.state !== "running" && mic.ctx.state !== "closed") mic.ctx.resume(); }
 
 // ---------------------------------------------------------------- push-to-talk
 // holding: the finger / key is down; down: a press was sent (the microphone is on)
@@ -238,7 +249,7 @@ async function setHandsFree(on) {
   }
   send({ type: "mode", mode: on ? "vad" : "push_to_talk" });
 }
-$("hf").onchange = e => setHandsFree(e.target.checked);
+$("hf").onchange = e => { e.target.blur(); setHandsFree(e.target.checked); };   // (blur: the space bar talks again)
 function showEmpty() {
   $("empty").textContent = !handsFree ? "Hold the button (or the space bar), speak, and let go."
     : (wakeWord ? `Say “${wakeWord.split(",")[0].trim()}” in your question` : "Just speak") + "; a pause ends your turn. Tap the button to interrupt.";
@@ -254,13 +265,13 @@ function showMode(mode, mine) {
 function hold() {
   if (handsFree) {   // a tap interrupts the reply (the pause after the speech ends the turn)
     if (!connected) return;
-    ensureAudio(); dropPlayback(); muted = true; thinking = false; send({ type: "press" });
+    micResume(); ensureAudio(); dropPlayback(); muted = true; thinking = false; send({ type: "press" });
     return;
   }
   if (holding) return;
   holding = true; ensureAudio();
   if (!connected) return;
-  if (mic) return press();
+  if (mic) { micResume(); return press(); }
   if (!micAllowed()) { holding = false; hint("The browser allows the microphone only on https or localhost (server --tls).", true); return; }
   if (!micStarting) micStarting = micOn().catch(e => { hint("Microphone: " + e.message, true); }).finally(() => { micStarting = null; });
   const t0 = Date.now();
@@ -273,7 +284,10 @@ function hold() {
 function letGo() {
   if (handsFree) return;
   holding = false;
-  if (down) { down = false; send({ type: "release" }); thinking = true; }
+  if (!down) return;
+  down = false; send({ type: "release" });
+  // (not if another browser held the button and has let go: this press was none)
+  if (serverDown) thinking = true; else muted = false;
 }
 function press() {
   if (down) return;
@@ -286,8 +300,13 @@ ptt.addEventListener("pointerup", letGo);
 ptt.addEventListener("pointercancel", letGo);
 ptt.addEventListener("contextmenu", e => e.preventDefault());
 const typing = () => ["TEXTAREA", "INPUT", "SELECT"].includes(document.activeElement && document.activeElement.tagName);
-addEventListener("keydown", e => { if (e.code === "Space" && !typing() && !document.body.classList.contains("open")) { e.preventDefault(); if (!e.repeat) hold(); } });
-addEventListener("keyup", e => { if (e.code === "Space" && !typing()) { e.preventDefault(); letGo(); } });
+// the space bar talks, except where it has a use of its own: in a field, on another button, in the settings
+const spaceTalks = () => {
+  const a = document.activeElement;
+  return !typing() && !document.body.classList.contains("open") && !(a && a.tagName === "BUTTON" && a !== ptt);
+};
+addEventListener("keydown", e => { if (e.code === "Space" && spaceTalks()) { e.preventDefault(); if (!e.repeat) hold(); } });
+addEventListener("keyup", e => { if (e.code === "Space" && (holding || spaceTalks())) { e.preventDefault(); letGo(); } });
 addEventListener("blur", letGo);
 
 // the button's state: ready, listening, thinking, speaking; its ring follows the level
@@ -315,7 +334,10 @@ function hint(t, sticky) { $("hint").textContent = t; clearTimeout(hintT); if (t
 
 // ---------------------------------------------------------------- conversation
 let wakeWord = "";
-let cur = null;   // the open turn: {user, final, bot, body, text}
+// The open turns, the oldest first: {user, final, bot, body, text}. A press during a reply opens
+// the next one before the reply's last events have come. The daemon works on one turn after
+// another, so every event is the oldest one's, up to its "turn" event.
+let turns = [];
 function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
 // the chat follows its end while the reader is there: new messages, a partial that grows, the
 // reply's sentences, the timings; scrolled up to read, it stays put
@@ -327,41 +349,50 @@ function add(node) {
   $("empty").style.display = "none";
   $("chat").appendChild(node);
 }
-function clearChat() { for (const n of [...$("chat").querySelectorAll(".msg, .note")]) n.remove(); $("empty").style.display = ""; cur = null; }
+function clearChat() { for (const n of [...$("chat").querySelectorAll(".msg, .note")]) n.remove(); $("empty").style.display = ""; turns = []; }
 function turnStart() {
-  if (cur && !cur.bot && !cur.final) return cur;   // the last press gave no utterance: reuse it
-  cur = { user: el("div", "msg user partial", "…"), final: false, bot: null };
-  add(cur.user);
-  return cur;
+  const t = { user: el("div", "msg user partial", "…"), final: false, bot: null, text: "" };
+  turns.push(t);
+  add(t.user);
+  return t;
 }
-function bot() {
-  if (!cur) turnStart();
-  if (!cur.bot) { cur.bot = el("div", "msg"); cur.body = el("span"); cur.bot.appendChild(cur.body); cur.text = ""; add(cur.bot); }
-  return cur;
+function bot(t) {
+  if (!t.bot) {
+    t.bot = el("div", "msg"); t.body = el("span"); t.bot.appendChild(t.body);
+    $("empty").style.display = "none";
+    t.user.after(t.bot);   // before the next turn, if that has begun
+  }
+  return t;
 }
 function onEvent(ev, live) {
   switch (ev.type) {
-    case "partial": if (cur && !cur.final) cur.user.textContent = ev.text || "…"; break;
-    case "final":
+    case "partial": if (turns[0] && !turns[0].final) turns[0].user.textContent = ev.text || "…"; break;
+    case "final": {
       if (!(ev.text || "").trim()) break;   // nothing heard: the turn event removes the bubble
-      if (!cur || cur.final) turnStart();
-      cur.user.textContent = ev.text; cur.user.classList.remove("partial"); cur.final = true; break;
-    case "sentence": { const c = bot(); c.text += (c.text ? " " : "") + ev.text; c.body.textContent = c.text; break; }
-    case "tool_call": { const c = bot(); c.bot.insertBefore(el("span", "tool", `${ev.name}(${Object.keys(ev.arguments || {}).length ? JSON.stringify(ev.arguments) : ""})`), c.body); break; }
+      if (turns[0] && turns[0].final) turns.shift();   // (its turn event is missing from the history)
+      const t = turns[0] || turnStart();
+      t.user.textContent = ev.text; t.user.classList.remove("partial"); t.final = true; break;
+    }
+    case "sentence": { const t = bot(turns[0] || turnStart()); t.text += (t.text ? " " : "") + ev.text; t.body.textContent = t.text; break; }
+    case "tool_call": { const t = bot(turns[0] || turnStart()); t.bot.insertBefore(el("span", "tool", `${ev.name}(${Object.keys(ev.arguments || {}).length ? JSON.stringify(ev.arguments) : ""})`), t.body); break; }
     case "turn": {
-      thinking = false;
+      let t = turns.shift();
+      if (!turns.length) thinking = false;   // (else the next turn may be waiting for its reply)
       if (!(ev.transcript || "").trim()) {   // nothing heard: no bubbles
-        if (cur) { if (!cur.final) cur.user.remove(); if (cur.bot && !cur.text) cur.bot.remove(); }
-        cur = null; if (live) hint("Nothing heard."); break;
-      }
-      if (ev.stop === "no_wake_word") {   // not meant for the assistant: no bubble
-        if (cur) cur.user.remove();
-        cur = null; if (live) hint("Not answered: no wake word.");
+        if (t) { if (!t.final) t.user.remove(); if (t.bot && !t.text) t.bot.remove(); }
+        if (live && ev.stop === "no_speech") hint("Nothing heard.");   // (after a failure, its error is shown)
         if (!$("chat").querySelector(".msg, .note")) $("empty").style.display = "";
         break;
       }
-      if (!ev.reply && !(cur && cur.bot)) { cur = null; break; }   // no reply (interrupted at once): no empty bubble
-      const c = bot();
+      if (ev.stop === "no_wake_word") {   // not meant for the assistant: no bubble
+        if (t) t.user.remove();
+        if (live) hint("Not answered: no wake word.");
+        if (!$("chat").querySelector(".msg, .note")) $("empty").style.display = "";
+        break;
+      }
+      if (!ev.reply && !(t && t.bot)) break;   // no reply (interrupted at once): no empty bubble
+      if (!t) { t = turnStart(); turns.pop(); t.user.textContent = ev.transcript; t.user.classList.remove("partial"); }
+      const c = bot(t);
       if (ev.interrupted) {
         const heard = ev.heard || "", rest = ev.reply.startsWith(heard) ? ev.reply.slice(heard.length) : ev.reply;
         c.body.textContent = heard;
@@ -373,9 +404,9 @@ function onEvent(ev, live) {
       c.bot.appendChild(el("div", "stats", (pause >= 0
         ? `audio ${f(ms.audible >= 0 ? pause + ms.audible : -1)} after your last word · pause ${f(pause)}, then audio ${f(ms.audible)} · ${steps}`
         : `audio ${f(ms.audible)} after release · ${steps}`) + (ev.interrupted ? " · interrupted" : "")));
-      cur = null;
       break;
     }
+    case "stale_turn": if (!turns.length) thinking = false; break;   // the turn that was open at "New conversation"
     case "error": add(el("div", "note err", ev.message)); break;
   }
 }
@@ -401,8 +432,11 @@ function showVoice(v) {
     // decision 0009: the voice chooses the speech model only; the language model is not told
     (v.language ? ` Spoken with the ${LANGUAGES[v.language] || v.language} speech model; the answer's language is the system prompt's (German by default).` : "");
 }
-$("voice").onchange = e => { ensureAudio(); send({ type: "voice", voice: e.target.value }); };
-function openDrawer(on) { document.body.classList.toggle("open", on); }
+$("voice").onchange = e => { e.target.blur(); ensureAudio(); send({ type: "voice", voice: e.target.value }); };
+function openDrawer(on) {
+  document.body.classList.toggle("open", on);
+  if (!on && document.activeElement) document.activeElement.blur();   // the space bar talks again
+}
 $("gear").onclick = () => openDrawer(true);
 $("close").onclick = $("scrim").onclick = () => openDrawer(false);
 addEventListener("keydown", e => { if (e.key === "Escape") openDrawer(false); });
@@ -429,15 +463,23 @@ function connect() {
         setVoices(ev.voices, ev.voice); $("system").value = ev.system_prompt;
         clearChat(); for (const h of ev.history) onEvent(h, false);
         serverDown = ev.pressed;
+        if (!serverDown) { muted = false; thinking = false; }
         showMode(ev.mode, ev.mode_mine); showWake(ev.wake_word);
         break;
       case "wake_word": showWake(ev.wake_word); toast(wakeWord ? "Wake word: " + wakeWord : "No wake word"); break;
-      case "mode": showMode(ev.mode, ev.mine); ptt.dataset.state = ""; toast(ev.mode === "vad" ? "Hands-free" : "Push-to-talk"); break;
-      case "button":
+      case "mode":
+        // no button is held across a switch, and an open hands-free turn ended with it
+        if (serverDown && !down) thinking = true;
+        serverDown = false;
+        if (!down) muted = false;
+        showMode(ev.mode, ev.mine); ptt.dataset.state = ""; toast(ev.mode === "vad" ? "Hands-free" : "Push-to-talk"); break;
+      case "button": {
+        const open = serverDown;   // a tap in an open hands-free turn begins no other
         serverDown = ev.pressed;
-        if (ev.pressed) { dropPlayback(); muted = true; thinking = false; turnStart(); }
+        if (ev.pressed) { dropPlayback(); muted = true; thinking = false; if (!open) turnStart(); }
         else { if (!down) muted = false; thinking = true; }
         break;
+      }
       case "voice": showVoice(ev.voice); toast(ev.voice.name); break;
       case "begin": clearChat(); $("system").value = ev.system_prompt; toast("New conversation"); break;
       default: onEvent(ev, true);
