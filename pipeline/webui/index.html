@@ -408,7 +408,7 @@ $("close").onclick = $("scrim").onclick = () => openDrawer(false);
 addEventListener("keydown", e => { if (e.key === "Escape") openDrawer(false); });
 $("wake").onchange = e => send({ type: "wake_word", wake_word: e.target.value.trim() });
 $("beginBtn").onclick = () => { send({ type: "begin", system_prompt: $("system").value }); openDrawer(false); };
-$("timings").checked = localStorage.getItem("pi5peak.timings") === "1";
+$("timings").checked = localStorage.getItem("pi5peak.timings") !== "0";   // on unless switched off in this browser
 document.body.classList.toggle("timings", $("timings").checked);
 $("timings").onchange = e => { document.body.classList.toggle("timings", e.target.checked); localStorage.setItem("pi5peak.timings", e.target.checked ? "1" : "0"); };
 

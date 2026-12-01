@@ -150,7 +150,7 @@ devices, with tools, and switching voices.
 `python3 pipeline/webui/server.py --tls` serves a page on `https://<pi>:8080` where the browser
 is the microphone, the push-to-talk button (hold it or the space bar) and the loudspeaker; the
 assistant behind it is the same. The page shows the conversation as it is spoken, switches
-between all installed voices and can show each answer's timings. A browser allows the microphone only on
+between all installed voices and shows each answer's timings. A browser allows the microphone only on
 https or on localhost; the certificate is self-signed, so the browser asks once. Served to the
 network (`--tls`), it asks for an access key: open the address the server prints
 (`https://<pi>:8080/?key=...`). Whoever has the key hears the conversation and can talk, so

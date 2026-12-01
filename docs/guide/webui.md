@@ -9,7 +9,7 @@ The browser is the microphone, the push-to-talk button and the loudspeaker; the 
 the same daemon through the Python package, with no devices configured. Hold the button or the
 space bar to talk; the button shows whether the assistant listens, thinks or speaks. The page
 shows the conversation as it is spoken (the unheard part of an interrupted answer struck
-through), switches between all installed voices (those of the languages `./install.sh --languages` chose), and can show each answer's timings (settings: from the release, or in hands-free from your last word, the pause included). A voice
+through), switches between all installed voices (those of the languages `./install.sh --languages` chose), and shows each answer's timings (from the release, or in hands-free from your last word, the pause included; the settings switch them off, for this browser). A voice
 chooses the speech model of its language; the language of the answers is the system prompt's
 (German by default), so for another language write the system prompt in it
 ([voices](voices.md)).
