@@ -68,6 +68,13 @@ is the cause. The space bar talks again after a setting was used, but not on oth
 suspended microphone is started again at a press, and one that has stopped is asked for anew (that
 one by reading only).
 
+With these changes and those of the hands-free turns, `make failures` passes 26 of 26 cases, 82 new
+random sequences of actions pass, and the pipeline's tests pass with the memory checks
+(`tests/sanitize.py pipeline`: 424 s, no report). In its first run there the test of a hands-free turn
+past 60 s failed, because it waited 20 s for the whole turn, and the final of 60 s of speech and the
+reply take longer in that slow build. It waits 20 s for the release now, which is what it is about.
+The code before still fails it.
+
 ## Security of the web UI
 No way around the access key was found. The same tests show these:
 - A system prompt that cannot be written as UTF-8 was kept, and no browser could connect after it. It is

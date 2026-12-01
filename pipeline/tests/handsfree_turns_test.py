@@ -197,11 +197,16 @@ def past_60_s() -> str:
         talk *= 66 * 32000 // len(talk) + 1
         a.stream(talk[:66 * 32000], speed=3.0)
         end = time.monotonic() + 20
-        while not a.of("turn") and time.monotonic() < end:
+        while not a.of("release") and time.monotonic() < end:
             a.stream(talk[:32000])   # the speech goes on, without a pause
+        if not a.of("release"):
+            return "the turn was not released in 20 s after its 60 s"
+        end = time.monotonic() + 120   # (the final of 60 s and the reply take long in tests/sanitize.py's build)
+        while not a.of("turn") and time.monotonic() < end:
+            time.sleep(0.1)
         turns = [e for _, e in a.of("turn")]
         if not turns:
-            return "the turn did not end in 20 s after its 60 s"
+            return "the turn did not end"
         if not any("60 s" in e["message"] for _, e in a.of("error")):
             return "no error says that the audio past 60 s was dropped"
         return "" if turns[-1]["audio_s"] > 59 else f"the turns' audio: {[e['audio_s'] for e in turns]} s (a pause ended one before its 60 s)"
