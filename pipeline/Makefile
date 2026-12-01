@@ -1,5 +1,11 @@
+# bash with pipefail: a test pipeline fails when its producer fails, not only its last command
+SHELL := /bin/bash
+.SHELLFLAGS := -o pipefail -ec
 CXX ?= g++
 CXXFLAGS ?= -O3 -mcpu=cortex-a76 -std=c++17 -pthread -Wall -Wextra -Wno-unused-parameter -Werror -g
+# every test step runs with a time limit (../tests/limited.py): T seconds without a model, TM with one
+T := python3 ../tests/limited.py 120
+TM := python3 ../tests/limited.py 600
 # the engines, each built in its own directory as a library
 LIBS := ../stt/build/libpk.a ../llm/build/libg4.a ../tts/build/libp40.a
 SRC := $(wildcard src/*.cpp)
@@ -34,13 +40,13 @@ build/wake_test: tests/wake_test.cpp build/wake.o | build
 
 # needs the models (../install.sh); about a minute
 test: build/pi5peak build/split_test build/wake_test
-	./build/split_test | diff -u tests/split_expected.txt -
-	./build/wake_test
-	python3 tests/engines_test.py
-	python3 tests/adapter_test.py
-	python3 tests/webui_test.py
-	python3 tests/handsfree_test.py
-	python3 tests/wake_word_test.py
+	$(T) ./build/split_test | diff -u tests/split_expected.txt -
+	$(T) ./build/wake_test
+	$(TM) python3 tests/engines_test.py
+	$(TM) python3 tests/adapter_test.py
+	$(TM) python3 tests/webui_test.py
+	$(TM) python3 tests/handsfree_test.py
+	$(TM) python3 tests/wake_word_test.py
 
 # another program to run the bench beside (decision 0033): build/loadgen MEM CPU SECONDS
 build/loadgen: tests/loadgen.cpp | build

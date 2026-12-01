@@ -1,5 +1,11 @@
+# bash with pipefail: a test pipeline fails when its producer fails, not only its last command
+SHELL := /bin/bash
+.SHELLFLAGS := -o pipefail -ec
 CXX ?= g++
 CXXFLAGS ?= -O3 -mcpu=cortex-a76 -std=c++17 -pthread -Wall -Wextra -Wno-unused-parameter -Werror -g
+# every test step runs with a time limit (../tests/limited.py): T seconds without a model, TM with one
+T := python3 ../tests/limited.py 120
+TM := python3 ../tests/limited.py 600
 SRC := $(filter-out src/main.cpp,$(wildcard src/*.cpp))
 OBJ := $(patsubst src/%.cpp,build/%.o,$(SRC))
 
@@ -45,11 +51,11 @@ NORM_LANGS := de en fr es pt
 # the corpus of a language: tests/norm_corpus.txt (de) or tests/norm_corpus_<lang>.txt
 NORM_CORPUS = c=tests/norm_corpus_$$l.txt; [ $$l != de ] || c=tests/norm_corpus.txt
 test: build/pool_test build/norm_dump build/incremental_test build/q8_round_check
-	timeout 120 ./build/pool_test
-	./build/q8_round_check
-	./build/incremental_test models/de models/voices/4Mn9VfG2wsLLEzi5.safetensors
+	$(T) ./build/pool_test
+	$(TM) ./build/q8_round_check
+	$(TM) ./build/incremental_test models/de models/voices/4Mn9VfG2wsLLEzi5.safetensors
 	for l in $(NORM_LANGS); do $(NORM_CORPUS); \
-	    ./build/norm_dump $$l < $$c | diff -u tests/norm_expected_$$l.txt - || exit 1; \
+	    $(T) ./build/norm_dump $$l < $$c | diff -u tests/norm_expected_$$l.txt - || exit 1; \
 	    echo "normalization $$l: as the reference ($$(wc -l < $$c) lines)"; done
 
 # rewrite tests/norm_expected_<lang>.txt from the reference (scripts/setup-reference.sh), for a

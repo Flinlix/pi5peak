@@ -1,5 +1,8 @@
 CXX ?= g++
 CXXFLAGS ?= -O3 -mcpu=cortex-a76 -std=c++17 -pthread -Wall -Wextra -Wno-unused-parameter -Werror -g
+# every test step runs with a time limit (../tests/limited.py): T seconds without a model, TM with one
+T := python3 ../tests/limited.py 120
+TM := python3 ../tests/limited.py 600
 SRC := $(filter-out src/main.cpp,$(wildcard src/*.cpp))
 OBJ := $(patsubst src/%.cpp,build/%.o,$(SRC))
 
@@ -41,9 +44,9 @@ build/pool_test: tests/pool_test.cpp build/threadpool.o
 	$(CXX) $(CXXFLAGS) -Isrc $^ -o $@
 
 test: build/mel_check build/pool_test models/nemo/pk-i8b256.pkw
-	timeout 120 ./build/pool_test
-	python3 tests/sweep_wav.py build/sweep.wav
-	./build/mel_check build/sweep.wav
+	$(T) ./build/pool_test
+	$(T) python3 tests/sweep_wav.py build/sweep.wav
+	$(TM) ./build/mel_check build/sweep.wav
 
 build:
 	mkdir -p build

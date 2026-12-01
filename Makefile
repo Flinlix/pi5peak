@@ -12,6 +12,8 @@
 
 VENV ?= .venv
 PYTHON ?= $(if $(wildcard $(VENV)/bin/python),$(VENV)/bin/python,python3)
+# every step of check and test runs with a time limit (tests/limited.py); only the builds do not
+T := python3 tests/limited.py 300
 export PYTHONPATH := $(CURDIR)/pipeline/python$(if $(PYTHONPATH),:$(PYTHONPATH))
 
 all:
@@ -21,18 +23,20 @@ all:
 
 check:
 	@$(PYTHON) -c "import ruff, mypy" 2>/dev/null || { echo "make check needs the development tools (ruff, mypy): ./install.sh --dev" >&2; exit 1; }
-	$(PYTHON) tests/prose_check.py
-	$(PYTHON) tests/version_check.py
-	$(PYTHON) tests/rules_check.py
-	$(PYTHON) -m ruff check .
-	$(PYTHON) -m mypy
+	$(T) $(PYTHON) tests/prose_check.py
+	$(T) $(PYTHON) tests/version_check.py
+	$(T) $(PYTHON) tests/rules_check.py
+	$(T) $(PYTHON) tests/limits_check.py
+	$(T) $(PYTHON) -m ruff check .
+	$(T) $(PYTHON) -m mypy
 
 test: all check
+	$(T) $(PYTHON) tests/limited_test.py
 	$(MAKE) -C stt test
 	$(MAKE) -C tts test
 	$(MAKE) -C llm test tools-check tool-test
 	$(MAKE) -C pipeline test
-	$(PYTHON) tests/examples_test.py
+	python3 tests/limited.py 900 $(PYTHON) tests/examples_test.py
 
 docs:
 	@$(PYTHON) -c "import sphinx" 2>/dev/null || { echo "make docs needs the development tools (Sphinx): ./install.sh --dev" >&2; exit 1; }

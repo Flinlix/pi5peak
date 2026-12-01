@@ -14,6 +14,10 @@ push (`git push --no-verify` skips it once). The comparisons with the reference 
 part of `make test`: they need each part's `scripts/setup-reference.sh` first. Neither is
 `stt`'s `make i8-check`, which also times the int8 kernel (one benchmark at a time).
 
+Every step of `make check` and `make test` except the builds runs with a time limit
+(`tests/limited.py`). A step past its limit is named, the threads of every process it started
+are shown (Python by its stacks, C++ by gdb if it is installed), and they are ended.
+
 ## What the tests check
 
 | test | what |
@@ -21,6 +25,8 @@ part of `make test`: they need each part's `scripts/setup-reference.sh` first. N
 | `tests/prose_check.py` | no em dash in prose (Markdown outside code, comments) |
 | `tests/version_check.py` | `CITATION.cff` states the version of `pyproject.toml` |
 | `tests/rules_check.py` | every rule in the parts' `AGENTS.md` names existing tests or says that it has none; this table names the tests |
+| `tests/limits_check.py` | every step of `make check` and `make test` has a time limit |
+| `tests/limited_test.py` | the time limit: a step that hangs is named, its threads are shown and what it started is ended |
 | ruff, mypy (strict) | the Python package, the web UI server and the examples |
 | `stt`: `make test` | the thread pool; the incremental mel spectrogram equals the offline one |
 | `tts`: `make test` | the thread pool; an utterance extended to a longer text goes on bit for bit as the text and its frames give step by step (`tests/incremental_test.cpp`); the text normalization of each language equals the reference's (`tests/norm_expected_<lang>.txt`) |

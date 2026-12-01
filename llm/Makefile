@@ -3,6 +3,9 @@ SHELL := /bin/bash
 .SHELLFLAGS := -o pipefail -ec
 CXX ?= g++
 CXXFLAGS ?= -O3 -mcpu=cortex-a76 -std=c++17 -pthread -Wall -Wextra -Wno-unused-parameter -Werror
+# every test step runs with a time limit (../tests/limited.py): T seconds without a model, TM with one
+T := python3 ../tests/limited.py 120
+TM := python3 ../tests/limited.py 600
 # research build (make clean && make RESEARCH=1): the hooks behind 0005 and 0008, never shipped
 ifdef RESEARCH
 CXXFLAGS += -DG4_RESEARCH
@@ -39,12 +42,12 @@ build/tools_unit: tests/tools_unit.cpp build/obj/json.o build/obj/tools.o
 	$(CXX) $(CXXFLAGS) -Isrc $^ -o $@
 # tool format against the chat template (needs python3-jinja2)
 tools-check: build/tools_unit
-	python3 tests/tools_render_ref.py docs/gemma4-chat-template.jinja tests/data/tools.json tests/data/calls.json | ./build/tools_unit tests/data/tools.json tests/data/calls.json
+	$(T) python3 tests/tools_render_ref.py docs/gemma4-chat-template.jinja tests/data/tools.json tests/data/calls.json | $(T) ./build/tools_unit tests/data/tools.json tests/data/calls.json
 build/tool_test: tests/tool_test.cpp $(OBJ)
 	$(CXX) $(CXXFLAGS) $^ -o $@
 # tool turns with the real model, cache against the chat template (needs python3-jinja2)
 tool-test: build/tool_test
-	./build/tool_test models/gemma4-e2b.g4w | python3 tests/tool_check.py docs/gemma4-chat-template.jinja
+	$(TM) ./build/tool_test models/gemma4-e2b.g4w | $(TM) python3 tests/tool_check.py docs/gemma4-chat-template.jinja
 build/prof_one: tests/prof_one.cpp $(OBJ)
 	$(CXX) $(CXXFLAGS) $^ -o $@
 # microbenchmarks behind numbers in the decisions (run by hand: build/gemv_bw THREADS, build/gemm_bw THREADS,
@@ -79,8 +82,8 @@ bench-kernels: build/draft_time build/gemm_bw build/gemv_bw build/fwd_bench
 
 # needs models/gemma4-e2b.g4w; tokenizer check against llama.cpp needs `make ref`
 test: build/session_test build/tok_dump build/pool_test
-	timeout 120 ./build/pool_test
-	./build/session_test models/gemma4-e2b.g4w
+	$(T) ./build/pool_test
+	$(TM) ./build/session_test models/gemma4-e2b.g4w
 
 # reference tools linked against llama.cpp (validation only)
 LLAMA := third_party/llama.cpp
