@@ -27,6 +27,7 @@ are shown (Python by its stacks, C++ by gdb if it is installed), and they are en
 | `tests/rules_check.py` | every rule in the parts' `AGENTS.md` names existing tests or says that it has none; this table names the tests |
 | `tests/limits_check.py` | every step of `make check` and `make test` has a time limit |
 | `tests/limited_test.py` | the time limit: a step that hangs is named, its threads are shown and what it started is ended |
+| `tests/api_check.py` | the Python package's public names and signatures and the socket's messages, keys and events are those in `tests/public_api.txt` ([compatibility](compatibility.md)) |
 | ruff, mypy (strict) | the Python package, the web UI server and the examples |
 | `stt`: `make test` | the thread pool; the incremental mel spectrogram equals the offline one |
 | `tts`: `make test` | the thread pool; an utterance extended to a longer text goes on bit for bit as the text and its frames give step by step (`tests/incremental_test.cpp`); the text normalization of each language equals the reference's (`tests/norm_expected_<lang>.txt`) |

@@ -27,6 +27,7 @@ check:
 	$(T) $(PYTHON) tests/version_check.py
 	$(T) $(PYTHON) tests/rules_check.py
 	$(T) $(PYTHON) tests/limits_check.py
+	$(T) $(PYTHON) tests/api_check.py
 	$(T) $(PYTHON) -m ruff check .
 	$(T) $(PYTHON) -m mypy
 

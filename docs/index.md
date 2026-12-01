@@ -31,6 +31,7 @@ guide/events
 guide/webui
 guide/performance
 guide/troubleshooting
+guide/compatibility
 guide/development
 reference
 protocol

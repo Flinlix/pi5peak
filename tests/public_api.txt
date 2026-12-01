@@ -1,0 +1,76 @@
+# Python package
+pi5peak.Event = dict[str, typing.Any]
+pi5peak.Handler = collections.abc.Callable[[dict[str, typing.Any]], typing.Any]
+pi5peak.LANGUAGES = ('de', 'en', 'fr', 'es', 'pt')
+pi5peak.Pi5peak(config: 'dict[str, Any] | None' = None, *, tool_policy: 'str | None' = None, max_calls: 'int | None' = None, tool_timeout_s: 'float | None' = None, binary: 'str | os.PathLike[str] | None' = None, socket_path: 'str | None' = None, voice_dir: 'str | os.PathLike[str] | None' = None, log: 'Callable[[str], Any] | None' = None) -> 'None'
+pi5peak.Pi5peak.__enter__(self) -> 'Pi5peak'
+pi5peak.Pi5peak.__exit__(self, exc_type: 'type[BaseException] | None', exc: 'BaseException | None', tb: 'TracebackType | None') -> 'None'
+pi5peak.Pi5peak.close(self) -> 'None'
+pi5peak.Pi5peak.declare(self, spec: 'ToolSpec') -> 'None'
+pi5peak.Pi5peak.inject(self, text: 'str') -> 'None'
+pi5peak.Pi5peak.new_conversation(self, system_prompt: 'str | None' = None) -> 'None'
+pi5peak.Pi5peak.on(self, event_type: 'str', fn: 'Handler | None' = None) -> 'Handler | Callable[[Handler], Handler]'
+pi5peak.Pi5peak.open(self, timeout: 'float' = 180.0) -> 'Pi5peak'
+pi5peak.Pi5peak.press(self) -> 'None'
+pi5peak.Pi5peak.release(self) -> 'None'
+pi5peak.Pi5peak.send_audio(self, pcm16: 'bytes') -> 'None'
+pi5peak.Pi5peak.set_mode(self, mode: 'str') -> 'None'
+pi5peak.Pi5peak.set_voice(self, voice: 'str', language: 'str | None' = None) -> 'Voice'
+pi5peak.Pi5peak.set_wake_word(self, wake_word: 'str') -> 'None'
+pi5peak.Pi5peak.tool(self, fn: 'F | None' = None, *, name: 'str | None' = None, description: 'str | None' = None) -> 'F | Callable[[F], F]'
+pi5peak.Pi5peak.tool_result(self, call_id: 'str', result: 'Any') -> 'None'
+pi5peak.Pi5peak.voices(self, *, language: 'str | None' = None, gender: 'str | None' = None, available_only: 'bool' = True) -> 'list[Voice]'
+pi5peak.Pi5peak.wait(self) -> 'None'
+pi5peak.Pi5peak.binary (attribute)
+pi5peak.Pi5peak.config (attribute)
+pi5peak.Pi5peak.language (attribute)
+pi5peak.Pi5peak.log (attribute)
+pi5peak.Pi5peak.socket_path (attribute)
+pi5peak.Pi5peak.voice (attribute)
+pi5peak.Pi5peak.voice_dir (attribute)
+pi5peak.ToolSpec = dict[str, typing.Any]
+pi5peak.Voice['name']: str
+pi5peak.Voice['voice_id']: str
+pi5peak.Voice['filename']: str
+pi5peak.Voice['language']: str
+pi5peak.Voice['locale']: str
+pi5peak.Voice['gender']: str | None
+pi5peak.Voice['age']: str | None
+pi5peak.Voice['description']: str
+pi5peak.Voice['path']: str
+pi5peak.Voice['available']: bool
+pi5peak.__version__: str
+pi5peak.find_voice(voice: 'str', voice_dir: 'str | os.PathLike[str] | None' = None) -> 'Voice'
+pi5peak.home() -> 'Path | None'
+pi5peak.list_voices(voice_dir: 'str | os.PathLike[str] | None' = None, *, language: 'str | None' = None, gender: 'str | None' = None, available_only: 'bool' = True) -> 'list[Voice]'
+pi5peak.tool_spec(fn: 'Callable[..., Any]', name: 'str | None' = None, description: 'str | None' = None) -> 'ToolSpec'
+
+# daemon socket
+event audio_out: pcm, rate
+event error: message, request
+event final: text
+event mode: mode
+event partial: text
+event press: source
+event ready: load_ms
+event release: source
+event sentence: text
+event tool_call: arguments, id, name
+event turn: audio_s, heard, incremental_words, interrupted, ms_from_release, partials, reply, silence_trimmed_ms, spec_tokens, speech_end_ms, stop, tool_calls, transcript, turn, underruns
+event turn.ms_from_release: audible, done, first_sentence, first_text, stt, tts_first
+event voice: language, voice
+event wake_word: wake_word
+message audio: pcm
+message begin: system_prompt, tools
+message config: button, capture, cut_mark, incremental_words, language, llm_model, max_calls, max_reply_tokens, mlock, mode, nice, partial_gap_ms, partial_ms, playback, preroll_ms, speculate, start_lead_tokens, stt_model, system_prompt, tool_policy, tool_timeout_s, tools, trim_leading_silence, tts_models, tts_normalize, tts_rt_priority, vad_end_ms, vad_start_ms, vad_tail_ms, voice, wake_word
+message config.button: active_low, bias, chip, debounce_ms, line
+message config.capture: channels, device, period_ms, speech_channel
+message config.playback: channels, device, period_ms, periods
+message inject: text
+message mode: mode
+message press: (no fields)
+message release: (no fields)
+message shutdown: (no fields)
+message tool_result: id, result
+message voice: language, voice
+message wake_word: wake_word
