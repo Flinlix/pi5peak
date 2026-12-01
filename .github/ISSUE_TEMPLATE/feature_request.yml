@@ -1,0 +1,20 @@
+name: Idea
+description: Suggest a feature or an improvement
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: need
+    attributes:
+      label: What would you like to do that does not work today?
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: What do you suggest?
+      description: Other ways you thought of help, too.
+  - type: textarea
+    id: cost
+    attributes:
+      label: What could it cost?
+      description: If you know, its effect on the time to the first audio, memory, quality or the languages. Measurements are welcome.

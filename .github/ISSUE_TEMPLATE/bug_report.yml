@@ -1,0 +1,66 @@
+name: Bug report
+description: Something crashes, hangs, sounds wrong or is not as documented
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **Issues are public.** Please remove access keys (the part after `?key=` in the web UI's address), tokens and private conversations from everything you paste. Report security problems privately, under the repository's Security tab.
+  - type: textarea
+    id: happened
+    attributes:
+      label: What happened, and what did you expect?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: How can it be reproduced?
+      description: The steps, and the shortest program or the commands that show it. Does it happen every time?
+    validations:
+      required: true
+  - type: dropdown
+    id: memory
+    attributes:
+      label: Raspberry Pi 5 memory
+      options: ["2 GB", "4 GB", "8 GB", "16 GB", "Another computer"]
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: pi5peak version or commit
+      description: "`pipeline/build/pi5peak --version`, or `git log -1 --format=%h`"
+    validations:
+      required: true
+  - type: input
+    id: system
+    attributes:
+      label: Operating system
+      description: "`grep PRETTY_NAME /etc/os-release; uname -r`"
+    validations:
+      required: true
+  - type: dropdown
+    id: how
+    attributes:
+      label: How do you use pi5peak?
+      multiple: true
+      options: ["Python package", "Web UI, push-to-talk", "Web UI, hands-free", "Own client on the socket", "Command line or benchmark", "Installation"]
+    validations:
+      required: true
+  - type: input
+    id: voice
+    attributes:
+      label: Language and voice
+      placeholder: German, Jette
+  - type: input
+    id: audio
+    attributes:
+      label: Microphone, speaker and button
+      description: For devices on the Pi, the ALSA names (`aplay -L`, `arecord -L`); for the web UI, the browser and its device.
+  - type: textarea
+    id: logs
+    attributes:
+      label: Output or logs
+      description: What the program or the web UI printed, or `journalctl -u pi5peak-webui`. Both can hold the access key, so please check before you paste them.
+      render: text
