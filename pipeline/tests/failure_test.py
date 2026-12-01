@@ -1,0 +1,289 @@
+#!/usr/bin/env python3
+"""Failures on demand (make failures): one call after another is made to fail in build/pi5peak_fail
+(tests/fail_wrap.cpp), in the speech recognition, the LLM, the speech output and the sound device; then a tool
+that fails or hangs, and a client that goes away. No devices are needed (the sound device is ALSA's "null").
+
+After each failure: it did happen, an error event named it, the turn ended, a voice change is
+done without another press, and the next question gets its transcript, an answer and speech. Every
+case runs, also after one failed. Not covered: a failing microphone or button, and failures
+while the engines load.
+
+    python3 tests/failure_test.py [CASE...]    # needs the models, a few minutes; by hand and before a release
+"""
+import os
+import sys
+import tempfile
+import threading
+import time
+import wave
+from typing import Any
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+PIPE = os.path.dirname(HERE)
+sys.path.insert(0, os.path.join(PIPE, "python"))
+from pi5peak import Pi5peak  # noqa: E402
+
+BINARY = os.path.join(PIPE, "build", "pi5peak_fail")
+SYSTEM = "Du bist ein freundlicher Sprachassistent. Antworte kurz auf Deutsch."
+CAPITAL, TIME, LONG = "q13.wav", "q04.wav", "q01.wav"   # the capital of Australia; what time it is; any other question
+TURN_S, VOICE_S = 60.0, 15.0
+Event = dict[str, Any]
+
+
+class Daemon:
+    """A daemon with its events, its failure file and the questions asked in real time."""
+
+    def __init__(self, folder: str, config: dict[str, Any] | None = None, **options: Any) -> None:
+        self.file = os.path.join(folder, "fail")
+        os.environ["PI5PEAK_FAIL_FILE"] = self.file   # the daemon inherits it
+        self.events: list[Event] = []
+        self.new = threading.Condition()
+        self.v = Pi5peak({"system_prompt": SYSTEM, "max_reply_tokens": 60, **(config or {})}, binary=BINARY, log=lambda s: None, **options)
+        self.v.on("*", self._event)
+
+    def _event(self, e: Event) -> None:
+        with self.new:
+            self.events.append(e)
+            self.new.notify_all()
+
+    def wait(self, kind: str, since: int, timeout: float) -> Event | None:
+        """The first event of this type after the first `since` events, or None after the timeout."""
+        def found() -> Event | None:
+            return next((e for e in self.events[since:] if e["type"] == kind), None)
+        with self.new:
+            self.new.wait_for(lambda: found() is not None, timeout)
+            return found()
+
+    def errors(self, since: int) -> list[str]:
+        return [e["message"] for e in self.events[since:] if e["type"] == "error"]
+
+    def arm(self, point: str, n: int) -> None:
+        if os.path.exists(self.file + ".hit"):
+            os.remove(self.file + ".hit")
+        with open(self.file + ".new", "w") as f:
+            f.write(f"{point} {n}\n")
+        os.replace(self.file + ".new", self.file)   # whole at once: the daemon may look at any time
+
+    def hit(self, timeout: float = 5.0) -> bool:
+        end = time.monotonic() + timeout
+        while not os.path.exists(self.file + ".hit") and time.monotonic() < end:
+            time.sleep(0.05)
+        return os.path.exists(self.file + ".hit")
+
+    def speak(self, name: str) -> None:
+        with wave.open(os.path.join(PIPE, "bench", "audio", name)) as w:
+            pcm = w.readframes(w.getnframes())
+        self.v.press()
+        t, block = time.monotonic(), 2560   # 80 ms
+        for i in range(0, len(pcm), block):
+            self.v.send_audio(pcm[i:i + block])
+            time.sleep(max(0.0, t + (i + block) / 32000 - time.monotonic()))
+        self.v.release()
+
+    def ask(self, name: str) -> tuple[Event | None, int]:
+        since = len(self.events)
+        self.speak(name)
+        return self.wait("turn", since, TURN_S), since
+
+
+def recovers(d: Daemon, problems: list[str], sound: bool = True) -> None:
+    """A voice change without a press, then a question with its answer and no error."""
+    since = len(d.events)
+    d.v.set_voice("Jette")
+    if d.wait("voice", since, VOICE_S) is None:
+        problems.append(f"a voice change is not done within {VOICE_S:g} s without another press")
+    turn, since = d.ask(CAPITAL)
+    if turn is None:
+        problems.append("the next question's turn does not end")
+        return
+    if "Australien" not in turn["transcript"]:
+        problems.append(f"the next question's transcript is {turn['transcript']!r}")
+    if turn["stop"] not in ("end", "token_limit") or not turn["reply"].strip():
+        problems.append(f"the next question's reply is {turn['reply']!r} ({turn['stop']})")
+    if sound and not any(e["type"] == "audio_out" for e in d.events[since:]):
+        problems.append("the next reply has no speech")
+    if errors := d.errors(since):
+        problems.append(f"errors at the next question: {errors}")
+
+
+# case -> (point, which call, how it is reached)
+POINTS = {
+    "stt: the stream at the press": ("stt.stream", 1, "ask"),
+    "stt: a partial": ("stt.step", 3, "ask"),
+    "stt: the final": ("stt.finish", 1, "ask"),
+    "llm: prefill while the user speaks": ("llm.user_partial", 1, "ask"),
+    "llm: a draft while the user speaks": ("llm.speculate", 1, "ask"),
+    "llm: before the reply": ("llm.reply", 1, "ask"),
+    "llm: after the reply's first piece": ("llm.piece", 1, "ask"),
+    "llm: in mid-reply, as the speech began": ("llm.piece", 9, "ask"),
+    "llm: the work after a reply": ("llm.idle", 1, "ask"),
+    "llm: cutting an interrupted reply": ("llm.truncate", 1, "interrupt"),
+    "llm: a new conversation": ("llm.begin", 1, "begin"),
+    "llm: an added system message": ("llm.inject", 1, "inject"),
+    "tts: the start of a growing sentence": ("tts.start_partial", 1, "ask"),
+    "tts: a sentence extended": ("tts.extend", 1, "ask"),
+    "tts: the first frame": ("tts.next", 1, "ask"),
+    "tts: a later frame": ("tts.next", 8, "ask"),
+    "tts: the start of a whole sentence": ("tts.start", 1, "whole"),
+    "tts: a voice change": ("tts.set_voice", 1, "voice"),
+}
+
+
+def point_case(d: Daemon, point: str, n: int, how: str) -> list[str]:
+    problems: list[str] = []
+    since = len(d.events)
+    if how == "interrupt":   # the failing call comes with a press while the reply plays
+        d.speak(LONG)
+        if d.wait("audio_out", since, TURN_S) is None:
+            return ["no reply to interrupt"]
+        time.sleep(1)
+        d.arm(point, n)
+        since = len(d.events)
+        d.speak(CAPITAL)
+        # two turns end: the one interrupted and the one that interrupted it
+        end = time.monotonic() + TURN_S
+        while sum(e["type"] == "turn" for e in d.events[since:]) < 2 and time.monotonic() < end:
+            time.sleep(0.05)
+        if (turns := sum(e["type"] == "turn" for e in d.events[since:])) < 2:
+            problems.append(f"{turns} of 2 turns end")
+    else:
+        d.arm(point, n)
+        if how in ("ask", "whole"):
+            if d.ask(LONG)[0] is None:
+                problems.append("the turn does not end")
+        elif how == "begin":
+            d.v.new_conversation(SYSTEM)
+        elif how == "inject":
+            d.v.inject("Heute scheint die Sonne.")
+        elif how == "voice":
+            d.v.set_voice("Henrik")
+    if not d.hit():
+        return problems + ["the failure was not reached, so nothing was tested"]
+    end = time.monotonic() + 5
+    while not any(f"made to fail: {point}" in m for m in d.errors(since)) and time.monotonic() < end:
+        time.sleep(0.05)
+    if not any(f"made to fail: {point}" in m for m in d.errors(since)):
+        problems.append(f"no error names it; errors: {d.errors(since)}")
+    recovers(d, problems)
+    return problems
+
+
+def tool_case(d: Daemon, answer: list[Any], mode: str) -> list[str]:
+    answer[0] = mode
+    problems: list[str] = []
+    d.v.new_conversation()   # the tool question is the first one, as the model calls the tool most surely then
+    turn, since = d.ask(TIME)
+    answer[0] = "ok"
+    if turn is None:
+        return ["the turn does not end"]
+    if not any(e["type"] == "tool_call" for e in d.events[since:]):
+        return ["the model called no tool, so nothing was tested"]
+    if turn["stop"] not in ("end", "token_limit") or not turn["reply"].strip():
+        problems.append(f"the reply is {turn['reply']!r} ({turn['stop']})")
+    recovers(d, problems)
+    return problems
+
+
+def main() -> int:
+    wanted = sys.argv[1:]
+    if not os.path.isfile(BINARY):
+        print(f"no {BINARY}: run make failures")
+        return 1
+    failed, ran = 0, 0
+
+    def report(name: str, problems: list[str]) -> None:
+        nonlocal failed, ran
+        ran += 1
+        failed += bool(problems)
+        print(("FAIL " if problems else "ok   ") + name + "".join(f"\n       {p}" for p in problems), flush=True)
+
+    def chosen(name: str) -> bool:
+        return not wanted or any(w in name for w in wanted)
+
+    with tempfile.TemporaryDirectory(prefix="pi5peak-fail-") as folder:
+        d: Daemon | None = None
+        whole: bool | None = None
+        for name, (point, n, how) in POINTS.items():
+            if not chosen(name):
+                continue
+            try:
+                # a whole sentence at once: without the early start
+                if d is None or whole != (how == "whole") or not d.v.voice:
+                    if d:
+                        d.v.close()
+                    whole = how == "whole"
+                    d = Daemon(folder, {"incremental_words": 0} if whole else None)
+                    d.v.open()
+                problems = point_case(d, point, n, how)
+            except Exception as e:   # e.g. the daemon ended: a new one for the next case
+                problems = [f"{type(e).__name__}: {e}"]
+            report(name, problems)
+            if problems and d:   # whatever it left behind is not the next case's problem
+                d.v.close()
+                d = None
+        if d:
+            d.v.close()
+
+        if any(chosen(n) for n in ("tool: raises", "tool: takes too long")):
+            answer: list[Any] = ["ok"]
+            d = Daemon(folder, {"system_prompt": SYSTEM + " Nutze die verfügbaren Werkzeuge, wenn sie helfen."}, tool_policy="registry", tool_timeout_s=2.0)
+
+            def get_time() -> str:
+                "Gibt die aktuelle Uhrzeit zurück."
+                if answer[0] == "raise":
+                    raise OSError("made to fail: tool")
+                if answer[0] == "hang":
+                    time.sleep(6)
+                return "14:32"
+            d.v.tool(get_time)
+            d.v.open()
+            for name, mode in (("tool: raises", "raise"), ("tool: takes too long", "hang")):
+                if chosen(name):
+                    report(name, tool_case(d, answer, mode))
+            d.v.close()
+
+        if chosen("sound device: fails while a reply plays"):
+            problems = []
+            d = Daemon(folder, {"playback": {"device": "null"}})
+            d.v.open()
+            since = len(d.events)
+            d.speak(LONG)
+            if d.wait("sentence", since, TURN_S) is None:
+                problems.append("no reply")
+            d.arm("alsa.write", 5)
+            if d.wait("turn", since, TURN_S) is None:
+                problems.append("the turn does not end")
+            if not d.hit():
+                problems.append("the failure was not reached, so nothing was tested")
+            if not any("playback on null failed" in m for m in d.errors(since)):
+                problems.append(f"no error names it; errors: {d.errors(since)}")
+            recovers(d, problems, sound=False)   # playback stays off, as documented, but the turns go on
+            d.v.close()
+            report("sound device: fails while a reply plays", problems)
+
+        if chosen("client: goes away in a reply"):
+            problems = []
+            d = Daemon(folder)
+            d.v.open()
+            since = len(d.events)
+            d.speak(LONG)
+            if d.wait("audio_out", since, TURN_S) is None:
+                problems.append("no reply")
+            assert d.v._sock and d.v._proc
+            d.v._sock.shutdown(2)   # as when the client's process ends
+            try:
+                if (code := d.v._proc.wait(10)) != 0:
+                    problems.append(f"the daemon ended with status {code}")
+            except Exception:
+                problems.append("the daemon still runs after 10 s")
+            d.v.close()
+            d.v.open()
+            recovers(d, problems)
+            d.v.close()
+            report("client: goes away in a reply", problems)
+    print(f"{ran} cases, " + (f"{failed} FAILED" if failed else "all passed"))
+    return 1 if failed or not ran else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

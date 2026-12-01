@@ -48,10 +48,19 @@ test: build/pi5peak build/split_test build/wake_test
 	$(TM) python3 tests/webui_test.py
 	$(TM) python3 tests/handsfree_test.py
 	$(TM) python3 tests/wake_word_test.py
+	$(TM) python3 tests/sequence_test.py
 
 # another program to run the bench beside (decision 0033): build/loadgen MEM CPU SECONDS
 build/loadgen: tests/loadgen.cpp | build
 	$(CXX) $(CXXFLAGS) $< -o $@
+
+# the daemon with failures on demand, for tests/failure_test.py only: the same objects, some calls
+# sent to tests/fail_wrap.cpp by the linker
+build/pi5peak_fail: tests/fail_wrap.cpp tests/fail_wrap.flags $(OBJ) $(LIBS)
+	$(CXX) $(CXXFLAGS) tests/fail_wrap.cpp $(OBJ) $(LIBS) @tests/fail_wrap.flags -lasound -o $@
+
+failures: build/pi5peak_fail
+	python3 tests/failure_test.py
 
 build/pi5peak: $(OBJ) $(LIBS)
 	$(CXX) $(CXXFLAGS) $(OBJ) $(LIBS) -lasound -o $@
@@ -62,4 +71,4 @@ build:
 clean:
 	rm -rf build
 
-.PHONY: all clean engines test
+.PHONY: all clean engines test failures

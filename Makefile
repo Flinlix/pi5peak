@@ -7,7 +7,7 @@
 #                 about 2 minutes. The comparisons with the reference runtimes are not part of
 #                 it (each part's scripts/setup-reference.sh). The pre-push hook runs it and
 #                 make docs.
-#   make sanitize, make fuzz, make mutation
+#   make sanitize, make fuzz, make mutation, make failures, make sequences, make longrun
 #                 longer checks, by hand and before a release (docs/guide/development.md)
 #
 # The Python tools come from the development environment (./install.sh --dev puts them in .venv).
@@ -57,4 +57,13 @@ fuzz:
 mutation:
 	python3 tests/mutation.py
 
-.PHONY: all check test docs sanitize fuzz mutation
+failures:
+	$(MAKE) -C pipeline failures
+
+sequences: all
+	python3 pipeline/tests/sequence_test.py --seconds 1800
+
+longrun: all
+	python3 pipeline/tools/long_run.py
+
+.PHONY: all check test docs sanitize fuzz mutation failures sequences longrun

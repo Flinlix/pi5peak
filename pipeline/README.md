@@ -61,7 +61,7 @@ decision 0004).
 make engines && make                                     # ../stt, ../llm, ../tts libraries and build/pi5peak
 make test                                                # splitter, engines, package, web UI (needs the models)
 ./build/pi5peak bench bench/audio/q*.wav                 # the benchmark
-python3 tools/long_run.py 200                            # memory and TTFA over 200 turns
+python3 tools/long_run.py 200                            # memory and TTFA over 200 turns, with limits (decision 0041)
 ```
 
 ## Layout
