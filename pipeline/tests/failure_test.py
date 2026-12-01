@@ -20,6 +20,7 @@ import tempfile
 import threading
 import time
 import wave
+from collections.abc import Callable
 from typing import Any
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -235,10 +236,11 @@ def failed_reply_case(d: Daemon, press: bool) -> list[str]:
         if d.wait("turn", since, 10) is None or times["turn"] - t > 0.5:
             problems.append(f"the turn ended {times.get('turn', t + 10) - t:.2f} s after the press")
         d.v.release()
-        if (turn := d.wait("turn", since, 1)) is not None and not turn["interrupted"]:
+        if (turn := d.wait("turn", since, 1)) is None or not turn["interrupted"]:
             problems.append("the turn is not marked as interrupted")
         with d.new:
-            d.new.wait_for(lambda: sum(e["type"] == "turn" for e in d.events[since:]) >= 2, 10)
+            if not d.new.wait_for(lambda: sum(e["type"] == "turn" for e in d.events[since:]) >= 2, 10):
+                problems.append("the turn of the press does not end")
     else:
         turn = d.wait("turn", since, TURN_S)
         if turn is None:
@@ -349,12 +351,25 @@ def main() -> int:
         if d:
             d.v.close()
 
-        for name, press in (("failed reply: its speech is played first", False), ("failed reply: a press ends it at once", True)):
-            if chosen(name):
-                d = Daemon(folder)
+        def attempt(name: str, case: Callable[[], list[str]]) -> None:
+            """One of the cases below: an exception is its problem, and the next one still runs."""
+            if not chosen(name):
+                return
+            try:
+                problems = case()
+            except Exception as e:
+                problems = [f"{type(e).__name__}: {e}"]
+            report(name, problems)
+
+        def failed_reply(press: bool) -> list[str]:
+            d = Daemon(folder)
+            try:
                 d.v.open()
-                report(name, failed_reply_case(d, press))
+                return failed_reply_case(d, press)
+            finally:
                 d.v.close()
+        attempt("failed reply: its speech is played first", lambda: failed_reply(False))
+        attempt("failed reply: a press ends it at once", lambda: failed_reply(True))
 
         if any(chosen(n) for n in ("tool: raises", "tool: takes too long")):
             answer: list[Any] = ["ok"]
@@ -370,54 +385,57 @@ def main() -> int:
             d.v.tool(get_time)
             d.v.open()
             for name, mode in (("tool: raises", "raise"), ("tool: takes too long", "hang")):
-                if chosen(name):
-                    report(name, tool_case(d, answer, mode))
+                attempt(name, lambda mode=mode: tool_case(d, answer, mode))   # type: ignore[misc]
             d.v.close()
 
-        if chosen("microphone: fails in a hands-free turn"):
-            report("microphone: fails in a hands-free turn", microphone_case(folder))
+        attempt("microphone: fails in a hands-free turn", lambda: microphone_case(folder))
 
-        if chosen("sound device: fails while a reply plays"):
-            problems = []
+        def sound_device() -> list[str]:
+            problems: list[str] = []
             d = Daemon(folder, {"playback": {"device": "null"}})
-            d.v.open()
-            since = len(d.events)
-            d.speak(LONG)
-            if d.wait("sentence", since, TURN_S) is None:
-                problems.append("no reply")
-            d.arm("alsa.write", 5)
-            if d.wait("turn", since, TURN_S) is None:
-                problems.append("the turn does not end")
-            if not d.hit():
-                problems.append("the failure was not reached, so nothing was tested")
-            if not any("playback on null failed" in m for m in d.errors(since)):
-                problems.append(f"no error names it; errors: {d.errors(since)}")
-            recovers(d, problems, sound=False)   # playback stays off, as documented, but the turns go on
-            d.v.close()
-            report("sound device: fails while a reply plays", problems)
-
-        if chosen("client: goes away in a reply"):
-            problems = []
-            d = Daemon(folder)
-            d.v.open()
-            since = len(d.events)
-            d.speak(LONG)
-            if d.wait("audio_out", since, TURN_S) is None:
-                problems.append("no reply")
-            assert d.v._sock and d.v._proc
-            d.v._sock.shutdown(2)   # as when the client's process ends
             try:
-                if (code := d.v._proc.wait(10)) != 0:
-                    problems.append(f"the daemon ended with status {code}")
-            except Exception:
-                problems.append("the daemon still runs after 10 s")
-            d.v.close()
-            d.v.open()
-            recovers(d, problems)
-            d.v.close()
-            report("client: goes away in a reply", problems)
-        if chosen("client: reads nothing"):
-            report("client: reads nothing", client_reads_nothing_case(folder))
+                d.v.open()
+                since = len(d.events)
+                d.speak(LONG)
+                if d.wait("sentence", since, TURN_S) is None:
+                    problems.append("no reply")
+                d.arm("alsa.write", 5)
+                if d.wait("turn", since, TURN_S) is None:
+                    problems.append("the turn does not end")
+                if not d.hit():
+                    problems.append("the failure was not reached, so nothing was tested")
+                if not any("playback on null failed" in m for m in d.errors(since)):
+                    problems.append(f"no error names it; errors: {d.errors(since)}")
+                recovers(d, problems, sound=False)   # playback stays off, as documented, but the turns go on
+                return problems
+            finally:
+                d.v.close()
+        attempt("sound device: fails while a reply plays", sound_device)
+
+        def client_gone() -> list[str]:
+            problems: list[str] = []
+            d = Daemon(folder)
+            try:
+                d.v.open()
+                since = len(d.events)
+                d.speak(LONG)
+                if d.wait("audio_out", since, TURN_S) is None:
+                    problems.append("no reply")
+                assert d.v._sock and d.v._proc
+                d.v._sock.shutdown(2)   # as when the client's process ends
+                try:
+                    if (code := d.v._proc.wait(10)) != 0:
+                        problems.append(f"the daemon ended with status {code}")
+                except Exception:
+                    problems.append("the daemon still runs after 10 s")
+                d.v.close()
+                d.v.open()
+                recovers(d, problems)
+                return problems
+            finally:
+                d.v.close()
+        attempt("client: goes away in a reply", client_gone)
+        attempt("client: reads nothing", lambda: client_reads_nothing_case(folder))
     print(f"{ran} cases, " + (f"{failed} FAILED" if failed else "all passed"))
     return 1 if failed or not ran else 0
 

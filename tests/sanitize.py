@@ -29,7 +29,7 @@ TREE = os.path.join(BASE, "tree")
 FLAGS = ("-O3 -mcpu=cortex-a76 -std=c++17 -pthread -g -fno-omit-frame-pointer "
          "-fsanitize=address,undefined -fno-sanitize-recover=all")
 TARGETS = {"stt": ["test"], "tts": ["test"], "llm": ["test", "tools-check", "tool-test"], "pipeline": ["test"]}
-CONVERTED = ("stt/models/nemo/pk-i8b256.pkw", "llm/models/gemma4-e2b.g4w")
+CONVERTED = ("stt/models/nemo/pk-i8b256.pkw", "llm/models/gemma4-e2b.g4w", *(f"tts/models/{x}/p40-q8-dd0.p40w" for x in ("de", "en")))
 
 
 def copy_tree() -> None:
@@ -67,7 +67,8 @@ def main() -> int:
             return 1
     copy_tree()
     home = os.path.join(BASE, "home")
-    os.makedirs(home, exist_ok=True)
+    shutil.rmtree(home, ignore_errors=True)   # the voices and the system prompt are prepared anew each time
+    os.makedirs(home)
     env = {k: v for k, v in os.environ.items() if k not in ("MAKEFLAGS", "MAKELEVEL", "MFLAGS", "PYTHONPATH", "XDG_CACHE_HOME")}
     env.update(HOME=home, ASAN_OPTIONS="detect_stack_use_after_return=1:strict_string_checks=1",
                UBSAN_OPTIONS="print_stacktrace=1", PI5PEAK_OTHER_BUILD="1")

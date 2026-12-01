@@ -63,7 +63,7 @@ for a in "$@"; do
         --no-voices) VOICES=default ;;
         --no-check) CHECK=0 ;;
         --dev) DEV=1 ;;
-        -h|--help) sed -n '2,37p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
+        -h|--help) sed -n '2,/^set -/p' "$0" | sed '$d; s/^# \{0,1\}//'; exit 0 ;;
         *) echo "unknown option $a (see --help)" >&2; exit 2 ;;
     esac
 done
@@ -91,7 +91,14 @@ echo "memory: $mem_mb MB"
 free_gb=$(df -Pk "$ROOT" | awk 'NR == 2 {print int($4 / 1048576)}')
 echo "free disk: $free_gb GB"
 have_models() { [ -s llm/models/gemma4-e2b.g4w ] && [ -s stt/models/nemo/model_weights.ckpt ]; }
-have_models || [ "$free_gb" -ge 14 ] || die "needs ~14 GB free disk for the models (has $free_gb GB)"
+if ! have_models; then
+    # ~14 GB in all, less what an earlier run has downloaded or converted already
+    there_gb=$( (du -ck llm/models/gemma-4-E2B-it-Q4_0.gguf* llm/models/assistant/* llm/models/gemma4-e2b.g4w \
+        stt/models/parakeet-tdt-0.6b-v3.nemo* stt/models/nemo/model_weights.ckpt stt/models/nemo/pk-i8b256.pkw \
+        tts/models/*/model.safetensors tts/models/*/p40-q8-dd0.p40w 2>/dev/null || true) | awk 'END {print int($1 / 1048576)}')
+    need_gb=$((14 - there_gb))
+    [ "$free_gb" -ge "$need_gb" ] || die "needs ~$need_gb GB free disk for the models (has $free_gb GB)"
+fi
 
 step "packages"
 PACKAGES="build-essential git curl ca-certificates python3 python3-venv python3-jinja2 libasound2-dev alsa-utils openssl"
@@ -256,6 +263,7 @@ fi
 if [ "$WEBUI_SERVICE" = 1 ]; then
     step "web UI service (pi5peak-webui, https port 8080)"
     mkdir -p "$HOME/.cache"   # a ReadWritePaths entry that does not exist stops the unit from starting
+    UROOT=${ROOT//%/%%}   # % is special in a unit (a space is not, in quotes)
     sudo tee /etc/systemd/system/pi5peak-webui.service >/dev/null <<UNIT
 [Unit]
 Description=pi5peak web UI (the voice pipeline with browser microphone, button and speaker)
@@ -263,8 +271,8 @@ After=network-online.target cpu-performance.service
 Wants=network-online.target
 [Service]
 User=$(id -un)
-WorkingDirectory=$ROOT/pipeline
-ExecStart=/usr/bin/python3 $ROOT/pipeline/webui/server.py --tls --port 8080
+WorkingDirectory=$UROOT/pipeline
+ExecStart=/usr/bin/python3 "$UROOT/pipeline/webui/server.py" --tls --port 8080
 Restart=on-failure
 # the daemon raises its own priority within these (pipeline decision 0033)
 LimitNICE=-10
@@ -275,7 +283,7 @@ LimitRTPRIO=20
 NoNewPrivileges=yes
 PrivateTmp=yes
 ProtectSystem=strict
-ReadWritePaths=$HOME/.cache $ROOT/stt/models $ROOT/llm/models $ROOT/tts/models
+ReadWritePaths="$HOME/.cache" "$UROOT/stt/models" "$UROOT/llm/models" "$UROOT/tts/models"
 ProtectKernelTunables=yes
 ProtectKernelModules=yes
 ProtectControlGroups=yes

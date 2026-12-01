@@ -11,12 +11,19 @@ OBJ := $(patsubst src/%.cpp,build/%.o,$(SRC))
 
 all: build/p40 build/libp40.a build/tok_dump build/norm_dump
 
+# the compiler and its flags: everything is compiled again when they, or this file, change
+build/flags: FORCE
+	@mkdir -p build
+	@echo '$(CXX) $(CXXFLAGS)' | cmp -s - $@ || echo '$(CXX) $(CXXFLAGS)' > $@
+FORCE:
+
 # src/*.inc: generated tables that sources include (normalize.cpp: unicode_upper.inc)
-build/%.o: src/%.cpp $(wildcard src/*.h src/*.inc) | build
+build/%.o: src/%.cpp $(wildcard src/*.h src/*.inc) Makefile build/flags | build
 	$(CXX) $(CXXFLAGS) -c $< -o $@
 
 # the library the pipeline links: everything except the CLI
 build/libp40.a: $(OBJ)
+	rm -f $@   # or the objects of removed sources would stay in it
 	ar rcs $@ $^
 
 build/p40: src/main.cpp $(OBJ)
@@ -83,4 +90,4 @@ build:
 clean:
 	rm -rf build
 
-.PHONY: all clean bench-kernels test norm-expected
+.PHONY: all clean bench-kernels test norm-expected FORCE

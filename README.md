@@ -178,7 +178,7 @@ share it only on a trusted network.
 
 The engines are independent libraries; only `pipeline/` uses them. `make` builds everything,
 `make test` runs the static checks and every test that needs only the models (after
-`./install.sh --dev`, about 2 minutes); the comparisons with the reference runtimes need each
+`./install.sh --dev`, about 8 minutes); the comparisons with the reference runtimes need each
 part's `scripts/setup-reference.sh`.
 
 ## Documentation

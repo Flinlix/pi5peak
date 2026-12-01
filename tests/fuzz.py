@@ -60,7 +60,8 @@ def build() -> str:
         objects = list(pool.map(compile_one, SOURCES))
     binary = os.path.join(OUT, "fuzz_inputs")
     if not os.path.isfile(binary) or os.path.getmtime(binary) < max(map(os.path.getmtime, objects)):
-        subprocess.run(["g++", *FLAGS, *objects, "-o", binary], check=True)
+        subprocess.run(["g++", *FLAGS, *objects, "-o", binary + ".tmp"], check=True)
+        os.replace(binary + ".tmp", binary)
     return binary
 
 

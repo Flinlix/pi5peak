@@ -204,3 +204,147 @@
 [4/1] Kurz. Ein langer Satz, der weitergeht, kommt. Ok -> |Kurz.| |Ein langer Satz, der weitergeht, kommt.| rest |Ok|
 [4/5] Kurz. Ein langer Satz, der weitergeht, kommt. Ok -> |Kurz.| |Ein langer Satz, der weitergeht, kommt.| rest |Ok|
 [4/all] Kurz. Ein langer Satz, der weitergeht, kommt. Ok -> |Kurz.| |Ein langer Satz, der weitergeht, kommt.| rest |Ok|
+[0/1] Take e.g. this one. Ok -> |Take e.g. this one.| rest |Ok|
+[0/5] Take e.g. this one. Ok -> |Take e.g. this one.| rest |Ok|
+[0/all] Take e.g. this one. Ok -> |Take e.g. this one.| rest |Ok|
+[1/1] Take e.g. this one. Ok -> |Take e.g. this one.| rest |Ok|
+[1/5] Take e.g. this one. Ok -> |Take e.g. this one.| rest |Ok|
+[1/all] Take e.g. this one. Ok -> |Take e.g. this one.| rest |Ok|
+[4/1] Take e.g. this one. Ok -> |Take e.g. this one.| rest |Ok|
+[4/5] Take e.g. this one. Ok -> |Take e.g. this one.| rest |Ok|
+[4/all] Take e.g. this one. Ok -> |Take e.g. this one.| rest |Ok|
+[0/1] e.g. this one. Ok -> |e.g. this one.| rest |Ok|
+[0/5] e.g. this one. Ok -> |e.g. this one.| rest |Ok|
+[0/all] e.g. this one. Ok -> |e.g. this one.| rest |Ok|
+[1/1] e.g. this one. Ok -> |e.g. this one.| rest |Ok|
+[1/5] e.g. this one. Ok -> |e.g. this one.| rest |Ok|
+[1/all] e.g. this one. Ok -> |e.g. this one.| rest |Ok|
+[4/1] e.g. this one. Ok -> |e.g. this one.| rest |Ok|
+[4/5] e.g. this one. Ok -> |e.g. this one.| rest |Ok|
+[4/all] e.g. this one. Ok -> |e.g. this one.| rest |Ok|
+[0/1] Come at 5 a.m. or i.e. now. Ok -> |Come at 5 a.m. or i.e. now.| rest |Ok|
+[0/5] Come at 5 a.m. or i.e. now. Ok -> |Come at 5 a.m. or i.e. now.| rest |Ok|
+[0/all] Come at 5 a.m. or i.e. now. Ok -> |Come at 5 a.m. or i.e. now.| rest |Ok|
+[1/1] Come at 5 a.m. or i.e. now. Ok -> |Come at 5 a.m. or i.e. now.| rest |Ok|
+[1/5] Come at 5 a.m. or i.e. now. Ok -> |Come at 5 a.m. or i.e. now.| rest |Ok|
+[1/all] Come at 5 a.m. or i.e. now. Ok -> |Come at 5 a.m. or i.e. now.| rest |Ok|
+[4/1] Come at 5 a.m. or i.e. now. Ok -> |Come at 5 a.m. or i.e. now.| rest |Ok|
+[4/5] Come at 5 a.m. or i.e. now. Ok -> |Come at 5 a.m. or i.e. now.| rest |Ok|
+[4/all] Come at 5 a.m. or i.e. now. Ok -> |Come at 5 a.m. or i.e. now.| rest |Ok|
+[0/1] Ich bin Y.  -> |Ich bin Y.| rest ||
+[0/5] Ich bin Y.  -> |Ich bin Y.| rest ||
+[0/all] Ich bin Y.  -> |Ich bin Y.| rest ||
+[1/1] Ich bin Y.  -> |Ich bin Y.| rest ||
+[1/5] Ich bin Y.  -> |Ich bin Y.| rest ||
+[1/all] Ich bin Y.  -> |Ich bin Y.| rest ||
+[4/1] Ich bin Y.  -> |Ich bin Y.| rest ||
+[4/5] Ich bin Y.  -> |Ich bin Y.| rest ||
+[4/all] Ich bin Y.  -> |Ich bin Y.| rest ||
+[0/1] Halt!Dann weiter. Ok -> |Halt!| |Dann weiter.| rest |Ok|
+[0/5] Halt!Dann weiter. Ok -> |Halt!| |Dann weiter.| rest |Ok|
+[0/all] Halt!Dann weiter. Ok -> |Halt!| |Dann weiter.| rest |Ok|
+[1/1] Halt!Dann weiter. Ok -> |Halt!| |Dann weiter.| rest |Ok|
+[1/5] Halt!Dann weiter. Ok -> |Halt!| |Dann weiter.| rest |Ok|
+[1/all] Halt!Dann weiter. Ok -> |Halt!| |Dann weiter.| rest |Ok|
+[4/1] Halt!Dann weiter. Ok -> |Halt!| |Dann weiter.| rest |Ok|
+[4/5] Halt!Dann weiter. Ok -> |Halt!| |Dann weiter.| rest |Ok|
+[4/all] Halt!Dann weiter. Ok -> |Halt!| |Dann weiter.| rest |Ok|
+[0/1] Das ist gut.Dann weiter. Ok -> |Das ist gut.| |Dann weiter.| rest |Ok|
+[0/5] Das ist gut.Dann weiter. Ok -> |Das ist gut.| |Dann weiter.| rest |Ok|
+[0/all] Das ist gut.Dann weiter. Ok -> |Das ist gut.| |Dann weiter.| rest |Ok|
+[1/1] Das ist gut.Dann weiter. Ok -> |Das ist gut.| |Dann weiter.| rest |Ok|
+[1/5] Das ist gut.Dann weiter. Ok -> |Das ist gut.| |Dann weiter.| rest |Ok|
+[1/all] Das ist gut.Dann weiter. Ok -> |Das ist gut.| |Dann weiter.| rest |Ok|
+[4/1] Das ist gut.Dann weiter. Ok -> |Das ist gut.| |Dann weiter.| rest |Ok|
+[4/5] Das ist gut.Dann weiter. Ok -> |Das ist gut.| |Dann weiter.| rest |Ok|
+[4/all] Das ist gut.Dann weiter. Ok -> |Das ist gut.| |Dann weiter.| rest |Ok|
+[0/1] Wir haben heute hier,5 davon. Ok -> |Wir haben heute hier,5 davon.| rest |Ok|
+[0/5] Wir haben heute hier,5 davon. Ok -> |Wir haben heute hier,5 davon.| rest |Ok|
+[0/all] Wir haben heute hier,5 davon. Ok -> |Wir haben heute hier,5 davon.| rest |Ok|
+[1/1] Wir haben heute hier,5 davon. Ok -> |Wir haben heute hier,| |5 davon.| rest |Ok|
+[1/5] Wir haben heute hier,5 davon. Ok -> |Wir haben heute hier,| |5 davon.| rest |Ok|
+[1/all] Wir haben heute hier,5 davon. Ok -> |Wir haben heute hier,| |5 davon.| rest |Ok|
+[4/1] Wir haben heute hier,5 davon. Ok -> |Wir haben heute hier,| |5 davon.| rest |Ok|
+[4/5] Wir haben heute hier,5 davon. Ok -> |Wir haben heute hier,| |5 davon.| rest |Ok|
+[4/all] Wir haben heute hier,5 davon. Ok -> |Wir haben heute hier,| |5 davon.| rest |Ok|
+[0/1] Das sind heute 4;5 oder mehr, ja. Ok -> |Das sind heute 4;5 oder mehr, ja.| rest |Ok|
+[0/5] Das sind heute 4;5 oder mehr, ja. Ok -> |Das sind heute 4;5 oder mehr, ja.| rest |Ok|
+[0/all] Das sind heute 4;5 oder mehr, ja. Ok -> |Das sind heute 4;5 oder mehr, ja.| rest |Ok|
+[1/1] Das sind heute 4;5 oder mehr, ja. Ok -> |Das sind heute 4;| |5 oder mehr, ja.| rest |Ok|
+[1/5] Das sind heute 4;5 oder mehr, ja. Ok -> |Das sind heute 4;| |5 oder mehr, ja.| rest |Ok|
+[1/all] Das sind heute 4;5 oder mehr, ja. Ok -> |Das sind heute 4;| |5 oder mehr, ja.| rest |Ok|
+[4/1] Das sind heute 4;5 oder mehr, ja. Ok -> |Das sind heute 4;| |5 oder mehr, ja.| rest |Ok|
+[4/5] Das sind heute 4;5 oder mehr, ja. Ok -> |Das sind heute 4;| |5 oder mehr, ja.| rest |Ok|
+[4/all] Das sind heute 4;5 oder mehr, ja. Ok -> |Das sind heute 4;| |5 oder mehr, ja.| rest |Ok|
+[0/1] Eins zwei drei vier -  -> rest |Eins zwei drei vier -|
+[0/5] Eins zwei drei vier -  -> rest |Eins zwei drei vier -|
+[0/all] Eins zwei drei vier -  -> rest |Eins zwei drei vier -|
+[1/1] Eins zwei drei vier -  -> |Eins zwei drei vier -| rest ||
+[1/5] Eins zwei drei vier -  -> |Eins zwei drei vier -| rest ||
+[1/all] Eins zwei drei vier -  -> |Eins zwei drei vier -| rest ||
+[4/1] Eins zwei drei vier -  -> |Eins zwei drei vier -| rest ||
+[4/5] Eins zwei drei vier -  -> |Eins zwei drei vier -| rest ||
+[4/all] Eins zwei drei vier -  -> |Eins zwei drei vier -| rest ||
+[0/1] Eins zwei drei vier –  -> rest |Eins zwei drei vier –|
+[0/5] Eins zwei drei vier –  -> rest |Eins zwei drei vier –|
+[0/all] Eins zwei drei vier –  -> rest |Eins zwei drei vier –|
+[1/1] Eins zwei drei vier –  -> |Eins zwei drei vier –| rest ||
+[1/5] Eins zwei drei vier –  -> |Eins zwei drei vier –| rest ||
+[1/all] Eins zwei drei vier –  -> |Eins zwei drei vier –| rest ||
+[4/1] Eins zwei drei vier –  -> |Eins zwei drei vier –| rest ||
+[4/5] Eins zwei drei vier –  -> |Eins zwei drei vier –| rest ||
+[4/all] Eins zwei drei vier –  -> |Eins zwei drei vier –| rest ||
+[0/1] Das kostet heute 3,  -> rest |Das kostet heute 3,|
+[0/5] Das kostet heute 3,  -> rest |Das kostet heute 3,|
+[0/all] Das kostet heute 3,  -> rest |Das kostet heute 3,|
+[1/1] Das kostet heute 3,  -> |Das kostet heute 3,| rest ||
+[1/5] Das kostet heute 3,  -> |Das kostet heute 3,| rest ||
+[1/all] Das kostet heute 3,  -> |Das kostet heute 3,| rest ||
+[4/1] Das kostet heute 3,  -> |Das kostet heute 3,| rest ||
+[4/5] Das kostet heute 3,  -> |Das kostet heute 3,| rest ||
+[4/all] Das kostet heute 3,  -> |Das kostet heute 3,| rest ||
+[0/1]   Hallo \n Du  -> |Hallo| rest |Du|
+[0/5]   Hallo \n Du  -> |Hallo| rest |Du|
+[0/all]   Hallo \n Du  -> |Hallo| rest |Du|
+[1/1]   Hallo \n Du  -> |Hallo| rest |Du|
+[1/5]   Hallo \n Du  -> |Hallo| rest |Du|
+[1/all]   Hallo \n Du  -> |Hallo| rest |Du|
+[4/1]   Hallo \n Du  -> |Hallo| rest |Du|
+[4/5]   Hallo \n Du  -> |Hallo| rest |Du|
+[4/all]   Hallo \n Du  -> |Hallo| rest |Du|
+[0/1] ÀS vezes sim, vamos. Ok -> |ÀS vezes sim, vamos.| rest |Ok|
+[0/5] ÀS vezes sim, vamos. Ok -> |ÀS vezes sim, vamos.| rest |Ok|
+[0/all] ÀS vezes sim, vamos. Ok -> |ÀS vezes sim, vamos.| rest |Ok|
+[1/1] ÀS vezes sim, vamos. Ok -> |ÀS vezes sim,| |vamos.| rest |Ok|
+[1/5] ÀS vezes sim, vamos. Ok -> |ÀS vezes sim,| |vamos.| rest |Ok|
+[1/all] ÀS vezes sim, vamos. Ok -> |ÀS vezes sim,| |vamos.| rest |Ok|
+[4/1] ÀS vezes sim, vamos. Ok -> |ÀS vezes sim, vamos.| rest |Ok|
+[4/5] ÀS vezes sim, vamos. Ok -> |ÀS vezes sim, vamos.| rest |Ok|
+[4/all] ÀS vezes sim, vamos. Ok -> |ÀS vezes sim, vamos.| rest |Ok|
+[0/1] Er kam aus Àz. Dann ging er. Ok -> |Er kam aus Àz.| |Dann ging er.| rest |Ok|
+[0/5] Er kam aus Àz. Dann ging er. Ok -> |Er kam aus Àz.| |Dann ging er.| rest |Ok|
+[0/all] Er kam aus Àz. Dann ging er. Ok -> |Er kam aus Àz.| |Dann ging er.| rest |Ok|
+[1/1] Er kam aus Àz. Dann ging er. Ok -> |Er kam aus Àz.| |Dann ging er.| rest |Ok|
+[1/5] Er kam aus Àz. Dann ging er. Ok -> |Er kam aus Àz.| |Dann ging er.| rest |Ok|
+[1/all] Er kam aus Àz. Dann ging er. Ok -> |Er kam aus Àz.| |Dann ging er.| rest |Ok|
+[4/1] Er kam aus Àz. Dann ging er. Ok -> |Er kam aus Àz.| |Dann ging er.| rest |Ok|
+[4/5] Er kam aus Àz. Dann ging er. Ok -> |Er kam aus Àz.| |Dann ging er.| rest |Ok|
+[4/all] Er kam aus Àz. Dann ging er. Ok -> |Er kam aus Àz.| |Dann ging er.| rest |Ok|
+[0/1] A eins zwei drei, vier. Ok -> |A eins zwei drei, vier.| rest |Ok|
+[0/5] A eins zwei drei, vier. Ok -> |A eins zwei drei, vier.| rest |Ok|
+[0/all] A eins zwei drei, vier. Ok -> |A eins zwei drei, vier.| rest |Ok|
+[1/1] A eins zwei drei, vier. Ok -> |A eins zwei drei,| |vier.| rest |Ok|
+[1/5] A eins zwei drei, vier. Ok -> |A eins zwei drei,| |vier.| rest |Ok|
+[1/all] A eins zwei drei, vier. Ok -> |A eins zwei drei,| |vier.| rest |Ok|
+[4/1] A eins zwei drei, vier. Ok -> |A eins zwei drei,| |vier.| rest |Ok|
+[4/5] A eins zwei drei, vier. Ok -> |A eins zwei drei,| |vier.| rest |Ok|
+[4/all] A eins zwei drei, vier. Ok -> |A eins zwei drei,| |vier.| rest |Ok|
+[0/1] 3,5 Kilo reichen mir, ja. Ok -> |3,5 Kilo reichen mir, ja.| rest |Ok|
+[0/5] 3,5 Kilo reichen mir, ja. Ok -> |3,5 Kilo reichen mir, ja.| rest |Ok|
+[0/all] 3,5 Kilo reichen mir, ja. Ok -> |3,5 Kilo reichen mir, ja.| rest |Ok|
+[1/1] 3,5 Kilo reichen mir, ja. Ok -> |3,5 Kilo reichen mir,| |ja.| rest |Ok|
+[1/5] 3,5 Kilo reichen mir, ja. Ok -> |3,5 Kilo reichen mir,| |ja.| rest |Ok|
+[1/all] 3,5 Kilo reichen mir, ja. Ok -> |3,5 Kilo reichen mir,| |ja.| rest |Ok|
+[4/1] 3,5 Kilo reichen mir, ja. Ok -> |3,5 Kilo reichen mir,| |ja.| rest |Ok|
+[4/5] 3,5 Kilo reichen mir, ja. Ok -> |3,5 Kilo reichen mir,| |ja.| rest |Ok|
+[4/all] 3,5 Kilo reichen mir, ja. Ok -> |3,5 Kilo reichen mir,| |ja.| rest |Ok|

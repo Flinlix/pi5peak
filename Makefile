@@ -4,10 +4,11 @@
 #                 (pipeline/build/pi5peak)
 #   make check    the static checks: prose, Python lint and types (C++ is built with -Werror)
 #   make test     the static checks and every test that needs only the models (./install.sh);
-#                 about 2 minutes. The comparisons with the reference runtimes are not part of
+#                 about 8 minutes. The comparisons with the reference runtimes are not part of
 #                 it (each part's scripts/setup-reference.sh). The pre-push hook runs it and
 #                 make docs.
-#   make sanitize, make fuzz, make mutation, make failures, make sequences, make longrun
+#   make sanitize, make fuzz, make mutation, make conversions, make failures, make sequences,
+#   make longrun
 #                 longer checks, by hand and before a release (docs/guide/development.md)
 #
 # The Python tools come from the development environment (./install.sh --dev puts them in .venv).
@@ -40,6 +41,7 @@ test: all check
 	$(MAKE) -C tts test
 	$(MAKE) -C llm test tools-check tool-test
 	$(MAKE) -C pipeline test
+	$(T) $(PYTHON) tests/conversions_test.py tts-de
 	python3 tests/limited.py 900 $(PYTHON) tests/examples_test.py
 	$(T) $(PYTHON) tests/docs_examples_test.py
 
@@ -57,6 +59,9 @@ fuzz:
 mutation:
 	python3 tests/mutation.py
 
+conversions: all
+	$(PYTHON) tests/conversions_test.py
+
 failures:
 	$(MAKE) -C pipeline failures
 
@@ -66,4 +71,4 @@ sequences: all
 longrun: all
 	python3 pipeline/tools/long_run.py
 
-.PHONY: all check test docs sanitize fuzz mutation failures sequences longrun
+.PHONY: all check test docs sanitize fuzz mutation conversions failures sequences longrun

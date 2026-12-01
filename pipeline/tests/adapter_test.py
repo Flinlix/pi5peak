@@ -13,6 +13,7 @@ import wave
 import threading
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "python"))
+from daemon_exit import close
 from pi5peak import Pi5peak
 
 root = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
@@ -41,7 +42,15 @@ done = threading.Event()
 v.on("final", lambda e: print("final:", e["text"]))
 v.on("sentence", lambda e: print("sentence:", e["text"]))
 v.on("tool_call", lambda e: print("tool_call:", e["name"], e["arguments"]))
-v.on("error", lambda e: print("ERROR:", e["message"]))
+errors = []
+
+
+@v.on("error")
+def on_error(e):
+    errors.append(e["message"])
+    print("ERROR:", e["message"])
+
+
 switched = threading.Event()
 
 
@@ -103,7 +112,7 @@ switched.wait(10)
 waited.append(ask("q13.wav", "audio_en"))   # "What is the capital of Australia?"
 language_ok = switched.is_set() and v.voice["name"] == "Zoey" and v.language == "en"
 registry_runs = len(ran)
-v.close()
+exit_ok = close(v)
 
 # the same object again, under yield: the program answers the call, the function does not run
 yielded = []
@@ -134,13 +143,15 @@ except RuntimeError as e:
     press_refused = "not open" in str(e)
 v.open()   # no close() needed first
 reopened = v.voice is not None and v.voice["name"] == "Jette"
-v.close()
+exit_ok = close(v) and exit_ok
 dead_ok = not ended.is_alive() and press_refused and reopened
 print(f"after the daemon was killed: wait returned {not ended.is_alive()}, press refused {press_refused}, opened again {reopened}")
 
 print(f"turns {len(got['turns'])}, reply audio " + ", ".join(f"{a / 24000:.1f} s" for a in got["audio"]))
 ok = (
     waited == [True, True, True, True]
+    and exit_ok
+    and not errors
     and len(got["turns"]) == 4
     and all(a > 0 for a in got["audio"])
     and all(t["transcript"].strip() and t["stop"] == "end" for t in got["turns"])

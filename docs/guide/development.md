@@ -4,7 +4,7 @@
 ./install.sh --dev      # the models, the build, and in .venv: ruff, mypy, Sphinx; the pre-push hook
 make                    # the engines (with the STT and TTS command lines) and the daemon
 make check              # prose, version, ruff, mypy (the C++ is built with -Werror)
-make test               # make check and every test that needs only the models, about 2 minutes
+make test               # make check and every test that needs only the models, about 8 minutes
 make docs               # this site, into build/site, with warnings as errors
 ```
 
@@ -29,9 +29,9 @@ are shown (Python by its stacks, C++ by gdb if it is installed), and they are en
 | `tests/limited_test.py` | the time limit: a step that hangs is named, its threads are shown and what it started is ended |
 | `tests/api_check.py` | the Python package's public names and signatures and the socket's messages, keys and events are those in `tests/public_api.txt` ([compatibility](compatibility.md)) |
 | ruff, mypy (strict) | the Python package, the web UI server and the examples |
-| `stt`: `make test` | the thread pool; the incremental mel spectrogram equals the offline one |
+| `stt`: `make test` | the thread pool; the incremental mel spectrogram and the streamed transcript (with partials) equal the offline ones, on a sweep and three recordings |
 | `tts`: `make test` | the thread pool; an utterance extended to a longer text goes on bit for bit as the text and its frames give step by step (`tests/incremental_test.cpp`); the text normalization of each language equals the reference's (`tests/norm_expected_<lang>.txt`) |
-| `llm`: `make test tools-check tool-test` | the thread pool (jobs on every thread count; a worker left out of the jobs sleeps); turns that go wrong, with a stand-in for the model (`tests/turns_test.cpp`: injected texts and tool results that fail, do not fit or are cancelled, odd calls); the cache equals the chat template's render after every kind of turn; tool declarations and calls as the template writes them; tool turns with the real model |
+| `llm`: `make test tools-check tool-test` | the thread pool (jobs on every thread count; a worker left out of the jobs sleeps); turns that go wrong, with a stand-in for the model (`tests/turns_test.cpp`: injected texts and tool results that fail, do not fit or are cancelled, odd calls, turns that are dropped when the context fills); the greedy replies to 14 questions are those recorded, also without the drafter and with speculation (`tests/replies_test.py`); the cache equals the chat template's render after every kind of turn; tool declarations and calls as the template writes them; tool turns with the real model |
 | `tests/fuzz.py --replay` | every broken input found by `make fuzz` is read or refused with an error, by a build with sanitizers |
 | `pipeline/tests/split_test` | the sentence splitter, against `tests/split_expected.txt` |
 | `pipeline/tests/wake_test` | the wake word's matching: whole words, capitals, accents, punctuation |
@@ -41,6 +41,8 @@ are shown (Python by its stacks, C++ by gdb if it is installed), and they are en
 | `pipeline/tests/engines_test.py` | speech recognition gives the recorded transcripts of the 15 questions; speech synthesis the recorded samples on 1 and 4 threads |
 | `pipeline/tests/adapter_test.py` | the package end to end: a tool turn, a voice switch |
 | `pipeline/tests/webui_test.py` | the web UI's server as a browser drives it |
+| `pipeline/tests/interrupt_test.py` | a press in mid-reply: its audio stops, and `heard` is what was played |
+| `tests/conversions_test.py tts-de` | a weight file made anew is byte for byte the recorded one |
 | `pipeline/tests/handsfree_test.py` | the hands-free mode: speech starts a turn and a pause ends it, no turn while a reply plays, steady noise |
 | `tests/files_test.cpp` (in `pipeline`'s) | a full disk, two writers of one file, leftovers of a killed one, and a thread that cannot start, in all three engines |
 | `pipeline/tests/handsfree_turns_test.py` | how hands-free turns begin and end: a press and 8 s to speak, a press in the pause, a switch of the mode, 60 s of speech, large blocks |
@@ -65,6 +67,8 @@ first: they use all cores.
 - **`make mutation`** makes one small mistake at a time in the sentence splitter, the wake word's
   matching and the tool specs, and lists those that their tests do not notice. Some of them change
   nothing that can be seen, so read the list before adding a test.
+- **`make conversions`** makes every model's weight file anew from its checkpoint and compares it with
+  its recorded hash (about 3 minutes; about 4 GB of disk while it runs).
 - **`make failures`** (`pipeline/tests/failure_test.py`) makes one call after another fail in a daemon
   of its own: in the speech recognition, the LLM, the speech output and the sound device. Then a tool
   fails or hangs, and a client goes away. Each time there must be an error that names the failure,

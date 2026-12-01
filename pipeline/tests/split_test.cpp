@@ -28,7 +28,16 @@ int main() {
                           "Wow!!! Echt??? Ja", "Er rief: \"(Halt!)\" Dann lief er.", "Na ja... Also gut. Ok", "Um 14:30 Uhr: los geht es jetzt. Ok",
                           "Das sind eins zwei 3,5 Kilo, danke. Ja", "Das Auto kostet 3, das Rad kostet 4. Ja", "Wir gehen heute - wenn es geht - ins Kino. Ja",
                           "Wir gehen - ja - heim; dann essen wir; und schlafen. Ok", "Rock-Musik ist gut, ich mag's sehr, ja. Ok", "\xC3\x9C" "ber uns, \xC3\xA4lter als wir alle, ja. Ok",
-                          "Eins, zwei, drei, vier, f\xC3\xBCnf. Ok", "Er kam \xE2\x80\x93 sah \xE2\x80\x93 siegte \xE2\x80\x93 ging. Ok", "Kurz. Ein langer Satz, der weitergeht, kommt. Ok"};
+                          "Eins, zwei, drei, vier, f\xC3\xBCnf. Ok", "Er kam \xE2\x80\x93 sah \xE2\x80\x93 siegte \xE2\x80\x93 ging. Ok", "Kurz. Ein langer Satz, der weitergeht, kommt. Ok",
+                          // a dotted abbreviation letter by letter, also as the first word; a letter as the last one
+                          "Take e.g. this one. Ok", "e.g. this one. Ok", "Come at 5 a.m. or i.e. now. Ok", "Ich bin Y. ",
+                          // no space after the end of a sentence or a clause
+                          "Halt!Dann weiter. Ok", "Das ist gut.Dann weiter. Ok", "Wir haben heute hier,5 davon. Ok", "Das sind heute 4;5 oder mehr, ja. Ok",
+                          // what could go on is the last there is
+                          "Eins zwei drei vier - ", "Eins zwei drei vier \xE2\x80\x93 ", "Das kostet heute 3, ", "  Hallo \n Du ",
+                          // the byte 0x80 is part of a word; a word of one letter is the first one
+                          "\xC3\x80S vezes sim, vamos. Ok", "Er kam aus \xC3\x80z. Dann ging er. Ok", "A eins zwei drei, vier. Ok",
+                          "3,5 Kilo reichen mir, ja. Ok"};
     for (const char *t : more) for (int cw : {0, 1, 4}) for (size_t size : {(size_t)1, (size_t)5, std::string(t).size()}) {
         vp::SentenceSplitter s; s.first_clause_words = cw;
         const std::string str(t);

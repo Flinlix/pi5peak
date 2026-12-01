@@ -17,6 +17,7 @@ import time
 import wave
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "python"))
+from daemon_exit import close  # noqa: E402
 from pi5peak import Pi5peak
 
 root = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
@@ -121,13 +122,15 @@ v.press()
 stream(question)
 v.release()
 ptt_ok = turn_done.wait(30)
-v.close()
+exit_ok = close(v)
 
 turns = [t for t in events("turn") if t["stop"] != "no_speech"]
 print(f"mode event {mode_ok}, vad presses {len(events('press', 'vad'))} (during the reply {presses_during_reply - 1}), "
       f"vad releases {len(events('release', 'vad'))}, turns {len(turns)}, push-to-talk turn {ptt_ok}")
 ok = (
     mode_ok
+    and exit_ok
+    and not events("error")
     and len(turns) == 4
     and noisy_ok
     and all("Australien" in t["transcript"] for t in turns)

@@ -366,6 +366,46 @@ static void first_pass() {
     check(!err.empty() && !running, "a first pass that fails leaves no reply running");
 }
 
+// The oldest turns are dropped whole when the context fills: what stays is the context of a
+// conversation that has only had the turns that stay.
+static void eviction() {
+    const int turns = 40;
+    auto ask = [](Session &s, int n) {
+        SCRIPT = {say("This is answer " + std::to_string(n) + ".")};
+        return s.reply("And what is question number " + std::to_string(n) + "?", nullptr).text;
+    };
+    Session s(config(512, 32));
+    s.begin("sys");
+    bool answered = true;
+    size_t most = 0;
+    for (int n = 0; n < turns; n++) {
+        answered = answered && ask(s, n) == "This is answer " + std::to_string(n) + ".";
+        most = std::max(most, s.cache_.size());
+    }
+    const std::string full = context(s);
+    const int kept = (int)s.exchanges_.size() - 1;   // the last one is the open turn
+    Session fresh(config(512, 32));
+    fresh.begin("sys");
+    for (int n = turns - kept; n < turns; n++) ask(fresh, n);
+    check(answered && most <= 512 && kept > 0 && kept < turns && full == context(fresh),
+          "40 turns in a small context: the last " + std::to_string(kept) + " stay, exactly, and nothing else");
+}
+
+// What was heard of an interrupted reply stays in the context, with the cut mark, and no more.
+static void heard() {
+    auto run = [](const std::string &reply, bool cut) {
+        SCRIPT = {say(reply)};
+        Session s(config(512, 64));
+        s.begin("sys");
+        s.reply("q", nullptr);
+        if (cut) s.truncate_last_reply("One two", " \xE2\x80\xA6");
+        SCRIPT = {say("Next.")};
+        s.reply("second", nullptr);
+        return context(s);
+    };
+    check(run("One two three four.", true) == run("One two \xE2\x80\xA6", false), "an interrupted reply: the context has what was heard and the cut mark, exactly");
+}
+
 static void numbers() {
     bool same = true;
     for (const char *n : {"12345678901234567890", "-9007199254740993", "9007199254740992", "9007199254740991", "-7", "0"})
@@ -381,6 +421,8 @@ int main() {
     calls();
     full_context();
     first_pass();
+    eviction();
+    heard();
     numbers();
     printf(fails ? "%d FAILED\n" : "PASS turns\n", fails);
     return fails != 0;

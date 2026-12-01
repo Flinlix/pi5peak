@@ -15,6 +15,7 @@ After a deliberate change to an engine, write the new outputs with --update and 
 commit.
 """
 import hashlib
+import itertools
 import os
 import subprocess
 import sys
@@ -40,7 +41,8 @@ def tts(threads: int) -> str:
     with tempfile.TemporaryDirectory() as d:
         wav = os.path.join(d, "t.wav")
         subprocess.run([os.path.join(ROOT, "tts", "build", "p40"), "say", "--seed", "7", "--threads", str(threads), "-o", wav, TTS_TEXT],
-                       cwd=os.path.join(ROOT, "tts"), capture_output=True, check=True)
+                       cwd=os.path.join(ROOT, "tts"), capture_output=True, check=True,
+                       env={**os.environ, "XDG_CACHE_HOME": d})   # the voice is prepared anew, so the samples cover that too
         return hashlib.sha256(open(wav, "rb").read()).hexdigest()
 
 
@@ -48,11 +50,11 @@ got = stt()
 if update:
     open(STT_EXPECTED, "w", encoding="utf-8").write("\n".join(got) + "\n")
 want = open(STT_EXPECTED, encoding="utf-8").read().splitlines()
-for w, g in zip(want, got + [""] * (len(want) - len(got))):
+for w, g in itertools.zip_longest(want, got):
     if w != g:
         fails += 1
         print(f"FAIL stt: want {w!r}, got {g!r}")
-print(f"stt: {len(want) - fails} of {len(want)} transcripts as recorded")
+print(f"stt: {max(0, len(want) - fails)} of {len(want)} transcripts as recorded")
 
 hashes = {t: tts(t) for t in (1, 4)}
 if update:

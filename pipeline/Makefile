@@ -26,10 +26,16 @@ engines:
 
 $(LIBS): engines
 
-build/%.o: src/%.cpp $(wildcard src/*.h) $(ENGINE_H) | build
+# the compiler and its flags: everything is compiled again when they, or this file, change
+build/flags: FORCE
+	@mkdir -p build
+	@echo '$(CXX) $(CXXFLAGS)' | cmp -s - $@ || echo '$(CXX) $(CXXFLAGS)' > $@
+FORCE:
+
+build/%.o: src/%.cpp $(wildcard src/*.h) $(ENGINE_H) Makefile build/flags | build
 	$(CXX) $(CXXFLAGS) -c $< -o $@
 
-build/main.o: src/main.cpp $(wildcard src/*.h) $(ENGINE_H) ../pyproject.toml | build
+build/main.o: src/main.cpp $(wildcard src/*.h) $(ENGINE_H) ../pyproject.toml Makefile build/flags | build
 	$(CXX) $(CXXFLAGS) -DPI5PEAK_VERSION='"$(VERSION)"' -c $< -o $@
 
 build/split_test: tests/split_test.cpp build/sentences.o | build
@@ -55,6 +61,7 @@ test: build/pi5peak build/split_test build/wake_test build/files_test
 	$(TM) python3 tests/webui_test.py
 	$(TM) python3 tests/handsfree_test.py
 	$(TM) python3 tests/handsfree_turns_test.py
+	$(TM) python3 tests/interrupt_test.py
 	$(TM) python3 tests/wake_word_test.py
 	$(TM) python3 tests/sequence_test.py
 
@@ -79,4 +86,4 @@ build:
 clean:
 	rm -rf build
 
-.PHONY: all clean engines test failures
+.PHONY: all clean engines test failures FORCE

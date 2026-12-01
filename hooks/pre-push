@@ -1,6 +1,6 @@
 #!/bin/sh
 # Refuse a push that the tests or the documentation build do not pass (make test: the static
-# checks, every engine's tests, the pipeline end to end and the examples, about 2 minutes on the
+# checks, every engine's tests, the pipeline end to end and the examples, about 8 minutes on the
 # Pi; then make docs, the site with warnings as errors). Both read the working tree, so it must
 # hold exactly the commit every pushed ref points to.
 # Switched on by ./install.sh --dev (git config core.hooksPath hooks); skip once with --no-verify.

@@ -12,6 +12,7 @@ import time
 import wave
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "python"))
+from daemon_exit import close  # noqa: E402
 from pi5peak import Pi5peak
 
 root = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
@@ -130,7 +131,7 @@ v.set_wake_word(" , ?")
 check("a wake word without a letter is refused", wait_for("error", n_err + 1, 5) and "wake_word" in events("error")[-1]["message"])
 t, _, audio = turn()
 check("and the one before it stays", t["stop"] == "no_wake_word" and audio == 0)
-v.close()
+check("no other error, and the daemon ends with status 0", close(v) and len(events("error")) == 1)
 
 print("PASS" if ok else "FAIL")
 sys.exit(0 if ok else 1)

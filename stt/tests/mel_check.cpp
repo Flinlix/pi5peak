@@ -3,7 +3,8 @@
 // finish()): the complete frames while held and every frame after finish() (the last ones
 // recomputed with the end padding) must agree to 1e-5, pushes without steps must give the same
 // frames bit for bit, and the final transcript must equal the
-// offline Recognizer::transcribe() and a partial of all the audio (decision 0001). Exit 1
+// offline Recognizer::transcribe(), a partial of all the audio (decision 0001), and the final of
+// a stream with partials every 300 ms, as the pipeline makes them. Exit 1
 // otherwise. Usage: mel_check AUDIO.wav [MODEL_DIR] (16 kHz mono; default models/nemo, the
 // pipeline's int8 weight file), from the stt folder.
 #include <cmath>
@@ -57,6 +58,14 @@ int main(int argc, char **argv) {
         if (d_final > 1e-5) { printf("FAIL the final mel differs from the offline one\n"); ok = false; }
         printf("final \"%s\", offline \"%s\", partial \"%s\"\n", final.c_str(), offline.c_str(), partial.c_str());
         if (final != offline || partial != offline) { printf("FAIL the stream's transcripts differ from the offline one\n"); ok = false; }
+        {   // as the pipeline does: partials while held (each ends where it may), then the same final
+            auto s3 = r.stream(StreamConfig{300});
+            int partials = 0;
+            for (int i = 0; i < N; i += 1280) { s3->push(a.data() + i, std::min(1280, N - i)); partials += s3->step(); }
+            const std::string f3 = s3->finish();
+            printf("with %d partials that changed the text: final \"%s\"\n", partials, f3.c_str());
+            if (f3 != offline) { printf("FAIL the final after partials differs from the offline transcript\n"); ok = false; }
+        }
         if (!ok) return 1;
         printf("PASS\n");
         return 0;

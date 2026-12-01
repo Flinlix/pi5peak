@@ -29,16 +29,18 @@ def markdown(text: str) -> list[tuple[int, str]]:
 
 def comments(text: str, marker: str) -> list[tuple[int, str]]:
     out, block = [], False
+    # literals are data, up to the comment: in it an apostrophe begins none
+    tokens = re.compile(r"\"(?:\\.|[^\"\\])*\"|'(?:\\.|[^'\\])*'|" + ("(//.*|/\\*.*)" if marker == "//" else "(#.*)"))
     for n, line in enumerate(text.split("\n"), 1):
-        code = re.sub(r"\"(\\.|[^\"\\])*\"|'(\\.|[^'\\])*'", '""', line)   # literals are data
+        code = line if block else tokens.sub(lambda m: m[1] or '""', line)
         if marker == "//":
             if block:
                 end = code.find("*/")
                 out.append((n, code if end < 0 else code[:end]))
                 block = end < 0
                 continue
-            if "/*" in code:
-                start = code.index("/*")
+            start = code.find("/*")
+            if start >= 0 and "//" not in code[:start]:
                 end = code.find("*/", start)
                 out.append((n, code[start:] if end < 0 else code[start:end]))
                 block = end < 0

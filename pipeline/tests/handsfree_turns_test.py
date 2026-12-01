@@ -21,6 +21,7 @@ from typing import Any
 
 PIPE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(PIPE, "python"))
+from daemon_exit import close, failed  # noqa: E402
 from pi5peak import Pi5peak  # noqa: E402
 
 Event = dict[str, Any]
@@ -112,7 +113,7 @@ def press_then_wait() -> str:
         a.stream(QUESTION)
         return answered(a.quiet_until_turn(30))
     finally:
-        a.v.close()
+        close(a.v)
 
 
 def press_with_a_click() -> str:
@@ -130,7 +131,7 @@ def press_with_a_click() -> str:
         turn = a.quiet_until_turn(30)
         return "no turn ended" if turn is None else "" if "Australien" in turn["transcript"] and turn["reply"] else f"{turn['transcript']!r} ({turn['stop']})"
     finally:
-        a.v.close()
+        close(a.v)
 
 
 def press_without_speech() -> str:
@@ -147,7 +148,7 @@ def press_without_speech() -> str:
             return f"its stop is {turn['stop']!r}"
         return "" if 7.5 <= took <= 9.0 else f"it ended after {took:.1f} s, not 8"
     finally:
-        a.v.close()
+        close(a.v)
 
 
 def press_in_the_pause() -> str:
@@ -166,7 +167,7 @@ def press_in_the_pause() -> str:
             if (took := a.of("release")[0][0] - t) > 1.5:
                 return f"partial_ms {partial_ms}: the turn ended {took:.1f} s after the press"
         finally:
-            a.v.close()
+            close(a.v)
     return ""
 
 
@@ -185,7 +186,7 @@ def mode_in_a_gap() -> str:
         turn = a.quiet_until_turn(30)
         return "no turn ended" if turn is None else "" if "Australien" in turn["transcript"] else f"the transcript is {turn['transcript']!r}"
     finally:
-        a.v.close()
+        close(a.v)
 
 
 def past_60_s() -> str:
@@ -211,7 +212,7 @@ def past_60_s() -> str:
             return "no error says that the audio past 60 s was dropped"
         return "" if turns[-1]["audio_s"] > 59 else f"the turns' audio: {[e['audio_s'] for e in turns]} s (a pause ended one before its 60 s)"
     finally:
-        a.v.close()
+        close(a.v)
 
 
 def large_blocks() -> str:
@@ -226,7 +227,7 @@ def large_blocks() -> str:
         turns = a.of("turn")
         return answered(turns[0][1] if turns else None)
     finally:
-        a.v.close()
+        close(a.v)
 
 
 CASES: list[tuple[str, Callable[[], str]]] = [
@@ -246,7 +247,8 @@ def main() -> int:
         if sys.argv[1:] and not any(w in name for w in sys.argv[1:]):
             continue
         ran += 1
-        why = case()
+        before = len(failed)
+        why = case() or ("the daemon's exit status is not 0" if len(failed) > before else "")
         fails += bool(why)
         print(("FAIL " if why else "ok   ") + name + (f": {why}" if why else ""), flush=True)
     print("PASS" if ran and not fails else f"{fails} FAILED")

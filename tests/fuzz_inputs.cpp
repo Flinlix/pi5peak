@@ -186,7 +186,7 @@ int main(int argc, char **argv) {
     for (int i = 2; i < argc; i++) {
         printf("%s\n", argv[i]);
         fflush(stdout);
-        alarm(i == 2 ? 60 : 10);   // the first one may also load the models' tokenizers
+        alarm(i == 2 && getenv("PI5PEAK_FUZZ_MODELS") ? 60 : 10);   // the first one may load the models' tokenizers
         try {
             kinds.at(argv[1])(argv[i]);
             read++;

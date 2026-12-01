@@ -8,11 +8,18 @@ OBJ := $(patsubst src/%.cpp,build/%.o,$(SRC))
 
 all: build/pk build/libpk.a build/ckpt_list
 
-build/%.o: src/%.cpp $(wildcard src/*.h) | build
+# the compiler and its flags: everything is compiled again when they, or this file, change
+build/flags: FORCE
+	@mkdir -p build
+	@echo '$(CXX) $(CXXFLAGS)' | cmp -s - $@ || echo '$(CXX) $(CXXFLAGS)' > $@
+FORCE:
+
+build/%.o: src/%.cpp $(wildcard src/*.h) Makefile build/flags | build
 	$(CXX) $(CXXFLAGS) -c $< -o $@
 
 # the library the pipeline links: everything except the CLI
 build/libpk.a: $(OBJ)
+	rm -f $@   # or the objects of removed sources would stay in it
 	ar rcs $@ $^
 
 build/pk: src/main.cpp $(OBJ)
@@ -36,8 +43,8 @@ build/mel_check: tests/mel_check.cpp $(OBJ)
 # the weight file mel_check loads: the first run of build/pk converts model_weights.ckpt into it
 # (under a minute, once: 38 to 43 s, pipeline decision 0007; the pipeline's first run does the same)
 models/nemo/pk-i8b256.pkw: | build/pk
-	python3 tests/sweep_wav.py build/sweep.wav
-	./build/pk transcribe build/sweep.wav >/dev/null
+	$(T) python3 tests/sweep_wav.py build/sweep.wav
+	$(TM) ./build/pk transcribe build/sweep.wav >/dev/null
 
 # needs the model (scripts/fetch-models.sh)
 build/pool_test: tests/pool_test.cpp build/threadpool.o
@@ -47,6 +54,7 @@ test: build/mel_check build/pool_test models/nemo/pk-i8b256.pkw
 	$(T) ./build/pool_test
 	$(T) python3 tests/sweep_wav.py build/sweep.wav
 	$(TM) ./build/mel_check build/sweep.wav
+	for q in 04 08 13; do $(TM) ./build/mel_check ../pipeline/bench/audio/q$$q.wav || exit 1; done
 
 build:
 	mkdir -p build
@@ -54,4 +62,4 @@ build:
 clean:
 	rm -rf build
 
-.PHONY: all clean test i8-check
+.PHONY: all clean test i8-check FORCE

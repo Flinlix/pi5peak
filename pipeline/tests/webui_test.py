@@ -12,6 +12,7 @@ frames and the certificate's fingerprint."""
 import base64
 import json
 import os
+import re
 import socket
 import struct
 import subprocess
@@ -22,7 +23,8 @@ import time
 import wave
 
 root = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
-PORT = 18080
+with socket.create_server(("127.0.0.1", 0)) as free:   # a port that is free
+    PORT = free.getsockname()[1]
 KEY_PORT = 18081  # the model-free server of the key checks
 sys.path.insert(0, os.path.join(root, "webui"))
 import server  # noqa: E402
@@ -176,7 +178,8 @@ srv = subprocess.Popen(
         str(PORT),
         "--max-tokens",
         "80",
-    ]
+    ],
+    stderr=(server_log := tempfile.TemporaryFile(mode="w+", errors="replace")),
 )
 try:
     deadline = time.time() + 120
@@ -366,8 +369,14 @@ try:
         and hands_free
         and hf_refused
     )
-    print("PASS" if ok else "FAIL")
 finally:
     srv.terminate()
     srv.wait(20)
-sys.exit(0 if ok else 1)
+    server_log.seek(0)
+    said = server_log.read()
+    print(said, end="", file=sys.stderr)
+# the server's end, and what a crash or a sanitizer says at the daemon's (the server has its exit status)
+ended = srv.returncode == 0 and not re.search(r"Sanitizer|runtime error:|terminate called", said)
+print(f"the server ended with status {srv.returncode}, {'nothing' if ended else 'or something'} went wrong at the end")
+print("PASS" if ok and ended else "FAIL")
+sys.exit(0 if ok and ended else 1)

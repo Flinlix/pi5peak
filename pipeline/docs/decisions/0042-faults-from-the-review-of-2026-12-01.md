@@ -186,3 +186,45 @@ The numbers were recalculated from the recorded results, and the other claims co
   priorities that the installer allows, and the messages for missing and damaged models.
 
 onnx-asr drops the space before a pound sign ("kostet£5"), and the STT keeps it. The transcripts stay as they are.
+
+## Tests, build and installer
+**New tests** (they pass, and check what had no test):
+- `llm/tests/replies_test.py`: the greedy replies to 14 questions are those recorded (as they were before all of these
+  fixes), also without the drafter, and word by word with speculation and stale drafts.
+- `stt/tests/mel_check.cpp`: the final of a stream with partials is the offline transcript, on three recordings.
+- `tests/conversions_test.py`: new conversions are byte for byte the recorded files, which are also the
+  installed ones (all seven, 179 s). `make test` makes the German TTS model's, and `make conversions` all.
+- `llm/tests/turns_test.cpp`: after 40 turns in a small context, the context is that of a conversation
+  with only the turns that stay. After an interrupted reply, it has exactly what was heard, and the cut mark.
+- `pipeline/tests/interrupt_test.py`: a press 2.5 s into a spoken reply ended its turn after 12 ms, and none of its
+  audio came after 150 ms. `heard` was the beginning of the reply, 5 words. It first waited 60 s for the
+  whole playback of the next answer, which failed with the sanitizers, where a long answer took 99 s. It
+  now checks the answer's text and first audio, and `close()` comes in the middle of that answer.
+- 16 more texts for the sentence splitter (no line of the output before changed): `make mutation` notices 208
+  of 232 mistakes in it, up from 187. The other 24 change nothing that can be seen (checked by reading).
+
+**Faults in the tests and tools:**
+- The test of the recorded speech used the voice cache, so a change in how a voice is prepared did not show. It
+  prepares it anew now. Lines beyond the recorded transcripts count as a difference.
+- Five tests did not look at how the daemon ended, so a crash or a leak at its end passed. Four check its
+  exit status now. `webui_test.py` checks the server's, and what the daemon says as it ends. It also takes a free port,
+  and the first two tests check that there was no `error` event.
+- In `failure_test.py`, an exception in one of the later cases ended the rest, and two checks were too weak.
+- `make check` and `make test` failed while the STT's weight file was missing: its conversion had no time limit.
+- `prose_check.py` did not see a dash after an apostrophe in a comment ("it's").
+- A library kept the objects of sources that were renamed, and changed flags or a changed Makefile compiled
+  nothing again. `tests/sanitize.py` starts with an empty home folder, and needs the TTS's weight files, too.
+  `tests/fuzz.py` replaces its program in one step, and one file may take 60 s only where models are loaded.
+
+**The installer:**
+- It asked for 14 GB of free disk also when most of the models were there. What is there is counted now.
+- In a folder with a space or a `%` in its name, the web UI's service did not work: systemd read another path
+  (`systemd-analyze verify` on the old and the new unit; no service was installed).
+- `--help` was cut off before its end.
+
+With these, `make test` passes in 505 s, which is why the documentation says about 8 minutes now (it said 2, and
+the time before this review was 3 min 18 s). `make failures` (26 of 26) and the memory checks of all four parts
+pass without a report, and the models and caches are unchanged.
+
+While a push runs these tests, its connection to GitHub is idle, and GitHub closed it once. `git push` with
+`GIT_SSH_COMMAND="ssh -o ServerAliveInterval=20"` then went through.
