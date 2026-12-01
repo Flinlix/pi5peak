@@ -52,8 +52,8 @@ first: they use all cores.
 
 - **`make sanitize`** runs each part's `make test` in a separate build with AddressSanitizer and
   UndefinedBehaviorSanitizer, which find memory errors, leaks and undefined behavior. The build is
-  slower and rounds a little differently, so the recorded audio and one check that a draft is
-  ready in time are left out. ThreadSanitizer, which would look for data races, does not start on
+  slower and rounds a little differently, so the recorded audio, one check that a draft is
+  ready in time and the sequences' check for underruns are left out. ThreadSanitizer, which would look for data races, does not start on
   the Pi 5's standard kernel (it does not support its 47 bits of address space).
 - **`make fuzz`** changes small valid files at random (WAV, the model files' formats, JSON, text)
   and reads them with the sanitizers, a minute for each kind. Every failure's shortest input is

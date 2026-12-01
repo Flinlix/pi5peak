@@ -21,7 +21,7 @@ stderr, or to the `log` function given to {class}`~pi5peak.Pi5peak`), and the ot
 | `error` | `message`, `request` | a request failed, with its cause; `request` names the message it answers (`config`, `voice`, ...) and is absent for a failure while running, such as a sound device (before `ready`: `open()` raises it) |
 
 The `turn` event: `turn` (its number since the daemon started, from 1), `transcript`, `reply`,
-`heard`, `interrupted`, `stop` (`end`, `interrupted`, `token_limit`, `no_speech`, `no_wake_word`, ...), `tool_calls`,
+`heard`, `interrupted`, `stop` (`end`, `interrupted`, `token_limit`, `no_speech`, `no_wake_word`, `error` after a failure that an `error` event named, ...), `tool_calls`,
 `audio_s`, `partials`, `spec_tokens` (answer tokens ready at the release),
 `incremental_words` (the words of the first sentence its speech began on, a last one still being
 written included; `0` if it began once the sentence was complete), `silence_trimmed_ms` (the silence before the first words that was

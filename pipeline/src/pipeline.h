@@ -194,6 +194,7 @@ private:
     void do_reply(const std::vector<float> &tail, bool lost, Clock::time_point released);
     void speculate(const std::string &partial, int64_t stop_at);
     void speculate_inner(const std::string &partial, int64_t stop_at);
+    void end_failed_reply();
     void drain_audio();
     void push_audio(const std::vector<float> &a, bool lost);
     bool speakable(const std::string &text) const;
@@ -237,6 +238,7 @@ private:
     std::unique_ptr<stt::Stream> stream_;   // owned by the pipeline thread; cancel() from release()
     uint64_t stream_seq_ = 0;           // the press stream_ belongs to (under m_)
     bool listening_ = false;
+    bool turn_open_ = false;            // a press whose release has not come (listening_ too, unless its stream failed)
     uint64_t turn_seq_ = 0;             // the press of the turn being listened to
     bool partials_off_ = false;         // a partial failed: none more this utterance
     int64_t pushed_ = 0, partial_at_ = 0;

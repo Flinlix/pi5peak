@@ -504,6 +504,10 @@ void Pipeline::orch_loop() {
         }
         try {
             if (have && ev.kind == Ev::Press) {
+                // first, so that the turn has its event at the release also if its stream fails (0041)
+                cur_ = TurnStats();
+                cur_.turn = ++turn_;
+                turn_open_ = true;
                 {
                     std::lock_guard<std::mutex> l(m_);
                     stream_ = stt_->stream(stt::StreamConfig{cfg_.partial_ms});
@@ -521,8 +525,6 @@ void Pipeline::orch_loop() {
                 capped_ = false;
                 pushed_ = partial_at_ = partial_due_ = 0;
                 vad_.reset();
-                cur_ = TurnStats();
-                cur_.turn = ++turn_;
                 hf_text_n_ = 0;
             } else if (have && ev.kind == Ev::Release) {
                 if (listening_) {
@@ -533,10 +535,16 @@ void Pipeline::orch_loop() {
                     } catch (const std::exception &e) {   // the turn still ends with its event
                         if (on_error) on_error(e.what());
                         { std::lock_guard<std::mutex> l(m_); stream_.reset(); }
+                        end_failed_reply();
                         cur_.stop = "error";
                         if (on_turn) on_turn(cur_);
                     }
+                } else if (turn_open_) {   // its stream failed at the press (reported then)
+                    cur_.speech_end_ms = ev.speech_end_ms;
+                    cur_.stop = "error";
+                    if (on_turn) on_turn(cur_);
                 }
+                turn_open_ = false;
                 // hands-free: the microphone is listened to again vad_tail_ms from now (the room's echo)
                 // (at once after a turn without the wake word: nothing was played, and the next words may have it)
                 if (cur_.stop != "no_wake_word")
@@ -564,6 +572,18 @@ void Pipeline::orch_loop() {
             if (on_error) on_error(e.what());   // listening goes on; a release still ends the turn
         }
     }
+}
+
+// The reply failed after its speech may have begun: no more text comes, so the TTS thread speaks the
+// complete words it has and waits for nothing more (it would until the next press, and a voice
+// change with it, decision 0041). As after any reply, what it queued is played before the turn
+// ends (hands-free, the microphone would hear it otherwise), and a press ends it at once.
+void Pipeline::end_failed_reply() {
+    const int turn = cur_.turn;
+    if (tts_turn_ != turn) return;   // it failed before its speech
+    tts_push(turn, "", true);
+    while (!reply_cancel_ && !(tts_done_turn_ == turn && sink_.idle())) std::this_thread::sleep_for(std::chrono::milliseconds(5));
+    if (reply_cancel_) cur_.interrupted = true;
 }
 
 void Pipeline::drain_audio() {

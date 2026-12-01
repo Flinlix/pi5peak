@@ -4,7 +4,9 @@
 that fails or hangs, and a client that goes away. No devices are needed (the sound device is ALSA's "null").
 
 After each failure: it did happen, an error event named it, the turn ended, a voice change is
-done without another press, and the next question gets its transcript, an answer and speech. Every
+done without another press, the next question gets its transcript, an answer and speech, and the
+turns that ended are 1, 2, 3, ... once each. After a reply that failed, the turn ends only once its speech
+is played (hands-free, the microphone would hear it), and a press ends it at once. Every
 case runs, also after one failed. Not covered: a failing microphone or button, and failures
 while the engines load.
 
@@ -104,6 +106,9 @@ def recovers(d: Daemon, problems: list[str], sound: bool = True) -> None:
         problems.append("the next reply has no speech")
     if errors := d.errors(since):
         problems.append(f"errors at the next question: {errors}")
+    numbers = [e["turn"] for e in d.events if e["type"] == "turn"]
+    if numbers != list(range(1, len(numbers) + 1)):
+        problems.append(f"the turns that ended are {numbers}")
 
 
 # case -> (point, which call, how it is reached)
@@ -168,6 +173,54 @@ def point_case(d: Daemon, point: str, n: int, how: str) -> list[str]:
     return problems
 
 
+def failed_reply_case(d: Daemon, press: bool) -> list[str]:
+    """The LLM fails in mid-reply: the turn ends when its speech is played, or at once at a press."""
+    problems: list[str] = []
+    since = len(d.events)
+    d.arm("llm.piece", 9)
+    times: dict[str, float] = {}
+    samples = [0]
+
+    def on_audio(e: Event) -> None:
+        times.setdefault("audio", time.monotonic())
+        samples[0] += len(e["pcm"]) * 3 // 8
+    d.v.on("audio_out", on_audio)
+    d.v.on("turn", lambda e: times.setdefault("turn", time.monotonic()))
+    d.speak(LONG)
+    if d.wait("error", since, TURN_S) is None or not d.hit():
+        return ["the failure was not reached, so nothing was tested"]
+    if press:
+        # the speech has begun and is not over: the press must end the turn, not the end of its audio
+        if d.wait("audio_out", since, 10) is None:
+            return ["no speech to interrupt, so nothing was tested"]
+        time.sleep(0.2)
+        if "turn" in times:
+            return ["the turn had ended before the press, so nothing was tested"]
+        t = time.monotonic()
+        d.v.press()
+        if d.wait("turn", since, 10) is None or times["turn"] - t > 0.5:
+            problems.append(f"the turn ended {times.get('turn', t + 10) - t:.2f} s after the press")
+        d.v.release()
+        if (turn := d.wait("turn", since, 1)) is not None and not turn["interrupted"]:
+            problems.append("the turn is not marked as interrupted")
+        with d.new:
+            d.new.wait_for(lambda: sum(e["type"] == "turn" for e in d.events[since:]) >= 2, 10)
+    else:
+        turn = d.wait("turn", since, TURN_S)
+        if turn is None:
+            return ["the turn does not end"]
+        if turn["stop"] != "error" or turn["interrupted"]:
+            problems.append(f"the turn's stop is {turn['stop']!r}, interrupted {turn['interrupted']}")
+        # the audio plays in real time from its first block on; the block itself may be up to 0.3 s late
+        if not samples[0]:
+            return ["no speech, so nothing was tested"]
+        played, took = samples[0] / 24000, times["turn"] - times["audio"]
+        if took < played - 0.3:
+            problems.append(f"the turn ended {took:.2f} s after its first audio, which lasts {played:.2f} s")
+    recovers(d, problems)
+    return problems
+
+
 def tool_case(d: Daemon, answer: list[Any], mode: str) -> list[str]:
     answer[0] = mode
     problems: list[str] = []
@@ -223,6 +276,13 @@ def main() -> int:
                 d = None
         if d:
             d.v.close()
+
+        for name, press in (("failed reply: its speech is played first", False), ("failed reply: a press ends it at once", True)):
+            if chosen(name):
+                d = Daemon(folder)
+                d.v.open()
+                report(name, failed_reply_case(d, press))
+                d.v.close()
 
         if any(chosen(n) for n in ("tool: raises", "tool: takes too long")):
             answer: list[Any] = ["ok"]

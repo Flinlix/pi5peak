@@ -64,7 +64,8 @@ with "Lucy, "; read by hand). It was not built, and the owner decided against it
 | right time and date replies, 8 new questions fresh and 8 in a conversation | 7 of 16 | 13 of 16 | 12 of 16 |
 | knowledge refused | 5 of 28 | 1 of 28 | 0 of 28 |
 
-**The reported problem stays open:** a time or date question can still get no tool call.
+**The owner accepts the reported behavior:** a time or date question can still get no tool call, and then
+a promise to check or an invented answer. No other fix is planned.
 
 Files: `results/default_prompt/` (`first.tsv`, `new_questions.tsv`, `knowledge_lucy.tsv`, `without_lucy.tsv`,
 `date_given.tsv`; the columns: prompt, group, the tool needed, question, calls, stop (0 the end, 1 the token limit), reply;
