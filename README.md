@@ -114,7 +114,7 @@ import time
 from pi5peak import Pi5peak
 
 assistant = Pi5peak({
-    "system_prompt": "Du bist ein freundlicher Sprachassistent. Antworte kurz auf Deutsch.",
+    "system_prompt": "Du bist ein freundlicher Sprachassistent. Antworte auf Deutsch.",
     "voice": "Jette",                                        # any of the 102 catalog voices, in five languages
     "playback": {"device": "plughw:CARD=ArrayUAC10,DEV=0"},  # ALSA names: aplay -L
     "capture": {"device": "plughw:CARD=ArrayUAC10,DEV=0", "channels": 6, "speech_channel": 0},
