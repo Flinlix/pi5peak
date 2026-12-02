@@ -50,6 +50,11 @@ its drafter on these answers, 60 to 70 ms in pi5peak's. Speaking from the first 
 answer instead of its first complete sentence gives the next most (1.0 s to 0.43 s, decision
 0014), and the work while the button is held the rest.
 
+![The time from the release to the first audio sample, per step from 25 to 30 November 2026, against the reference runtimes at 2732 ms](docs/images/ttfa_progress.png)
+
+The time to the first audio sample on the same benchmark, step by step over the project: each dot
+is one run's median (the performance guide has the steps).
+
 While the button is held, the assistant transcribes the question so far and the language model
 starts to answer it (a speculative reply). At the release the final transcript decides: if it is
 the same text, the reply is kept and goes on from the words drafted so far; if the user said

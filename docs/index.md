@@ -10,6 +10,7 @@
 ```{include} ../README.md
 :start-after: <!-- start: why -->
 :end-before: <!-- end: why -->
+:relative-images:
 ```
 
 ## Quick start
