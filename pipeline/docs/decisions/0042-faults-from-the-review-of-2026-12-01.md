@@ -228,3 +228,27 @@ pass without a report, and the models and caches are unchanged.
 
 While a push runs these tests, its connection to GitHub is idle, and GitHub closed it once. `git push` with
 `GIT_SSH_COMMAND="ssh -o ServerAliveInterval=20"` then went through.
+
+## Unused code
+Removed, with the same results (below):
+- **STT:** `dot()`, the stream's `down()`, the row stride of `sgemm` and `sgemm_f16`, and what was left of caches that
+  are gone: the frame range of `subsample` (always all frames), the first frame of `Decoder::run` (always 0) and the
+  parameter of `Stream::step` (a step without partials did nothing). `mel_check` checked that such steps
+  change nothing, and that check is gone with them.
+- **TTS:** `FlowLM::prefill_text`. **LLM:** `rope_q`, `sc_` and `G4_DOT4`.
+- **Pipeline:** the `boost` of `put_audio` (it did something only with `ends_first`, and the two were never set
+  together), `SentenceSplitter::reset()`, and the second value of the Python package's `_schema()`.
+- **Scripts:** four scripts each had the systemd unit of the CPU governor, now `scripts/cpu-governor.sh` has it. The
+  installer started the web UI's service and then started it again. Now it does so once.
+
+The parameter of `Stream::step` was also a name that `make failures` wraps (`tests/fail_wrap.flags`), whose daemon
+then could not be built. `make test` did not build it, so only `make failures` showed it. It builds it now.
+
+Two branches of the LLM that the review found unreachable stay. In `gen_start`, the one for a paused or complete call among
+accepted stale drafts (they have no call's end). In `truncate_last_reply`, the one for a reply that is not in the cache
+yet. They cost nothing, and without them a later change could damage the context and nobody would notice.
+
+With these removals, the encoder's output for 100 FLEURS recordings (50 German, 50 English) and the speech for seven
+texts in the five languages, on 1 and 4 threads, are bit for bit those of the code before. `make test` (in 565 s), the
+replies to the 53 questions of both conversations in all three ways, the seven conversions, the memory checks of all four
+parts, `make failures` (26 of 26) and 81 new random sequences pass, and the models and caches are unchanged.

@@ -17,7 +17,6 @@ public:
     std::string take_late() { std::string l; l.swap(late_); return l; }
     // the text after the last sentence handed out (the sentence in progress)
     const std::string &pending() const { return buf_; }
-    void reset() { buf_.clear(); late_.clear(); emitted_ = 0; strip_lead_ = false; }
     // the first chunk of a reply may end at a clause (, ; : or a dash) once it has this many
     // words (0: sentences only) - an experiment for the time to first audio
     int first_clause_words = 0;

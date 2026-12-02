@@ -97,17 +97,6 @@ void quantize_row_q8_0(const float *x, uint8_t *dst, int K) {
         for (int k = 0; k < 32; k++) q[k] = (int8_t)lrintf(x[b * 32 + k] * id);
     }
 }
-
-inline void rope_q(float *v, int hd, int nrot, int pos, double theta, int denom) {
-    const int half = hd / 2;
-    for (int i = 0; i < nrot; i++) {
-        double a = pos * pow(theta, -2.0 * i / denom);
-        float c = (float)cos(a), s = (float)sin(a);
-        float x0 = v[i], x1 = v[i + half];
-        v[i] = x0 * c - x1 * s;
-        v[i + half] = x0 * s + x1 * c;
-    }
-}
 }  // namespace
 
 Drafter::Drafter(const std::string &path, const Model &target) : target_(target) {
@@ -208,7 +197,7 @@ void Drafter::init_scratch() {
     tbest_.resize(kMaxOut);
     rope_s_.resize(256); rope_f_.resize(256);
     x_.resize(3072); z_.resize(256); hn_.resize(256); q_.resize(2048); att_.resize(2048); tmp_.resize(256);
-    g_.resize(2048); u_.resize(2048); sc_.resize(target.ctx() + 16); cl_.resize(2048); cand_.resize(64 * 128);
+    g_.resize(2048); u_.resize(2048); cl_.resize(2048); cand_.resize(64 * 128);
     aq_.resize(4096); ad_.resize(128); ad8_.resize(128);
     act_ = ActQ{aq_.data(), ad_.data(), ad8_.data()};
 }

@@ -112,8 +112,8 @@ public:
     // feats [M][128] (normalized) -> encoder output [T][1024], T = ceil(M/8), at most 751 (60 s).
     // A set cancel flag ends it between layers with Cancelled.
     void forward(const float *feats, int M, std::vector<float> &out, int &T, const std::atomic<bool> *cancel = nullptr) const;
-    // Subsampling of encoder frames [j0, j1) from features rows [0, M) (rows >= M are zero padding).
-    void subsample(const float *feats, int M, int j0, int j1, float *out /*[j1-j0][1024]*/) const;
+    // Subsampling: the T encoder frames from features rows [0, M) (rows >= M are zero padding).
+    void subsample(const float *feats, int M, float *out /*[T][1024]*/) const;
     // The 24 conformer layers over n frames (x [n][1024], in place).
     void layers(float *x, int n, const std::atomic<bool> *cancel = nullptr) const;
 private:
@@ -146,8 +146,8 @@ public:
     std::vector<int> greedy(const float *enc, int valid) const;
     // Project encoder frames for the joint: fproj [n][640].
     void project(const float *enc, int n, float *fproj) const;
-    // Continue decoding while st.t < end; fproj row r is frame f0 + r.
-    void run(TdtState &st, const float *fproj, int f0, int end) const;
+    // Continue decoding while st.t < end; fproj row r is frame r.
+    void run(TdtState &st, const float *fproj, int end) const;
 private:
     void lstm(int token, const float *h0, const float *c0, float *h1, float *c1) const;
     void predict(int token, const float *h0, const float *c0, PredState &out) const;

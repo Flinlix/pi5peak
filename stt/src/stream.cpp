@@ -12,7 +12,6 @@ namespace stt {
 static double now_ms() {
     return std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now().time_since_epoch()).count();
 }
-static inline int down(int n) { return (n - 1) / 2 + 1; }
 
 // onnx-asr's text rule: drop a leading space and every space not followed by a word character.
 // Only the signs below are no word characters here, so others keep the space before them, as in
@@ -110,8 +109,8 @@ std::string Stream::transcribe(bool final) {
     return asr_text(vocab_, dec_.greedy(e.data(), valid));
 }
 
-bool Stream::step(bool partials) {
-    if (!partials || cfg_.partial_ms <= 0) return false;
+bool Stream::step() {
+    if (cfg_.partial_ms <= 0) return false;
     if (audio_.size() < partial_at_ + (size_t)cfg_.partial_ms * 16) return false;
     return partial_now();
 }

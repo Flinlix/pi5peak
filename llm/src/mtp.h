@@ -52,7 +52,7 @@ private:
     void init_scratch();
     Layer L_[4];
     // scratch
-    std::vector<float> x_, z_, hn_, q_, att_, tmp_, g_, u_, sc_, cl_, cand_;
+    std::vector<float> x_, z_, hn_, q_, att_, tmp_, g_, u_, cl_, cand_;
     std::vector<int8_t> aq_;
     std::vector<float> ad_, ad8_;
     ActQ act_;

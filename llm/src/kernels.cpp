@@ -158,11 +158,6 @@ void gemv_q4(const Q4Mat &W, const ActQ &x, float *y, int g0, int g1) {
 // M tokens at once. Row groups outermost so each weight byte is read from DRAM once;
 // per group and block the 4 rows are unpacked once and used for every token (activations
 // of all M tokens stay in L1/L2). Tiles of 4 tokens, two sdot chains per token for ILP.
-#define G4_DOT4(sa, sb, xl, xh)                                         \
-    sa = vdotq_laneq_s32(sa, lo[0], xl, 0); sb = vdotq_laneq_s32(sb, hi[0], xh, 0); \
-    sa = vdotq_laneq_s32(sa, lo[1], xl, 1); sb = vdotq_laneq_s32(sb, hi[1], xh, 1); \
-    sa = vdotq_laneq_s32(sa, lo[2], xl, 2); sb = vdotq_laneq_s32(sb, hi[2], xh, 2); \
-    sa = vdotq_laneq_s32(sa, lo[3], xl, 3); sb = vdotq_laneq_s32(sb, hi[3], xh, 3);
 
 template <int MT>
 static inline void gemm_tile(const uint8_t *w, int nb, const ActQ *x, float *Y, int ldy, int g) {

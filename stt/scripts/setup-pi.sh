@@ -6,18 +6,7 @@ cd "$(dirname "$0")/.."
 sudo apt-get update
 sudo apt-get install -y build-essential curl git python3 python3-venv
 # CPU governor "performance" at boot (no overclocking)
-if [ ! -f /etc/systemd/system/cpu-performance.service ]; then
-    sudo tee /etc/systemd/system/cpu-performance.service >/dev/null <<'UNIT'
-[Unit]
-Description=CPU governor performance
-[Service]
-Type=oneshot
-ExecStart=/bin/sh -c 'for g in /sys/devices/system/cpu/cpu*/cpufreq/scaling_governor; do echo performance > $g; done'
-[Install]
-WantedBy=multi-user.target
-UNIT
-    sudo systemctl enable --now cpu-performance.service
-fi
+../scripts/cpu-governor.sh
 scripts/fetch-models.sh
 make -j4
 # first run converts the checkpoint into models/nemo/pk-i8b256.pkw (under a minute, once)

@@ -58,7 +58,7 @@ static void fail(const char *point) {
     extern "C" ret __wrap_##symbol(self *s, A a, B b) { fail(point); return __real_##symbol(s, a, b); }
 
 WRAP1("stt.stream", std::unique_ptr<stt::Stream>, _ZNK3stt10Recognizer6streamENS_12StreamConfigE, const stt::Recognizer, stt::StreamConfig)
-WRAP1("stt.step", bool, _ZN3stt6Stream4stepEb, stt::Stream, bool)
+WRAP0("stt.step", bool, _ZN3stt6Stream4stepEv, stt::Stream)
 WRAP0("stt.finish", Str, _ZN3stt6Stream6finishB5cxx11Ev, stt::Stream)
 
 WRAP2("llm.user_partial", void, _ZN2g47Session12user_partialERKNSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEEEPKSt6atomicIbE, g4::Session, const Str &, Cancel)

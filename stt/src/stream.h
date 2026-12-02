@@ -26,8 +26,8 @@ public:
     Stream(const Weights &w, const Encoder &enc, const Decoder &dec, const Vocab &vocab, StreamConfig cfg);
     void reset();
     void push(const float *x, int n);   // 16 kHz mono samples; computes the complete log-mel frames
-    // A partial if due (and allowed); true if the partial text changed.
-    bool step(bool partials = true);
+    // A partial if due; true if the partial text changed.
+    bool step();
     bool partial_now();                 // a partial of all audio so far, now; true if it changed
     const std::string &partial() const { return partial_; }
     std::string finish();               // the end of the audio: final transcript

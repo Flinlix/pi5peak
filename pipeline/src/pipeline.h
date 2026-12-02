@@ -210,7 +210,7 @@ private:
     int frame_n_ = 0;
     void speak_growing(const TtsItem &first);
     // ends_first: the turn's first block ends the wait of the LLM (and the boost)
-    bool put_audio(int turn, size_t span, bool boost, const float *pcm, int n, bool ends_first = true);
+    bool put_audio(int turn, size_t span, const float *pcm, int n, bool ends_first = true);
     void flush_gate(int turn, size_t span);
     std::string heard_text();
     double since_release() const;

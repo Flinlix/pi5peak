@@ -9,7 +9,7 @@
 -Wl,--wrap=_ZN3p405Synth9set_voiceERKNSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEEE
 -Wl,--wrap=_ZN3p409Utterance4nextEPf
 -Wl,--wrap=_ZN3p409Utterance6extendERKNSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEEEb
--Wl,--wrap=_ZN3stt6Stream4stepEb
+-Wl,--wrap=_ZN3stt6Stream4stepEv
 -Wl,--wrap=_ZN3stt6Stream6finishB5cxx11Ev
 -Wl,--wrap=_ZNK3p405Synth13start_partialERKNSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEEERNS_5NoiseE
 -Wl,--wrap=_ZNK3p405Synth5startERKNSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEEERNS_5NoiseE

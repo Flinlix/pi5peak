@@ -49,7 +49,8 @@ build/files_test: ../tests/files_test.cpp $(LIBS) $(ENGINE_H) | build
 	$(CXX) $(CXXFLAGS) $< $(LIBS) -ldl -o $@
 
 # needs the models (../install.sh)
-test: build/pi5peak build/split_test build/wake_test build/files_test
+# (build/pi5peak_fail is only built: a call it wraps that was renamed shows at once, not in make failures)
+test: build/pi5peak build/split_test build/wake_test build/files_test build/pi5peak_fail
 	$(T) ./build/files_test
 	$(T) ./build/split_test | diff -u tests/split_expected.txt -
 	$(T) ./build/wake_test

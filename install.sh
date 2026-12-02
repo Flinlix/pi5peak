@@ -111,18 +111,7 @@ else
 fi
 
 step "CPU governor: performance at boot (no overclocking)"
-sudo tee /etc/systemd/system/cpu-performance.service >/dev/null <<'UNIT'
-[Unit]
-Description=CPU governor performance
-[Service]
-Type=oneshot
-ExecStart=/bin/sh -c 'for g in /sys/devices/system/cpu/cpu*/cpufreq/scaling_governor; do echo performance > $g; done'
-[Install]
-WantedBy=multi-user.target
-UNIT
-sudo systemctl daemon-reload
-sudo systemctl enable --now cpu-performance.service
-echo "governor: $(cat /sys/devices/system/cpu/cpu0/cpufreq/scaling_governor)"
+scripts/cpu-governor.sh
 
 step "groups: audio (ALSA devices), gpio (push-to-talk button)"
 relogin=0
@@ -292,8 +281,8 @@ RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
 WantedBy=multi-user.target
 UNIT
     sudo systemctl daemon-reload
-    sudo systemctl enable --now pi5peak-webui.service
-    sudo systemctl restart pi5peak-webui.service
+    sudo systemctl enable pi5peak-webui.service
+    sudo systemctl restart pi5peak-webui.service   # (starts it, too)
 fi
 
 step "done"

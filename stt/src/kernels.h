@@ -17,8 +17,7 @@ struct PackedF32 {
     void pack(const float *W, int N, int K);
 };
 // C[M][N] = A[M][K] W^T + bias (bias may be null). Threads split the work.
-// lda: row stride of A in floats (default K).
-void sgemm(const float *A, int M, const PackedF32 &W, const float *bias, float *C, ThreadPool *pool, int nth, int lda = 0);
+void sgemm(const float *A, int M, const PackedF32 &W, const float *bias, float *C, ThreadPool *pool, int nth);
 // Single-threaded C[M][N] = A[M][K] B[K][N] with B read in place (row stride ldb, N a multiple of
 // 16): each output is one fma chain over k = 0..K-1 from +0, as in sgemm, so the same products
 // in the same order give the same bits. zpad: the chain had that many more steps of +0 * +0
@@ -32,7 +31,7 @@ struct PackedF16 {
     std::vector<_Float16> p;
     void pack(const float *W, int N, int K);
 };
-void sgemm_f16(const float *A, int M, const PackedF16 &W, const float *bias, float *C, ThreadPool *pool, int nth, int lda = 0);
+void sgemm_f16(const float *A, int M, const PackedF16 &W, const float *bias, float *C, ThreadPool *pool, int nth);
 
 // Vectorized elementwise math (exp: cephes-style polynomial).
 void silu_inplace(float *x, size_t n);

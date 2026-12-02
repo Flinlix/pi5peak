@@ -57,9 +57,9 @@ static inline void kern(const float *A, int lda, const float *P, int K, const fl
     }
 }
 
-void sgemm(const float *A, int M, const PackedF32 &W, const float *bias, float *C, ThreadPool *pool, int nth, int lda) {
+void sgemm(const float *A, int M, const PackedF32 &W, const float *bias, float *C, ThreadPool *pool, int nth) {
     const int K = W.K, N = W.N, np = (N + 15) / 16;
-    if (lda <= 0) lda = K;
+    const int lda = K;
     // padded bias so a panel can always read 16 values
     std::vector<float> bpad;
     if (bias) { bpad.assign((size_t)np * 16, 0.f); memcpy(bpad.data(), bias, N * 4); }
@@ -188,9 +188,9 @@ static inline void kern16(const float *A, int lda, const float16_t *P, int K, co
     }
 }
 
-void sgemm_f16(const float *A, int M, const PackedF16 &W, const float *bias, float *C, ThreadPool *pool, int nth, int lda) {
+void sgemm_f16(const float *A, int M, const PackedF16 &W, const float *bias, float *C, ThreadPool *pool, int nth) {
     const int K = W.K, N = W.N, np = (N + 15) / 16;
-    if (lda <= 0) lda = K;
+    const int lda = K;
     std::vector<float> bpad;
     if (bias) { bpad.assign((size_t)np * 16, 0.f); memcpy(bpad.data(), bias, N * 4); }
     const float *bp = bias ? bpad.data() : nullptr;

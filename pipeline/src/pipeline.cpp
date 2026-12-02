@@ -673,12 +673,12 @@ void Pipeline::listen_step() {
         partials_off_ = true;
         if (on_error) on_error(std::string("stt partial: ") + e.what() + " (no more partials in this utterance)");
     };
-    if (partials_off_) { stream_->step(false); return; }   // the complete log-mel frames still go ahead
+    if (partials_off_) return;
     bool changed = false;
     const int before = stream_->stats.partials;
     const double ms_before = stream_->stats.ms_partials;
     try {
-        changed = stream_->step(pushed_ >= partial_due_);
+        changed = pushed_ >= partial_due_ && stream_->step();
     } catch (const stt::Cancelled &) {
         return;   // the release (or shutdown) cut a partial short
     } catch (const std::exception &e) {
@@ -1028,8 +1028,8 @@ std::string Pipeline::heard_text() {
 // ---------------------------------------------------------------- TTS thread
 
 // Audio of span si of the turn to the sink; false once a press or a newer reply took over or the
-// sink refused it. The turn's first block ends the boost (TTS back to one core, the LLM goes on).
-bool Pipeline::put_audio(int turn, size_t si, bool boost, const float *x, int n, bool ends_first) {
+// sink refused it. With ends_first, the turn's first block lets the LLM go on.
+bool Pipeline::put_audio(int turn, size_t si, const float *x, int n, bool ends_first) {
     if (tts_cancel_ || turn != tts_turn_.load()) return false;   // a press or a newer reply
     if (cfg_.trim_leading_silence && gated_turn_ != turn) {
         // the reply's first samples are held until its speech begins: the first 10 ms above
@@ -1051,7 +1051,7 @@ bool Pipeline::put_audio(int turn, size_t si, bool boost, const float *x, int n,
         gate_.clear();
         { std::lock_guard<std::mutex> l(tm_); trimmed_ms_ = start / 24.0; }
         if (rest.empty()) return true;
-        return put_audio(turn, si, boost, rest.data(), (int)rest.size(), ends_first);
+        return put_audio(turn, si, rest.data(), (int)rest.size(), ends_first);
     }
     {
         std::lock_guard<std::mutex> l(tm_);
@@ -1061,7 +1061,6 @@ bool Pipeline::put_audio(int turn, size_t si, bool boost, const float *x, int n,
     std::lock_guard<std::mutex> l(tm_);
     if (!first_done_ && ends_first && turn == tts_turn_.load()) {   // the first chunk is out (or refused)
         first_done_ = true;
-        if (boost) tts_one_core();
         tcv_.notify_all();
     }
     if (!w) return false;
@@ -1076,7 +1075,7 @@ void Pipeline::flush_gate(int turn, size_t si) {
     gated_turn_ = turn;
     std::vector<float> held;
     held.swap(gate_);
-    put_audio(turn, si, false, held.data(), (int)held.size(), true);
+    put_audio(turn, si, held.data(), (int)held.size(), true);
 }
 
 // A sentence with nothing to say once normalized (e.g. only an emoji) is skipped, not an error.
@@ -1195,7 +1194,7 @@ void Pipeline::speak_growing(const TtsItem &first) {
             const int n = u->next(buf.data());
             if (n == 0) break;
             if (!boost) frame_time(ms_since(f0));
-            ok = put_audio(first.turn, si, false, buf.data(), n, false);
+            ok = put_audio(first.turn, si, buf.data(), n, false);
             if (boost && (sink_.written() - sink_.played() >= kBoostLead || u->stats.frames >= kBoostFrames)) end_boost();
         }
     } catch (const std::exception &e) {
@@ -1272,7 +1271,7 @@ void Pipeline::tts_loop() {
             if (boost) tts_->set_threads(4);
             u = tts_->start(item.text, noise_);
             // with the boost, its end (and the LLM's wait) comes with the lead, not the first block
-            auto put = [&](const float *x, int n) { return put_audio(item.turn, si, boost, x, n, !boost); };
+            auto put = [&](const float *x, int n) { return put_audio(item.turn, si, x, n, !boost); };
             while (ok) {
                 const auto f0 = Clock::now();
                 int n = u->next(buf.data());

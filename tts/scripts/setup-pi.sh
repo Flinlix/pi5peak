@@ -10,18 +10,7 @@ cd "$(dirname "$0")/.."
 sudo apt-get update
 sudo apt-get install -y build-essential curl git python3
 # CPU governor "performance" at boot (no overclocking)
-if [ ! -f /etc/systemd/system/cpu-performance.service ]; then
-    sudo tee /etc/systemd/system/cpu-performance.service >/dev/null <<'UNIT'
-[Unit]
-Description=CPU governor performance
-[Service]
-Type=oneshot
-ExecStart=/bin/sh -c 'for g in /sys/devices/system/cpu/cpu*/cpufreq/scaling_governor; do echo performance > $g; done'
-[Install]
-WantedBy=multi-user.target
-UNIT
-    sudo systemctl enable --now cpu-performance.service
-fi
+../scripts/cpu-governor.sh
 scripts/fetch-models.sh "$@"
 make -j4
 # the first load of each language's checkpoint converts it into models/<lang>/p40-q8-dd0.p40w

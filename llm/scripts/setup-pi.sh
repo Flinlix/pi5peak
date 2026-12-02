@@ -12,17 +12,7 @@ sudo apt-get install -y --no-install-recommends \
   linux-perf python3-numpy curl ca-certificates
 
 echo "== CPU governor: performance (persistent via systemd unit)"
-sudo tee /etc/systemd/system/cpu-performance.service >/dev/null <<'UNIT'
-[Unit]
-Description=Set CPU governor to performance
-[Service]
-Type=oneshot
-ExecStart=/bin/sh -c 'for g in /sys/devices/system/cpu/cpu*/cpufreq/scaling_governor; do echo performance > $g; done'
-[Install]
-WantedBy=multi-user.target
-UNIT
-sudo systemctl daemon-reload
-sudo systemctl enable --now cpu-performance.service
+../scripts/cpu-governor.sh
 
 echo "== models"
 ./scripts/fetch-models.sh

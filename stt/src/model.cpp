@@ -34,20 +34,6 @@ void prof_report() {
 
 // ---------------------------------------------------------------- helpers
 
-static inline float dot(const float *a, const float *b, int n) {
-    float32x4_t s0 = vdupq_n_f32(0), s1 = vdupq_n_f32(0), s2 = vdupq_n_f32(0), s3 = vdupq_n_f32(0);
-    int i = 0;
-    for (; i + 16 <= n; i += 16) {
-        s0 = vfmaq_f32(s0, vld1q_f32(a + i), vld1q_f32(b + i));
-        s1 = vfmaq_f32(s1, vld1q_f32(a + i + 4), vld1q_f32(b + i + 4));
-        s2 = vfmaq_f32(s2, vld1q_f32(a + i + 8), vld1q_f32(b + i + 8));
-        s3 = vfmaq_f32(s3, vld1q_f32(a + i + 12), vld1q_f32(b + i + 12));
-    }
-    float s = vaddvq_f32(vaddq_f32(vaddq_f32(s0, s1), vaddq_f32(s2, s3)));
-    for (; i < n; i++) s += a[i] * b[i];
-    return s;
-}
-
 static void layernorm(const float *x, int n, const float *w, const float *b, float *y) {
     float32x4_t s0 = vdupq_n_f32(0), s1 = vdupq_n_f32(0);
     for (int i = 0; i < n; i += 8) { s0 = vaddq_f32(s0, vld1q_f32(x + i)); s1 = vaddq_f32(s1, vld1q_f32(x + i + 4)); }
@@ -384,11 +370,9 @@ void Weights::build_pos_tables(Ctx c) {
     }
 }
 
-void Encoder::subsample(const float *feats, int M, int j0, int j1, float *out) const {
+void Encoder::subsample(const float *feats, int M, float *out) const {
     const Weights &w = w_;
-    const int T1 = down(M), T2 = down(T1);
-    // needed row ranges of the second stage (clamped to valid rows; others are zero padding)
-    const int a2 = std::max(0, 2 * j0 - 1), b2 = std::min(T2 - 1, 2 * (j1 - 1) + 1);
+    const int T1 = down(M), T2 = down(T1), T = down(T2);   // the rows of each stage (beyond them: zero padding)
     const int F1 = 64, F2 = 32, F3 = 16;
     const int nth = c_.pool && c_.nth > 1 ? c_.nth : 1;
     // rows [0, n) split over the pool's threads: fn(r0, r1, tid)
@@ -441,11 +425,10 @@ void Encoder::subsample(const float *feats, int M, int j0, int j1, float *out) c
     };
     // stage 2: each thread computes the conv0 rows its depthwise rows need into a ring of three
     // rows (row ti in slot ti % 3), so the first stage's output stays in the core's cache
-    const int n2 = b2 - a2 + 1;
     const size_t R1 = (size_t)F1 * kSubC;
     float *ring = scratch(s1_, (size_t)nth * 3 * R1);
-    float *d2 = scratch(d2_, (size_t)n2 * F2 * kSubC);
-    par(n2, [&](int r0, int r1, int tid) {
+    float *d2 = scratch(d2_, (size_t)T2 * F2 * kSubC);
+    par(T2, [&](int r0, int r1, int tid) {
         float *rg = ring + (size_t)tid * 3 * R1;
         int held[3] = {-1, -1, -1};
         auto row = [&](int ti) -> const float * {
@@ -453,33 +436,27 @@ void Encoder::subsample(const float *feats, int M, int j0, int j1, float *out) c
             if (held[ti % 3] != ti) { conv0_row(ti, r); held[ti % 3] = ti; }
             return r;
         };
-        for (int t = a2 + r0; t < a2 + r1; t++) dw_row(row, t, T1, F1, w2t, w.c2_b.data(), F2, d2 + (size_t)(t - a2) * F2 * kSubC);
+        for (int t = r0; t < r1; t++) dw_row(row, t, T1, F1, w2t, w.c2_b.data(), F2, d2 + (size_t)t * F2 * kSubC);
     });
     auto relu = [](float x) { return std::max(x, 0.f); };
-    float *s2 = scratch(s2_, (size_t)n2 * F2 * kSubC);
-    w.c3.apply(d2, n2 * F2, s2, c_);
+    float *s2 = scratch(s2_, (size_t)T2 * F2 * kSubC);
+    w.c3.apply(d2, T2 * F2, s2, c_);
     const size_t R2 = (size_t)F2 * kSubC;
-    par(n2, [&](int r0, int r1, int) { for (size_t i = r0 * R2; i < r1 * R2; i++) s2[i] = relu(s2[i]); });
-    const int n3 = j1 - j0;
-    float *d3 = scratch(d3_, (size_t)n3 * F3 * kSubC);
-    for (int t = j0; t < j1; t++)
-        for (int dt = 0; dt < 3; dt++) {
-            const int ti = 2 * t + dt - 1;
-            if (ti >= 0 && ti < T2 && (ti < a2 || ti > b2)) throw std::runtime_error("subsample: row outside computed range");
-        }
-    par(n3, [&](int r0, int r1, int) {
-        auto row = [&](int ti) -> const float * { return s2 + (size_t)(ti - a2) * R2; };
-        for (int t = j0 + r0; t < j0 + r1; t++) dw_row(row, t, T2, F2, w5t, w.c5_b.data(), F3, d3 + (size_t)(t - j0) * F3 * kSubC);
+    par(T2, [&](int r0, int r1, int) { for (size_t i = r0 * R2; i < r1 * R2; i++) s2[i] = relu(s2[i]); });
+    float *d3 = scratch(d3_, (size_t)T * F3 * kSubC);
+    par(T, [&](int r0, int r1, int) {
+        auto row = [&](int ti) -> const float * { return s2 + (size_t)ti * R2; };
+        for (int t = r0; t < r1; t++) dw_row(row, t, T2, F2, w5t, w.c5_b.data(), F3, d3 + (size_t)t * F3 * kSubC);
     });
-    float *s3 = scratch(s3_, (size_t)n3 * F3 * kSubC);
-    w.c6.apply(d3, n3 * F3, s3, c_);
-    float *flat = scratch(flat_, (size_t)n3 * 4096);
-    par(n3, [&](int r0, int r1, int) {
+    float *s3 = scratch(s3_, (size_t)T * F3 * kSubC);
+    w.c6.apply(d3, T * F3, s3, c_);
+    float *flat = scratch(flat_, (size_t)T * 4096);
+    par(T, [&](int r0, int r1, int) {
         for (int t = r0; t < r1; t++)
             for (int f = 0; f < F3; f++)
                 for (int c = 0; c < kSubC; c++) flat[(size_t)t * 4096 + c * 16 + f] = relu(s3[((size_t)t * F3 + f) * kSubC + c]);
     });
-    w.sub_out.apply(flat, n3, out, c_);
+    w.sub_out.apply(flat, T, out, c_);
 }
 
 void Encoder::layer(int li, float *x, int n) const {
@@ -593,7 +570,7 @@ void Encoder::layer(int li, float *x, int n) const {
         if (g_prof_on) { g_prof[P_ATT] += prof_now() - ps_att.t0; ps_att.t0 = prof_now(); ps_att.s = P_OUT; }
         L.out.apply(att, n, y, c_);
     }
-    // convolution module (depthwise k9, pad 4/4): left context from the cache, nothing beyond the rows
+    // convolution module (depthwise k9, pad 4/4): zeros before the first row and beyond the last
     {
         { ProfScope ps(P_LN); input(L.pw1, kD, h, resid_ln(true, L.ln_conv_w, L.ln_conv_b)); }
         float *a = scratch(a_, (size_t)n * 2 * kD), *g = scratch(g_, (size_t)(n + 4) * kD), *d = scratch(d_, TD);
@@ -647,7 +624,7 @@ void Encoder::forward(const float *feats, int M, std::vector<float> &out, int &T
     if (T - 1 > kPosMax) throw std::runtime_error("encoder: audio longer than 60 s (" + std::to_string(T) + " frames)");
     out.resize((size_t)T * kD);
     struct Release { const Encoder &e; int n; ~Release() { e.release_scratch(n); } } rel{*this, T};
-    { ProfScope ps(P_SUB); subsample(feats, M, 0, T, out.data()); }
+    { ProfScope ps(P_SUB); subsample(feats, M, out.data()); }
     layers(out.data(), T, cancel);
 }
 
@@ -691,7 +668,7 @@ void Decoder::project(const float *enc, int n, float *fproj) const { w_.j_enc.ap
 // while the tokens agree with it; then the pass also computes the rows of the next kNext frames
 // for the state after the token the last decode emitted next, and if that token comes, its rows
 // are ready (the same rows a pass of their own would give).
-void Decoder::run(TdtState &st, const float *fproj, int f0, int end) const {
+void Decoder::run(TdtState &st, const float *fproj, int end) const {
     constexpr int kWin = 4, kNext = 8;
     auto use = [&](const PredState &ps) {
         memcpy(st.hn, ps.h, sizeof st.hn); memcpy(st.cn, ps.c, sizeof st.cn); memcpy(st.gproj, ps.gproj, sizeof st.gproj);
@@ -706,13 +683,12 @@ void Decoder::run(TdtState &st, const float *fproj, int f0, int end) const {
     int nn = 0, zr0 = 0;   // rows wn.. hold frames [w0, w0 + nn) for the predicted next state
     auto rows = [&](int r0, int n, const float *gp) {
         for (int r = 0; r < n; r++) {
-            const float *ft = &fproj[(size_t)(w0 + r - f0) * kPred];
+            const float *ft = &fproj[(size_t)(w0 + r) * kPred];
             float *hr = &hid[(size_t)(r0 + r) * kPred];
             for (int i = 0; i < kPred; i++) hr[i] = std::max(ft[i] + gp[i], 0.f);
         }
     };
     while (st.t < end) {
-        if (st.t < f0) throw std::runtime_error("decoder: frame before the projected range");
         if (w0 < 0 || st.t >= w0 + wn) {
             ProfScope ps(P_JOINT);
             w0 = st.t; wn = std::min(kWin, end - st.t); zr0 = 0;
@@ -746,7 +722,7 @@ std::vector<int> Decoder::greedy(const float *enc, int valid) const {
     std::vector<float> fproj((size_t)valid * kPred);
     project(enc, valid, fproj.data());
     TdtState st;
-    run(st, fproj.data(), 0, valid);
+    run(st, fproj.data(), valid);
     cache_tok_ = st.tokens;
     cache_st_.swap(st.states);
     return cache_tok_;

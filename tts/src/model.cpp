@@ -424,16 +424,6 @@ void FlowLM::prime_voice(FlowState &st, const float *sw) const {
     forward(st, rows.data(), kVoiceRows, nullptr);
 }
 
-void FlowLM::prefill_text(FlowState &st, const std::vector<int32_t> &ids) const {
-    if (ids.empty()) return;
-    std::vector<float> rows(ids.size() * kD);
-    for (size_t i = 0; i < ids.size(); i++) {
-        if (ids[i] < 0 || ids[i] >= 4001) throw std::runtime_error("token id out of range");
-        memcpy(&rows[i * kD], &w_.text_emb[(size_t)ids[i] * kD], kD * 4);
-    }
-    forward(st, rows.data(), (int)ids.size(), nullptr);
-}
-
 void FlowLM::frame_input(const float *latent, float *x) const {
     const float *l = latent ? latent : w_.bos.data();
     for (int o = 0; o < kD; o++) x[o] = dot(l, &w_.input_linear[o * kLatent], kLatent) + w_.cond[o];

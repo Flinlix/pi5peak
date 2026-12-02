@@ -105,10 +105,9 @@ public:
     FlowLM(const Weights &w, Ctx c) : w_(w), c_(c) {}
     void forward(FlowState &st, const float *x, int T, float *out) const;
     void prime_voice(FlowState &st, const float *speaker_wavs /*[512][125]*/) const;
-    void prefill_text(FlowState &st, const std::vector<int32_t> &ids) const;
     void step(FlowState &st, const float *latent, float *h) const;
     // n_ids text tokens and then the inputs of n_frames frames (BOS, then latents[0 .. n_frames-2])
-    // in one pass: the state prefill_text(ids) and n_frames step()s with those inputs leave, and
+    // in one pass: the state that the tokens' rows and n_frames step()s with those inputs leave, and
     // h the last step's output (each row's arithmetic does not depend on the rows beside it), at
     // the cost of one batched forward
     void prefill_text_frames(FlowState &st, const int32_t *ids, int n_ids, const float *latents, int n_frames, float *h) const;

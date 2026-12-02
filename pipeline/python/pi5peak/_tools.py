@@ -28,47 +28,47 @@ def _enum_type(vals: list[Any], tp: Any) -> str:
     raise TypeError(f"the values of {tp} must be all str, all bool or all numbers")
 
 
-def _schema(tp: Any) -> tuple[dict[str, Any], bool]:
-    """JSON schema of a parameter annotation, and whether it may be None."""
+def _schema(tp: Any) -> dict[str, Any]:
+    """JSON schema of a parameter annotation."""
     origin = typing.get_origin(tp)
     args = typing.get_args(tp)
     if origin is typing.Annotated:
-        s, nullable = _schema(args[0])
+        s = _schema(args[0])
         for extra in args[1:]:
             if isinstance(extra, str):
                 s["description"] = extra
-        return s, nullable
+        return s
     if origin is typing.Union or isinstance(tp, types.UnionType):
         rest = [a for a in args if a is not type(None)]
         if len(rest) != 1:
             raise TypeError(f"a parameter may be one type or that type or None, not {tp}")
-        s, _ = _schema(rest[0])
+        s = _schema(rest[0])
         if len(rest) < len(args):
             s["nullable"] = True
-        return s, len(rest) < len(args)
+        return s
     if origin is typing.Literal:
         vals = list(args)
-        return {"type": _enum_type(vals, tp), "enum": vals}, False
+        return {"type": _enum_type(vals, tp), "enum": vals}
     if isinstance(tp, type) and issubclass(tp, enum.Enum):
         evals = [m.value for m in tp]
-        return {"type": _enum_type(evals, tp), "enum": evals}, False
+        return {"type": _enum_type(evals, tp), "enum": evals}
     if tp is str:
-        return {"type": "string"}, False
+        return {"type": "string"}
     if tp is bool:
-        return {"type": "boolean"}, False
+        return {"type": "boolean"}
     if tp is int:
-        return {"type": "integer"}, False
+        return {"type": "integer"}
     if tp is float:
-        return {"type": "number"}, False
+        return {"type": "number"}
     if origin is tuple and args and (len(args) != 2 or args[1] is not Ellipsis):
         raise TypeError(f"a tuple parameter is tuple[X, ...] (one type for every item), not {tp}")
     if origin in (list, tuple) or tp in (list, tuple):
         s = {"type": "array"}
         if args:
-            s["items"], _ = _schema(args[0])
-        return s, False
+            s["items"] = _schema(args[0])
+        return s
     if origin is dict or tp is dict:
-        return {"type": "object"}, False
+        return {"type": "object"}
     raise TypeError(f"unsupported parameter type {tp}")
 
 
@@ -97,7 +97,7 @@ def tool_spec(fn: Callable[..., Any], name: str | None = None, description: str 
             raise TypeError(f"{fn.__name__}: parameter {p.name} must be a named parameter")
         if p.annotation is inspect.Parameter.empty:
             raise TypeError(f"{fn.__name__}: parameter {p.name} needs a type annotation")
-        s, _ = _schema(p.annotation)
+        s = _schema(p.annotation)
         if p.default is inspect.Parameter.empty:
             required.append(p.name)
         else:
