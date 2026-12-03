@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""The public interface is the one written down in tests/public_api.txt (docs/guide/compatibility.md
+"""The public interface is the one written down in tools/checks/public_api.txt (docs/guide/compatibility.md
 says what that means for a version).
 
 The Python part: every name pi5peak exports, with its signature, and the public methods and
@@ -7,7 +7,7 @@ attributes of its classes. The socket part, read from pipeline/src/server.cpp: t
 takes with their keys, the config's keys, and the events it sends with their fields. Each of their names must
 also stand in pipeline/docs/protocol.md.
 
-    python3 tests/api_check.py [--update]    # --update writes the list anew, for a deliberate change
+    python3 tools/checks/api_check.py [--update]    # --update writes the list anew, for a deliberate change
 """
 import ast
 import difflib
@@ -17,8 +17,8 @@ import re
 import sys
 from typing import Any
 
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-LIST = os.path.join(ROOT, "tests", "public_api.txt")
+ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+LIST = os.path.join(ROOT, "tools", "checks", "public_api.txt")
 SERVER = os.path.join(ROOT, "pipeline", "src", "server.cpp")
 PROTOCOL = os.path.join(ROOT, "pipeline", "docs", "protocol.md")
 CLIENT = os.path.join(ROOT, "pipeline", "python", "pi5peak", "_client.py")
@@ -107,9 +107,9 @@ def main() -> int:
         return 1 if missing else 0
     old = open(LIST, encoding="utf-8").read().splitlines() if os.path.isfile(LIST) else []
     if old != now:
-        print("the public interface differs from tests/public_api.txt (- written down, + now):")
+        print("the public interface differs from tools/checks/public_api.txt (- written down, + now):")
         print("\n".join(line for line in difflib.unified_diff(old, now, lineterm="", n=0) if not line.startswith(("---", "+++", "@@"))))
-        print("If that is meant, see docs/guide/compatibility.md and run tests/api_check.py --update.")
+        print("If that is meant, see docs/guide/compatibility.md and run tools/checks/api_check.py --update.")
         return 1
     if not missing:
         print(f"public interface: {sum(1 for x in now if x and not x.startswith('#'))} entries, as written down")

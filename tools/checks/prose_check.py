@@ -61,7 +61,7 @@ def main() -> int:
             continue
         if path.endswith((".md", ".cff")):
             parts = markdown(open(path, encoding="utf-8").read())
-        elif path.endswith((".py", ".sh", ".toml", ".yml", ".yaml", "Makefile")) or path.startswith("hooks/"):
+        elif path.endswith((".py", ".sh", ".toml", ".yml", ".yaml", "Makefile")) or path.startswith("scripts/hooks/"):
             parts = comments(open(path, encoding="utf-8").read(), "#")
         elif path.endswith((".cpp", ".h", ".c", ".in", ".html")):
             parts = comments(open(path, encoding="utf-8").read(), "//")

@@ -16,7 +16,7 @@ with its own public headers, build and decisions), developed together and measur
 as the full pipeline (`pipeline/`).
 Interruption: pressing push-to-talk at any moment stops playback and generation instantly
 and starts STT; reply text that was not played yet is cut from the LLM context.
-The approved plan, working style and quality floors are in `pipeline/docs/plan.md`.
+The approved plan, working style and quality floors are in `docs/history/plan.md`.
 Commits name the part they change; run one benchmark at a time.
 
 Checks (2026-11-24): `make check` (no em dash in prose, version agreement, ruff, mypy strict)

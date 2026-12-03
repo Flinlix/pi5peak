@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Every step of make check and make test runs with a time limit (tests/limited.py).
+"""Every step of make check and make test runs with a time limit (tools/checks/limited.py).
 
 Reads the recipes as make would run them (make -n: nothing is built or run) and looks for a test
 program (tests/..., build/...) or a Python module started without one. Exits 1 with each found.
@@ -10,7 +10,7 @@ import subprocess
 import sys
 
 TARGETS = {".": ["check", "test"], "stt": ["test"], "tts": ["test"], "llm": ["test", "tools-check", "tool-test"], "pipeline": ["test"]}
-PROGRAM = re.compile(r"^(?:\S*python3?\s+(?:tests/|-m\s)|(?:\./)?build/|timeout\s)")
+PROGRAM = re.compile(r"^(?:\S*python3?\s+(?:tests/|tools/|-m\s)|(?:\./)?build/|timeout\s)")
 
 
 def main() -> int:
@@ -26,8 +26,8 @@ def main() -> int:
         for line in p.stdout.replace("\\\n", " ").splitlines():
             for step in re.split(r"\|\|?|;|&&|\bdo\b|\bthen\b", line):
                 step = step.strip().lstrip("@")
-                limited += "tests/limited.py " in step
-                if PROGRAM.search(step) and "tests/limited.py " not in step:
+                limited += "tools/checks/limited.py " in step
+                if PROGRAM.search(step) and "tools/checks/limited.py " not in step:
                     found.append(f"{folder}: no time limit: {step}")
     if not limited:
         found.append("no step with a time limit was found: this check reads the recipes wrongly")

@@ -215,7 +215,7 @@ PY
     fi
 fi
 if [ "$DEV" = 1 ]; then
-    git config core.hooksPath hooks
+    git config core.hooksPath scripts/hooks
     echo "development tools installed; the pre-push hook runs make test and make docs"
 fi
 .venv/bin/python -c "import pi5peak; print('pi5peak', pi5peak.__version__)"

@@ -3,9 +3,9 @@ SHELL := /bin/bash
 .SHELLFLAGS := -o pipefail -ec
 CXX ?= g++
 CXXFLAGS ?= -O3 -mcpu=cortex-a76 -std=c++17 -pthread -Wall -Wextra -Wno-unused-parameter -Werror
-# every test step runs with a time limit (../tests/limited.py): T seconds without a model, TM with one
-T := python3 ../tests/limited.py 120
-TM := python3 ../tests/limited.py 600
+# every test step runs with a time limit (../tools/checks/limited.py): T seconds without a model, TM with one
+T := python3 ../tools/checks/limited.py 120
+TM := python3 ../tools/checks/limited.py 600
 # research build (make clean && make RESEARCH=1): the hooks behind 0005 and 0008, never shipped
 ifdef RESEARCH
 CXXFLAGS += -DG4_RESEARCH

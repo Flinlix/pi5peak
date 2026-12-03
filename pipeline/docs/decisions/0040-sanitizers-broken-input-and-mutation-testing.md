@@ -23,7 +23,7 @@ kernel: "unsupported VMA range", found 47 bits, supported are 39, 42 and 48, als
 Another kernel and other tools were not tried, and the owner left it out.
 
 ## Broken input: `make fuzz`
-`tests/fuzz.py` changes small valid files at random, and `tests/fuzz_inputs.cpp` reads them with the sanitizers:
+`tools/checks/fuzz.py` changes small valid files at random, and `tools/checks/fuzz_inputs.cpp` reads them with the sanitizers:
 WAV, the checkpoint, vocabulary, safetensors, GGUF, G4W and tokenizer files, JSON, and text for
 the normalization, the sentence splitter, the wake word and both tokenizers. Each input is read or refused with an
 error. In the first run (60 s a kind, about 934 000 inputs) nothing crashed, hung, leaked or read outside its data, but there
@@ -45,11 +45,11 @@ through the installed models' tokenizers) found only the failure that was left:
   decision). All 1 112 064 valid characters are written as before, and 300 000 random
   byte strings as Python's own replacement writes them.
 
-Of each failure fixed, an input is in `tests/found_inputs/`, and `make test` reads them all with the sanitizers.
+Of each failure fixed, an input is in `tools/checks/found_inputs/`, and `make test` reads them all with the sanitizers.
 The daemon's socket messages as a whole are not covered, only their JSON.
 
 ## Mistakes the tests do not notice: `make mutation`
-`tests/mutation.py` makes one small mistake at a time in the sentence splitter, the wake word's
+`tools/checks/mutation.py` makes one small mistake at a time in the sentence splitter, the wake word's
 matching and the tool specs (which had no test of their own without the models before
 `tool_spec_test.py`), and runs their tests. Text in quotes is not changed. Mistakes noticed, of those that compile:
 

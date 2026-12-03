@@ -15,24 +15,24 @@ part of `make test`: they need each part's `scripts/setup-reference.sh` first. N
 `stt`'s `make i8-check`, which also times the int8 kernel (one benchmark at a time).
 
 Every step of `make check` and `make test` except the builds runs with a time limit
-(`tests/limited.py`). A step past its limit is named, the threads of every process it started
+(`tools/checks/limited.py`). A step past its limit is named, the threads of every process it started
 are shown (Python by its stacks, C++ by gdb if it is installed), and they are ended.
 
 ## What the tests check
 
 | test | what |
 |---|---|
-| `tests/prose_check.py` | no em dash in prose (Markdown outside code, comments) |
-| `tests/version_check.py` | `CITATION.cff` states the version of `pyproject.toml` |
-| `tests/rules_check.py` | every rule in the parts' `AGENTS.md` names existing tests or says that it has none; this table names the tests |
-| `tests/limits_check.py` | every step of `make check` and `make test` has a time limit |
+| `tools/checks/prose_check.py` | no em dash in prose (Markdown outside code, comments) |
+| `tools/checks/version_check.py` | `CITATION.cff` states the version of `pyproject.toml` |
+| `tools/checks/rules_check.py` | every rule in the parts' `AGENTS.md` names existing tests or says that it has none; this table names the tests |
+| `tools/checks/limits_check.py` | every step of `make check` and `make test` has a time limit |
 | `tests/limited_test.py` | the time limit: a step that hangs is named, its threads are shown and what it started is ended |
-| `tests/api_check.py` | the Python package's public names and signatures and the socket's messages, keys and events are those in `tests/public_api.txt` ([compatibility](compatibility.md)) |
+| `tools/checks/api_check.py` | the Python package's public names and signatures and the socket's messages, keys and events are those in `tools/checks/public_api.txt` ([compatibility](compatibility.md)) |
 | ruff, mypy (strict) | the Python package, the web UI server and the examples |
 | `stt`: `make test` | the thread pool; the incremental mel spectrogram and the streamed transcript (with partials) equal the offline ones, on a sweep and three recordings |
 | `tts`: `make test` | the thread pool; an utterance extended to a longer text goes on bit for bit as the text and its frames give step by step (`tests/incremental_test.cpp`); the text normalization of each language equals the reference's (`tests/norm_expected_<lang>.txt`) |
 | `llm`: `make test tools-check tool-test` | the thread pool (jobs on every thread count; a worker left out of the jobs sleeps); turns that go wrong, with a stand-in for the model (`tests/turns_test.cpp`: injected texts and tool results that fail, do not fit or are cancelled, odd calls, turns that are dropped when the context fills); the greedy replies to 14 questions are those recorded, also without the drafter and with speculation (`tests/replies_test.py`); the cache equals the chat template's render after every kind of turn; tool declarations and calls as the template writes them; tool turns with the real model |
-| `tests/fuzz.py --replay` | every broken input found by `make fuzz` is read or refused with an error, by a build with sanitizers |
+| `tools/checks/fuzz.py --replay` | every broken input found by `make fuzz` is read or refused with an error, by a build with sanitizers |
 | `pipeline/tests/split_test` | the sentence splitter, against `tests/split_expected.txt` |
 | `pipeline/tests/wake_test` | the wake word's matching: whole words, capitals, accents, punctuation |
 | `pipeline/tests/tool_spec_test.py` | the specs of tools from their Python functions, what is refused, and how a call's arguments are converted |
@@ -63,7 +63,7 @@ first: they use all cores.
   the Pi 5's standard kernel (it does not support its 47 bits of address space).
 - **`make fuzz`** changes small valid files at random (WAV, the model files' formats, JSON, text)
   and reads them with the sanitizers, a minute for each kind. Every failure's shortest input is
-  kept in `tests/found_inputs/`. Commit it with the fix: `make test` reads it from then on.
+  kept in `tools/checks/found_inputs/`. Commit it with the fix: `make test` reads it from then on.
 - **`make mutation`** makes one small mistake at a time in the sentence splitter, the wake word's
   matching and the tool specs, and lists those that their tests do not notice. Some of them change
   nothing that can be seen, so read the list before adding a test.

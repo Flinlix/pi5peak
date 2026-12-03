@@ -3,7 +3,7 @@
 tests/replies_expected.txt, and the same without the MTP drafter, and with the questions word by word
 and speculated on (the stale drafts too). Speed work must not change a word.
 
-With PI5PEAK_OTHER_BUILD=1 (tests/sanitize.py) the replies are only compared with each other, and not
+With PI5PEAK_OTHER_BUILD=1 (tools/checks/sanitize.py) the replies are only compared with each other, and not
 word by word, which waits in real time.
 
     python3 tests/replies_test.py [--update]    # from the llm folder; --update records them anew

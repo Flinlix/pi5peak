@@ -16,7 +16,7 @@ PARTS = ("stt", "tts", "llm", "pipeline")
 GUIDE = "docs/guide/development.md"
 # the tests that make test runs under these names; the other programs in the engines' tests/
 # folders are benchmarks and comparisons, run by hand
-TESTS = ("tests/*_check.py", "tests/*_test.py", "pipeline/tests/*_test.py", "pipeline/tests/*_test.cpp")
+TESTS = ("tools/checks/*_check.py", "tests/*_test.py", "pipeline/tests/*_test.py", "pipeline/tests/*_test.cpp")
 
 
 def check_rules(part: str) -> list[str]:

@@ -7,7 +7,7 @@ notices is listed as SURVIVED. Not every one is a gap: some mistakes change noth
 So a reader judges the list, and the exit status is 1 only if a test fails without any mistake, or no
 mistake could be made. Text in quotes (such as the abbreviations' list) is not changed.
 
-    python3 tests/mutation.py [sentences] [wake] [tools]    # default: all three; by hand, some minutes
+    python3 tools/checks/mutation.py [sentences] [wake] [tools]    # default: all three; by hand, some minutes
 """
 import concurrent.futures
 import difflib
@@ -20,7 +20,7 @@ import sys
 import tempfile
 import tokenize
 
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 CXX = ["g++", "-O1", "-std=c++17", "-w"]
 TIMEOUT = 20   # a mistake can make a loop endless, which the test's time limit notices
 

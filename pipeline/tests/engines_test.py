@@ -8,7 +8,7 @@ what they compute shows here.
   on 1 and on 4 threads.
 
 The samples are those of the normal build: how the compiler joins multiplications and additions
-(-ffp-contract) changes their last bits. With PI5PEAK_OTHER_BUILD=1 (tests/sanitize.py) they are only
+(-ffp-contract) changes their last bits. With PI5PEAK_OTHER_BUILD=1 (tools/checks/sanitize.py) they are only
 compared between 1 and 4 threads.
 
 After a deliberate change to an engine, write the new outputs with --update and say why in the

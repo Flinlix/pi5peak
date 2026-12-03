@@ -1,14 +1,14 @@
 #!/usr/bin/env python3
-"""make fuzz: random broken input for the code that reads outside data (tests/fuzz_inputs.cpp).
+"""make fuzz: random broken input for the code that reads outside data (tools/checks/fuzz_inputs.cpp).
 
 For each kind of input (a WAV file, the model files' formats, JSON, text, ...) small valid files are
 made, changed at random and read by a build with AddressSanitizer and UndefinedBehaviorSanitizer. Each must be
 read or refused with an error. A crash, a sanitizer's report, a leak, an allocation above 512 MB (the
 files have a few KB) or 10 s on one file is a failure. Failures with the same report count as one; its
-shortest input goes to tests/found_inputs/KIND/, and make test reads all of those on every run.
+shortest input goes to tools/checks/found_inputs/KIND/, and make test reads all of those on every run.
 
-    python3 tests/fuzz.py [--seconds N] [--seed N] [--models] [KIND...]   # by hand: N seconds a kind (60)
-    python3 tests/fuzz.py --replay          # only the seeds and tests/found_inputs (make test)
+    python3 tools/checks/fuzz.py [--seconds N] [--seed N] [--models] [KIND...]   # by hand: N seconds a kind (60)
+    python3 tools/checks/fuzz.py --replay          # only the seeds and tools/checks/found_inputs (make test)
 
 --models also sends the texts through the tokenizers of the installed models.
 """
@@ -32,10 +32,10 @@ import types
 import zipfile
 from typing import Any
 
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 OUT = os.path.join(ROOT, "build", "fuzz")
-FOUND = os.path.join(ROOT, "tests", "found_inputs")
-SOURCES = ["tests/fuzz_inputs.cpp", *(f"stt/src/{n}.cpp" for n in ("audio", "ckpt", "kernels", "model", "threadpool")),
+FOUND = os.path.join(ROOT, "tools", "checks", "found_inputs")
+SOURCES = ["tools/checks/fuzz_inputs.cpp", *(f"stt/src/{n}.cpp" for n in ("audio", "ckpt", "kernels", "model", "threadpool")),
            *(f"tts/src/{n}.cpp" for n in ("json", "kernels", "model", "normalize", "safetensors", "threadpool", "tokenizer")),
            *(f"llm/src/{n}.cpp" for n in ("gguf", "json", "tokenizer", "tools", "weightfile")),
            *(f"pipeline/src/{n}.cpp" for n in ("sentences", "wake"))]

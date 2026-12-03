@@ -1,8 +1,8 @@
 CXX ?= g++
 CXXFLAGS ?= -O3 -mcpu=cortex-a76 -std=c++17 -pthread -Wall -Wextra -Wno-unused-parameter -Werror -g
-# every test step runs with a time limit (../tests/limited.py): T seconds without a model, TM with one
-T := python3 ../tests/limited.py 120
-TM := python3 ../tests/limited.py 600
+# every test step runs with a time limit (../tools/checks/limited.py): T seconds without a model, TM with one
+T := python3 ../tools/checks/limited.py 120
+TM := python3 ../tools/checks/limited.py 600
 SRC := $(filter-out src/main.cpp,$(wildcard src/*.cpp))
 OBJ := $(patsubst src/%.cpp,build/%.o,$(SRC))
 

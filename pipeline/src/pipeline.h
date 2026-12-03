@@ -2,7 +2,7 @@
 // speculation), and on release the final transcript, the streamed reply and its audio sentence
 // by sentence, each spoken from its first words while it grows. A press at any moment
 // drops playback, stops generation and synthesis, cuts the unheard reply from the LLM context
-// and starts listening. See docs/plan.md and docs/decisions.
+// and starts listening. See ../docs/history/plan.md and docs/decisions.
 #pragma once
 #include <atomic>
 #include <condition_variable>

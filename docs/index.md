@@ -37,5 +37,6 @@ guide/development
 reference
 protocol
 decisions/index
+history/plan
 license
 ```

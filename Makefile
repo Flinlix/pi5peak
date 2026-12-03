@@ -15,8 +15,8 @@
 
 VENV ?= .venv
 PYTHON ?= $(if $(wildcard $(VENV)/bin/python),$(VENV)/bin/python,python3)
-# every step of check and test runs with a time limit (tests/limited.py); only the builds do not
-T := python3 tests/limited.py 300
+# every step of check and test runs with a time limit (tools/checks/limited.py); only the builds do not
+T := python3 tools/checks/limited.py 300
 export PYTHONPATH := $(CURDIR)/pipeline/python$(if $(PYTHONPATH),:$(PYTHONPATH))
 
 all:
@@ -26,23 +26,23 @@ all:
 
 check:
 	@$(PYTHON) -c "import ruff, mypy" 2>/dev/null || { echo "make check needs the development tools (ruff, mypy): ./install.sh --dev" >&2; exit 1; }
-	$(T) $(PYTHON) tests/prose_check.py
-	$(T) $(PYTHON) tests/version_check.py
-	$(T) $(PYTHON) tests/rules_check.py
-	$(T) $(PYTHON) tests/limits_check.py
-	$(T) $(PYTHON) tests/api_check.py
+	$(T) $(PYTHON) tools/checks/prose_check.py
+	$(T) $(PYTHON) tools/checks/version_check.py
+	$(T) $(PYTHON) tools/checks/rules_check.py
+	$(T) $(PYTHON) tools/checks/limits_check.py
+	$(T) $(PYTHON) tools/checks/api_check.py
 	$(T) $(PYTHON) -m ruff check .
 	$(T) $(PYTHON) -m mypy
 
 test: all check
 	$(T) $(PYTHON) tests/limited_test.py
-	$(T) $(PYTHON) tests/fuzz.py --replay
+	$(T) $(PYTHON) tools/checks/fuzz.py --replay
 	$(MAKE) -C stt test
 	$(MAKE) -C tts test
 	$(MAKE) -C llm test tools-check tool-test
 	$(MAKE) -C pipeline test
 	$(T) $(PYTHON) tests/conversions_test.py tts-de
-	python3 tests/limited.py 900 $(PYTHON) tests/examples_test.py
+	python3 tools/checks/limited.py 900 $(PYTHON) tests/examples_test.py
 	$(T) $(PYTHON) tests/docs_examples_test.py
 
 docs:
@@ -51,13 +51,13 @@ docs:
 
 # by hand: each can take long, and they use all cores
 sanitize:
-	python3 tests/sanitize.py
+	python3 tools/checks/sanitize.py
 
 fuzz:
-	python3 tests/fuzz.py --models
+	python3 tools/checks/fuzz.py --models
 
 mutation:
-	python3 tests/mutation.py
+	python3 tools/checks/mutation.py
 
 conversions: all
 	$(PYTHON) tests/conversions_test.py

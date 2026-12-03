@@ -38,8 +38,8 @@ Between releases, `main` can hold additions that are not in any release yet.
 
 ## How it is checked
 
-`make check` compares the interface with the list in `tests/public_api.txt` (`tests/api_check.py`)
+`make check` compares the interface with the list in `tools/checks/public_api.txt` (`tools/checks/api_check.py`)
 and looks for every socket name in the protocol's page. After a deliberate change,
-`python3 tests/api_check.py --update` writes the list anew. Commit it with the change, so that the difference
+`python3 tools/checks/api_check.py --update` writes the list anew. Commit it with the change, so that the difference
 shows which kind of release it needs. The check compares names and
 signatures, not what they do: the tests and a review have to find a changed meaning.

@@ -1,4 +1,4 @@
-// Feeds files to the code that reads outside data (tests/fuzz.py makes them). Each must be read, or
+// Feeds files to the code that reads outside data (tools/checks/fuzz.py makes them). Each must be read, or
 // refused with a C++ exception; a crash, a sanitizer report or 10 s on one file is a failure.
 //   fuzz_inputs KIND FILE...   prints "FILE" before each, so that the last one printed is the one that failed
 //   fuzz_inputs --make KIND FILE   writes a small valid file (pkw and p40w, with the engines' own code)
@@ -17,21 +17,21 @@
 #include <string>
 #include <vector>
 
-#include "../llm/src/gguf.h"
-#include "../llm/src/json.h"
-#include "../llm/src/tokenizer.h"
-#include "../llm/src/tools.h"
-#include "../llm/src/weightfile.h"
-#include "../pipeline/src/sentences.h"
-#include "../pipeline/src/wake.h"
-#include "../stt/src/audio.h"
-#include "../stt/src/ckpt.h"
-#include "../stt/src/model.h"
-#include "../tts/src/json.h"
-#include "../tts/src/model.h"
-#include "../tts/src/normalize.h"
-#include "../tts/src/safetensors.h"
-#include "../tts/src/tokenizer.h"
+#include "../../llm/src/gguf.h"
+#include "../../llm/src/json.h"
+#include "../../llm/src/tokenizer.h"
+#include "../../llm/src/tools.h"
+#include "../../llm/src/weightfile.h"
+#include "../../pipeline/src/sentences.h"
+#include "../../pipeline/src/wake.h"
+#include "../../stt/src/audio.h"
+#include "../../stt/src/ckpt.h"
+#include "../../stt/src/model.h"
+#include "../../tts/src/json.h"
+#include "../../tts/src/model.h"
+#include "../../tts/src/normalize.h"
+#include "../../tts/src/safetensors.h"
+#include "../../tts/src/tokenizer.h"
 
 static volatile uint64_t sink;   // what is read is used, so that the reads are not left out
 static void use(const void *p, size_t n) {

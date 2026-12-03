@@ -3,9 +3,9 @@ SHELL := /bin/bash
 .SHELLFLAGS := -o pipefail -ec
 CXX ?= g++
 CXXFLAGS ?= -O3 -mcpu=cortex-a76 -std=c++17 -pthread -Wall -Wextra -Wno-unused-parameter -Werror -g
-# every test step runs with a time limit (../tests/limited.py): T seconds without a model, TM with one
-T := python3 ../tests/limited.py 120
-TM := python3 ../tests/limited.py 600
+# every test step runs with a time limit (../tools/checks/limited.py): T seconds without a model, TM with one
+T := python3 ../tools/checks/limited.py 120
+TM := python3 ../tools/checks/limited.py 600
 # the engines, each built in its own directory as a library
 LIBS := ../stt/build/libpk.a ../llm/build/libg4.a ../tts/build/libp40.a
 SRC := $(wildcard src/*.cpp)

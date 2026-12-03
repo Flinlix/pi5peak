@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""The time limit of the test steps (tests/limited.py): the command's exit status, output and
+"""The time limit of the test steps (tools/checks/limited.py): the command's exit status, output and
 input pass through; a step past its limit is named, its threads are shown, and what it started is
 ended, also when limited.py itself is stopped."""
 import os
@@ -9,7 +9,7 @@ import sys
 import tempfile
 import time
 
-HERE = os.path.dirname(os.path.abspath(__file__))
+HERE = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "tools", "checks")
 LIMITED = [sys.executable, os.path.join(HERE, "limited.py")]
 fails = 0
 

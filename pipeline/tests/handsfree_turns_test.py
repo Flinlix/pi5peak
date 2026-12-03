@@ -202,7 +202,7 @@ def past_60_s() -> str:
             a.stream(talk[:32000])   # the speech goes on, without a pause
         if not a.of("release"):
             return "the turn was not released in 20 s after its 60 s"
-        end = time.monotonic() + 120   # (the final of 60 s and the reply take long in tests/sanitize.py's build)
+        end = time.monotonic() + 120   # (the final of 60 s and the reply take long in tools/checks/sanitize.py's build)
         while not a.of("turn") and time.monotonic() < end:
             time.sleep(0.1)
         turns = [e for _, e in a.of("turn")]

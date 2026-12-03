@@ -11,7 +11,7 @@ folder of their own for the caches. It needs the models converted already (run m
 takes much longer than make test, so it is run by hand and before a release. All parts are run even
 after one fails.
 
-    python3 tests/sanitize.py [stt] [tts] [llm] [pipeline]    # default: all four
+    python3 tools/checks/sanitize.py [stt] [tts] [llm] [pipeline]    # default: all four
 
 ThreadSanitizer is not part of it: GCC's (14.2) does not start on the Pi 5's standard kernel, whose
 programs have 47 bits of address space ("unsupported VMA range").
@@ -22,7 +22,7 @@ import subprocess
 import sys
 import time
 
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 BASE = os.path.join(ROOT, "build", "sanitize")
 TREE = os.path.join(BASE, "tree")
 # as the Makefiles, plus the sanitizers; without -Werror, as they bring warnings of their own
@@ -78,7 +78,7 @@ def main() -> int:
         print(f"=== {part}", flush=True)
         # the limits of make test are for the normal build; -B is not needed, the copy has its own objects
         p = subprocess.run(["make", "-k", "-C", os.path.join(TREE, part), *TARGETS[part], f"CXXFLAGS={FLAGS}",
-                            "T=python3 ../tests/limited.py 1200", "TM=python3 ../tests/limited.py 3600"], env=env)
+                            "T=python3 ../tools/checks/limited.py 1200", "TM=python3 ../tools/checks/limited.py 3600"], env=env)
         failed += [part] if p.returncode else []
         print(f"=== {part}: {'FAILED' if p.returncode else 'passed'} after {time.monotonic() - t0:.0f} s", flush=True)
     print("sanitize: " + (f"FAILED: {', '.join(failed)}" if failed else "all passed"))

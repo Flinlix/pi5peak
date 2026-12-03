@@ -191,7 +191,7 @@ class Run:
                 problems.append(f"its answer is {last['reply']!r} ({last['stop']})")
             if not any(e["type"] == "audio_out" for e in after):
                 problems.append("its answer has no speech")
-            # tests/sanitize.py's build makes speech about half as fast as it plays, so it always has some
+            # tools/checks/sanitize.py's build makes speech about half as fast as it plays, so it always has some
             if last["underruns"] and os.environ.get("PI5PEAK_OTHER_BUILD") != "1":
                 problems.append(f"its answer has {last['underruns']} underruns")
         numbers = [e["turn"] for e in self.of("turn")]

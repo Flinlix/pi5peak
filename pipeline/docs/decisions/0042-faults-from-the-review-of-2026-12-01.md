@@ -70,7 +70,7 @@ one by reading only).
 
 With these changes and those of the hands-free turns, `make failures` passes 26 of 26 cases, 82 new
 random sequences of actions pass, and the pipeline's tests pass with the memory checks
-(`tests/sanitize.py pipeline`: 424 s, no report). In its first run there the test of a hands-free turn
+(`tools/checks/sanitize.py pipeline`: 424 s, no report). In its first run there the test of a hands-free turn
 past 60 s failed, because it waited 20 s for the whole turn, and the final of 60 s of speech and the
 reply take longer in that slow build. It waits 20 s for the release now, which is what it is about.
 The code before still fails it.
@@ -101,7 +101,7 @@ The weight files stay valid: none is converted again, and what is read from them
 - **Damaged weight files of the STT and TTS:** a length in the file was trusted up to some GB, and the sizes
   of the parts were not looked at, so that work could read beyond them. A length is limited by the file, and a
   hash of all sizes must be that of the model (the STT's int8 file, the TTS's two). The TTS converts
-  its checkpoint again, as it did for other damage; the STT's error says to delete the file. `tests/fuzz.py` has
+  its checkpoint again, as it did for other damage; the STT's error says to delete the file. `tools/checks/fuzz.py` has
   both formats (`pkw`, `p40w`). It found at once that the STT's loader used a convolution before
   the sizes were known. With the fix, 71,200 and 142,200 inputs passed in 60 s each.
 - **The STT's vocabulary** must have 8192 tokens, as each token is looked up in it, and
@@ -213,8 +213,8 @@ onnx-asr drops the space before a pound sign ("kostet£5"), and the STT keeps it
 - `make check` and `make test` failed while the STT's weight file was missing: its conversion had no time limit.
 - `prose_check.py` did not see a dash after an apostrophe in a comment ("it's").
 - A library kept the objects of sources that were renamed, and changed flags or a changed Makefile compiled
-  nothing again. `tests/sanitize.py` starts with an empty home folder, and needs the TTS's weight files, too.
-  `tests/fuzz.py` replaces its program in one step, and one file may take 60 s only where models are loaded.
+  nothing again. `tools/checks/sanitize.py` starts with an empty home folder, and needs the TTS's weight files, too.
+  `tools/checks/fuzz.py` replaces its program in one step, and one file may take 60 s only where models are loaded.
 
 **The installer:**
 - It asked for 14 GB of free disk also when most of the models were there. What is there is counted now.

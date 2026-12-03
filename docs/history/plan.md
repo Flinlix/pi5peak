@@ -6,7 +6,7 @@ This is the plan as approved, kept as written. What was built differs where meas
 otherwise, recorded in the decision records: the STT final is an exact re-encode, not chunked
 streaming with a cache (stt decision 0001); the four repositories became one, and the pipeline
 was renamed pi5peak; the benchmark is 15 German questions of one conversation (`bench/questions.txt`, decision 0001). How it is
-built now: `../README.md` and the documentation.
+built now: `README.md` and the documentation.
 
 ## Goal and metric
 
