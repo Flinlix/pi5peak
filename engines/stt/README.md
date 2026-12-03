@@ -33,6 +33,11 @@ reference (`research/reference/`). `research/eval_queue.sh` runs the evaluations
 
 | path | what |
 |---|---|
-| `src/` | the engine: checkpoint reader (`ckpt.*`), model and kernels, streaming (`stream.*`), the energy speech detector (`vad.*`), `recognizer.h` (the library's entry point) |
-| `docs/` | the model's architecture and the decision records |
-| `tests/`, `tools/`, `scripts/`, `results/` | checks, the WER scorer and references, setup and evaluation scripts, measured results |
+| `include/pk/` | the public headers: `recognizer.h` (the library's entry point), streaming (`stream.h`), the energy speech detector (`vad.h`), model, kernels and audio |
+| `src/` | the engine's sources and its private headers (the checkpoint reader `ckpt.h`) |
+| `tests/` | checks |
+| `tools/` | the WER scorer (`wer.py`) and the checkpoint lister (`ckpt_list.cpp`) |
+| `scripts/` | the model and FLEURS downloads |
+| `research/` | the reference runtime, its evaluation and the encoder timing |
+| `docs/` | the decision records, and the model's architecture in `docs/reference/` |
+| `results/` | measured results, one folder each (`results/README.md`) |

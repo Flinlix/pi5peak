@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # The CPU governor "performance", now and at every boot (no overclocking), by a systemd unit.
-# install.sh and each part's scripts/setup-pi.sh run it.
+# install.sh runs it.
 set -euo pipefail
 sudo tee /etc/systemd/system/cpu-performance.service >/dev/null <<'UNIT'
 [Unit]

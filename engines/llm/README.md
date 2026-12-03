@@ -39,12 +39,8 @@ The reasoning and measurements behind every choice are in [`docs/decisions/`](do
 
 ## Setup
 
-```bash
-./scripts/setup-pi.sh                 # packages, CPU governor, models, build, weight conversion
-G4_SERVICE=1 ./scripts/setup-pi.sh    # additionally install and start the systemd service
-```
-
-Or by hand:
+`../../install.sh` sets up a fresh Pi for the whole project: packages, CPU governor, models, build
+and weight conversion. For this engine alone, by hand:
 
 ```bash
 ./scripts/fetch-models.sh             # QAT Q4_0 GGUF + the QAT MTP assistant (safetensors)
@@ -58,6 +54,24 @@ make -j4
 ./build/g4 serve models/gemma4-e2b.g4w --eager --listen 127.0.0.1:8765 [--system "..."] [--mlock] [--spec-threads 2]
 ./build/g4 chat  models/gemma4-e2b.g4w
 ./build/g4 bench models/gemma4-e2b.g4w bench/conversation.txt [--live 300 [--eager]] [--reps N]
+```
+
+`g4 serve` as a systemd service (the pipeline does not need it; it links the engine):
+
+```ini
+# /etc/systemd/system/g4.service (User, WorkingDirectory and the paths are this checkout's)
+[Unit]
+Description=g4: Gemma 4 E2B LLM stage for the voice pipeline
+After=cpu-performance.service
+[Service]
+User=pi
+WorkingDirectory=/home/pi/pi5peak/engines/llm
+ExecStart=/home/pi/pi5peak/engines/llm/build/g4 serve /home/pi/pi5peak/engines/llm/models/gemma4-e2b.g4w --eager --mlock --listen 127.0.0.1:8765
+Restart=on-failure
+Nice=-5
+LimitMEMLOCK=infinity
+[Install]
+WantedBy=multi-user.target
 ```
 
 ### Socket protocol (`g4 serve`): one JSON object per line
@@ -89,4 +103,4 @@ Engine to client: `ready`, `token` (each piece of text as soon as it is known), 
 
 ## Layout
 
-`src/` holds the engine (gguf, tokenizer, kernels, model, mtp, session, server, weightfile, main). `tests/` holds the tokenizer, logits and microbenchmarks. `research/reference/` holds the llama.cpp reference tools (`make ref`). `docs/` holds the model spec and the decision records. `results/` holds the benchmark outputs.
+`include/g4/` holds the public headers (`session.h`, the library's entry point; tools, model, kernels). `src/` holds the engine's sources and private headers (gguf, tokenizer, the engine's own thread pool, mtp, weightfile, the session in three parts, server, main). `tests/` holds the checks, with their data in `tests/data/`. `research/` holds the llama.cpp reference tools (`research/reference/`, `make ref`), the microbenchmarks and the probes of ideas. `docs/` holds the decision records, and the model spec, chat template and tool calling notes in `docs/reference/`. `results/` holds the measured outputs, one folder each (`results/README.md`).

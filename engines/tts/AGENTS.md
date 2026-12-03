@@ -32,7 +32,7 @@ come in, and streamed 24 kHz PCM goes out. A cancel can come at any moment.
   Rust, in `third_party/`) is used only as the speed baseline and the correctness
   reference. It is never a runtime dependency.
 - **System:** packages, the CPU governor, and OS tuning are allowed. Overclocking is not.
-- **Reproducible:** `scripts/setup-pi.sh` sets up a fresh Pi.
+- **Reproducible:** `../../install.sh` sets up a fresh Pi.
 - **Work style:** an autonomous loop of research -> compare -> implement -> measure ->
   keep or drop -> repeat. Commit progress, with no Claude attribution, and revert what
   does not pay off.

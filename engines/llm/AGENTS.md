@@ -32,7 +32,7 @@ can barge in at any moment.
   reference for correctness (logits, tokenization); it is never a runtime dependency.
 - **System:** installing packages, the CPU governor, and OS tuning (hugepages,
   pinning, services, mlock) are allowed. Overclocking is **not** allowed.
-- **Reproducible:** `scripts/setup-pi.sh` turns a fresh Pi into this environment
+- **Reproducible:** `../../install.sh` turns a fresh Pi into this environment
   (packages, governor, models, build).
 - **Work style:** autonomous loop of research -> compare -> implement -> measure -> keep
   or drop -> repeat. Commit progress, revert what does not pay off, be explorative.

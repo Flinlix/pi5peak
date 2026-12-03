@@ -43,6 +43,11 @@ preparation with the reference in all five languages (decision 0003), and
 
 | path | what |
 |---|---|
-| `src/` | the engine: tokenizer, normalizer for de, en, fr, es and pt (`normalize.*`, generated), model and kernels, `synth.h` (the library's entry point) |
-| `docs/` | the model's architecture and the decision records |
-| `tests/`, `tools/`, `scripts/`, `results/` | comparisons with the reference and corpora, reftool and the normalizer generator, setup scripts, measured results |
+| `include/p40/` | the public headers: `synth.h` (the library's entry point), the normalizer for de, en, fr, es and pt (`normalize.h`), model and kernels |
+| `src/` | the engine's sources (`normalize.cpp` is generated) and its private headers (tokenizer, safetensors) |
+| `tests/` | checks, with the normalization corpora and their expected output in `tests/data/` |
+| `tools/` | the normalizer generator (`tools/normgen/`) |
+| `scripts/` | the model and voice downloads |
+| `research/` | the reference runtime (`reftool`) and the comparisons with it, kernel benchmarks |
+| `docs/` | the decision records, and the model's architecture in `docs/reference/` |
+| `results/` | measured results, one folder each (`results/README.md`) |
