@@ -17,7 +17,7 @@ nothing changes unless a caller asks.
 ## Measured
 
 `bench_start time`, German, the same binary with and without the option, alternating, two
-pairs a condition, each run's median (`results/0014-ab/`: `idle_*` and `load_*`, A f32, B bf16):
+pairs a condition, each run's median (`results/2026-11-28-0014-ab/`: `idle_*` and `load_*`, A f32, B bf16):
 
 | | f32 | bf16 |
 |---|---|---|
@@ -38,7 +38,7 @@ than the bytes it saves when the bandwidth is free).
 ## Quality
 
 The 20 German (40m) and 20 English (31M) sentences of the benchmark replies, voice Jette, seed
-1, f32 against bf16 (`research/reference/cmp_wav.py`; `results/0014-ab/snr_*.txt`, `asr.tsv`): the same lengths, SNR 54.0 dB median for German
+1, f32 against bf16 (`research/reference/cmp_wav.py`; `results/2026-11-28-0014-ab/snr_*.txt`, `asr.tsv`): the same lengths, SNR 54.0 dB median for German
 (49.6 to 55.7) and 54.8 dB for English (52.0 to 57.6). The speech recognizer (`pk`) gives the
 same transcript for 39 of the 40; in one German sentence "Tomatensauce" became
 "Tomatensause" (word errors against the text: German 3 with f32, 4 with bf16, of 231; English

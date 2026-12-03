@@ -16,9 +16,9 @@ from the SD card (the STT int8 file 776 MB, the LLM's hot weights 1213 MB, the T
 MB/s. The card itself gives 95 MB/s to one reader and 90 MB/s to four in parallel. So the card
 is busy about 90 % of a cold start, and reading ahead could save at most about 2 s.
 
-`results/startup/readahead.py`, started with the daemon: one thread per file reads the STT
+`results/2026-11-27-startup/readahead.py`, started with the daemon: one thread per file reads the STT
 file, the LLM's hot blobs (from the `.g4w` index) and the TTS file, by `pread` or by
-`POSIX_FADV_WILLNEED` (`results/startup/coldload_20261127.txt`, alternating):
+`POSIX_FADV_WILLNEED` (`results/2026-11-27-startup/coldload_20261127.txt`, alternating):
 
 | | load, cold |
 |---|---|
@@ -35,7 +35,7 @@ owner's hardware decision.
 
 Decision 0007 left open whether `mlock` (the protocol's `mlock`; now also bench `--mlock`) keeps
 the first sentence fast on a 4 GB Pi. The same simulation as there: a root process locked
-2884 MB so that 3528 MB stayed available (`results/mlock4g/balloon.c`, `run_mlock.sh`), the web
+2884 MB so that 3528 MB stayed available (`results/2026-11-27-mlock4g/balloon.c`, `run_mlock.sh`), the web
 UI stopped, each run from a dropped page cache, `bench bench/audio/q*.wav`, alternating:
 
 | 3.5 GB available | median time to first audio | mean | underruns | read from the card during the benchmark |

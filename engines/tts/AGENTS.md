@@ -57,7 +57,7 @@ come in, and streamed 24 kHz PCM goes out. A cancel can come at any moment.
 ## Measuring
 
 - The benchmark sentence is fixed ("Hallo, ich bin Jette. Wie kann ich dir heute helfen?",
-  `results/v0_reference_xn-ptts.txt`). We measure time to first audio, the real-time factor
+  `results/2026-11-24-v0/v0_reference_xn-ptts.txt`). We measure time to first audio, the real-time factor
   alone and alongside a decode-like memory load, and startup.
 - The CPU governor is `performance`. Run one benchmark at a time, and keep the results
   in `results/`.

@@ -8,7 +8,7 @@ the next space comes. `word_end_punct` lets a word end at `,`, `;` or `:` right 
 too: the start rule may be met one token sooner where a clause ends there.
 
 `bench bench/audio/q*.wav`, German, alternating with the runs of decision 0021, one run at a
-time (`results/series/`):
+time (`results/2026-11-28-series/`):
 
 | | median time to first audio | mean | hits |
 |---|---|---|---|

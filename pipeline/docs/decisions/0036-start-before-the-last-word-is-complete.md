@@ -29,7 +29,7 @@ Against 794ff0c (the same code as 5d74459, which the change was built on), in al
 at a time, by the load rules of 0035; no run was disturbed. The rules were written before the runs. Times are
 the mean of the paired differences of the runs' mean time to the first audio, with its standard error in
 brackets (below 0 is sooner). Short is 24 tokens, 5 pairs a language; full is 120 tokens, 4 pairs a
-language. A run has 15 questions. The runs are in `results/openword/`.
+language. A run has 15 questions. The runs are in `results/2026-11-30-openword/`.
 
 | | short | full | full, median of all turns |
 |---|---|---|---|

@@ -2,13 +2,13 @@
 
 Date: 2026-11-26. Status: measured, nothing changed. The end-of-speech transcript was removed on 2026-11-27 (decision 0019).
 
-Where the time goes after the release (`results/baseline_v1/pi5peak_notools_1.tsv`, `_2`, 29
+Where the time goes after the release (`results/2026-11-26-baseline-v1/pi5peak_notools_1.tsv`, `_2`, 29
 turns, medians): the final transcript 158 ms, its text to the first text out 0 ms when the
 speculation was for the same text (167 to 282 ms when not), the rest of the first sentence
 956 ms (14 tokens at about 68 ms), the first audio 30 ms. The final transcript and the
 speculation before the release are the two levers outside the language model's decoding, which
 runs at the DRAM roofline (llm decisions 0003, 0014). Measured with `bench bench/audio/q*.wav`
-(no tools, the prompt of decision 0011), one run each (`results/speedup/`):
+(no tools, the prompt of decision 0011), one run each (`results/2026-11-26-speedup/`):
 
 | setting | median | mean | speculation hits | pre-render hits |
 |---|---|---|---|---|

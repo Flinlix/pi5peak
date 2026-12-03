@@ -6,7 +6,7 @@ The question's prefill pass verifies a stale reply's tokens as drafts (decision 
 runs for the question's last token and for each draft. The 2-bit screen reads its 126 MB once for
 all rows, but from 3 rows on it is bound by the arithmetic, about 4 ms more for every row. When
 the target rejects the first draft, the rows of the others are not used, and in the pipeline that
-is the common case (`pipeline/results/final3/de_r1.tsv` and `de_r2.tsv`: 15 of the 28 turns with
+is the common case (`pipeline/results/2026-11-27-final3/de_r1.tsv` and `de_r2.tsv`: 15 of the 28 turns with
 stale drafts accepted none of them).
 
 Now, with 3 drafts or more, `Model::forward` takes a callback: the LM head screens and rescores

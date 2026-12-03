@@ -26,7 +26,7 @@ weights from memory):
 
 1 to 2 % on the larger products; the variants are within 1 % of each other, so the simplest
 (the plain pragma, the block size still read at run time) is kept. The finals, as in 0014 (75
-benchmark questions, three rounds alternating, `results/finals/0017_tile_unroll.tsv`):
+benchmark questions, three rounds alternating, `results/2026-11-28-finals/0017_tile_unroll.tsv`):
 
 | build | sum of fastest (3 rounds) | per question |
 |---|---|---|
@@ -38,7 +38,7 @@ to 280 ms, but every pair favours the unrolled loop.
 
 ## 0014 to 0017 together
 The build before 0014 against this one, measured the same way (three rounds alternating,
-`results/finals/0017_cumulative_0014_to_0017.tsv`): sums of the fastest 8787, 8808, 8749 ms
+`results/2026-11-28-finals/0017_cumulative_0014_to_0017.tsv`): sums of the fastest 8787, 8808, 8749 ms
 before and 7711, 7697, 7717 ms after, 117.1 -> 102.7 ms per final (-14.4 ms, 12 %). By
 length (fastest of the three rounds, averaged): 1.5 to 2.0 s 102.8 -> 91.4 ms, 2.0 to 2.4 s
 114.9 -> 101.0 ms, 2.4 to 3.1 s 133.8 -> 115.7 ms. The weight file is unchanged.

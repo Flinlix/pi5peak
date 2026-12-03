@@ -32,5 +32,5 @@ Date: 2026-11-24
 - The dense drafter head: +3% acceptance for 4x the draft time.
 - A fixed draft length without the confidence stop: long drafts waste verify compute (see kmax 6, pmin 0).
 
-Raw output with MTP on the conversation benchmark: `results/v2_mtp_ttfs.txt` (median time to first
+Raw output with MTP on the conversation benchmark: `results/2026-11-24-v2/v2_mtp_ttfs.txt` (median time to first
 sentence 884 ms, mean 857 ms, 132 of 269 drafts accepted).

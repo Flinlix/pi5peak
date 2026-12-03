@@ -24,7 +24,7 @@ there), about 50 ms on all cores, so the gain is less than the silence.
 ## Measured
 
 `bench bench/audio/q*.wav --save DIR`, the same build, one run at a time
-(`results/incremental/trim_r1`, `_r2`, `notrim_r1`, `_r2`); time to speech is the time to first
+(`results/2026-11-26-incremental/trim_r1`, `_r2`, `notrim_r1`, `_r2`); time to speech is the time to first
 audio plus the first 10 ms above -40 dBFS in the turn's saved audio:
 
 | | time to first audio, median | time to speech, median | time to speech, mean |
@@ -44,11 +44,11 @@ then about 30 ms after its first sample).
 The first frames of a growing first sentence are made on all cores while the LLM waits, to give
 the audio a lead for the extensions that follow on one core (decision 0014). Four frames gave
 about 250 ms; with the silence not played, four frames left about 100 ms, and turns 4, 11 and 12
-ran dry once to three times (`results/prerender/removed_r1.tsv`). So the boost now lasts until
+ran dry once to three times (`results/2026-11-27-prerender/removed_r1.tsv`). So the boost now lasts until
 250 ms of audio are queued (at most 8 frames, about 30 ms more of the LLM's wait): no underrun
 but the one of decision 0014's long number (`removed_lead_r1`, `_r2`: median 428 and 424 ms,
 mean 517 and 524 ms). The same holds for a first sentence that is complete at once (a short
-answer, a tool turn: "Es ist momentan 14:32 Uhr." ran dry once in `results/final2` before it):
+answer, a tool turn: "Es ist momentan 14:32 Uhr." ran dry once in `results/2026-11-27-final2` before it):
 its boost also lasts until 250 ms are queued, no longer only until its first block.
 
 ## Listening

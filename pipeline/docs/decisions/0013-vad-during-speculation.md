@@ -14,7 +14,7 @@ that case too and lost those drafts (turns 4 and 6: 0 instead of 6 and 7 specula
 answer 300 to 400 ms later).
 
 Measured in alternation, the build without and with the change on the same engine libraries
-(`bench bench/audio/q*.wav`, no tools, two runs each, `results/vadfix2/ab_novad_r1.tsv`, `_r2`,
+(`bench bench/audio/q*.wav`, no tools, two runs each, `results/2026-11-26-vadfix2/ab_novad_r1.tsv`, `_r2`,
 `ab_vad_r1.tsv`, `_r2`): the median 1054 and 1045 ms against 987 and 993 ms, the mean 996 and 1004
 ms against 995 and 994 ms, per turn -6 ms on average (5 turns faster, 4 slower), the replies the
 same. With 300 ms between the end of speech and the release, the end-of-speech transcript (200 ms
@@ -22,5 +22,5 @@ of silence, then an encode of about 150 ms) is still not done before the release
 moves little; it removes the dependence of the end-of-speech timing on the partial interval
 (decision 0012's partial runs were partly measuring it) and matters for longer pauses.
 `--eos 100 --eos-final` with it: medians 978 and 970 ms, means 1000 and 969 ms
-(`results/vadfix2/eos100_final_r1.tsv`, `_r2`); not made the default (one setting, two runs, and
+(`results/2026-11-26-vadfix2/eos100_final_r1.tsv`, `_r2`); not made the default (one setting, two runs, and
 the end-of-speech final would need the word error rate measured again).

@@ -8,7 +8,7 @@ of the audio up to it (+200 ms) is computed at once. If only silence follows unt
 that transcript would be the final, and the release would not wait for an encode.
 
 ## Measurement
-`pk eos` on the first 300 de_de + 300 en_us FLEURS test utterances (`results/eos_hang200.jsonl`),
+`pk eos` on the first 300 de_de + 300 en_us FLEURS test utterances (`results/2026-11-24-eos-hang200/eos_hang200.jsonl`),
 the same binary for both transcripts:
 
 | | de_de WER | en_us WER |

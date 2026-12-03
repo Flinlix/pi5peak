@@ -36,7 +36,7 @@ word every 2 frames: 80 outputs, all bit for bit as before. `tests/incremental_t
 
 `bench_start time` (German, 40m; the 12 sentences of at least 11 words), the caller on core 0
 and the workers on cores 1 to 3, the language model idle. Three runs of the old build and
-three of the new, alternating (`results/0007-ab/`: A the old build, B the new); each run's median
+three of the new, alternating (`results/2026-11-28-0007-ab/`: A the old build, B the new); each run's median
 over the sentences:
 
 | | before | after |

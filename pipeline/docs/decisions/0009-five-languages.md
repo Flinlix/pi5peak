@@ -70,7 +70,7 @@ voice of that language, without tools (the tools' prompt sentence is German):
 
 | run | median time to first audio | range | TTS first chunk after its sentence (median) | underruns | peak RSS |
 |---|---|---|---|---|---|
-| German, `--tools` (`results/bench_v8_de.tsv`) | 1172 ms | 255 to 1871 ms | 33 ms | 1 in 1 turn | 2592 MiB |
+| German, `--tools` (`results/2026-11-25-bench-v8/bench_v8_de.tsv`) | 1172 ms | 255 to 1871 ms | 33 ms | 1 in 1 turn | 2592 MiB |
 | German (`bench_v8_de_notools.tsv`, `_run2`) | 1044, 1062 ms | 241 to 2221 ms | 32 ms | 6 in 3, 4 in 2 turns | 2590 MiB |
 | English, Zoey (`bench_v8_en.tsv`) | 1465 ms | 418 to 2228 ms | 40 ms | 1 in 1 turn | 2471 MiB |
 | French, Noémie (`bench_v8_fr.tsv`) | 1050 ms | 440 to 1870 ms | 34 ms | 0 | 2577 MiB |
@@ -87,4 +87,4 @@ configuration differ by about 150 ms (decision 0008).
 The underruns of the two German runs without tools were variation, not this change: the build
 before it (the committed version, in a worktree) and the new one, in alternation on the same
 questions, gave 1243 and 1234 ms against 1235 and 1215 ms, with 1 underrun in 1 turn each time
-(`results/bench_v8_de_notools_old_build_1.tsv`, `_2`, `_new_build_1`, `_2`).
+(`results/2026-11-25-bench-v8/bench_v8_de_notools_old_build_1.tsv`, `_2`, `_new_build_1`, `_2`).

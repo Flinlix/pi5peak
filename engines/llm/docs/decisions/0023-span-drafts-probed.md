@@ -12,7 +12,7 @@ confidence is at least 0.5, at most 3), in a turn's first decode steps, and what
 ## The replay
 
 `research/experiments/question_probe.cpp` (decision 0022) decodes the bench conversations as the
-pipeline does (its 15 German and 15 French replies are byte-identical to `pipeline/results/final3/`)
+pipeline does (its 15 German and 15 French replies are byte-identical to `pipeline/results/2026-11-27-final3/`)
 and logs at every reply token the drafter's chain of 7 and its confidences, the conversation
 before the question, and the first 8 reply tokens to every partial transcript of the turn.
 `research/experiments/span_drafts.py` replays from where each bench turn started decoding (after the
@@ -24,7 +24,7 @@ the time until the reply's first 8 tokens are known (the first audio waits for a
 match is at least 3 tokens (`replace`, a chain like today's), and the better of the two at the
 chain's cost (`oracle`, the ceiling). Spans of at most 3 tokens (spans of 5 were never better).
 
-30 turns (`results/span_drafts/replay.txt`; the chain alone: 1.688 tokens a forward, 304 ms a
+30 turns (`results/2026-11-28-span-drafts/replay.txt`; the chain alone: 1.688 tokens a forward, 304 ms a
 turn to the 8th reply token):
 
 | span source | policy, shortest match | tokens a forward | to the 8th token, per turn |

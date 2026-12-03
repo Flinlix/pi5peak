@@ -32,7 +32,7 @@ turns: during the 600 ms pause the transcript does not change, and the speculati
 
 Bench: `--vad` feeds each question and then silence as a microphone records, with no press or
 release (`--vad-end MS`); the `speech_end_ms` column. `bench --vad bench/audio/q*.wav`, German,
-two runs (`results/handsfree/vad600_r1`, `_r2`): all 15 turns begun and ended by the VAD, 14 of
+two runs (`results/2026-11-28-handsfree/vad600_r1`, `_r2`): all 15 turns begun and ended by the VAD, 14 of
 the 15 transcripts as with the button (the utterance holds 300 ms more of the pause: "Erzähl mir
 einen kurzen Witz!" instead of "Witz."), every reply drafted (15 of 15, 6.1 and 5.9 tokens ready),
 no underruns; the first audio a median of 262 and 261 ms after the release (mean 287, 280 ms),

@@ -25,6 +25,7 @@ are shown (Python by its stacks, C++ by gdb if it is installed), and they are en
 | `tools/checks/prose_check.py` | no em dash in prose (Markdown outside code, comments) |
 | `tools/checks/version_check.py` | `CITATION.cff` states the version of `pyproject.toml` |
 | `tools/checks/rules_check.py` | every rule in the parts' `AGENTS.md` names existing tests or says that it has none; this table names the tests |
+| `tools/checks/links_check.py` | every link between the repository's Markdown files names a file that exists; each part's `results/` holds only folders named `YYYY-MM-DD-topic`, each in its `README.md` |
 | `tools/checks/limits_check.py` | every step of `make check` and `make test` has a time limit |
 | `tests/limited_test.py` | the time limit: a step that hangs is named, its threads are shown and what it started is ended |
 | `tools/checks/api_check.py` | the Python package's public names and signatures and the socket's messages, keys and events are those in `tools/checks/public_api.txt` ([compatibility](compatibility.md)) |

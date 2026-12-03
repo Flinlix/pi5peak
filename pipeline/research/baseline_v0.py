@@ -2,7 +2,7 @@
 """Baseline v0 for the benchmark questions: onnx-asr int8 (STT), then llama.cpp (Gemma 4 E2B
 Q4_K_M, conversation KV reuse, time to first sentence), then xn-ptts (first audio of that
 sentence), one after another, each with the whole CPU. TTFA_v0 = STT + LLM first sentence +
-TTS first chunk (+ 0 device delay, as the null sink). Writes results/baseline_v0.tsv.
+TTS first chunk (+ 0 device delay, as the null sink). Writes results/2026-11-24-baseline-v0/baseline_v0.tsv.
 
 Prerequisites: research/fetch_baseline_models.sh (the two GGUF files) and the three references it
 names."""
@@ -45,7 +45,7 @@ out = subprocess.run(
 stt = [json.loads(line) for line in out.splitlines() if line.startswith("{")]
 
 # 2 LLM: llama.cpp over the same conversation
-conv = root + "/results/baseline_v0_conversation.txt"
+conv = root + "/results/2026-11-24-baseline-v0/baseline_v0_conversation.txt"
 with open(conv, "w", encoding="utf-8") as f:
     f.write("#system " + SYSTEM + "\n")
     for s in stt:
@@ -106,7 +106,7 @@ for r in rows:
         sys.exit(f"xn-ptts reported no first-chunk time for {s!r}:\n{p.stderr[-500:]}")
     tts_ms.append(float(m.group(1)))
 
-with open(root + "/results/baseline_v0.tsv", "w", encoding="utf-8") as f:
+with open(root + "/results/2026-11-24-baseline-v0/baseline_v0.tsv", "w", encoding="utf-8") as f:
     f.write("turn\tstt_ms\tllm_ttfs_ms\ttts_first_ms\tTTFA_ms\ttranscript\treply\n")
     tot = []
     for i, (s, r, t) in enumerate(zip(stt, rows, tts_ms)):
@@ -119,4 +119,4 @@ with open(root + "/results/baseline_v0.tsv", "w", encoding="utf-8") as f:
     f.write(
         f"MEDIAN TTFA_v0 {tot[len(tot) // 2]:.0f} ms (STT {sorted(x['ms'] for x in stt)[len(stt) // 2]:.0f}, LLM TTFS {sorted(float(r[4]) for r in rows)[len(rows) // 2]:.0f}, TTS {sorted(tts_ms)[len(tts_ms) // 2]:.0f})\n"
     )
-print(open(root + "/results/baseline_v0.tsv").read())
+print(open(root + "/results/2026-11-24-baseline-v0/baseline_v0.tsv").read())

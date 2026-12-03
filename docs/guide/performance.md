@@ -46,7 +46,7 @@ reference runtime can only synthesize a complete sentence, so the baseline waits
 while the button is held gives the rest (534 to 197 ms to the first sample, 604 to 239 ms to the speech).
 
 The bold row and the rows with `--no-spec` and `--tools` were measured in the night to 1 December 2026
-(`pipeline/results/final6`, the default voice), the other rows earlier. Over the 75 turns of the five runs the first sample comes 118 to 561 ms after the release (the
+(`pipeline/results/2026-12-01-final6`, the default voice), the other rows earlier. Over the 75 turns of the five runs the first sample comes 118 to 561 ms after the release (the
 longest when the answer's first words are slow to come), and the playback never ran dry. The release comes 300 ms after the end of
 speech; a draft is ready then in 13 to 14 of the 15 turns. How the benchmark was corrected to this condition: pipeline decision 0008. Over a
 200-turn conversation with interruptions the time to first audio does not drift and the daemon
@@ -60,9 +60,9 @@ The time to the first audio sample on the German benchmark without tools, from t
 `pipeline/results` (`pipeline/tools/ttfa_chart.py` draws the chart; it needs matplotlib). Runs of
 one build differ, so each run's median is a dot of its own, beside the median and mean of all
 turns. The last step is the build of 30 November (decision 0036), five runs in the night to
-1 December (`results/final6`, the bold row of the table above): a median of 197 ms over its 75 turns
+1 December (`results/2026-12-01-final6`, the bold row of the table above): a median of 197 ms over its 75 turns
 (the runs: 185 to 220 ms), a mean of 249 ms and no underruns. The step before, five runs on
-29 November (`results/final5`), has a median of 213 ms (the runs: 205 to 265 ms) and a mean of
+29 November (`results/2026-11-29-final5`), has a median of 213 ms (the runs: 205 to 265 ms) and a mean of
 308 ms. These were not run in alternating order. What decision 0036 alone gains, it
 measured that way. Besides what its label names, each step has all changes since the one before. The table's first column is the time
 to speech, the chart's times are those to the first sample.
@@ -90,7 +90,7 @@ English with Zoey:
 
 The playback never ran dry, except in German's turn 3 (once, in one of the two runs), where the
 language model writes the number "384.400" digit by digit and the speech waits for it
-(`pipeline/results/final2/`, pipeline decision 0014). Before, the time to first audio differed
+(`pipeline/results/2026-11-27-final2/`, pipeline decision 0014). Before, the time to first audio differed
 with how long the language model took to finish the first sentence of its answer (English answers
 open with long sentences); now it is the time to the answer's first four words and about a
 second of speech, much the same in every language. Speech synthesis is as fast in every language (its first chunk after a whole sentence 30 to 40 ms). A switch to a voice of another language loads its model in well under 0.1 s; the
@@ -123,7 +123,7 @@ pipeline build/loadgen` builds the load the benchmark measured beside.
 
 | | measured |
 |---|---|
-| speech recognition, release to transcript (4 s FLEURS question, stt decision 0003) | 252 to 265 ms (onnx-asr int8: 435 to 503 ms), on 24 November 2026; on the benchmark's questions now a median of 111 to 135 ms (the five runs of `results/final6`) |
+| speech recognition, release to transcript (4 s FLEURS question, stt decision 0003) | 252 to 265 ms (onnx-asr int8: 435 to 503 ms), on 24 November 2026; on the benchmark's questions now a median of 111 to 135 ms (the five runs of `results/2026-12-01-final6`) |
 | speech recognition, word errors on FLEURS | German 5.22 %, English 5.48 % (onnx-asr int8: 7.20 %, 7.40 %) |
 | speech synthesis, a sentence's first audio | 32 ms on four cores (xn-ptts: 115 ms) |
 | loading the engines | about 1 s once the weight files exist and are in memory; about 23 s when none of them is, as after a reboot (2.0 GB read from the SD card, decision 0017) |

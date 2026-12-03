@@ -21,7 +21,7 @@ so the test is harder than a real 4 GB board.
 | pages read back from disk during the benchmark | 16 981 | 2 312 |
 | speculation hits | 14/15 | 15/15 |
 
-(`results/bench_v6_mem3600.tsv`, `results/bench_v6_mem8g.tsv`, `results/mem3600_conversions.log`.)
+(`results/2026-11-25-bench-v6/bench_v6_mem3600.tsv`, `results/2026-11-25-bench-v6/bench_v6_mem8g.tsv`, `results/2026-11-25-mem3600-conversions/mem3600_conversions.log`.)
 Both benchmark runs began with the weights out of memory (the 3.2 GB lock had pushed them out), so
 both load times are cold reads; loading takes about 1 s when the weights are in memory.
 
@@ -40,7 +40,7 @@ board, which could keep the first sentence fast at the cost of the page cache fo
 
 The same method (a root process locked 3666 MB so that 3583 MB stayed available), `bench
 bench/audio/q*.wav` without tools, then the lock released and the same benchmark at once on 8 GB
-(`results/incremental/final_de_mem3600.tsv`, `final_de_mem8g.tsv`; both began with the weights
+(`results/2026-11-26-incremental/final_de_mem3600.tsv`, `final_de_mem8g.tsv`; both began with the weights
 partly out of memory):
 
 | | 3.6 GB available | 8 GB |

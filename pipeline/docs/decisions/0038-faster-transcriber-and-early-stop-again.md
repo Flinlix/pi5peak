@@ -78,4 +78,4 @@ with comb, 1 error in 2 of 4 rounds ("Rayleigh" heard as "Raylay"), and none in 
 stt and 24 with comb started where none of those 8 runs did. As nothing passed, there was no
 listening test, so how these replies sound was not judged.
 
-Files: `results/reopened/` (the runs, `times.txt` and `audio.txt`, in which "base" is main's code).
+Files: `results/2026-12-01-reopened/` (the runs, `times.txt` and `audio.txt`, in which "base" is main's code).

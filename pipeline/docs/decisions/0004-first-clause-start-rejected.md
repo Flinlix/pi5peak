@@ -7,7 +7,7 @@ Measured with the benchmark questions before decision 0008, whose speech ended a
 
 `first_clause_words = 4` lets TTS start at the first clause of at least four words (a comma, semicolon,
 colon or dash), the rest of the sentence follows as its own chunk. It cut the median TTFA from
-773 ms to 503 ms (`results/bench_v4_boost_clause4.tsv`, decision 0002).
+773 ms to 503 ms (`results/2026-11-24-bench-v4/bench_v4_boost_clause4.tsv`, decision 0002).
 
 Listening check by the owner (three sentences, each rendered whole and split at its first clause
 by `research/clause_samples.py`, which writes them to `results/listening/`; the samples are not kept):

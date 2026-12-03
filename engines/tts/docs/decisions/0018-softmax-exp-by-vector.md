@@ -37,7 +37,7 @@ byte for byte as before (`bench_start dump` of both builds, fresh voice caches).
 A microbenchmark of 256 softmax-like inputs in [-12, 0]: `std::exp` 6.5 ns a value, `exp_sub`
 3.8 ns (a first form without the table, its Taylor series to r^10 on |r| <= ln2/2, 4.5 to 5.6
 ns). That would be about 0.2 ms of a frame. In the engine it is not there: `bench_start time`,
-German, three runs of each build, alternating, each run's median (`results/0018-ab/`):
+German, three runs of each build, alternating, each run's median (`results/2026-11-28-0018-ab/`):
 
 | | std::exp | exp_sub |
 |---|---|---|

@@ -57,10 +57,10 @@ chunk (the model load not counted):
 
 | | median time to first audio |
 |---|---|
-| baseline v1: 273 + 2335 + 121 ms per turn (`results/baseline_v1/baseline_v1.tsv`) | **2732 ms** |
+| baseline v1: 273 + 2335 + 121 ms per turn (`results/2026-11-26-baseline-v1/baseline_v1.tsv`) | **2732 ms** |
 | baseline v0 (untuned) | 2880 ms |
 | pi5peak without tools, its LLM starting only at the release (`--no-spec --no-prerender`) | 1409 ms |
-| pi5peak without tools (`results/baseline_v1/pi5peak_notools_1.tsv`, `_2`) | **1220, 1221 ms** |
+| pi5peak without tools (`results/2026-11-26-baseline-v1/pi5peak_notools_1.tsv`, `_2`) | **1220, 1221 ms** |
 
 Like for like pi5peak is 2.2 times sooner (2732 / 1220). Most of it is the engines (2732 to 1409
 ms): the language model's first sentence after the release takes about 1240 ms in pi5peak against

@@ -6,7 +6,7 @@ program on the Pi takes bandwidth and compute; measured; exact).
 `research/loadgen.cpp` (`build/loadgen MEM CPU SECONDS`) is the other program: MEM threads stream
 128 MB each (memory bandwidth, as a decode or a video does), CPU threads compute in their
 registers, none pinned, at nice 0. `bench bench/audio/q*.wav`, German, one run each beside it
-(`results/load/`, `load3/`, `load4/`); the median time to first audio and the underruns in the
+(`results/2026-11-28-load/`, `load3/`, `load4/`); the median time to first audio and the underruns in the
 15 turns:
 
 | beside | before | the other at nice 19 | **now** |
@@ -49,7 +49,7 @@ to 160 to 210 ms, and the start rule (decision 0030) waits for more text accordi
 buys bandwidth back.
 
 Tried and dropped: TTS taking a second thread (and the LLM one fewer) when its frames came close
-to real time (`results/load3/`, `*_pace_r1` against `*_nopace_r1`): beside 1 compute thread a
+to real time (`results/2026-11-28-load3/`, `*_pace_r1` against `*_nopace_r1`): beside 1 compute thread a
 median of 529 against 487 ms and 16 against 14 underruns, beside 1 memory thread 644 against 632
 ms and 13 against 18; frames after the boost took 33 to 55 ms with or without it (a second thread
 does not make them faster when memory is what they wait for), and it switched on without any load

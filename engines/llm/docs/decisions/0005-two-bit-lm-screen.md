@@ -28,6 +28,6 @@ Recall of the exact top-1 and top-16 inside the screen's top K:
 ## Result
 
 - Decode went from 100 to 95.9 ms/token (2 threads).
-- The bench's mean TTFS went from 857 to 825 ms with MTP (`results/v2_mtp_ttfs.txt`,
-  `results/v3_g4w_q2screen.txt`), and from 1085 to 1041 ms without it.
+- The bench's mean TTFS went from 857 to 825 ms with MTP (`results/2026-11-24-v2/v2_mtp_ttfs.txt`,
+  `results/2026-11-24-v3/v3_g4w_q2screen.txt`), and from 1085 to 1041 ms without it.
 - 1-bit was rejected: it misses the top token 1-3% of the time even at K=256, which would change greedy outputs.

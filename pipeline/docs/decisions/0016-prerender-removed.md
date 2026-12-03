@@ -11,7 +11,7 @@ first words came from the speculation waited for the TTS thread to finish its pr
 (on one core, about 65 ms) before it started growing.
 
 `bench bench/audio/q*.wav` with and without `--no-prerender`, the same build, alternating, one
-run at a time (`results/prerender/`):
+run at a time (`results/2026-11-27-prerender/`):
 
 | | median time to first audio | mean | pre-render hits |
 |---|---|---|---|
@@ -29,7 +29,7 @@ an unknown key, as every unknown key is.
 
 ## The build after decisions 0014 to 0016
 
-`results/final2/` (`bench --save`, one run at a time; time to speech as in decision 0015):
+`results/2026-11-27-final2/` (`bench --save`, one run at a time; time to speech as in decision 0015):
 
 | | median time to speech | to the first sample | mean to the first sample | underruns in 15 turns |
 |---|---|---|---|---|

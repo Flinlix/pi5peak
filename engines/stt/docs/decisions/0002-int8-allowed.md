@@ -25,14 +25,14 @@ FLEURS test, full sets (`tools/wer.py`). Own int8 = `--prec i8256` (gemm_i8 with
 
 | | de_de (862) | en_us (647) |
 |---|---|---|
-| own int8 (`results/own_i8256_full.jsonl`) | **5.12 %** | **5.40 %** |
-| onnx-asr int8 (`results/ref_int8_fleurs.jsonl`) | 7.20 % | 7.40 % |
-| own int8, final build (vectorized softmax, tail tile; `results/own_i8256_final.jsonl`) | 5.22 % | 5.48 % |
+| own int8 (`results/2026-11-24-own-i8256/own_i8256_full.jsonl`) | **5.12 %** | **5.40 %** |
+| onnx-asr int8 (`results/2026-11-24-ref-int8-fleurs/ref_int8_fleurs.jsonl`) | 7.20 % | 7.40 % |
+| own int8, final build (vectorized softmax, tail tile; `results/2026-11-24-own-i8256/own_i8256_final.jsonl`) | 5.22 % | 5.48 % |
 
 (`research/eval_queue.sh` runs the evaluations one at a time: the onnx-asr int8 reference, the own
 int8 encoder, then the fp32 reference; `tools/wer.py` scores them.)
 
-Against fp32 (`results/ref_fp32_fleurs.jsonl`, a run stopped after all 862 German and the first
+Against fp32 (`results/2026-11-24-ref-fp32-fleurs/ref_fp32_fleurs.jsonl`, a run stopped after all 862 German and the first
 67 English utterances), on the same utterances: German own int8 5.12 %, onnx-asr fp32 5.19 %
 (onnx-asr int8 7.20 %); English own int8 5.54 %, onnx-asr fp32 5.27 % (67 utterances only).
 The own int8 encoder is at the fp32 level; the floor (no worse than onnx-asr int8) is met by
@@ -41,4 +41,4 @@ about 2 points in both languages.
 The fp32 reference was completed on 2026-11-27 (all 647 English utterances): onnx-asr fp32
 5.19 % German, **5.41 % English**; the final build's own int8 5.22 % and 5.48 % on the same full
 sets. The test lists, the transcripts and the scoring, for scoring another engine of the same
-model on the same set: `results/fleurs/README.md`.
+model on the same set: `results/2026-11-27-fleurs/README.md`.

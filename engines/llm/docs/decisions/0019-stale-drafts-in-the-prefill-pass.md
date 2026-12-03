@@ -6,7 +6,7 @@ A speculative reply to another text is verified as drafts for the new one (decis
 went through a forward pass of its own: the question's new tokens were prefilled but for the
 last, then that last token and up to 7 stale tokens were verified in a second pass. Every forward
 reads the 1.2 GB of weights, so a stale reply that the target rejected at once cost a whole pass
-(about 100 ms) and its rows. Measured in the pipeline (`pipeline/results/ablation/`, the 15
+(about 100 ms) and its rows. Measured in the pipeline (`pipeline/results/2026-11-27-ablation/`, the 15
 German questions): in the turns where it was accepted (3 to 7 of its tokens) it saved about
 350 ms; in the 6 to 7 turns where none was accepted it cost 100 to 250 ms; on the mean the two
 cancelled (530 ms with it, 535 without, two runs each).

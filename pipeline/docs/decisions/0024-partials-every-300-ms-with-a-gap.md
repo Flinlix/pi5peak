@@ -15,7 +15,7 @@ partial is due at once and the speculation on the last gets no time. `partial_ga
 floor: the next partial is due `partial_ms` after the last one began, or `partial_gap_ms` after
 its encode ended, whichever is later (0: no floor, as before).
 
-`bench bench/audio/q*.wav`, German, alternating, one run at a time (`results/series/`):
+`bench bench/audio/q*.wav`, German, alternating, one run at a time (`results/2026-11-28-series/`):
 
 | | median time to first audio | mean | hits of 15 | the final begins after the release, mean |
 |---|---|---|---|---|

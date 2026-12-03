@@ -10,7 +10,7 @@ gets more tokens per forward, so it was probed before it would be built.
 
 `research/experiments/tree_probe.cpp` (`make build/tree_probe`; inputs `bench/tree_probe_system.txt` and
 `bench/tree_probe_questions.txt`, the benchmark's prompt and its 15 transcribed questions; output
-`results/tree_probe.txt`) runs the conversation greedily one token at a time. Before each token
+`results/2026-11-26-tree-probe/tree_probe.txt`) runs the conversation greedily one token at a time. Before each token
 is decoded it builds the drafts each policy would verify, from the MTP drafter at that point:
 chains of its best token, and trees grown best-first by path probability (each expanded node is
 one drafter step, its 3 best children offered; `Drafter::step` gives its top candidates for this).

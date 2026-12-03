@@ -18,7 +18,7 @@ and `tests/incremental_test` passes for `models/de` and `models/en`.
 ## Measured
 
 As in decision 0007 (`bench_start time`, German, three runs of each build, alternating,
-`results/0008-ab/`; each run's median):
+`results/2026-11-28-0008-ab/`; each run's median):
 
 | | before (0007) | after |
 |---|---|---|

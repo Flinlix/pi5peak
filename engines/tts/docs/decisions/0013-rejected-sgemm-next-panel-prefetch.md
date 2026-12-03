@@ -13,7 +13,7 @@ before each block. The arithmetic is unchanged.
 
 Exact (the 80 outputs of decision 0007 bit for bit, `tests/incremental_test` passes), but
 slower: `bench_start time`, German, three runs of each build, alternating, each run's median
-(`results/0013-ab/`, beside the memory load of decision 0011: `results/0013-load/`):
+(`results/2026-11-28-0013-ab/`, beside the memory load of decision 0011: `results/2026-11-28-0013-load/`):
 
 | | without | with the prefetch |
 |---|---|---|

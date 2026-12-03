@@ -13,7 +13,7 @@ but frames 0 and 1 were sampled with less text, so the audio is not the same.
 
 `tests/leadin_probe.cpp` (`make build/leadin_probe`), `time`: German, the 17 sentences of the
 benchmark replies with at least 8 words, 4 threads (the boost), the language model idle, three
-runs (medians of 34 each; `results/0015-leadin/time.txt`):
+runs (medians of 34 each; `results/2026-11-28-0015-leadin/time.txt`):
 
 | | run 1 | run 2 | run 3 |
 |---|---|---|---|
@@ -33,7 +33,7 @@ now, only earlier).
 `pNN_y.wav`; git-ignored), the key apart in `engines/tts/build/listen_leadin_key.txt`: 8 of those
 sentences, each as A against B1 and against B2, voice Jette, the same seed; words arrive one
 every 100 ms after the fourth and each frame has the words that have arrived when it plays. The
-speech recognizer (`pk`; `results/0015-leadin/asr_blind.tsv`) gives the same transcript for A and B in all 16 pairs (3 word errors
+speech recognizer (`pk`; `results/2026-11-28-0015-leadin/asr_blind.tsv`) gives the same transcript for A and B in all 16 pairs (3 word errors
 against the text in 111 words, the same in each).
 
 ## For the pipeline

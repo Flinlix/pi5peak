@@ -67,6 +67,6 @@ with "Lucy, "; read by hand). It was not built, and the owner decided against it
 **The owner accepts the reported behavior:** a time or date question can still get no tool call, and then
 a promise to check or an invented answer. No other fix is planned.
 
-Files: `results/default_prompt/` (`first.tsv`, `new_questions.tsv`, `knowledge_lucy.tsv`, `without_lucy.tsv`,
+Files: `results/2026-12-01-default-prompt/` (`first.tsv`, `new_questions.tsv`, `knowledge_lucy.tsv`, `without_lucy.tsv`,
 `date_given.tsv`; the columns: prompt, group, the tool needed, question, calls, stop (0 the end, 1 the token limit), reply;
 `first.tsv` has no column for the tool, `date_given.tsv` has the time given in its place).

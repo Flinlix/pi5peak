@@ -9,7 +9,7 @@ punctuation. The speech recognizer of the pipeline writes its partials as it wri
 (the same exact encode, stt decision 0001), so the match fires only where a partial and the
 final differ in a question mark or a capital.
 
-Measured in the pipeline (`pipeline/results/ablation/`, the bench's turn column `spec_norm` while
+Measured in the pipeline (`pipeline/results/2026-11-27-ablation/`, the bench's turn column `spec_norm` while
 it existed; 15 questions per run, one run at a time):
 
 | | turns it served | median time to first audio | mean |

@@ -5,7 +5,7 @@ Date: 2026-11-28. Status: removed (2026-11-28, the owner's decision; it served o
 At the push-to-talk release the speech recognizer's final waits for the LLM forward in flight: a
 speculative step (decode or verify, about 100 to 150 ms on 3 threads) cannot stop midway, since
 `Model::forward` is one job over all layers and `Session::decode` checks its cancel only between
-128-token chunks. Measured in the pipeline (`pipeline/results/abort/a0_*`, the new
+128-token chunks. Measured in the pipeline (`pipeline/results/2026-11-28-abort/a0_*`, the new
 `final_start_ms` column): the final began a mean of 51 to 59 ms after the release, up to 272 ms.
 
 `Model::forward` takes an optional `abort` flag now. Thread 0 reads it before the last barrier of

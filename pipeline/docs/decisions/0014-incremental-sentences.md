@@ -42,7 +42,7 @@ than before, the second sentence was not complete in time more often (Portuguese
 turn 2 with only the first sentence incremental, `inc4_pt`; none with this, `inc4c_pt`).
 
 Extending on every word (as the listening probe did) ran the playback dry in most turns (29
-underruns in 15 turns, `results/incremental/inc4_r1.tsv`): each extension costs 40 to 80 ms
+underruns in 15 turns, `results/2026-11-26-incremental/inc4_r1.tsv`): each extension costs 40 to 80 ms
 next to a 65 ms frame. The stages after it: the extension rule by words (13 underruns, `inc4_r2`),
 the extension making the next frame's step in the same pass (4, `inc4_merged_r1`), and the first
 frames on all cores and the rule by bytes (1, `inc4_boost_r1`). A speculated first sentence
@@ -50,7 +50,7 @@ pre-rendered while the button was held is still used when the reply's first sent
 whole at once (the speculation hit); a pre-render is dropped once the sentence grows.
 
 Dropping the 24 bytes when the first words were drafted while the button was held (the LLM is
-ahead then) would gain nothing (2026-11-27, `results/prerender/removed_lead_r1`, `_r2`): a draft
+ahead then) would gain nothing (2026-11-27, `results/2026-11-27-prerender/removed_lead_r1`, `_r2`): a draft
 at the release has 2 to 7 tokens; with 5 to 7 it already has the words and bytes, and the speech
 begins 44 to 82 ms after the final transcript (the boosted first frames and the silence before
 the words); with 2 to 4 it has fewer than 4 words. The bytes delay only turns without a draft,
@@ -59,15 +59,15 @@ where the LLM is not ahead.
 ## Measured
 
 `bench` on the 15 questions of each language (the prompt of decision 0011, no tools unless
-said), one run at a time (`results/incremental/`). The final build (`final_*`, `inc4c_*`), against
+said), one run at a time (`results/2026-11-26-incremental/`). The final build (`final_*`, `inc4c_*`), against
 the same build with `--incremental 0` (`inc0_r1`, `inc0_r2`) and the earlier records:
 
 | | median time to first audio | mean | longest | underruns in 15 turns |
 |---|---|---|---|---|
 | German, `--incremental 0` (`inc0_r1`, `inc0_r2`) | 1003, 1009 ms | 1027, 1035 ms | 2075, 2127 ms | 1, 2 |
 | **German** (`final_de_r1`, `_r2`) | **434, 421 ms** | 549, 525 ms | 1136, 1137 ms | 0, 0 |
-| German with `--tools` (`final_de_tools`; before: 1226 ms, `results/bench_v9_de.tsv`) | 504 ms | 522 ms | 847 ms | 0 |
-| English, Zoey (`final_en`; before: 1465 ms, `results/bench_v8_en.tsv`) | 444 ms | 470 ms | 637 ms | 0 |
+| German with `--tools` (`final_de_tools`; before: 1226 ms, `results/2026-11-25-bench-v9/bench_v9_de.tsv`) | 504 ms | 522 ms | 847 ms | 0 |
+| English, Zoey (`final_en`; before: 1465 ms, `results/2026-11-25-bench-v8/bench_v8_en.tsv`) | 444 ms | 470 ms | 637 ms | 0 |
 | French, Noémie (`final_fr`; before: 1050 ms) | 581 ms | 576 ms | 1179 ms | 0 |
 | Spanish, Noa (`inc4c_es`; before: 732 ms) | 444 ms | 503 ms | 1210 ms | 0 |
 | Portuguese, Manuela-Lu (`inc4c_pt`; before: 1015 ms) | 484 ms | 527 ms | 934 ms | 0 |

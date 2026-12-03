@@ -21,7 +21,7 @@ number for the chain in use (16.06 s for the 15 German first sentences, decision
 
 The probe ran the 15 benchmark questions of each of the five languages (`pipeline/bench`, the
 prompt of each language). The acceptance table was fitted on four languages and scored on the
-fifth, so that no language is scored with its own table (`results/draft_length/`: the chain
+fifth, so that no language is scored with its own table (`results/2026-11-27-draft-length/`: the chain
 logs, the probe's outputs, `replay_leave_one_language_out.txt`):
 
 | scored on | first sentences | whole replies |
@@ -39,13 +39,13 @@ into the engine (`spec_ev`, at most 4 drafts; `g4 bench --spec-ev`, pipeline ben
 
 The engine alone gives the same conversation with every draft length: `g4 bench` on the French
 conversation, plain decoding against the confidence stop, the expected-value rule, and chains of
-4 and of 7 without a stop (`G4_DUMP_CACHE`; `results/draft_length/g4_fr/`): the five caches are
+4 and of 7 without a stop (`G4_DUMP_CACHE`; `results/2026-11-27-draft-length/g4_fr/`): the five caches are
 identical.
 
 ## The pipeline
 
 `pi5peak bench` on the 15 spoken questions of each language, alternating, one run at a time
-(`pipeline/results/draftev/`; the default voice in every language, the same in both settings):
+(`pipeline/results/2026-11-27-draftev/`; the default voice in every language, the same in both settings):
 
 | | median time to first audio | mean | first sentence, median | underruns |
 |---|---|---|---|---|

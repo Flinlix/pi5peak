@@ -35,12 +35,12 @@ the reference none, as with the 40m English tokenizer (an empty text is never sp
 ## Measured
 
 The 20 sentences of the English benchmark replies, voice Zoey, the same seed
-(`pipeline/results/survey/phonon31m/`): the speech recognizer heard 0 of their 321 words wrong in
+(`pipeline/results/2026-11-27-survey/phonon31m/`): the speech recognizer heard 0 of their 321 words wrong in
 the 31M's audio (the 40m: 1, "tidally" as "tedily"); first audio on 4 threads 35 ms against 49 ms
 (median); a frame on 1 thread 30.9 against 32.5 ms (the Mimi decoder, the same in both, is most of
 a frame: the flow LM 3.0 against 4.3 ms).
 
-In the pipeline (`pipeline/results/phonon31m/`, `bench --lang en --voice Zoey`, alternating, one
+In the pipeline (`pipeline/results/2026-11-27-phonon31m/`, `bench --lang en --voice Zoey`, alternating, one
 run at a time): the same replies, and the first audio the same within the runs' spread:
 
 | | first sample, median | mean | speech, median | underruns |

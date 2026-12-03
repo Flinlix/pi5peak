@@ -12,7 +12,7 @@
 //
 // usage: question_probe model.g4w system.txt plan.tsv [max_reply] > out.tsv
 // plan.tsv: one line per item, "T\t<final text>" starts a turn, then its "C"/"R" lines.
-// build (after `make build/libg4.a`): see results/question_completion/README.md
+// build (after `make build/libg4.a`): see results/2026-11-28-question-completion/README.md
 #include <chrono>
 #include <cstdio>
 #include <cstring>

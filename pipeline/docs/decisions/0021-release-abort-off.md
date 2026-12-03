@@ -10,7 +10,7 @@ is not needed before the first audio), 2 also when speech came 1.6 s after the p
 (the reply is then likely stale), 3 always. Prefills are never stopped: the final needs their
 tokens as well.
 
-`bench bench/audio/q*.wav`, German, alternating, one run at a time (`results/series/`):
+`bench bench/audio/q*.wav`, German, alternating, one run at a time (`results/2026-11-28-series/`):
 
 | | median time to first audio | mean | final begins after the release, mean | hits |
 |---|---|---|---|---|

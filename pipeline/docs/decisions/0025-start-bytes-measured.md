@@ -8,7 +8,7 @@ bytes were added because 4 short words were spoken before the language model had
 speech starts on fewer words (4 instead of 4 to 6 in German), so its first frames are made with
 less of the sentence ahead of them and the audio is not the same.
 
-`bench`, one run at a time (`results/series/`):
+`bench`, one run at a time (`results/2026-11-28-series/`):
 
 | | median time to first audio | mean | underruns |
 |---|---|---|---|

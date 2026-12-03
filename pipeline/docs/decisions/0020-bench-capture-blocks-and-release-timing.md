@@ -16,7 +16,7 @@ Two columns are new in the bench's TSV, before the transcript:
   layers);
 - `stt_final_ms`: the final transcript's own compute time.
 
-The build of decision 0019 with this bench (`results/abort/a0_r1`, `a0_r2`, German, one run at a
+The build of decision 0019 with this bench (`results/2026-11-28-abort/a0_r1`, `a0_r2`, German, one run at a
 time): time to first audio median 398 and 356 ms (mean 480, 496 ms), 12 and 13 hits of 15; the
 final began a median of 42 and 29 ms after the release (mean 59, 51 ms; up to 272 ms) and took a
 median of 152 and 154 ms. Numbers of earlier decisions were measured with 80 ms blocks.

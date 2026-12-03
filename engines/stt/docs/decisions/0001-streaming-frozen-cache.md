@@ -10,7 +10,7 @@ process only the remaining frames. Release latency would then be independent of 
 ## Measurement
 FLEURS test, first 100 de_de + 100 en_us utterances, q8 encoder, against offline q8 on the same
 utterances (offline q8: de 4.93 %, en 5.08 % WER). `scripts/sweep_stream.sh` (removed with the frozen-cache code), results in
-`results/sweep/`. "final ms" is the work left at release.
+`results/2026-11-24-sweep/`. "final ms" is the work left at release.
 
 | config (C,R, norm)      | de WER  | en WER  | final ms median / p90 |
 |-------------------------|---------|---------|-----------------------|

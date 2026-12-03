@@ -33,7 +33,7 @@ files.
 
 ## Measurement
 `gemm_i8` alone, 4 threads, weights from memory, the faster of two rounds
-(`results/finals/0014_gemm_shapes.txt`, s0 before, s5 after); ms per product:
+(`results/2026-11-28-finals/0014_gemm_shapes.txt`, s0 before, s5 after); ms per product:
 
 | M | 4096 x 1024 | 1024 x 4096 | 3072 x 1024 | 2048 x 1024 | 1024 x 1024 |
 |---|---|---|---|---|---|
@@ -47,7 +47,7 @@ files.
 Faster in all 30 shapes (1 to 25 %). On the finals, as in 0009 (the time of `Stream::finish()`
 after a partial of all but the last 300 ms, fastest of 5 per question, summed), but over all 75
 benchmark questions of the five languages (1.5 to 3.1 s), three rounds alternating
-(`results/finals/0014_gemm_schedule.tsv`):
+(`results/2026-11-28-finals/0014_gemm_schedule.tsv`):
 
 | build | sum of fastest (3 rounds) | per question |
 |---|---|---|

@@ -17,7 +17,7 @@ Eager speculation (0006, 0010) answers the newest partial transcript. When a new
 
 ## Measurements (bench/conversation.txt)
 
-The table is the measurement run of this decision. The README cites the final re-run of the same scenarios (`results/final_eager_late.txt`: mean 489, median 552, p90 749 ms, 65/95; `results/final_eager_norm.txt`: mean 45, median 0, p90 129 ms, 42/55); the two runs differ by run-to-run noise.
+The table is the measurement run of this decision. The README cites the final re-run of the same scenarios (`results/2026-11-24-final/final_eager_late.txt`: mean 489, median 552, p90 749 ms, 65/95; `results/2026-11-24-final/final_eager_norm.txt`: mean 45, median 0, p90 129 ms, 42/55); the two runs differ by run-to-run noise.
 
 | Scenario | mean TTFS | median | p90 | stale drafts accepted |
 |---|---|---|---|---|

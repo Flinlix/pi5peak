@@ -15,7 +15,7 @@ drafts.
 
 - **The partials.** A partial is an exact encode of the audio so far (stt decision 0001), so
   `engines/stt/build/pk transcribe` of the bench questions cut at every 80 ms block (as the bench feeds
-  them) gives every partial the pipeline can make (`results/question_completion/prefix_*.tsv`; its
+  them) gives every partial the pipeline can make (`results/2026-11-28-question-completion/prefix_*.tsv`; its
   finals are the bench's transcripts).
 - **The completions.** `research/experiments/question_probe.cpp` runs each bench conversation as the
   session keeps it and, before each reply, completes every distinct partial text of the turn
@@ -23,7 +23,7 @@ drafts.
   (`asis`), without its closing punctuation (`nopunct`), and without its last word, which is often
   still wrong (`dropword`). It also decodes the first 8 reply tokens to each partial and to each
   predicted question, and the drafter's chain at every completion token. Its 15 replies to the
-  finals are byte-identical to the bench's (`pipeline/results/final3/de_r1.tsv`, `fr.tsv`).
+  finals are byte-identical to the bench's (`pipeline/results/2026-11-27-final3/de_r1.tsv`, `fr.tsv`).
 - **The timeline.** `research/experiments/question_completion.py` replays the pipeline's listening loop
   on the 80 ms blocks with measured costs (each partial's encode, the partial prefill, the
   speculation's first pass with its stale rows, decode steps of the drafted chain, the

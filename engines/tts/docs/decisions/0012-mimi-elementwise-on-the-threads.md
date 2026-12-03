@@ -24,7 +24,7 @@ that computes it changes. The 80 outputs of decision 0007 are bit for bit as bef
 
 ## Measured
 
-`bench_start time`, German, three runs of each build, alternating (`results/0012-ab/`), each
+`bench_start time`, German, three runs of each build, alternating (`results/2026-11-28-0012-ab/`), each
 run's median:
 
 | | before (0011) | after |

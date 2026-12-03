@@ -55,7 +55,7 @@ both builds, fresh voice caches), and `make test` passes.
 | r1a 96 x 128 x 768 | 0.68, 0.68 -> 0.51, 0.52 ms | 0.17, 0.17 -> 0.13, 0.13 ms |
 
 `bench_start time`, German, three runs of each build, alternating, each run's median
-(`results/0017-ab/`):
+(`results/2026-11-28-0017-ab/`):
 
 | | before | after |
 |---|---|---|
@@ -66,12 +66,12 @@ both builds, fresh voice caches), and `make test` passes.
 | 1 thread, a steady frame | 31.2, 31.1, 31.4 ms | 30.1, 30.3, 30.1 ms |
 | 1 thread, an `extend` after 30 frames (the flow LM only) | 47.6, 48.5, 47.5 ms | 48.3, 47.8, 48.0 ms |
 
-Beside the memory load of decision 0011 on cores 1 to 3 (two runs each; `results/0017-load/`),
+Beside the memory load of decision 0011 on cores 1 to 3 (two runs each; `results/2026-11-28-0017-load/`),
 one thread on core 0, as a frame runs beside the language model's decode: a steady frame 90.9,
 89.8 -> 88.7, 87.9 ms, the frame after an extend 70.4, 70.1 -> 68.5, 66.6 ms. (The 4-thread
 rows of those runs share their cores with the load and scatter by 10 ms.) An earlier form with
 6-row tiles on every panel, measured on top of decision 0016's trial layout
-(`results/0017-ab/on_0016*`), gave the same picture: a steady frame 31.5 -> 30.4 ms, and 95.5
+(`results/2026-11-28-0017-ab/on_0016*`), gave the same picture: a steady frame 31.5 -> 30.4 ms, and 95.5
 -> 90.9 ms beside the load.
 
 So a frame costs about 1.1 ms less on one core (3.6 %), 2 ms less beside the load, and the

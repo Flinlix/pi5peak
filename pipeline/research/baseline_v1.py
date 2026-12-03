@@ -10,7 +10,7 @@ speech synthesizer starts the first sentence. TTFA_v1 = STT + LLM first sentence
     python3 research/baseline_v1.py tts NAME                  # every TTS setting on the first sentences of run NAME
     python3 research/baseline_v1.py combine NAME              # the best of each stage
 
-Results go to results/baseline_v1/. Prerequisites: engines/stt/research/setup-reference.sh (onnx-asr),
+Results go to results/2026-11-26-baseline-v1/. Prerequisites: engines/stt/research/setup-reference.sh (onnx-asr),
 engines/llm/research/setup-reference.sh (llama.cpp), engines/tts/research/setup-reference.sh (xn-ptts), and the
 models (engines/llm/models/gemma-4-E2B-it-Q4_0.gguf and mtp-gemma-4-E2B-it-Q4_0.gguf, engines/tts/models/de with
 model.q8.gguf and model.q4k.gguf: research/fetch_baseline_models.sh). Run one at a time, with the
@@ -27,7 +27,7 @@ import urllib.request
 
 root = os.path.dirname(os.path.abspath(__file__)) + "/.."
 inf = os.path.abspath(root + "/..")
-out_dir = root + "/results/baseline_v1"
+out_dir = root + "/results/2026-11-26-baseline-v1"
 # the benchmark's prompt (pi5peak bench without --tools, src/main.cpp kDefaultSystem)
 SYSTEM = (
     "Du bist ein freundlicher Sprachassistent. Antworte kurz, in ganzen Sätzen und auf Deutsch. "

@@ -24,7 +24,7 @@ outputs of decision 0007 are bit for bit as before, and `tests/incremental_test`
 ## Measured
 
 As in decision 0007 (`bench_start time`, German, three runs of each build, alternating,
-`results/0009-ab/`; each run's median). These runs had the guard not yet; two more pairs
+`results/2026-11-28-0009-ab/`; each run's median). These runs had the guard not yet; two more pairs
 (`guard_*`: A without, B with it) showed no difference beyond the runs' spread:
 
 | | before (0008) | after |

@@ -29,8 +29,8 @@ voice, 300 ms silence before release, null sink without device delay)
 
 | run | STT final | first sentence | TTFA median | notes |
 |---|---|---|---|---|
-| v1 (`results/bench_v1.tsv`) | 181 ms | 1124 ms | **1302 ms** | speculation hit 15/15 but only 1-6 tokens ready; 1 pre-render hit (TTFA 160 ms) |
-| v2 + end-of-speech speculation (`results/bench_v2_eos.tsv`) | 296 ms | 1157 ms | 1272 ms | memory pressure from paused evaluations (swap) - not a clean run |
+| v1 (`results/2026-11-24-bench-v1/bench_v1.tsv`) | 181 ms | 1124 ms | **1302 ms** | speculation hit 15/15 but only 1-6 tokens ready; 1 pre-render hit (TTFA 160 ms) |
+| v2 + end-of-speech speculation (`results/2026-11-24-bench-v2/bench_v2_eos.tsv`) | 296 ms | 1157 ms | 1272 ms | memory pressure from paused evaluations (swap) - not a clean run |
 
 Where the time goes (v1 median turn): STT final ~180 ms, LLM first sentence ~950 ms after
 it, TTS first chunk ~110-200 ms (one core, next to the decoding LLM). With 300 ms between

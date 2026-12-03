@@ -47,7 +47,7 @@ Date: 2026-11-24. Status: accepted.
   inject + continue, yield owed + new question (not_run), inject, truncation after a tool
   reply, refuse, withhold, speculation stopping before a call: every cache equals the
   template's render of the conversation (withhold: up to a thought channel kept as
-  generated). `results/tool_test.jsonl`.
+  generated). `results/2026-11-24-tool-test/tool_test.jsonl`.
 - `make test` (session_test): all 9 scenarios pass; a truncation no longer keeps a trailing
   whitespace-only token (the template trims a reply).
 - No cost without tools: `g4 bench` alternated with the previous commit, mean TTFS

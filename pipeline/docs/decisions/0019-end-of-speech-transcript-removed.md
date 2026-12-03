@@ -9,7 +9,7 @@ helps only when the speaker pauses before releasing, and only if the regular par
 500 ms of new audio) have not caught the whole question by then. Measured, it never did.
 
 `bench bench/audio/q*.wav`, German, each speed measure that works on some turns only switched off
-alone against the full pipeline, alternating, one run at a time (`results/ablation/`):
+alone against the full pipeline, alternating, one run at a time (`results/2026-11-27-ablation/`):
 
 | | median time to first audio | mean | speculation hits |
 |---|---|---|---|
@@ -35,7 +35,7 @@ speech recognizer between its forwards (decision 0013), so the next partial is d
 
 ## The build after this and llm decisions 0019 and 0020
 
-`results/final3/` (`bench --save`, one run at a time; time to speech as in decision 0015): German
+`results/2026-11-27-final3/` (`bench --save`, one run at a time; time to speech as in decision 0015): German
 speech at a median of 478 and 410 ms (first sample 448, 380 ms; mean 572, 512 ms), French 579 ms
 (first sample 539 ms; decision 0016's build: 628 ms); no underruns. The median of the two German
 runs, 444 ms, is the same as decision 0016's build (0.44 s, 6.5 times sooner than the baseline).

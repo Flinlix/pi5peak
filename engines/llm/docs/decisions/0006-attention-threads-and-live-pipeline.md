@@ -39,8 +39,8 @@ Date: 2026-11-24
   | partials prefilled | 120 ms | 722 ms | 776 ms |
   | partials + eager speculation | 0 ms | 165 ms | 127 ms |
 
-  (`results/v5_plain.txt`, `results/v5_live.txt`, `results/v5_live_eager.txt`; the attention and
-  thread changes alone: `results/v4_attn_threads.txt`, median time to first sentence 789 ms.)
+  (`results/2026-11-24-v5/v5_plain.txt`, `results/2026-11-24-v5/v5_live.txt`, `results/2026-11-24-v5/v5_live_eager.txt`; the attention and
+  thread changes alone: `results/2026-11-24-v4/v4_attn_threads.txt`, median time to first sentence 789 ms.)
 
 - All three modes give byte-identical replies (md5 of all 14 replies), so speculation, partial prefill and batching are exact.
 - Caveat: eager speculation pays off only when the STT's last partial equals its final text. An STT that rewrites the punctuation or casing in its final text will make it miss; then the reply starts from the final text, as without it.

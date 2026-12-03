@@ -22,11 +22,11 @@ conversation, null sink, performance governor):
 
 | | median time to first audio |
 |---|---|
-| the stages one after another, onnx-asr int8, llama.cpp Q4_K_M, xn-ptts (`results/baseline_v0.tsv`) | 2880 ms |
-| no LLM prefill or speculation while the button is held (STT partials still run; `results/bench_v7_nospec.tsv`) | 1303 ms |
-| pi5peak, four runs (`results/bench_v7.tsv`, `_run2`, `_run3`, `_run4`) | 1295, 1133, 1135, 1138 ms; **1151 ms** over all 60 turns |
+| the stages one after another, onnx-asr int8, llama.cpp Q4_K_M, xn-ptts (`results/2026-11-24-baseline-v0/baseline_v0.tsv`) | 2880 ms |
+| no LLM prefill or speculation while the button is held (STT partials still run; `results/2026-11-25-bench-v7/bench_v7_nospec.tsv`) | 1303 ms |
+| pi5peak, four runs (`results/2026-11-25-bench-v7/bench_v7.tsv`, `_run2`, `_run3`, `_run4`) | 1295, 1133, 1135, 1138 ms; **1151 ms** over all 60 turns |
 | a turn whose first sentence was pre-rendered while the button was held (8 of the 60) | 236 to 447 ms |
-| the tool turns, with the prompt under which the model calls tools (`results/bench_v7_tools.tsv`) | 872 and 934 ms (run median 1149 ms) |
+| the tool turns, with the prompt under which the model calls tools (`results/2026-11-25-bench-v7/bench_v7_tools.tsv`) | 872 and 934 ms (run median 1149 ms) |
 
 Over the 60 turns the time to first audio ranges from 236 to 1680 ms (10 % below 421 ms, 10 %
 above 1613 ms). With 300 ms between the end of speech and the release, the end-of-speech
@@ -37,7 +37,7 @@ for this conversation's answers).
 
 The code changes of the same review did not change the speed: the build before them, on the same
 trimmed questions in alternation with the new one, gave 1259 and 1107 ms
-(`results/bench_v7_prefix_run1.tsv`, `_run2`), the new build 1135 and 1138 ms. The new build on
+(`results/2026-11-25-bench-v7/bench_v7_prefix_run1.tsv`, `_run2`), the new build 1135 and 1138 ms. The new build on
 the old, untrimmed questions gave 927 ms with 15 of 15 drafts ready (the old record: 773 ms).
 
 Consequences: the README, the documentation and the package description give these numbers.

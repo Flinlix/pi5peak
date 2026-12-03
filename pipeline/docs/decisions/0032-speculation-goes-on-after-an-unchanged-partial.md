@@ -5,7 +5,7 @@ Date: 2026-11-28. Status: accepted (measured; exact).
 A probe of the turns the speculation missed (the owner's request: why French and Spanish miss
 more): the bench now writes each turn's last partial (`last_partial` column), and a trace of a
 French run gave each partial's time and each speculation's tokens. In 5 of the 10 misses of
-`results/misses/fr_r1` and `es_r1` the last partial was the final's exact text, and yet no token
+`results/2026-11-28-misses/fr_r1` and `es_r1` the last partial was the final's exact text, and yet no token
 was ready at the release. The speculation on a partial runs until the next partial is due (300
 ms after it, or 200 ms after its encode, decision 0024); the next partial is computed, and when its
 text is the same, nothing was started again: the LLM was idle until the release. That happens
@@ -17,7 +17,7 @@ goes on until the next is due (`Session::user_partial` and `speculate` on the sa
 where they stopped). Only when the work is done changes; the replies and transcripts are the same
 in every run below.
 
-`bench`, one run at a time, alternating (`results/resume/`, `*_base_r1` to `_r3` against
+`bench`, one run at a time, alternating (`results/2026-11-28-resume/`, `*_base_r1` to `_r3` against
 `*_resume_r1` to `_r3`):
 
 | | mean time to first audio | medians | tokens ready at the release, mean | turns drafted, of 45 | the final waits at the release, mean |
@@ -35,7 +35,7 @@ final waits for the step in flight. Hands-free (decision 0031) the pause before 
 
 Tried with it and dropped: the speculation stopping once its reply held the text the speech starts
 on and a word more (24 + 8 bytes of complete words), so that the LLM would be idle at the release
-(`results/specstart/`, two runs each, against the same build without it): the wait at the release
+(`results/2026-11-28-specstart/`, two runs each, against the same build without it): the wait at the release
 35 against 33 ms (German), 32 against 26 ms (French), 44 against 40 ms (Spanish), as a reply
 rarely has that much drafted before the release; the means 339 against 347 ms, 472 against 492
 ms, 442 against 385 ms, inside the spread. Not kept.

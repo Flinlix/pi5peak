@@ -28,7 +28,7 @@ and offline transcripts.
 ## Measurement
 As in 0014 (the 75 benchmark questions, `Stream::finish()` after a partial 300 ms before the
 end, fastest of 5 per question, summed; three rounds alternating,
-`results/finals/0015_silu_in_gemm.tsv`):
+`results/2026-11-28-finals/0015_silu_in_gemm.tsv`):
 
 | build | sum of fastest (3 rounds) | per question |
 |---|---|---|

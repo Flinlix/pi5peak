@@ -18,7 +18,7 @@ make docs       # the documentation, with warnings as errors
 ```
 
 `--dev` also switches on the hook that runs `make test` and `make docs` before a push. The
-[development guide](docs/guide/development.md) lists what each test checks. Stop the web UI and
+[development guide](../docs/guide/development.md) lists what each test checks. Stop the web UI and
 other programs that use the processor before the tests.
 
 ## What a change needs

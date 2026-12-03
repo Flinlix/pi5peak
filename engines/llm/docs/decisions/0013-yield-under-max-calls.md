@@ -36,5 +36,5 @@ reply's tokens are bounded anyway) and what the pipeline already promised for yi
   result of the one call is written "... do not call again" and the model answers in text
   without a second call; with `max_calls` 0 the call is answered `tool_limit_reached` by the
   engine and not handed over. The cache equals the template's render. The seven scenarios of
-  0012 give the same caches as before (`results/tool_test.jsonl`).
+  0012 give the same caches as before (`results/2026-11-24-tool-test/tool_test.jsonl`).
 - No cost: the change is a counter and a flag per call.

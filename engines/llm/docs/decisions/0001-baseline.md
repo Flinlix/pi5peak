@@ -15,7 +15,7 @@ Date: 2026-11-24
   - PLE projection (BF16): 26 MiB
   - The 1.26 GB PLE token table is only a row lookup.
   - Roofline at 14 GB/s: 9.3 tok/s. llama.cpp reaches 7.05, about 10.6 GB/s.
-- v0 conversation benchmark (`build/llama_ttfs`, `results/v0_llamacpp_ttfs.txt`): KV kept across turns, `<|turn>user\n` decoded ahead, 4 threads for batch and 2 for decode, greedy. Median **TTFT 340 ms, TTFS 1477 ms**. Decode costs about 147-168 ms/token, growing with position.
+- v0 conversation benchmark (`build/llama_ttfs`, `results/2026-11-24-v0/v0_llamacpp_ttfs.txt`): KV kept across turns, `<|turn>user\n` decoded ahead, 4 threads for batch and 2 for decode, greedy. Median **TTFT 340 ms, TTFS 1477 ms**. Decode costs about 147-168 ms/token, growing with position.
 
 ## Consequence
 

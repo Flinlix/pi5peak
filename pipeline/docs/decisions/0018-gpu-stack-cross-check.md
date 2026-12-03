@@ -12,7 +12,7 @@ candidate was measured on this Pi and kept only if faster. None was:
 | reading the engines' weight files ahead in parallel at start | no difference: a cold start (23.3 s, 2.0 GB) is the SD card's reading time | 0017, rejected |
 | `mlock` of the LLM's hot weights on a 4 GB Pi | no measurable gain with 3.5 GB available | 0017, not the default |
 | a provably exact LM-head screen (rescore every row whose bound could reach the best) | the bound reaches nearly every row of the 262144 in every state | llm 0018, rejected |
-| a shared speech recognition number with the GPU engine of the same model | the FLEURS lists, transcripts and scoring exported; the fp32 reference completed (5.19 % German, 5.41 % English) | stt 0002, `engines/stt/results/fleurs/` |
+| a shared speech recognition number with the GPU engine of the same model | the FLEURS lists, transcripts and scoring exported; the fp32 reference completed (5.19 % German, 5.41 % English) | stt 0002, `engines/stt/results/2026-11-27-fleurs/` |
 
 ## The Pi 5 survey
 
@@ -33,10 +33,10 @@ From two research passes of the GPU stack (2026-11-27); checked here where it co
   35 ms against 49 (median), a frame on 1 thread 30.9 against 32.5 ms (the codec, the same in
   both, is most of a frame). The owner kept the 40m only if it sounded better; in seven
   blind pairs (`engines/tts/build/listen_31m/`) they heard no difference, so English speaks with the 31M
-  (tts decision 0006). (`results/survey/phonon31m/`: the sentences, the
+  (tts decision 0006). (`results/2026-11-27-survey/phonon31m/`: the sentences, the
   times, the transcripts.)
 - **Google's LiteRT-LM weights of E2B** (`litert-community/gemma-4-E2B-it-litert-lm`,
-  `gemma-4-E2B-it.litertlm`; `results/survey/litert_e2b_decode_inventory.txt`): the text decoder's
+  `gemma-4-E2B-it.litertlm`; `results/2026-11-27-survey/litert_e2b_decode_inventory.txt`): the text decoder's
   `decode` graph holds 742 MiB of weights, all with one symmetric scale per row: 2 bits for the
   MLPs of the 20 layers whose MLP is 12288 wide and for the LM head (1535 M weights), 4 bits for
   attention and the 15 narrower MLPs (703 M), 8 bits for the per-layer embedding gate and

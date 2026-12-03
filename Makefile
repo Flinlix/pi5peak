@@ -29,6 +29,7 @@ check:
 	$(T) $(PYTHON) tools/checks/prose_check.py
 	$(T) $(PYTHON) tools/checks/version_check.py
 	$(T) $(PYTHON) tools/checks/rules_check.py
+	$(T) $(PYTHON) tools/checks/links_check.py
 	$(T) $(PYTHON) tools/checks/limits_check.py
 	$(T) $(PYTHON) tools/checks/api_check.py
 	$(T) $(PYTHON) -m ruff check .

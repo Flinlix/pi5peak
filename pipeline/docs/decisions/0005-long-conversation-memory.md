@@ -5,7 +5,7 @@ Date: 2026-11-24. Status: measured.
 Measured with the benchmark questions before decision 0008, whose speech ended about 0.85 s (not
 300 ms) before the release; the comparisons here hold, the absolute times are those of 0008.
 
-`tools/long_run.py 200` (`results/long_run.tsv`): the 15 benchmark questions spoken in a loop
+`tools/long_run.py 200` (`results/2026-11-24-long-run/long_run.tsv`): the 15 benchmark questions spoken in a loop
 in real time through the adapter, 200 turns (28.6 min), every third reply interrupted 1.5 s
 after it became audible, tools prompt with get_time / get_date (registry). The 4096-token
 context (eviction from 3072) filled many times over.

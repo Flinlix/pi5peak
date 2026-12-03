@@ -20,16 +20,16 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
-BASELINE = "baseline_v1/baseline_v1.tsv"
+BASELINE = "2026-11-26-baseline-v1/baseline_v1.tsv"
 STEPS = [
-    ("Nov 25", "drafts while\nyou speak", ["bench_v8_de_notools.tsv", "bench_v8_de_notools_run2.tsv"]),
-    ("Nov 26", "speaks before the\nsentence is done", ["incremental/final_de_r1.tsv", "incremental/final_de_r2.tsv"]),
-    ("Nov 27", "leading silence\ncut, no pre-render", ["final2/de_r1.tsv", "final2/de_r2.tsv"]),
-    ("Nov 27", "stale drafts\nverified earlier", ["final3/de_r1.tsv", "final3/de_r2.tsv"]),
-    ("Nov 28", "transcripts\nevery 300 ms", ["series/final_r1.tsv", "series/final_r2.tsv"]),
-    ("Nov 28", "start by the\nmodel's speed", ["startlead/delead4_r1.tsv", "startlead/delead4_r2.tsv"]),
-    ("Nov 29", "longer drafting,\nfaster transcript", [f"final5/de_r{r}.tsv" for r in range(1, 6)]),
-    ("Nov 30", "starts before the\nlast word is done", [f"final6/de_r{r}.tsv" for r in range(1, 6)]),
+    ("Nov 25", "drafts while\nyou speak", ["2026-11-25-bench-v8/bench_v8_de_notools.tsv", "2026-11-25-bench-v8/bench_v8_de_notools_run2.tsv"]),
+    ("Nov 26", "speaks before the\nsentence is done", ["2026-11-26-incremental/final_de_r1.tsv", "2026-11-26-incremental/final_de_r2.tsv"]),
+    ("Nov 27", "leading silence\ncut, no pre-render", ["2026-11-27-final2/de_r1.tsv", "2026-11-27-final2/de_r2.tsv"]),
+    ("Nov 27", "stale drafts\nverified earlier", ["2026-11-27-final3/de_r1.tsv", "2026-11-27-final3/de_r2.tsv"]),
+    ("Nov 28", "transcripts\nevery 300 ms", ["2026-11-28-series/final_r1.tsv", "2026-11-28-series/final_r2.tsv"]),
+    ("Nov 28", "start by the\nmodel's speed", ["2026-11-28-startlead/delead4_r1.tsv", "2026-11-28-startlead/delead4_r2.tsv"]),
+    ("Nov 29", "longer drafting,\nfaster transcript", [f"2026-11-29-final5/de_r{r}.tsv" for r in range(1, 6)]),
+    ("Nov 30", "starts before the\nlast word is done", [f"2026-12-01-final6/de_r{r}.tsv" for r in range(1, 6)]),
 ]
 INK, MUTED, GRID, SURFACE, BLUE, ORANGE = "#191919", "#666666", "#e6e6e6", "#ffffff", "#257de0", "#f47230"
 

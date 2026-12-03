@@ -27,11 +27,11 @@ A verify forward on 3 threads (the pipeline's), position 0, best of 20 (`G4_PROF
 
 The screen goes from 14.5 / 19.5 / 24.4 ms to 13.4 / 17.5 / 21.7 ms for 2 / 3 / 4 rows. The replies
 are the same, token for token: four benchmark runs on the new library gave the 15 replies of the
-run before it (`pipeline/results/vadfix2/ab_*.tsv` against
-`pipeline/results/baseline_v1/pi5peak_notools_2.tsv`).
+run before it (`pipeline/results/2026-11-26-vadfix2/ab_*.tsv` against
+`pipeline/results/2026-11-26-baseline-v1/pi5peak_notools_2.tsv`).
 
 `research/experiments/tree_probe.cpp` again, its verify timed on 3 threads at the conversation's end (about 2400
-tokens; `results/tree_probe_3threads.txt`): 102.6, 111.1, 114.7, 134.0, 155.8, 172.2, 213.2,
+tokens; `results/2026-11-26-tree-probe/tree_probe_3threads.txt`): 102.6, 111.1, 114.7, 134.0, 155.8, 172.2, 213.2,
 222.9 ms for 1 to 8 rows. The chain in use is still the best policy (15.9 s for the 15 first
 sentences; the next best, a chain of 5 stopping below 0.3, 17.4 s; trees 17.5 s and more). At these
 positions an extra row also pays the attention (its K/V converted from f16 for every row, about

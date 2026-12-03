@@ -29,7 +29,7 @@ speculation's tokens delivered at once, left out), or the last turn's if there i
 
 ## Measured
 
-`bench`, one run at a time, alternating (`results/startlead/`); the start column of each turn
+`bench`, one run at a time, alternating (`results/2026-11-28-startlead/`); the start column of each turn
 reads `inc<words>@<bytes>b<ms a token>`:
 
 | mean time to first audio | 24 bytes | 16 bytes | 3 tokens | **4 tokens** |
@@ -52,7 +52,7 @@ Consequences: `start_lead_tokens` 4 by default (a config key; 0 restores the fix
 ## A finer rule (later the same day)
 
 The owner asked for a finer rule, adopted only after a blind A/B. On the build with decision
-0032 (`results/startfine/`, German two runs each, Spanish one): 3 tokens a mean of 395 and 339 ms
+0032 (`results/2026-11-28-startfine/`, German two runs each, Spanish one): 3 tokens a mean of 395 and 339 ms
 against 374 and 359 ms with 4, and in Spanish turn 10 ran dry again with 3; fixed 16 bytes 335 and
 331 ms, about 33 ms sooner in German, but it is the rule that ran dry in Spanish above. No rule
 between them gained without that wait, so there was nothing for a blind A/B; 4 tokens stay.

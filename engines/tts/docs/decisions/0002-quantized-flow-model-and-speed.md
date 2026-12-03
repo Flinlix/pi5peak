@@ -2,7 +2,7 @@
 
 Date: 2026-11-24. Status: accepted.
 
-The reference runtime's best setting on this Pi (`results/v0_reference_xn-ptts.txt`, the sentence
+The reference runtime's best setting on this Pi (`results/2026-11-24-v0/v0_reference_xn-ptts.txt`, the sentence
 "Hallo, ich bin Jette. Wie kann ich dir heute helfen?", voice Jette, 3.28 s of audio): q8_0 on
 four threads, 115 ms to the first audio chunk, real-time factor 0.35.
 

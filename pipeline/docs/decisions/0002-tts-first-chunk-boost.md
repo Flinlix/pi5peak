@@ -17,11 +17,11 @@ Measured (`voiced bench --tools bench/audio/q*.wav`, 15 turns, clean machine):
 
 | | first sentence -> first audio | TTFA median |
 |---|---|---|
-| v3, TTS on 1 core (`results/bench_v3.tsv`) | ~100-190 ms | 856 ms |
-| v3, TTS on 2 cores, LLM on 2 (`results/bench_v3_tts2.tsv`) | ~80 ms | 922 ms (LLM slower) |
-| boost (`results/bench_v4_boost.tsv`) | 26-52 ms (median 35) | **773 ms** |
-| v3 + first clause (`results/bench_v3_clause4.tsv`) | | 653 ms |
-| boost + first clause (`results/bench_v4_boost_clause4.tsv`) | | 503 ms |
+| v3, TTS on 1 core (`results/2026-11-24-bench-v3/bench_v3.tsv`) | ~100-190 ms | 856 ms |
+| v3, TTS on 2 cores, LLM on 2 (`results/2026-11-24-bench-v3/bench_v3_tts2.tsv`) | ~80 ms | 922 ms (LLM slower) |
+| boost (`results/2026-11-24-bench-v4/bench_v4_boost.tsv`) | 26-52 ms (median 35) | **773 ms** |
+| v3 + first clause (`results/2026-11-24-bench-v3/bench_v3_clause4.tsv`) | | 653 ms |
+| boost + first clause (`results/2026-11-24-bench-v4/bench_v4_boost_clause4.tsv`) | | 503 ms |
 
 No underruns from the pause (0 in 15 replies). For reference, without speculation while the
-button is held (`results/bench_v3_nospec.tsv`) the median TTFA is 1504 ms.
+button is held (`results/2026-11-24-bench-v3/bench_v3_nospec.tsv`) the median TTFA is 1504 ms.

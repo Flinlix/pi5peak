@@ -10,7 +10,7 @@ matches. Replayed on the logged French turns it saved a mean of 60 to 83 ms. A r
 conditioned on exactly the text it serves, so the replies are unchanged.
 
 `bench --lang fr --system bench/system_fr.txt bench/audio_fr/q*.wav`, alternating, one run at a
-time (`results/series/`):
+time (`results/2026-11-28-series/`):
 
 | | median time to first audio | mean | hits |
 |---|---|---|---|

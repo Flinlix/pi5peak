@@ -11,7 +11,7 @@ is met the utterance is extended, boosted, and the held frames play first. The r
 same; the first frames are made with less of the sentence ahead of them, so the audio is not.
 
 `bench bench/audio/q*.wav`, German, per-utterance seeds (decision 0028) in all, alternating,
-one run at a time (`results/nonexact/`):
+one run at a time (`results/2026-11-28-nonexact/`):
 
 | | median time to first audio | mean | underruns |
 |---|---|---|---|

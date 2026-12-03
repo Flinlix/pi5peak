@@ -8,7 +8,7 @@ utterance gets depend on how many frames every utterance before it made. `tts_se
 turn. It is not exact only in that the draws are others than now: the distribution is the same,
 nothing is approximated, and the time is the same.
 
-`bench bench/audio/q*.wav`, German, alternating, one run at a time (`results/nonexact/`):
+`bench bench/audio/q*.wav`, German, alternating, one run at a time (`results/2026-11-28-nonexact/`):
 
 | | median time to first audio | mean |
 |---|---|---|

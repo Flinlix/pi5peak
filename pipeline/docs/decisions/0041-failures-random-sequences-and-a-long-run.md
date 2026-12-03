@@ -60,7 +60,7 @@ The same seed gives the same actions, but not the same timing. It does not repla
   turns, is at most 40 MiB above the highest of turns 31 to 60. In the two runs of 24 November, the whole RSS
   grew by 20.3 and 18.3 MiB between these, so 40 MiB is about twice as much.
 
-200 turns (25.4 min, `results/long_run_limits.tsv`) passed:
+200 turns (25.4 min, `results/2026-11-24-long-run/long_run_limits.tsv`) passed:
 
 | | |
 |---|---|

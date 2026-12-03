@@ -15,5 +15,5 @@ The engine is written from scratch in C++ with NEON intrinsics. It uses no ggml 
 
 llama.cpp is general: a graph per token, generic kernels, Q8_0 LM head bandwidth, and all 35 layers for every prompt token. The specialization removes those costs.
 
-Raw output of the first engine on the conversation benchmark: `results/v1_engine_ttfs.txt` (median
+Raw output of the first engine on the conversation benchmark: `results/2026-11-24-v1/v1_engine_ttfs.txt` (median
 time to first token 220 ms, to first sentence 1053 ms).

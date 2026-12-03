@@ -35,7 +35,7 @@ the bytes.
 ## Measured
 
 `bench_start time`, German, layout C against the base, three runs each, alternating, each run's
-median (`results/0016-ab/`; A and B there too):
+median (`results/2026-11-28-0016-ab/`; A and B there too):
 
 | | before | C |
 |---|---|---|

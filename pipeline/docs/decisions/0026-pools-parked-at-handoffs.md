@@ -10,7 +10,7 @@ cores the next one uses for up to 2 ms. Each pool now has `park()`: a worker tha
 engine that hands over (`park_pools`, bench `--no-park`). It changes when a core sleeps, never
 what is computed: the transcripts, replies and audio are the same with and without it.
 
-`bench bench/audio/q*.wav`, German, alternating, one run at a time (`results/park/`):
+`bench bench/audio/q*.wav`, German, alternating, one run at a time (`results/2026-11-28-park/`):
 
 | | median time to first audio | mean | hits of 15 | the final's encode, mean |
 |---|---|---|---|---|

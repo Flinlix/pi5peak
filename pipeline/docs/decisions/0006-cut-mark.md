@@ -13,7 +13,7 @@ the mark only shows the model that the reply was interrupted. Nothing heard: the
 Measured with `tools/long_run.py 200` (same conversation as decision 0005: 15 questions in a
 loop, every third reply interrupted 1.5 s after it became audible):
 
-| | without mark (`results/long_run.tsv`) | with " …" (`results/long_run_cutmark.tsv`) |
+| | without mark (`results/2026-11-24-long-run/long_run.tsv`) | with " …" (`results/2026-11-24-long-run/long_run_cutmark.tsv`) |
 |---|---|---|
 | uninterrupted replies that end mid-sentence | 43 of 177 | 12 of 146 |
 | planned interruptions that hit a playing reply | 23 of 66 | 54 of 66 |

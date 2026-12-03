@@ -18,7 +18,7 @@ dispatches its events.
   is written but runs only after the release. An utterance stops at the recognizer's 60 s, the
   pre-roll included: the rest is dropped with one `error`, and the release answers the first
   60 s (decision 0010).
-- **On release:** one exact STT encode (int8; run medians 111 to 135 ms on the benchmark, `results/final6`), then
+- **On release:** one exact STT encode (int8; run medians 111 to 135 ms on the benchmark, `results/2026-12-01-final6`), then
   the reply streams sentence by sentence. The first sentence is spoken from its first four words
   (the last one may still be being written) and 12 to 24 bytes on and extended as it grows, its first frames on all four cores while the LLM
   waits; a later sentence, on complete words only, starts the same way if the audio before it
@@ -40,14 +40,14 @@ dispatches its events.
 
 | | median |
 |---|---|
-| baseline v1: onnx-asr int8, llama.cpp with the MTP drafter (QAT Q4_0), xn-ptts q8, each tuned, one after another, no tools (`results/baseline_v1/`, decision 0011) | 2732 ms |
-| baseline v0: onnx-asr int8, llama.cpp Q4_K_M, xn-ptts, one after another (`results/baseline_v0.tsv`) | 2880 ms |
-| pi5peak without tools, before speaking from the first words, the LLM starting only at the release (`results/baseline_v1/pi5peak_notools_nospec.tsv`) | 1409 ms |
-| pi5peak without tools, before speaking from the first words, two runs (`results/baseline_v1/pi5peak_notools_1.tsv`, `_2`) | 1220 ms |
-| each sentence spoken only once it is complete, two runs (`results/incremental/inc0_r1.tsv`, `_r2`) | 1006 ms |
-| pi5peak without tools, the LLM starting only at the release (`results/final6/de_nospec.tsv`) | 534 ms |
-| **pi5peak** without tools, five runs (`results/final6/de_r1.tsv` to `_r5`) | **197 ms** (185 to 220; speech at 239 ms, the runs 226 to 278) |
-| pi5peak with `--tools` (`results/final6/de_tools.tsv`) | 205 ms |
+| baseline v1: onnx-asr int8, llama.cpp with the MTP drafter (QAT Q4_0), xn-ptts q8, each tuned, one after another, no tools (`results/2026-11-26-baseline-v1/`, decision 0011) | 2732 ms |
+| baseline v0: onnx-asr int8, llama.cpp Q4_K_M, xn-ptts, one after another (`results/2026-11-24-baseline-v0/baseline_v0.tsv`) | 2880 ms |
+| pi5peak without tools, before speaking from the first words, the LLM starting only at the release (`results/2026-11-26-baseline-v1/pi5peak_notools_nospec.tsv`) | 1409 ms |
+| pi5peak without tools, before speaking from the first words, two runs (`results/2026-11-26-baseline-v1/pi5peak_notools_1.tsv`, `_2`) | 1220 ms |
+| each sentence spoken only once it is complete, two runs (`results/2026-11-26-incremental/inc0_r1.tsv`, `_r2`) | 1006 ms |
+| pi5peak without tools, the LLM starting only at the release (`results/2026-12-01-final6/de_nospec.tsv`) | 534 ms |
+| **pi5peak** without tools, five runs (`results/2026-12-01-final6/de_r1.tsv` to `_r5`) | **197 ms** (185 to 220; speech at 239 ms, the runs 226 to 278) |
+| pi5peak with `--tools` (`results/2026-12-01-final6/de_tools.tsv`) | 205 ms |
 
 15 German questions spoken in real time (`bench/audio`, made by `tools/render_questions.py`),
 released 300 ms after the end of speech, one conversation, null sink (decision 0008). The
