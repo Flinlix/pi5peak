@@ -10,10 +10,17 @@ TM := python3 ../../tools/checks/limited.py 600
 ifdef RESEARCH
 CXXFLAGS += -DG4_RESEARCH
 endif
-SRC := src/gguf.cpp src/tokenizer.cpp src/threadpool.cpp src/kernels.cpp src/model.cpp src/session.cpp src/mtp.cpp src/weightfile.cpp src/json.cpp src/tools.cpp
+SRC := src/gguf.cpp src/tokenizer.cpp src/threadpool.cpp src/kernels.cpp src/model.cpp src/session.cpp src/mtp.cpp src/weightfile.cpp src/tools.cpp
 OBJ := $(SRC:src/%.cpp=build/obj/%.o)
 
 all: build/g4 build/libg4.a build/gen_test build/tok_dump build/session_test build/spec_test build/ppl build/prof_one
+
+# the helpers the engines share (../common): its headers, and its library linked into each program
+CPPFLAGS := -I../common/include
+COMMON := ../common/build/libcommon.a
+COMMON_H := $(wildcard ../common/include/common/*.h)
+$(COMMON): FORCE
+	$(MAKE) -C ../common build/libcommon.a
 
 # the compiler and its flags: everything is compiled again when they, or this file, change
 build/flags: FORCE
@@ -21,73 +28,73 @@ build/flags: FORCE
 	@echo '$(CXX) $(CXXFLAGS)' | cmp -s - $@ || echo '$(CXX) $(CXXFLAGS)' > $@
 FORCE:
 
-build/obj/%.o: src/%.cpp src/*.h Makefile build/flags
+build/obj/%.o: src/%.cpp src/*.h $(COMMON_H) Makefile build/flags
 	@mkdir -p build/obj
-	$(CXX) $(CXXFLAGS) -c $< -o $@
+	$(CXX) $(CXXFLAGS) $(CPPFLAGS) -c $< -o $@
 
 # the library the pipeline links (everything but the CLI and the socket server)
 build/libg4.a: $(OBJ)
 	rm -f $@   # or the objects of removed sources would stay in it
 	ar rcs $@ $^
 
-build/g4: src/main.cpp src/server.cpp $(OBJ)
-	$(CXX) $(CXXFLAGS) $^ -o $@
+build/g4: src/main.cpp src/server.cpp $(OBJ) $(COMMON)
+	$(CXX) $(CXXFLAGS) $(CPPFLAGS) $^ -o $@
 
-build/gen_test: tests/gen_test.cpp $(OBJ)
-	$(CXX) $(CXXFLAGS) $^ -o $@
+build/gen_test: tests/gen_test.cpp $(OBJ) $(COMMON)
+	$(CXX) $(CXXFLAGS) $(CPPFLAGS) $^ -o $@
 
-build/tok_dump: tests/tok_dump.cpp $(OBJ)
-	$(CXX) $(CXXFLAGS) $^ -o $@
+build/tok_dump: tests/tok_dump.cpp $(OBJ) $(COMMON)
+	$(CXX) $(CXXFLAGS) $(CPPFLAGS) $^ -o $@
 
-build/session_test: tests/session_test.cpp $(OBJ)
-	$(CXX) $(CXXFLAGS) $^ -o $@
+build/session_test: tests/session_test.cpp $(OBJ) $(COMMON)
+	$(CXX) $(CXXFLAGS) $(CPPFLAGS) $^ -o $@
 # the real session, tools and JSON with a stand-in for the model
-build/turns_test: tests/turns_test.cpp $(addprefix build/obj/,session.o tools.o json.o threadpool.o weightfile.o)
-	$(CXX) $(CXXFLAGS) $^ -o $@
-build/spec_test: tests/spec_test.cpp $(OBJ)
-	$(CXX) $(CXXFLAGS) $^ -o $@
-build/ppl: tests/ppl.cpp $(OBJ)
-	$(CXX) $(CXXFLAGS) $^ -o $@
-build/tools_unit: tests/tools_unit.cpp build/obj/json.o build/obj/tools.o
-	$(CXX) $(CXXFLAGS) -Isrc $^ -o $@
+build/turns_test: tests/turns_test.cpp $(addprefix build/obj/,session.o tools.o threadpool.o weightfile.o) $(COMMON)
+	$(CXX) $(CXXFLAGS) $(CPPFLAGS) $^ -o $@
+build/spec_test: tests/spec_test.cpp $(OBJ) $(COMMON)
+	$(CXX) $(CXXFLAGS) $(CPPFLAGS) $^ -o $@
+build/ppl: tests/ppl.cpp $(OBJ) $(COMMON)
+	$(CXX) $(CXXFLAGS) $(CPPFLAGS) $^ -o $@
+build/tools_unit: tests/tools_unit.cpp build/obj/tools.o $(COMMON)
+	$(CXX) $(CXXFLAGS) $(CPPFLAGS) -Isrc $^ -o $@
 # tool format against the chat template (needs python3-jinja2)
 tools-check: build/tools_unit
 	$(T) python3 tests/tools_render_ref.py docs/gemma4-chat-template.jinja tests/data/tools.json tests/data/calls.json | $(T) ./build/tools_unit tests/data/tools.json tests/data/calls.json
-build/tool_test: tests/tool_test.cpp $(OBJ)
-	$(CXX) $(CXXFLAGS) $^ -o $@
+build/tool_test: tests/tool_test.cpp $(OBJ) $(COMMON)
+	$(CXX) $(CXXFLAGS) $(CPPFLAGS) $^ -o $@
 # tool turns with the real model, cache against the chat template (needs python3-jinja2)
 tool-test: build/tool_test
 	$(TM) ./build/tool_test models/gemma4-e2b.g4w | $(TM) python3 tests/tool_check.py docs/gemma4-chat-template.jinja
-build/prof_one: tests/prof_one.cpp $(OBJ)
-	$(CXX) $(CXXFLAGS) $^ -o $@
+build/prof_one: tests/prof_one.cpp $(OBJ) $(COMMON)
+	$(CXX) $(CXXFLAGS) $(CPPFLAGS) $^ -o $@
 # microbenchmarks behind numbers in the decisions (run by hand: build/gemv_bw THREADS, build/gemm_bw THREADS,
 # build/draft_time models/gemma4-e2b.g4w)
 # tree drafting against the chain (decision 0014): build/tree_probe models/gemma4-e2b.g4w
 # bench/tree_probe_system.txt bench/tree_probe_questions.txt
 # a provably exact LM-head screen (decision 0018): build/screen_bound_probe models/gemma4-e2b.g4w
 # STATES.f32 (final hidden states from a research build's G4_DUMP_H)
-build/screen_bound_probe: tests/screen_bound_probe.cpp $(OBJ)
-	$(CXX) $(CXXFLAGS) $^ -o $@
-build/tree_probe: tests/tree_probe.cpp $(OBJ)
-	$(CXX) $(CXXFLAGS) $^ -o $@
+build/screen_bound_probe: tests/screen_bound_probe.cpp $(OBJ) $(COMMON)
+	$(CXX) $(CXXFLAGS) $(CPPFLAGS) $^ -o $@
+build/tree_probe: tests/tree_probe.cpp $(OBJ) $(COMMON)
+	$(CXX) $(CXXFLAGS) $(CPPFLAGS) $^ -o $@
 # forward time by shape at a cache position, the pipeline's threads; --dump for bitwise checks:
 # build/fwd_bench models/gemma4-e2b.g4w 2400 15 1 2 3 4 5 12:5:4
-build/fwd_bench: tests/fwd_bench.cpp $(OBJ)
-	$(CXX) $(CXXFLAGS) $^ -o $@
+build/fwd_bench: tests/fwd_bench.cpp $(OBJ) $(COMMON)
+	$(CXX) $(CXXFLAGS) $(CPPFLAGS) $^ -o $@
 # page faults per reply (decision 0030): build/faults models/gemma4-e2b.g4w bench/conversation.txt 2000
-build/faults: tests/faults.cpp $(OBJ)
-	$(CXX) $(CXXFLAGS) $^ -o $@
+build/faults: tests/faults.cpp $(OBJ) $(COMMON)
+	$(CXX) $(CXXFLAGS) $(CPPFLAGS) $^ -o $@
 # Q4 block scales in 12 bits, the GEMV against today's layout (decision 0029): build/scale_bw [models/gemma4-e2b.g4w]
-build/scale_bw: tests/scale_bw.cpp $(OBJ)
-	$(CXX) $(CXXFLAGS) $^ -o $@
-build/draft_time: tests/draft_time.cpp $(OBJ)
-	$(CXX) $(CXXFLAGS) $^ -o $@
+build/scale_bw: tests/scale_bw.cpp $(OBJ) $(COMMON)
+	$(CXX) $(CXXFLAGS) $(CPPFLAGS) $^ -o $@
+build/draft_time: tests/draft_time.cpp $(OBJ) $(COMMON)
+	$(CXX) $(CXXFLAGS) $(CPPFLAGS) $^ -o $@
 build/pool_test: tests/pool_test.cpp build/obj/threadpool.o
-	$(CXX) $(CXXFLAGS) $^ -o $@
-build/gemm_bw: tests/gemm_bw.cpp $(OBJ)
-	$(CXX) $(CXXFLAGS) $^ -o $@
-build/gemv_bw: tests/gemv_bw.cpp $(OBJ)
-	$(CXX) $(CXXFLAGS) $^ -o $@
+	$(CXX) $(CXXFLAGS) $(CPPFLAGS) $^ -o $@
+build/gemm_bw: tests/gemm_bw.cpp $(OBJ) $(COMMON)
+	$(CXX) $(CXXFLAGS) $(CPPFLAGS) $^ -o $@
+build/gemv_bw: tests/gemv_bw.cpp $(OBJ) $(COMMON)
+	$(CXX) $(CXXFLAGS) $(CPPFLAGS) $^ -o $@
 bench-kernels: build/draft_time build/gemm_bw build/gemv_bw build/fwd_bench
 
 # needs models/gemma4-e2b.g4w; tokenizer check against llama.cpp needs `make ref`

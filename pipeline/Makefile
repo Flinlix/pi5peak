@@ -7,12 +7,14 @@ CXXFLAGS ?= -O3 -mcpu=cortex-a76 -std=c++17 -pthread -Wall -Wextra -Wno-unused-p
 T := python3 ../tools/checks/limited.py 120
 TM := python3 ../tools/checks/limited.py 600
 # the engines, each built in its own directory as a library
-LIBS := ../engines/stt/build/libpk.a ../engines/llm/build/libg4.a ../engines/tts/build/libp40.a
+LIBS := ../engines/stt/build/libpk.a ../engines/llm/build/libg4.a ../engines/tts/build/libp40.a ../engines/common/build/libcommon.a
+# the engines' shared helpers (../engines/common), which their headers include
+CPPFLAGS := -I../engines/common/include
 SRC := $(wildcard src/*.cpp)
 OBJ := $(patsubst src/%.cpp,build/%.o,$(SRC))
 # the engine headers the daemon includes: an object built against an older one would not match
 # the rebuilt library (sizes and offsets of its types)
-ENGINE_H := $(wildcard ../engines/llm/src/*.h ../engines/stt/src/*.h ../engines/tts/src/*.h)
+ENGINE_H := $(wildcard ../engines/llm/src/*.h ../engines/stt/src/*.h ../engines/tts/src/*.h ../engines/common/include/common/*.h)
 # the version, stated once in ../pyproject.toml
 VERSION := $(shell sed -n 's/^version = "\(.*\)"/\1/p' ../pyproject.toml)
 
@@ -20,6 +22,7 @@ all: build/pi5peak
 
 # the libraries, and the STT and TTS command lines that tests/engines_test.py runs
 engines:
+	$(MAKE) -C ../engines/common build/libcommon.a
 	$(MAKE) -C ../engines/stt build/libpk.a build/pk
 	$(MAKE) -C ../engines/llm build/libg4.a
 	$(MAKE) -C ../engines/tts build/libp40.a build/p40
@@ -33,20 +36,20 @@ build/flags: FORCE
 FORCE:
 
 build/%.o: src/%.cpp $(wildcard src/*.h) $(ENGINE_H) Makefile build/flags | build
-	$(CXX) $(CXXFLAGS) -c $< -o $@
+	$(CXX) $(CXXFLAGS) $(CPPFLAGS) -c $< -o $@
 
 build/main.o: src/main.cpp $(wildcard src/*.h) $(ENGINE_H) ../pyproject.toml Makefile build/flags | build
-	$(CXX) $(CXXFLAGS) -DPI5PEAK_VERSION='"$(VERSION)"' -c $< -o $@
+	$(CXX) $(CXXFLAGS) $(CPPFLAGS) -DPI5PEAK_VERSION='"$(VERSION)"' -c $< -o $@
 
 build/split_test: tests/split_test.cpp build/sentences.o | build
-	$(CXX) $(CXXFLAGS) $^ -o $@
+	$(CXX) $(CXXFLAGS) $(CPPFLAGS) $^ -o $@
 
 build/wake_test: tests/wake_test.cpp build/wake.o | build
-	$(CXX) $(CXXFLAGS) $^ -o $@
+	$(CXX) $(CXXFLAGS) $(CPPFLAGS) $^ -o $@
 
 # what the engines write and how they fail, without the models (decision 0042)
 build/files_test: ../tests/files_test.cpp $(LIBS) $(ENGINE_H) | build
-	$(CXX) $(CXXFLAGS) $< $(LIBS) -ldl -o $@
+	$(CXX) $(CXXFLAGS) $(CPPFLAGS) $< $(LIBS) -ldl -o $@
 
 # needs the models (../install.sh)
 # (build/pi5peak_fail is only built: a call it wraps that was renamed shows at once, not in make failures)
@@ -68,18 +71,18 @@ test: build/pi5peak build/split_test build/wake_test build/files_test build/pi5p
 
 # another program to run the bench beside (decision 0033): build/loadgen MEM CPU SECONDS
 build/loadgen: tests/loadgen.cpp | build
-	$(CXX) $(CXXFLAGS) $< -o $@
+	$(CXX) $(CXXFLAGS) $(CPPFLAGS) $< -o $@
 
 # the daemon with failures on demand, for tests/failure_test.py only: the same objects, some calls
 # sent to tests/fail_wrap.cpp by the linker
 build/pi5peak_fail: tests/fail_wrap.cpp tests/fail_wrap.flags $(OBJ) $(LIBS)
-	$(CXX) $(CXXFLAGS) tests/fail_wrap.cpp $(OBJ) $(LIBS) @tests/fail_wrap.flags -lasound -o $@
+	$(CXX) $(CXXFLAGS) $(CPPFLAGS) tests/fail_wrap.cpp $(OBJ) $(LIBS) @tests/fail_wrap.flags -lasound -o $@
 
 failures: build/pi5peak_fail
 	python3 tests/failure_test.py
 
 build/pi5peak: $(OBJ) $(LIBS)
-	$(CXX) $(CXXFLAGS) $(OBJ) $(LIBS) -lasound -o $@
+	$(CXX) $(CXXFLAGS) $(CPPFLAGS) $(OBJ) $(LIBS) -lasound -o $@
 
 build:
 	mkdir -p build

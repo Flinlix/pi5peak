@@ -13,10 +13,10 @@
 #include <cstring>
 #include <stdexcept>
 
-#include "newfile.h"
+#include "common/newfile.h"
 #include "normalize.h"
 #include "safetensors.h"
-#include "threadpool.h"
+#include "common/threadpool.h"
 #include "tokenizer.h"
 
 namespace p40 {
@@ -183,7 +183,7 @@ void Synth::set_threads(int n) { threads_now_ = std::max(1, std::min(n, pool_thr
 void Synth::park() { pool_->park(); }
 
 Synth::Synth(const std::string &dir, int threads, bool flow_q8, float duration_delta, int first_cpu) {
-    pool_ = std::make_unique<ThreadPool>(threads, first_cpu);
+    pool_ = std::make_unique<common::ThreadPool>(threads, first_cpu);
     pool_threads_ = threads;
     threads_now_ = threads;
     Ctx c{pool_.get(), threads, &threads_now_};   // every part reads the current count
@@ -272,7 +272,7 @@ void Synth::set_voice(const std::string &path) {
         mkdir(cmd_dir.substr(0, cmd_dir.rfind('/')).c_str(), 0755);
         mkdir(cmd_dir.c_str(), 0755);
         try {
-            NewFile file(cache);
+            common::NewFile file(cache);
             for (int l = 0; l < w_.flow_layers; l++) {
                 fwrite(voice_.K[l], 4, n, file.f);
                 fwrite(voice_.V[l], 4, n, file.f);

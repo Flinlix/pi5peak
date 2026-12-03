@@ -37,6 +37,7 @@ check:
 test: all check
 	$(T) $(PYTHON) tests/limited_test.py
 	$(T) $(PYTHON) tools/checks/fuzz.py --replay
+	$(MAKE) -C engines/common test
 	$(MAKE) -C engines/stt test
 	$(MAKE) -C engines/tts test
 	$(MAKE) -C engines/llm test tools-check tool-test

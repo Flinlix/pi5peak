@@ -9,7 +9,7 @@
 #include <cstring>
 #include <stdexcept>
 
-#include "json.h"
+#include "common/json.h"
 
 namespace p40 {
 
@@ -27,7 +27,7 @@ SafeTensors::SafeTensors(const std::string &path) : path_(path) {
 }
 
 // A size or an offset: a whole number that a double holds exactly (so not negative, infinite or NaN).
-static int64_t whole(const Json &j, const std::string &where) {
+static int64_t whole(const common::Json &j, const std::string &where) {
     const double v = j.number();
     if (!(v >= 0 && v <= 9007199254740992.0) || v != std::floor(v)) throw std::runtime_error(where + ": a size that is no whole number from 0 to 2^53");
     return (int64_t)v;
@@ -39,8 +39,8 @@ void SafeTensors::parse() {
     if (size_ < 8) throw std::runtime_error(path + ": too short for safetensors");
     uint64_t hn; memcpy(&hn, p, 8);
     if (hn > size_ - 8) throw std::runtime_error(path + ": header length out of range");
-    Json h;
-    try { h = Json::parse((const char *)p + 8, hn); } catch (const std::exception &e) { throw std::runtime_error(path + ": " + e.what()); }
+    common::Json h;
+    try { h = common::Json::parse((const char *)p + 8, hn); } catch (const std::exception &e) { throw std::runtime_error(path + ": " + e.what()); }
     const uint8_t *base = p + 8 + hn;
     size_t data_size = size_ - 8 - hn;
     for (auto &kv : h.obj) {
@@ -48,7 +48,7 @@ void SafeTensors::parse() {
         StTensor t;
         t.dtype = kv.second.at("dtype").string();
         for (auto &d : kv.second.at("shape").arr) t.shape.push_back(whole(d, path + ": " + kv.first));
-        const Json &off = kv.second.at("data_offsets");
+        const common::Json &off = kv.second.at("data_offsets");
         const size_t a = (size_t)whole(off[0], path + ": " + kv.first), b = (size_t)whole(off[1], path + ": " + kv.first);
         if (a > b || b > data_size) throw std::runtime_error(path + ": bad offsets for " + kv.first);
         t.data = base + a; t.nbytes = b - a;

@@ -5,12 +5,12 @@
 #include <random>
 #include <vector>
 #include "kernels.h"
-#include "threadpool.h"
+#include "common/threadpool.h"
 using namespace stt;
 static double now_ms() { return std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now().time_since_epoch()).count(); }
 int main(int argc, char **argv) {
     const int nth = 4, M = argc > 1 ? atoi(argv[1]) : 50, N = 4096, K = 1024, NM = 48;
-    ThreadPool pool(nth, 0);
+    common::ThreadPool pool(nth, 0);
     std::mt19937 rng(1); std::normal_distribution<float> nd(0, 1);
     std::vector<float> W((size_t)N * K), x((size_t)M * K), C((size_t)M * N);
     for (auto &v : W) v = nd(rng);

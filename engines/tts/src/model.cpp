@@ -8,9 +8,9 @@
 #include <cstring>
 #include <stdexcept>
 
-#include "newfile.h"
+#include "common/newfile.h"
 #include "safetensors.h"
-#include "threadpool.h"
+#include "common/threadpool.h"
 
 namespace p40 {
 
@@ -319,7 +319,7 @@ template <class Ar> void Weights::serialize(Ar &ar) {
 void Weights::save(const std::string &path) const {
     // The caller goes on without the file when this throws (a full disk, say), and the next start
     // tries again. Nothing of it is left then: it is as large as the weights.
-    NewFile file(path);
+    common::NewFile file(path);
     Writer w{file.f};
     uint32_t hdr[4] = {kMagic, kVersion, (uint32_t)flow_layers, 0};
     w.raw(hdr, 16);
@@ -393,7 +393,7 @@ void FlowLM::forward(FlowState &st, const float *xin, int T, float *out) const {
         auto job = [&](int tid, int nth) {
             std::vector<float> sc(base + T);
             int t0, t1;
-            ThreadPool::split(T * kHeads, tid, nth, 1, t0, t1);
+            common::ThreadPool::split(T * kHeads, tid, nth, 1, t0, t1);
             for (int task = t0; task < t1; task++) {
                 int hh = task / T, t = task % T;
                 attend_head(&qkv[(size_t)t * 3 * kD + hh * kHeadDim], base + t + 1,
@@ -513,7 +513,7 @@ void Mimi::conv(const ConvW &cw, ConvBuf &cb, int T, float *y) {
 template <class F> void Mimi::par(int n, int align, F fn) {
     const int nth = c_.n();
     if (!c_.pool || nth <= 1) { fn(0, n); return; }
-    c_.pool->run(nth, [&](int tid, int k) { int a, b; ThreadPool::split(n, tid, k, align, a, b); if (a < b) fn(a, b); });
+    c_.pool->run(nth, [&](int tid, int k) { int a, b; common::ThreadPool::split(n, tid, k, align, a, b); if (a < b) fn(a, b); });
 }
 
 // The output has (T-1)*s + k rows; rows >= T*s are the new tail. A row r is its bias, plus the
@@ -573,7 +573,7 @@ void Mimi::decode(const float *latent, float *pcm) {
         auto job = [&](int tid, int nth) {   // head by head, as in FlowLM::forward
             float sc[kMimiContext];
             int t0, t1;
-            ThreadPool::split(T * kHeads, tid, nth, 1, t0, t1);
+            common::ThreadPool::split(T * kHeads, tid, nth, 1, t0, t1);
             for (int task = t0; task < t1; task++) {
                 int hh = task / T, t = task % T;
                 long pos = pos_ + t, first = std::max(0L, pos - (kMimiContext - 1));

@@ -13,7 +13,7 @@
 #include <string>
 #include <vector>
 
-#include "json.h"
+#include "common/json.h"
 #include "normalize.h"
 #include "synth.h"
 
@@ -86,7 +86,7 @@ int main(int argc, char **argv) {
         double t2 = now_ms();
         Noise noise(temp, seed);
         if (!noise_in.empty()) {
-            Json j = Json::parse(read_file(noise_in));
+            common::Json j = common::Json::parse(common::read_file(noise_in));
             std::vector<float> v;
             for (auto &e : j.arr) v.push_back((float)e.number());
             if (v.empty()) throw std::runtime_error(noise_in + ": no list of numbers");

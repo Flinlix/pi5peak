@@ -35,19 +35,20 @@ from typing import Any
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 OUT = os.path.join(ROOT, "build", "fuzz")
 FOUND = os.path.join(ROOT, "tools", "checks", "found_inputs")
-SOURCES = ["tools/checks/fuzz_inputs.cpp", *(f"engines/stt/src/{n}.cpp" for n in ("audio", "ckpt", "kernels", "model", "threadpool")),
-           *(f"engines/tts/src/{n}.cpp" for n in ("json", "kernels", "model", "normalize", "safetensors", "threadpool", "tokenizer")),
-           *(f"engines/llm/src/{n}.cpp" for n in ("gguf", "json", "tokenizer", "tools", "weightfile")),
+SOURCES = ["tools/checks/fuzz_inputs.cpp", *(f"engines/common/src/{n}.cpp" for n in ("json", "threadpool")),
+           *(f"engines/stt/src/{n}.cpp" for n in ("audio", "ckpt", "kernels", "model")),
+           *(f"engines/tts/src/{n}.cpp" for n in ("kernels", "model", "normalize", "safetensors", "tokenizer")),
+           *(f"engines/llm/src/{n}.cpp" for n in ("gguf", "tokenizer", "tools", "weightfile")),
            *(f"pipeline/src/{n}.cpp" for n in ("sentences", "wake"))]
 FLAGS = ["-O1", "-g", "-std=c++17", "-pthread", "-mcpu=cortex-a76", "-fno-omit-frame-pointer",
-         "-fsanitize=address,undefined,float-cast-overflow", "-fno-sanitize-recover=all"]
+         "-fsanitize=address,undefined,float-cast-overflow", "-fno-sanitize-recover=all", f"-I{ROOT}/engines/common/include"]
 BATCH = 100   # files one process reads
 
 
 def build() -> str:
     """The sanitized reader, its objects built again when a source or any header is newer."""
     os.makedirs(OUT, exist_ok=True)
-    headers = [f for p in ("engines/stt", "engines/tts", "engines/llm", "pipeline") for e in ("h", "inc") for f in glob.glob(f"{ROOT}/{p}/src/*.{e}")]
+    headers = [f for p in ("engines/stt/src", "engines/tts/src", "engines/llm/src", "engines/common/include/common", "pipeline/src") for e in ("h", "inc") for f in glob.glob(f"{ROOT}/{p}/*.{e}")]
     newest = max(os.path.getmtime(f) for f in [*headers, os.path.abspath(__file__)])
 
     def compile_one(source: str) -> str:

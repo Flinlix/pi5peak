@@ -7,7 +7,7 @@
 #include <thread>
 #include <vector>
 
-namespace stt {
+namespace common {
 
 class ThreadPool {
 public:
@@ -38,4 +38,4 @@ private:
     alignas(64) std::atomic<uint32_t> park_{0};
 };
 
-}  // namespace stt
+}  // namespace common

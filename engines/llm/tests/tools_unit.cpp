@@ -6,11 +6,11 @@
 #include <iostream>
 #include <string>
 #include <vector>
-#include "json.h"
+#include "common/json.h"
 #include "tools.h"
 using namespace g4;
 int main(int argc, char **argv) {
-    Json tj = Json::parse(read_file(argv[1])), cj = Json::parse(read_file(argv[2]));
+    common::Json tj = common::Json::parse(common::read_file(argv[1])), cj = common::Json::parse(common::read_file(argv[2]));
     std::vector<ToolSpec> specs;
     for (auto &t : tj.arr) specs.push_back(ToolSpec::from_json(t));
     std::string sys = "<|turn>system\nSYS";
@@ -18,20 +18,20 @@ int main(int argc, char **argv) {
     sys += "<turn|>\n";
     std::string line; int bad = 0, k = -1;
     while (std::getline(std::cin, line)) {
-        std::string ref = Json::parse(line).str;
+        std::string ref = common::Json::parse(line).str;
         if (k < 0) {
             if (ref != sys) { printf("SYSTEM BLOCK DIFFERS\n ref: %s\n own: %s\n", ref.c_str(), sys.c_str()); bad++; }
             else printf("system block identical (%zu bytes)\n", sys.size());
         } else if (k >= (int)cj.arr.size()) {
             printf("BAD: more reference lines than calls\n"); bad++;
         } else {
-            std::string name; Json args;
-            const Json &c = cj.arr[k];
+            std::string name; common::Json args;
+            const common::Json &c = cj.arr[k];
             bool ok = tools::parse_call(ref, specs, name, args);
             std::string want = c.at("arguments").dump(), got = ok ? args.dump() : "(unreadable)";
             // the parser keeps the written (sorted) key order; compare as sorted dumps
-            Json w = c.at("arguments");
-            auto sorted = [](Json j) { std::sort(j.obj.begin(), j.obj.end(), [](auto &a, auto &b) { return a.first < b.first; }); return j.dump(); };
+            common::Json w = c.at("arguments");
+            auto sorted = [](common::Json j) { std::sort(j.obj.begin(), j.obj.end(), [](auto &a, auto &b) { return a.first < b.first; }); return j.dump(); };
             bool same = ok && name == c.at("name").str && sorted(w) == sorted(args);
             std::string chk = ok ? tools::check_arguments(*std::find_if(specs.begin(), specs.end(), [&](auto &s) { return s.name == name; }), args) : "";
             printf("%s call %d: %s -> %s %s%s\n", same ? "ok  " : "BAD ", k, ref.c_str(), got.c_str(), chk.empty() ? "" : "check: ", chk.c_str());
@@ -55,7 +55,7 @@ int main(int argc, char **argv) {
         {"{\"minutes\": 1, \"Unit\": \"h\"}", "Unit must be one of ['s', 'min'], not 'h'"},
         {"{\"minutes\": \"5\"}", "minutes must be an integer, not '5'"},
     };
-    for (auto &c : checks) expect(std::string("check ") + c.first, tools::check_arguments(timer, Json::parse(c.first)), c.second);
+    for (auto &c : checks) expect(std::string("check ") + c.first, tools::check_arguments(timer, common::Json::parse(c.first)), c.second);
     expect("failure", tools::failure("unknown_tool", "no tool named 'x' is registered", true),
            "{\"error\": \"unknown_tool\", \"message\": \"the tool call failed: no tool named 'x' is registered. try again\"}");
     bool f;
@@ -69,7 +69,7 @@ int main(int argc, char **argv) {
         {"call:set_timer{label:Tee ist fertig}", "{\"label\": \"Tee ist fertig\"}"},
     };
     for (auto &c : parses) {
-        std::string n; Json a;
+        std::string n; common::Json a;
         expect(std::string("parse ") + c.first, tools::parse_call(c.first, specs, n, a) ? a.dump() : "unreadable", c.second);
     }
     return bad ? 1 : 0;

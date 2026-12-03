@@ -6,9 +6,9 @@
 #include <cstdint>
 #include <vector>
 
-namespace stt {
+namespace common { class ThreadPool; }
 
-class ThreadPool;
+namespace stt {
 
 // Weights W [N][K] (y = x W^T) packed in panels of 16 output columns: [N/16][K][16], zero padded.
 struct PackedF32 {
@@ -17,7 +17,7 @@ struct PackedF32 {
     void pack(const float *W, int N, int K);
 };
 // C[M][N] = A[M][K] W^T + bias (bias may be null). Threads split the work.
-void sgemm(const float *A, int M, const PackedF32 &W, const float *bias, float *C, ThreadPool *pool, int nth);
+void sgemm(const float *A, int M, const PackedF32 &W, const float *bias, float *C, common::ThreadPool *pool, int nth);
 // Single-threaded C[M][N] = A[M][K] B[K][N] with B read in place (row stride ldb, N a multiple of
 // 16): each output is one fma chain over k = 0..K-1 from +0, as in sgemm, so the same products
 // in the same order give the same bits. zpad: the chain had that many more steps of +0 * +0
@@ -31,7 +31,7 @@ struct PackedF16 {
     std::vector<_Float16> p;
     void pack(const float *W, int N, int K);
 };
-void sgemm_f16(const float *A, int M, const PackedF16 &W, const float *bias, float *C, ThreadPool *pool, int nth);
+void sgemm_f16(const float *A, int M, const PackedF16 &W, const float *bias, float *C, common::ThreadPool *pool, int nth);
 
 // Vectorized elementwise math (exp: cephes-style polynomial).
 void silu_inplace(float *x, size_t n);
@@ -54,7 +54,7 @@ struct Q8Act {
     void quantize(const float *x, int M, int K);
 };
 // C[M][N] = A W^T with A quantized to Q8_0 per 32 (as GGML's q8_0 x q8_0 dot).
-void gemm_q8(const Q8Act &A, const Q8Mat &W, float *C, ThreadPool *pool, int nth);
+void gemm_q8(const Q8Act &A, const Q8Mat &W, float *C, common::ThreadPool *pool, int nth);
 
 // int8 x int8 GEMM with int32 accumulation over blocks of KB values along K: weights have one
 // scale per (column, block), activations one per (token, block). Weights in panels of 8 columns,
@@ -71,13 +71,13 @@ struct I8Act {
     std::vector<int8_t> a;
     std::vector<float> s;       // [K/KB][Mp]
     // Rows are split over the pool's threads; padding rows M..Mp-1 are zero.
-    void quantize(const float *x, int M, int K, int KB, ThreadPool *pool = nullptr, int nth = 1);
+    void quantize(const float *x, int M, int K, int KB, common::ThreadPool *pool = nullptr, int nth = 1);
     // The same in parts, for a caller that makes the rows itself: prepare() sizes the buffers and
     // zeroes the padding rows, then quantize_row(x, r) for each row r < M (rows from any thread).
     void prepare(int M, int K, int KB);
     void quantize_row(const float *x, int r);
 };
 // silu: C = silu(A W^T + bias), the same values as silu_inplace over the rows of C afterwards.
-void gemm_i8(const I8Act &A, const I8Mat &W, const float *bias, float *C, ThreadPool *pool, int nth, bool silu = false);
+void gemm_i8(const I8Act &A, const I8Mat &W, const float *bias, float *C, common::ThreadPool *pool, int nth, bool silu = false);
 
 }  // namespace stt

@@ -1,6 +1,6 @@
 #include "weightfile.h"
 
-#include "newfile.h"
+#include "common/newfile.h"
 
 #include <fcntl.h>
 #include <sys/mman.h>
@@ -30,7 +30,7 @@ void WeightWriter::add(const std::string &name, const void *data, size_t size, i
 }
 
 void WeightWriter::write(const std::string &path) const {
-    NewFile file(path);
+    common::NewFile file(path);
     FILE *f = file.f;   // (commit() checks every write below)
     uint32_t hdr[3] = {kMagic, kVersion, (uint32_t)entries_.size()};
     std::vector<Entry> table(entries_.size());

@@ -9,7 +9,7 @@
 
 #include "gguf.h"
 #include "mtp.h"
-#include "newfile.h"
+#include "common/newfile.h"
 #include "threadpool.h"
 #include "tokenizer.h"
 #include "weightfile.h"
@@ -171,8 +171,8 @@ void Session::save_snapshot() {
     std::string cmd_dir = dir;
     for (size_t i = 1; i <= cmd_dir.size(); i++)
         if (i == cmd_dir.size() || cmd_dir[i] == '/') mkdir(cmd_dir.substr(0, i).c_str(), 0755);
-    std::unique_ptr<NewFile> file;
-    try { file = std::make_unique<NewFile>(p); } catch (const std::exception &) { return; }   // it only saves time at the next start
+    std::unique_ptr<common::NewFile> file;
+    try { file = std::make_unique<common::NewFile>(p); } catch (const std::exception &) { return; }   // it only saves time at the next start
     FILE *f = file->f;
     uint32_t n = cache_.size();
     fwrite(&n, 4, 1, f);
@@ -650,7 +650,7 @@ void Session::handle_call(const std::atomic<bool> *cancel) {
     if (budget) gen_.calls_left--;   // every call spends one, readable or not
     auto again = [&]() { return budget && gen_.calls_left > 0; };
     std::string name, result;
-    Json args;
+    common::Json args;
     if (!tools::parse_call(call.text, tools_, name, args)) {
         gen_.unreadable_run++;
         call.name = "unknown"; call.status = "unreadable";
@@ -719,9 +719,9 @@ void Session::handle_call(const std::atomic<bool> *cancel) {
 void Session::close_open_tool_turn() {
     if (gen_.active && gen_.resumable) { gen_finish(); return; }   // its result is written: the turn ends with it
     if (!tool_results_owed()) return;
-    Json nr; nr.kind = Json::Obj;
-    nr.obj.emplace_back("error", Json::str_of("not_run"));
-    nr.obj.emplace_back("message", Json::str_of("the call was not run: the user asked something new"));
+    common::Json nr; nr.kind = common::Json::Obj;
+    nr.obj.emplace_back("error", common::Json::str_of("not_run"));
+    nr.obj.emplace_back("message", common::Json::str_of("the call was not run: the user asked something new"));
     size_t room = kCloseAndOpenUser.size() + 8;
     for (auto &c : gen_.owed) room += response_tokens(*tok_, c.name, nr.dump()).size() + 1;
     // all but the open exchange can still be dropped

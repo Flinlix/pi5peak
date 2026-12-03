@@ -22,13 +22,12 @@
 #include <thread>
 #include <vector>
 
+#include "common/threadpool.h"
 #include "../engines/llm/src/threadpool.h"
 #include "../engines/llm/src/weightfile.h"
 #include "../engines/stt/src/model.h"
-#include "../engines/stt/src/threadpool.h"
 #include "../engines/tts/src/model.h"
 #include "../engines/tts/src/synth.h"
-#include "../engines/tts/src/threadpool.h"
 
 static std::string dir;
 static int fails = 0;
@@ -149,8 +148,7 @@ int main() {
         try { p40::write_wav("/dev/full", std::vector<float>(10000), 24000); } catch (const std::exception &) { why.clear(); }
         report("a WAV file on a full disk", why);
     }
-    report("stt: a pool whose third worker cannot start", pool_case<stt::ThreadPool>());
-    report("tts: a pool whose third worker cannot start", pool_case<p40::ThreadPool>());
+    report("stt and tts: a pool whose third worker cannot start", pool_case<common::ThreadPool>());
     report("llm: a pool whose third worker cannot start", pool_case<g4::ThreadPool>());
 
     DIR *d = opendir(dir.c_str());

@@ -5,7 +5,7 @@
 #include <cstdio>
 #include <stdexcept>
 
-#include "json.h"
+#include "common/json.h"
 
 namespace p40 {
 
@@ -20,11 +20,11 @@ static size_t utf8_len(unsigned char c) {
 }
 
 Tokenizer::Tokenizer(const std::string &path) {
-    Json t;
-    try { t = Json::parse(read_file(path)); } catch (const std::exception &e) { throw std::runtime_error(path + ": " + e.what()); }
-    const Json &m = t.at("model");
+    common::Json t;
+    try { t = common::Json::parse(common::read_file(path)); } catch (const std::exception &e) { throw std::runtime_error(path + ": " + e.what()); }
+    const common::Json &m = t.at("model");
     if (m.at("type").string() != "Unigram") throw std::runtime_error(path + ": not a Unigram tokenizer");
-    const Json &v = m.at("vocab");
+    const common::Json &v = m.at("vocab");
     const double unk = m.at("unk_id").number();   // text the vocabulary does not cover becomes this token
     if (!(unk >= 0 && unk < (double)std::min<size_t>(v.size(), INT32_MAX)) || unk != std::floor(unk)) throw std::runtime_error(path + ": unk_id is not a token of the vocabulary");
     unk_id_ = (int32_t)unk;

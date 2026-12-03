@@ -34,8 +34,9 @@ The full plan, as approved by the owner, is `../docs/history/plan.md`.
 
 ## Rules
 
-1. **The engines stay independent.** They do not reference one another; only `pipeline/`
-   depends on them, as libraries with their own public headers.
+1. **The engines stay independent.** They do not reference one another (what they share is the
+   library `../engines/common`); only `pipeline/` depends on them, as libraries with their own
+   public headers.
    Checked by: no automatic test.
 2. **Process as little as possible after release.** Everything that can be done while
    the user speaks is done then: STT chunks, LLM partial prefill and speculation. (TTS

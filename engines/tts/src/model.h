@@ -9,10 +9,11 @@
 
 #include "kernels.h"
 
+namespace common { class ThreadPool; }
+
 namespace p40 {
 
 class SafeTensors;
-class ThreadPool;
 
 constexpr int kD = 512;        // model width (flow LM and Mimi)
 constexpr int kHeads = 8;
@@ -29,7 +30,7 @@ constexpr int kSampleRate = 24000;
 
 // Threads for the kernels: nth, or the shared count behind dyn (Synth::set_threads) if set.
 struct Ctx {
-    ThreadPool *pool = nullptr;
+    common::ThreadPool *pool = nullptr;
     int nth = 1;
     const std::atomic<int> *dyn = nullptr;
     int n() const { return dyn ? dyn->load(std::memory_order_relaxed) : nth; }

@@ -4,12 +4,12 @@
 #include <vector>
 #include <random>
 #include "kernels.h"
-#include "threadpool.h"
+#include "common/threadpool.h"
 using namespace p40;
 static double ms(std::chrono::steady_clock::time_point a) { return std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - a).count(); }
 int main() {
     std::mt19937 r(1); std::normal_distribution<float> nd;
-    ThreadPool pool(4, 0);
+    common::ThreadPool pool(4, 0);
     // flow LM step: 9 layers x (1536x512, 512x512, 2048x512, 512x2048), M = 1
     struct S { int N, K; } sh[] = {{1536, 512}, {512, 512}, {2048, 512}, {512, 2048}};
     std::vector<Q8Mat> W(36);

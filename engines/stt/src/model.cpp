@@ -12,8 +12,8 @@
 #include <stdexcept>
 
 #include "ckpt.h"
-#include "newfile.h"
-#include "threadpool.h"
+#include "common/newfile.h"
+#include "common/threadpool.h"
 
 namespace stt {
 
@@ -243,7 +243,7 @@ template <class Ar> void Weights::serialize(Ar &ar) {
 void Weights::save(const std::string &path) const {
     // The caller goes on without the file when this throws (a full disk, say), and the next start
     // tries again. Nothing of it is left then: it is as large as the weights.
-    NewFile file(path);
+    common::NewFile file(path);
     Writer w{file.f};
     uint32_t hdr[2] = {kMagic, kVersion};
     w.raw(hdr, 8);
@@ -378,7 +378,7 @@ void Encoder::subsample(const float *feats, int M, float *out) const {
     // rows [0, n) split over the pool's threads: fn(r0, r1, tid)
     auto par = [&](int n, const std::function<void(int, int, int)> &fn) {
         if (nth <= 1 || n < 2) { fn(0, n, 0); return; }
-        c_.pool->run(nth, [&](int tid, int nt) { int a, b; ThreadPool::split(n, tid, nt, 1, a, b); if (a < b) fn(a, b, tid); });
+        c_.pool->run(nth, [&](int tid, int nt) { int a, b; common::ThreadPool::split(n, tid, nt, 1, a, b); if (a < b) fn(a, b, tid); });
     };
     if (sub_wt_.empty()) {   // the 3x3 kernels as [9][256], once
         sub_wt_.resize(3 * 9 * kSubC);
@@ -466,7 +466,7 @@ void Encoder::layer(int li, float *x, int n) const {
     // rows [0, n) split over the pool's threads
     auto par = [&](const std::function<void(int, int)> &fn) {
         if (!c_.pool || c_.nth <= 1 || n < 2) { fn(0, n); return; }
-        c_.pool->run(c_.nth, [&](int tid, int nt) { int a, b; ThreadPool::split(n, tid, nt, 1, a, b); if (a < b) fn(a, b); });
+        c_.pool->run(c_.nth, [&](int tid, int nt) { int a, b; common::ThreadPool::split(n, tid, nt, 1, a, b); if (a < b) fn(a, b); });
     };
     // The input of linear l (K columns), row t made by row(t, dst): for an I8 linear each row is
     // quantized as soon as it is made (one pass over the rows, the same values as quantizing the

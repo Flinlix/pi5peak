@@ -1,4 +1,5 @@
-// Minimal JSON reader and writer (tool schemas, arguments and results).
+// Minimal JSON reader and writer: the checkpoints' own files (config, tokenizer, safetensors headers),
+// and tool schemas, arguments and results.
 // Parses the whole document into a tree; refuses malformed input with the byte offset.
 #pragma once
 #include <cstdint>
@@ -8,7 +9,7 @@
 #include <string>
 #include <vector>
 
-namespace g4 {
+namespace common {
 
 struct Json {
     enum Kind { Null, Bool, Num, Str, Arr, Obj } kind = Null;
@@ -45,4 +46,4 @@ struct Json {
 
 std::string read_file(const std::string &path);
 
-}  // namespace g4
+}  // namespace common

@@ -4,9 +4,9 @@
 #include <cstdint>
 #include <vector>
 
-namespace p40 {
+namespace common { class ThreadPool; }
 
-class ThreadPool;
+namespace p40 {
 
 // Weights W [N][K] (y = x W^T) packed in panels of 16 output columns: [N/16][K][16], zero padded.
 struct PackedF32 {
@@ -16,7 +16,7 @@ struct PackedF32 {
 };
 // C[M][N] = A[M][K] W^T + bias (bias may be null). Threads split the work.
 // lda: row stride of A in floats (default K); lets a causal conv read a sliding window in place.
-void sgemm(const float *A, int M, const PackedF32 &W, const float *bias, float *C, ThreadPool *pool, int nth, int lda = 0);
+void sgemm(const float *A, int M, const PackedF32 &W, const float *bias, float *C, common::ThreadPool *pool, int nth, int lda = 0);
 
 // Vectorized elementwise math (exp: cephes-style polynomial; erf: Abramowitz-Stegun 7.1.26).
 void gelu_erf_inplace(float *x, size_t n);
@@ -30,7 +30,7 @@ struct F16Mat {
     void set(const float *W, int N, int K);
 };
 // y[N] = W x + bias, for one or a few rows (M <= 4).
-void gemv_f16(const float *x, int M, const F16Mat &W, const float *bias, float *y, ThreadPool *pool, int nth);
+void gemv_f16(const float *x, int M, const F16Mat &W, const float *bias, float *y, common::ThreadPool *pool, int nth);
 
 // Q8_0 weights: per 32 values along K one scale (f16 rounded, like GGML) and 32 int8.
 // Stored in groups of 4 rows: per block of 32, 4 f32 scales then 128 bytes where chunk c (4 bytes)
@@ -51,6 +51,6 @@ struct Q8Act {
 // tests/q8_round_check.cpp checks all 2^32 floats)
 void q8_round(const float *x, float id, int8_t *q, int n);
 // C[M][N] = A W^T with A quantized to Q8_0 per 32 (as GGML's q8_0 x q8_0 dot).
-void gemm_q8(const Q8Act &A, const Q8Mat &W, float *C, ThreadPool *pool, int nth);
+void gemm_q8(const Q8Act &A, const Q8Mat &W, float *C, common::ThreadPool *pool, int nth);
 
 }  // namespace p40

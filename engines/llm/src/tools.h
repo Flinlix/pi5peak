@@ -5,7 +5,7 @@
 #include <string>
 #include <vector>
 
-#include "json.h"
+#include "common/json.h"
 
 namespace g4 {
 
@@ -13,8 +13,8 @@ namespace g4 {
 // wrapped as {"type": "function", "function": {...}}.
 struct ToolSpec {
     std::string name, description;
-    Json parameters;   // Null: no parameters
-    static ToolSpec from_json(const Json &j);
+    common::Json parameters;   // Null: no parameters
+    static ToolSpec from_json(const common::Json &j);
 };
 
 // Per reply: refuse (default) reads a call and answers that no tool runs; withhold never lets
@@ -26,7 +26,7 @@ enum class ToolPolicy { Refuse, Withhold, Yield, Registry };
 
 struct ToolCall {
     std::string id, name;
-    Json arguments;            // an object
+    common::Json arguments;            // an object
     // "ok" (handed over / run), "unreadable", "unknown_tool", "wrong_arguments", "refused",
     // "limit", "unfinished" (cut by a cancel or the token limit), "not_run"
     std::string status;
@@ -51,9 +51,9 @@ std::string render_declaration(const ToolSpec &t);
 // The text between <|tool_call> and <tool_call|> ("call:NAME{k:v,...}", strings quoted with
 // <|"|>). Strict: leftover text, duplicate keys, unclosed values, depth > 100 or non-object
 // arguments are unreadable. A bare word is read as text where the schema says string.
-bool parse_call(const std::string &text, const std::vector<ToolSpec> &specs, std::string &name, Json &args);
+bool parse_call(const std::string &text, const std::vector<ToolSpec> &specs, std::string &name, common::Json &args);
 // "" if the arguments fit the schema, else the reason (as the reference words it).
-std::string check_arguments(const ToolSpec &t, const Json &args);
+std::string check_arguments(const ToolSpec &t, const common::Json &args);
 // {"error": kind, "message": "the tool call failed: <message>. try again|do not call again"}
 std::string failure(const std::string &kind, const std::string &message, bool may_call_again);
 // A result from a runner or the caller: reworded if it is a failure object; "" if it is fine.

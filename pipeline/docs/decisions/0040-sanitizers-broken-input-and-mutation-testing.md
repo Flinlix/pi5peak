@@ -39,7 +39,7 @@ were 10 kinds of failure. One of the valid files had also shown one. Fixed:
 
 Valid files load as before. After these fixes, 100 s a kind (about 1.8 million inputs, the texts also
 through the installed models' tokenizers) found only the failure that was left:
-- **JSON with text that is not valid UTF-8** (`engines/llm/src/json.cpp`). After a broken first byte, the writer
+- **JSON with text that is not valid UTF-8** (`engines/llm/src/json.cpp`, now `engines/common/src/json.cpp`). After a broken first byte, the writer
   took the next bytes into one character, so letters were lost, and it could write a lone surrogate, which
   the reader refuses. Each broken part is written as U+FFFD now, and what follows is kept (the owner's
   decision). All 1 112 064 valid characters are written as before, and 300 000 random

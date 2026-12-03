@@ -9,10 +9,11 @@
 
 #include "kernels.h"
 
+namespace common { class ThreadPool; }
+
 namespace stt {
 
 class TorchCkpt;
-class ThreadPool;
 
 constexpr int kMel = 128;
 constexpr int kHop = 160;
@@ -29,7 +30,7 @@ constexpr int kJoint = 8198;   // 8192 tokens + blank + 5 durations
 constexpr int kConvK = 9;
 constexpr int kPosMax = 750;    // largest |i - k| in the position table: 751 encoder frames (60 s)
 
-struct Ctx { ThreadPool *pool = nullptr; int nth = 1; };
+struct Ctx { common::ThreadPool *pool = nullptr; int nth = 1; };
 
 // Profiling for the pk CLI (STT_PROF), not for library users: per-stage time in ms,
 // accumulated while g_prof_on is set; see prof_report(). Process-wide and not thread safe.

@@ -32,7 +32,7 @@ static std::string prec_name(Prec p, int block) {
 Recognizer::Recognizer(const std::string &dir, RecognizerConfig cfg) : cfg_(cfg) {
     const double t0 = now_ms();
     if (cfg_.threads < 1) throw std::runtime_error("recognizer: threads must be >= 1");
-    pool_ = std::make_unique<ThreadPool>(cfg_.threads, cfg_.first_cpu);
+    pool_ = std::make_unique<common::ThreadPool>(cfg_.threads, cfg_.first_cpu);
     Ctx c{pool_.get(), cfg_.threads};
     if (cfg_.i8_block < 0) throw std::runtime_error("recognizer: i8_block must be >= 0");
     const std::string wf = dir + "/pk-" + prec_name(cfg_.prec, cfg_.i8_block) + ".pkw";

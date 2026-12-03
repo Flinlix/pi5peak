@@ -7,7 +7,7 @@
 #include <vector>
 
 #include "kernels.h"
-#include "threadpool.h"
+#include "common/threadpool.h"
 
 using namespace stt;
 
@@ -16,7 +16,7 @@ static double now_ms() { return std::chrono::duration<double, std::milli>(std::c
 int main(int argc, char **argv) {
     const int nth = argc > 1 ? atoi(argv[1]) : 4;
     const bool check = argc > 2 && argv[2][0] == 'c';   // also the slow scalar reference
-    ThreadPool pool(nth, 0);
+    common::ThreadPool pool(nth, 0);
     std::mt19937 rng(1);
     std::normal_distribution<float> nd(0, 1);
     for (int KB : {0, 256, 128}) {

@@ -17,8 +17,8 @@
 #include <string>
 #include <vector>
 
+#include "common/json.h"
 #include "../../engines/llm/src/gguf.h"
-#include "../../engines/llm/src/json.h"
 #include "../../engines/llm/src/tokenizer.h"
 #include "../../engines/llm/src/tools.h"
 #include "../../engines/llm/src/weightfile.h"
@@ -27,7 +27,6 @@
 #include "../../engines/stt/src/audio.h"
 #include "../../engines/stt/src/ckpt.h"
 #include "../../engines/stt/src/model.h"
-#include "../../engines/tts/src/json.h"
 #include "../../engines/tts/src/model.h"
 #include "../../engines/tts/src/normalize.h"
 #include "../../engines/tts/src/safetensors.h"
@@ -119,16 +118,16 @@ static void gguf(const std::string &f) {
 }
 // What is parsed and written must be read again as the same: the daemon and the model rely on it.
 static void json(const std::string &f) {
-    const std::string s = g4::read_file(f);
+    const std::string s = common::read_file(f);
     try {
-        const std::string once = g4::Json::parse(s).dump();   // throws for a number out of range (infinity)
+        const std::string once = common::Json::parse(s).dump();   // throws for a number out of range (infinity)
         std::string twice;
-        try { twice = g4::Json::parse(once).dump(); } catch (const std::exception &e) { broken(std::string("written JSON is refused: ") + e.what()); }
+        try { twice = common::Json::parse(once).dump(); } catch (const std::exception &e) { broken(std::string("written JSON is refused: ") + e.what()); }
         if (once != twice) broken("JSON written twice differs");
-        const g4::ToolSpec t = g4::ToolSpec::from_json(g4::Json::parse(s));
+        const g4::ToolSpec t = g4::ToolSpec::from_json(common::Json::parse(s));
         use(t.name.data(), t.name.size());
     } catch (const std::exception &) {}
-    const p40::Json j = p40::Json::parse(s);
+    const common::Json j = common::Json::parse(s);
     use(j.str.data(), j.str.size());
 }
 static void tokenizer(const std::string &f) {
@@ -138,7 +137,7 @@ static void tokenizer(const std::string &f) {
 }
 // Text as the transcriber, the model or a client may give it, valid UTF-8 or not
 static void text(const std::string &f) {
-    const std::string s = g4::read_file(f);
+    const std::string s = common::read_file(f);
     for (p40::Lang l : {p40::Lang::De, p40::Lang::En, p40::Lang::Fr, p40::Lang::Es, p40::Lang::Pt}) {
         const std::string n = p40::normalize_text(s, l);
         use(n.data(), n.size());

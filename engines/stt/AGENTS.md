@@ -52,7 +52,7 @@ transcript follows as fast as possible.
 4. What cannot be done is refused with its cause, never approximated silently.
    Checked by: `../../tools/checks/fuzz_inputs.cpp` (broken WAV, checkpoint and vocabulary files).
 5. Every loop ends, and every error names its cause.
-   Checked by: `tests/pool_test.cpp` (the thread pool only).
+   Checked by: `../common/tests/pool_test.cpp` (the shared thread pool only).
 6. Decisions are recorded in `docs/decisions/`, one record per decision with the
    measurement behind it, in the same commit as the code.
    Checked by: no automatic test.

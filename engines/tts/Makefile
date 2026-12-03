@@ -11,6 +11,13 @@ OBJ := $(patsubst src/%.cpp,build/%.o,$(SRC))
 
 all: build/p40 build/libp40.a build/tok_dump build/norm_dump
 
+# the helpers the engines share (../common): its headers, and its library linked into each program
+CPPFLAGS := -I../common/include
+COMMON := ../common/build/libcommon.a
+COMMON_H := $(wildcard ../common/include/common/*.h)
+$(COMMON): FORCE
+	$(MAKE) -C ../common build/libcommon.a
+
 # the compiler and its flags: everything is compiled again when they, or this file, change
 build/flags: FORCE
 	@mkdir -p build
@@ -18,49 +25,46 @@ build/flags: FORCE
 FORCE:
 
 # src/*.inc: generated tables that sources include (normalize.cpp: unicode_upper.inc)
-build/%.o: src/%.cpp $(wildcard src/*.h src/*.inc) Makefile build/flags | build
-	$(CXX) $(CXXFLAGS) -c $< -o $@
+build/%.o: src/%.cpp $(wildcard src/*.h src/*.inc) $(COMMON_H) Makefile build/flags | build
+	$(CXX) $(CXXFLAGS) $(CPPFLAGS) -c $< -o $@
 
 # the library the pipeline links: everything except the CLI
 build/libp40.a: $(OBJ)
 	rm -f $@   # or the objects of removed sources would stay in it
 	ar rcs $@ $^
 
-build/p40: src/main.cpp $(OBJ)
-	$(CXX) $(CXXFLAGS) $^ -o $@
+build/p40: src/main.cpp $(OBJ) $(COMMON)
+	$(CXX) $(CXXFLAGS) $(CPPFLAGS) $^ -o $@
 
-build/tok_dump: tests/tok_dump.cpp $(OBJ)
-	$(CXX) $(CXXFLAGS) -Isrc $^ -o $@
+build/tok_dump: tests/tok_dump.cpp $(OBJ) $(COMMON)
+	$(CXX) $(CXXFLAGS) $(CPPFLAGS) -Isrc $^ -o $@
 
 # kernel microbenchmarks (decision 0002)
-build/bench_kernels: tests/bench_kernels.cpp $(OBJ)
-	$(CXX) $(CXXFLAGS) -Isrc $^ -o $@
-build/incremental_test: tests/incremental_test.cpp $(OBJ)
-	$(CXX) $(CXXFLAGS) -Isrc $^ -o $@
+build/bench_kernels: tests/bench_kernels.cpp $(OBJ) $(COMMON)
+	$(CXX) $(CXXFLAGS) $(CPPFLAGS) -Isrc $^ -o $@
+build/incremental_test: tests/incremental_test.cpp $(OBJ) $(COMMON)
+	$(CXX) $(CXXFLAGS) $(CPPFLAGS) -Isrc $^ -o $@
 # first audio, extend and frame costs, and the outputs a change must keep bit for bit
-build/bench_start: tests/bench_start.cpp $(OBJ)
-	$(CXX) $(CXXFLAGS) -Isrc $^ -o $@
+build/bench_start: tests/bench_start.cpp $(OBJ) $(COMMON)
+	$(CXX) $(CXXFLAGS) $(CPPFLAGS) -Isrc $^ -o $@
 # a decode-like memory load on cores 1-3 to measure beside (decision 0011): build/membw SECONDS
 build/membw: tests/membw.cpp | build
-	$(CXX) $(CXXFLAGS) $< -o $@
-build/incremental_probe: tests/incremental_probe.cpp $(OBJ)
-	$(CXX) $(CXXFLAGS) -Isrc $^ -o $@
-build/voice_cache_test: tests/voice_cache_test.cpp $(OBJ)
-	$(CXX) $(CXXFLAGS) -Isrc $^ -o $@
-build/q8_round_check: tests/q8_round_check.cpp $(OBJ)
-	$(CXX) $(CXXFLAGS) -Isrc $^ -o $@
-build/pool_test: tests/pool_test.cpp build/threadpool.o
-	$(CXX) $(CXXFLAGS) -Isrc $^ -o $@
+	$(CXX) $(CXXFLAGS) $(CPPFLAGS) $< -o $@
+build/incremental_probe: tests/incremental_probe.cpp $(OBJ) $(COMMON)
+	$(CXX) $(CXXFLAGS) $(CPPFLAGS) -Isrc $^ -o $@
+build/voice_cache_test: tests/voice_cache_test.cpp $(OBJ) $(COMMON)
+	$(CXX) $(CXXFLAGS) $(CPPFLAGS) -Isrc $^ -o $@
+build/q8_round_check: tests/q8_round_check.cpp $(OBJ) $(COMMON)
+	$(CXX) $(CXXFLAGS) $(CPPFLAGS) -Isrc $^ -o $@
 
-# the thread pool (a late worker must not hang), the Q8 activation rounding as lround for every
+# the Q8 activation rounding as lround for every
 # float (decision 0009), incremental text bit for bit (decision 0005), and the text normalization of every language against the reference's output for its corpus
 # (tests/norm_expected_<lang>.txt, written by make norm-expected); the speech is checked by
 # ../../pipeline/tests/engines_test.py
 NORM_LANGS := de en fr es pt
 # the corpus of a language: tests/norm_corpus.txt (de) or tests/norm_corpus_<lang>.txt
 NORM_CORPUS = c=tests/norm_corpus_$$l.txt; [ $$l != de ] || c=tests/norm_corpus.txt
-test: build/pool_test build/norm_dump build/incremental_test build/q8_round_check build/voice_cache_test
-	$(T) ./build/pool_test
+test: build/norm_dump build/incremental_test build/q8_round_check build/voice_cache_test
 	$(TM) ./build/q8_round_check
 	$(TM) ./build/incremental_test models/de models/voices/4Mn9VfG2wsLLEzi5.safetensors
 	$(TM) ./build/voice_cache_test models/de models/voices/4Mn9VfG2wsLLEzi5.safetensors
@@ -82,7 +86,7 @@ bench-kernels: build/bench_kernels
 	./build/bench_kernels
 
 build/norm_dump: tests/norm_dump.cpp build/normalize.o
-	$(CXX) $(CXXFLAGS) -Isrc $^ -o $@
+	$(CXX) $(CXXFLAGS) $(CPPFLAGS) -Isrc $^ -o $@
 
 build:
 	mkdir -p build

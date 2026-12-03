@@ -3,11 +3,11 @@
 // Exits 1 on a wrong count; a hang is caught by make test's timeout.
 #include <atomic>
 #include <cstdio>
-#include "threadpool.h"
+#include "common/threadpool.h"
 int main() {
     std::atomic<int> sum{0};
     for (int i = 0; i < 5000; i++) {
-        stt::ThreadPool p(4);
+        common::ThreadPool p(4);
         if (i % 2) p.run(4, [&](int, int) { sum.fetch_add(1); });
     }
     printf("5000 pools, %d job parts run (expect 10000)\n", sum.load());

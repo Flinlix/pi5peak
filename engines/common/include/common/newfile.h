@@ -16,7 +16,7 @@
 #include <stdexcept>
 #include <string>
 
-namespace g4 {
+namespace common {
 
 class NewFile {
 public:
@@ -88,4 +88,4 @@ private:
     std::string path_, dir_, tmp_;
 };
 
-}  // namespace g4
+}  // namespace common

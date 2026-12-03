@@ -9,7 +9,7 @@ import re
 import subprocess
 import sys
 
-TARGETS = {".": ["check", "test"], "engines/stt": ["test"], "engines/tts": ["test"], "engines/llm": ["test", "tools-check", "tool-test"], "pipeline": ["test"]}
+TARGETS = {".": ["check", "test"], "engines/common": ["test"], "engines/stt": ["test"], "engines/tts": ["test"], "engines/llm": ["test", "tools-check", "tool-test"], "pipeline": ["test"]}
 PROGRAM = re.compile(r"^(?:\S*python3?\s+(?:tests/|tools/|-m\s)|(?:\./)?build/|timeout\s)")
 
 

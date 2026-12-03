@@ -6,35 +6,35 @@
 #include <cstdio>
 #include <string>
 #include <vector>
-#include "../src/json.h"
+#include "common/json.h"
 #include "../src/session.h"
 using namespace g4;
 
-static Json S(const std::string &v) { return Json::str_of(v); }
-static Json obj() { Json o; o.kind = Json::Obj; return o; }
-static Json arr() { Json o; o.kind = Json::Arr; return o; }
-static Json msg(const std::string &role, const std::string &content) { Json m = obj(); m.obj.emplace_back("role", S(role)); m.obj.emplace_back("content", S(content)); return m; }
+static common::Json S(const std::string &v) { return common::Json::str_of(v); }
+static common::Json obj() { common::Json o; o.kind = common::Json::Obj; return o; }
+static common::Json arr() { common::Json o; o.kind = common::Json::Arr; return o; }
+static common::Json msg(const std::string &role, const std::string &content) { common::Json m = obj(); m.obj.emplace_back("role", S(role)); m.obj.emplace_back("content", S(content)); return m; }
 
 // the assistant message(s) for one reply: calls with their results, then the text
-static void add_reply(Json &msgs, const ReplyStats &r, const std::string &text) {
-    Json a = msg("assistant", text);
-    Json calls = arr();
-    std::vector<Json> results;
+static void add_reply(common::Json &msgs, const ReplyStats &r, const std::string &text) {
+    common::Json a = msg("assistant", text);
+    common::Json calls = arr();
+    std::vector<common::Json> results;
     for (auto &c : r.tool_calls) {
         if (c.status == "unfinished") continue;
-        Json f = obj(); f.obj.emplace_back("name", S(c.name)); f.obj.emplace_back("arguments", c.arguments.kind == Json::Obj ? c.arguments : obj());
-        Json tc = obj(); tc.obj.emplace_back("id", S(c.id)); tc.obj.emplace_back("function", f);
+        common::Json f = obj(); f.obj.emplace_back("name", S(c.name)); f.obj.emplace_back("arguments", c.arguments.kind == common::Json::Obj ? c.arguments : obj());
+        common::Json tc = obj(); tc.obj.emplace_back("id", S(c.id)); tc.obj.emplace_back("function", f);
         calls.arr.push_back(tc);
-        Json t = msg("tool", c.result); t.obj.emplace_back("tool_call_id", S(c.id));
+        common::Json t = msg("tool", c.result); t.obj.emplace_back("tool_call_id", S(c.id));
         results.push_back(t);
     }
     if (!calls.arr.empty()) a.obj.emplace_back("tool_calls", calls);
     msgs.arr.push_back(a);
     for (auto &t : results) msgs.arr.push_back(t);
 }
-static void dump(const char *name, Session &s, const Json &tools, const Json &msgs) {
+static void dump(const char *name, Session &s, const common::Json &tools, const common::Json &msgs) {
     s.idle_work();
-    Json o = obj();
+    common::Json o = obj();
     o.obj.emplace_back("name", S(name)); o.obj.emplace_back("tools", tools); o.obj.emplace_back("messages", msgs);
     o.obj.emplace_back("cache", S(s.cache_text()));
     printf("%s\n", o.dump().c_str());
@@ -52,7 +52,7 @@ int main(int argc, char **argv) {
     if (argc < 2) { fprintf(stderr, "usage: tool_test <model.g4w> [tools.json]\n"); return 2; }
     SessionConfig cfg; cfg.model_path = argv[1]; cfg.max_reply_tokens = 80; cfg.kv_cache_dir = "-";
     Session s(cfg);
-    Json tools = Json::parse(read_file(argc > 2 ? argv[2] : "tests/data/tools_live.json"));
+    common::Json tools = common::Json::parse(common::read_file(argc > 2 ? argv[2] : "tests/data/tools_live.json"));
     std::vector<ToolSpec> specs;
     for (auto &t : tools.arr) specs.push_back(ToolSpec::from_json(t));
     const std::string sys = "Du bist ein Sprachassistent. Antworte kurz auf Deutsch. Nutze die Werkzeuge, wenn sie helfen.";
@@ -65,7 +65,7 @@ int main(int argc, char **argv) {
         throw std::runtime_error("no such tool here");
     };
 
-    Json m;
+    common::Json m;
     auto fresh = [&](const ToolOptions &o) {   // each scenario in its own conversation
         s.begin(sys, specs);
         s.set_tool_options(o);
@@ -98,7 +98,7 @@ int main(int argc, char **argv) {
     add_reply(m, r, r.text);
     r = ask("Stell einen Timer auf zehn Minuten.", "yield owed");
     if (r.stop == StopReason::ToolCall) {
-        Json nr = obj(); nr.obj.emplace_back("error", S("not_run")); nr.obj.emplace_back("message", S("the call was not run: the user asked something new"));
+        common::Json nr = obj(); nr.obj.emplace_back("error", S("not_run")); nr.obj.emplace_back("message", S("the call was not run: the user asked something new"));
         r.tool_calls.back().result = nr.dump();
     } else { fail("yield owed: no call"); }
     add_reply(m, r, r.text);

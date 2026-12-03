@@ -6,7 +6,7 @@
 #include <cstring>
 #include <stdexcept>
 
-#include "threadpool.h"
+#include "common/threadpool.h"
 
 namespace p40 {
 
@@ -133,7 +133,7 @@ static inline void kern_rows(const float *A, int lda, int m0, int m1, const floa
 constexpr int kKChunk = 512;      // k values of a panel part (32 KB of the panel)
 constexpr int kChunkRows = 128;   // the most rows a thread's work in parts may have
 
-void sgemm(const float *A, int M, const PackedF32 &W, const float *bias, float *C, ThreadPool *pool, int nth, int lda) {
+void sgemm(const float *A, int M, const PackedF32 &W, const float *bias, float *C, common::ThreadPool *pool, int nth, int lda) {
     const int K = W.K, N = W.N, np = (N + 15) / 16;
     if (lda <= 0) lda = K;
     // padded bias so a panel can always read 16 values
@@ -166,8 +166,8 @@ void sgemm(const float *A, int M, const PackedF32 &W, const float *bias, float *
     const bool by_rows = np < 2 * nth && M >= 8 * nth;
     pool->run(nth, [&](int tid, int n) {
         int a, b;
-        if (by_rows) { ThreadPool::split(M, tid, n, 4, a, b); work(a, b, 0, np); }
-        else { ThreadPool::split(np, tid, n, 1, a, b); work(0, M, a, b); }
+        if (by_rows) { common::ThreadPool::split(M, tid, n, 4, a, b); work(a, b, 0, np); }
+        else { common::ThreadPool::split(np, tid, n, 1, a, b); work(0, M, a, b); }
     });
 }
 
@@ -240,7 +240,7 @@ void F16Mat::set(const float *W, int n, int k) {
     for (size_t i = 0; i < w.size(); i++) w[i] = (_Float16)W[i];
 }
 
-void gemv_f16(const float *x, int M, const F16Mat &W, const float *bias, float *y, ThreadPool *pool, int nth) {
+void gemv_f16(const float *x, int M, const F16Mat &W, const float *bias, float *y, common::ThreadPool *pool, int nth) {
     const int K = W.K, N = W.N;
     auto work = [&](int o0, int o1) {
         for (int o = o0; o < o1; o++) {
@@ -260,7 +260,7 @@ void gemv_f16(const float *x, int M, const F16Mat &W, const float *bias, float *
         }
     };
     if (!pool || nth <= 1) { work(0, N); return; }
-    pool->run(nth, [&](int tid, int n) { int a, b; ThreadPool::split(N, tid, n, 16, a, b); work(a, b); });
+    pool->run(nth, [&](int tid, int n) { int a, b; common::ThreadPool::split(N, tid, n, 16, a, b); work(a, b); });
 }
 
 // ---------------------------------------------------------------- Q8_0
@@ -349,7 +349,7 @@ static inline void q8_tile(const uint8_t *grp, int nb, const Q8Act &A, int m0, f
     for (int t = 0; t < MT; t++) vst1q_f32(C + (size_t)(m0 + t) * N + o, acc[t]);
 }
 
-void gemm_q8(const Q8Act &A, const Q8Mat &W, float *C, ThreadPool *pool, int nth) {
+void gemm_q8(const Q8Act &A, const Q8Mat &W, float *C, common::ThreadPool *pool, int nth) {
     if (A.K != W.K) throw std::runtime_error("gemm_q8: K mismatch");
     const int K = W.K, N = W.N, M = A.M, nb = K / 32;
     auto work = [&](int o0, int o1) {
@@ -366,7 +366,7 @@ void gemm_q8(const Q8Act &A, const Q8Mat &W, float *C, ThreadPool *pool, int nth
         }
     };
     if (!pool || nth <= 1) { work(0, N); return; }
-    pool->run(nth, [&](int tid, int n) { int a, b; ThreadPool::split(N, tid, n, 4, a, b); work(a, b); });
+    pool->run(nth, [&](int tid, int n) { int a, b; common::ThreadPool::split(N, tid, n, 4, a, b); work(a, b); });
 }
 
 }  // namespace p40

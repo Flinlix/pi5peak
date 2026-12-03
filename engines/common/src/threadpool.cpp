@@ -1,4 +1,4 @@
-#include "threadpool.h"
+#include "common/threadpool.h"
 
 #include <linux/futex.h>
 #include <pthread.h>
@@ -9,7 +9,7 @@
 #include <chrono>
 #include <stdexcept>
 
-namespace stt {
+namespace common {
 
 static void futex_wait(std::atomic<uint32_t> *a, uint32_t v) {
     syscall(SYS_futex, (uint32_t *)a, FUTEX_WAIT_PRIVATE, v, nullptr, nullptr, 0);
@@ -82,4 +82,4 @@ void ThreadPool::run(int nth, const std::function<void(int, int)> &fn) {
     while (done_.load(std::memory_order_acquire) < nth - 1) __asm__ volatile("yield");
 }
 
-}  // namespace stt
+}  // namespace common

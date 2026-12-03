@@ -11,8 +11,9 @@ local branch `history`, which is never pushed.
 
 Main goal (2026-11-24): the shortest time from push-to-talk release (end of the user's
 question, STT) to the first audible audio of the reply (TTS). STT and TTS work sentence by
-sentence and TTS streams. The engines stay separate libraries (each in its directory,
-with its own public headers, build and decisions), developed together and measured end to end
+sentence and TTS streams. The engines stay separate libraries (each in its directory under `engines/`,
+with its own public headers, build and decisions; what they share, writing a file whole, the
+thread pool of stt and tts and JSON, is one library, `engines/common/`, since 2026-12-03), developed together and measured end to end
 as the full pipeline (`pipeline/`).
 Interruption: pressing push-to-talk at any moment stops playback and generation instantly
 and starts STT; reply text that was not played yet is cut from the LLM context.

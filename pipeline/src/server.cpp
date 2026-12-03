@@ -24,14 +24,14 @@
 #include <set>
 #include <string>
 
-#include "../../engines/llm/src/json.h"
+#include "common/json.h"
 #include "alsa.h"
 #include "gpio.h"
 #include "pipeline.h"
 
 namespace vp {
 
-using g4::Json;
+using common::Json;
 
 namespace {
 Json J() { Json o; o.kind = Json::Obj; return o; }

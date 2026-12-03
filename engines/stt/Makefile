@@ -8,37 +8,44 @@ OBJ := $(patsubst src/%.cpp,build/%.o,$(SRC))
 
 all: build/pk build/libpk.a build/ckpt_list
 
+# the helpers the engines share (../common): its headers, and its library linked into each program
+CPPFLAGS := -I../common/include
+COMMON := ../common/build/libcommon.a
+COMMON_H := $(wildcard ../common/include/common/*.h)
+$(COMMON): FORCE
+	$(MAKE) -C ../common build/libcommon.a
+
 # the compiler and its flags: everything is compiled again when they, or this file, change
 build/flags: FORCE
 	@mkdir -p build
 	@echo '$(CXX) $(CXXFLAGS)' | cmp -s - $@ || echo '$(CXX) $(CXXFLAGS)' > $@
 FORCE:
 
-build/%.o: src/%.cpp $(wildcard src/*.h) Makefile build/flags | build
-	$(CXX) $(CXXFLAGS) -c $< -o $@
+build/%.o: src/%.cpp $(wildcard src/*.h) $(COMMON_H) Makefile build/flags | build
+	$(CXX) $(CXXFLAGS) $(CPPFLAGS) -c $< -o $@
 
 # the library the pipeline links: everything except the CLI
 build/libpk.a: $(OBJ)
 	rm -f $@   # or the objects of removed sources would stay in it
 	ar rcs $@ $^
 
-build/pk: src/main.cpp $(OBJ)
-	$(CXX) $(CXXFLAGS) $^ -o $@
+build/pk: src/main.cpp $(OBJ) $(COMMON)
+	$(CXX) $(CXXFLAGS) $(CPPFLAGS) $^ -o $@
 
 build/ckpt_list: tests/ckpt_list.cpp build/ckpt.o
-	$(CXX) $(CXXFLAGS) -Isrc $^ -o $@
+	$(CXX) $(CXXFLAGS) $(CPPFLAGS) -Isrc $^ -o $@
 
-build/i8_check: tests/i8_check.cpp $(OBJ)
-	$(CXX) $(CXXFLAGS) -Isrc $^ -o $@
-build/i8_cold: tests/i8_cold.cpp $(OBJ)
-	$(CXX) $(CXXFLAGS) -Isrc $^ -o $@
+build/i8_check: tests/i8_check.cpp $(OBJ) $(COMMON)
+	$(CXX) $(CXXFLAGS) $(CPPFLAGS) -Isrc $^ -o $@
+build/i8_cold: tests/i8_cold.cpp $(OBJ) $(COMMON)
+	$(CXX) $(CXXFLAGS) $(CPPFLAGS) -Isrc $^ -o $@
 # the int8 kernel against its scalar reference and f32, then its speed hot and streamed (decision 0003)
 i8-check: build/i8_check build/i8_cold
 	./build/i8_check 4 c
 	./build/i8_cold
 
-build/mel_check: tests/mel_check.cpp $(OBJ)
-	$(CXX) $(CXXFLAGS) -Isrc $^ -o $@
+build/mel_check: tests/mel_check.cpp $(OBJ) $(COMMON)
+	$(CXX) $(CXXFLAGS) $(CPPFLAGS) -Isrc $^ -o $@
 
 # the weight file mel_check loads: the first run of build/pk converts model_weights.ckpt into it
 # (under a minute, once: 38 to 43 s, pipeline decision 0007; the pipeline's first run does the same)
@@ -47,11 +54,7 @@ models/nemo/pk-i8b256.pkw: | build/pk
 	$(TM) ./build/pk transcribe build/sweep.wav >/dev/null
 
 # needs the model (scripts/fetch-models.sh)
-build/pool_test: tests/pool_test.cpp build/threadpool.o
-	$(CXX) $(CXXFLAGS) -Isrc $^ -o $@
-
-test: build/mel_check build/pool_test models/nemo/pk-i8b256.pkw
-	$(T) ./build/pool_test
+test: build/mel_check models/nemo/pk-i8b256.pkw
 	$(T) python3 tests/sweep_wav.py build/sweep.wav
 	$(TM) ./build/mel_check build/sweep.wav
 	for q in 04 08 13; do $(TM) ./build/mel_check ../../pipeline/bench/audio/q$$q.wav || exit 1; done

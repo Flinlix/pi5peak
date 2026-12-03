@@ -22,7 +22,7 @@
 #include "../src/session.h"
 #include "../src/tokenizer.h"
 #undef private
-#include "../src/json.h"
+#include "common/json.h"
 #include "../src/threadpool.h"
 #include "../src/weightfile.h"
 
@@ -136,7 +136,7 @@ static SessionConfig config(int ctx, int reply, bool draft = false) {
     if (draft) c.drafter_path = "stand-in";
     return c;
 }
-static const std::vector<ToolSpec> kTools = {ToolSpec::from_json(Json::parse(
+static const std::vector<ToolSpec> kTools = {ToolSpec::from_json(common::Json::parse(
     "{\"name\":\"t\",\"description\":\"d\",\"parameters\":{\"type\":\"object\",\"properties\":{\"a\":{\"type\":\"string\"}}}}"))};
 static int ran = 0;
 static ToolOptions options(ToolPolicy p, const std::string &result = "R") {
@@ -409,9 +409,9 @@ static void heard() {
 static void numbers() {
     bool same = true;
     for (const char *n : {"12345678901234567890", "-9007199254740993", "9007199254740992", "9007199254740991", "-7", "0"})
-        same = same && Json::parse(n).dump() == n;
+        same = same && common::Json::parse(n).dump() == n;
     check(same, "whole numbers of any size are written as they were read");
-    check(!error_of([] { Json::parse(std::string(400, '9')).dump(); }).empty(), "a number out of a double's range is refused as before");
+    check(!error_of([] { common::Json::parse(std::string(400, '9')).dump(); }).empty(), "a number out of a double's range is refused as before");
 }
 
 int main() {

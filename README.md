@@ -179,9 +179,10 @@ share it only on a trusted network.
 | `engines/stt/` | parakeet-tdt-0.6b-v3 in C++: exact re-encodes of the growing utterance, int8 encoder |
 | `engines/llm/` | Gemma 4 E2B in C++: KV cache kept across turns, partial prefill while the user speaks, replies drafted to the partial question while the user speaks, MTP speculative decoding, tool calls as in llama-cpp-conversation |
 | `engines/tts/` | Phonon 40m and 31M in C++: one model per language (de, en, fr, es, pt), chunk-by-chunk synthesis, 102 voices, each language's text normalization exactly as the reference runtime's |
+| `engines/common/` | what the engines share: a file written whole or not at all, a pinned thread pool (stt and tts), JSON |
 | `pipeline/` | the daemon `pi5peak` that joins them, the socket protocol, the Python package, the web UI and the end-to-end benchmark |
 
-The engines are independent libraries; only `pipeline/` uses them. `make` builds everything,
+The engines are independent libraries (sharing only `engines/common/`); only `pipeline/` uses them. `make` builds everything,
 `make test` runs the static checks and every test that needs only the models (after
 `./install.sh --dev`, about 8 minutes); the comparisons with the reference runtimes need each
 part's `scripts/setup-reference.sh`.

@@ -7,7 +7,7 @@
 #include <cstring>
 #include <stdexcept>
 
-#include "threadpool.h"
+#include "common/threadpool.h"
 
 namespace stt {
 
@@ -57,7 +57,7 @@ static inline void kern(const float *A, int lda, const float *P, int K, const fl
     }
 }
 
-void sgemm(const float *A, int M, const PackedF32 &W, const float *bias, float *C, ThreadPool *pool, int nth) {
+void sgemm(const float *A, int M, const PackedF32 &W, const float *bias, float *C, common::ThreadPool *pool, int nth) {
     const int K = W.K, N = W.N, np = (N + 15) / 16;
     const int lda = K;
     // padded bias so a panel can always read 16 values
@@ -83,8 +83,8 @@ void sgemm(const float *A, int M, const PackedF32 &W, const float *bias, float *
     const bool by_rows = np < 2 * nth && M >= 8 * nth;
     pool->run(nth, [&](int tid, int n) {
         int a, b;
-        if (by_rows) { ThreadPool::split(M, tid, n, 4, a, b); work(a, b, 0, np); }
-        else { ThreadPool::split(np, tid, n, 1, a, b); work(0, M, a, b); }
+        if (by_rows) { common::ThreadPool::split(M, tid, n, 4, a, b); work(a, b, 0, np); }
+        else { common::ThreadPool::split(np, tid, n, 1, a, b); work(0, M, a, b); }
     });
 }
 
@@ -188,7 +188,7 @@ static inline void kern16(const float *A, int lda, const float16_t *P, int K, co
     }
 }
 
-void sgemm_f16(const float *A, int M, const PackedF16 &W, const float *bias, float *C, ThreadPool *pool, int nth) {
+void sgemm_f16(const float *A, int M, const PackedF16 &W, const float *bias, float *C, common::ThreadPool *pool, int nth) {
     const int K = W.K, N = W.N, np = (N + 15) / 16;
     const int lda = K;
     std::vector<float> bpad;
@@ -213,8 +213,8 @@ void sgemm_f16(const float *A, int M, const PackedF16 &W, const float *bias, flo
     const bool by_rows = np < 2 * nth && M >= 8 * nth;
     pool->run(nth, [&](int tid, int n) {
         int a, b;
-        if (by_rows) { ThreadPool::split(M, tid, n, 4, a, b); work(a, b, 0, np); }
-        else { ThreadPool::split(np, tid, n, 1, a, b); work(0, M, a, b); }
+        if (by_rows) { common::ThreadPool::split(M, tid, n, 4, a, b); work(a, b, 0, np); }
+        else { common::ThreadPool::split(np, tid, n, 1, a, b); work(0, M, a, b); }
     });
 }
 
@@ -339,7 +339,7 @@ static inline void q8_tile(const uint8_t *grp, int nb, const Q8Act &A, int m0, f
     for (int t = 0; t < MT; t++) vst1q_f32(C + (size_t)(m0 + t) * N + o, acc[t]);
 }
 
-void gemm_q8(const Q8Act &A, const Q8Mat &W, float *C, ThreadPool *pool, int nth) {
+void gemm_q8(const Q8Act &A, const Q8Mat &W, float *C, common::ThreadPool *pool, int nth) {
     if (A.K != W.K) throw std::runtime_error("gemm_q8: K mismatch");
     const int K = W.K, N = W.N, M = A.M, nb = K / 32;
     auto work = [&](int o0, int o1) {
@@ -356,7 +356,7 @@ void gemm_q8(const Q8Act &A, const Q8Mat &W, float *C, ThreadPool *pool, int nth
         }
     };
     if (!pool || nth <= 1) { work(0, N); return; }
-    pool->run(nth, [&](int tid, int n) { int a, b; ThreadPool::split(N, tid, n, 4, a, b); work(a, b); });
+    pool->run(nth, [&](int tid, int n) { int a, b; common::ThreadPool::split(N, tid, n, 4, a, b); work(a, b); });
 }
 
 }  // namespace stt
@@ -422,11 +422,11 @@ void I8Act::quantize_row(const float *row, int r) {
     }
 }
 
-void I8Act::quantize(const float *x, int m, int k, int kb, ThreadPool *pool, int nth) {
+void I8Act::quantize(const float *x, int m, int k, int kb, common::ThreadPool *pool, int nth) {
     prepare(m, k, kb);
     auto rows = [&](int r0, int r1) { for (int r = r0; r < r1; r++) quantize_row(x + (size_t)r * K, r); };
     if (!pool || nth <= 1 || m < 8) { rows(0, m); return; }
-    pool->run(nth, [&](int tid, int n) { int r0, r1; ThreadPool::split(m, tid, n, 1, r0, r1); if (r0 < r1) rows(r0, r1); });
+    pool->run(nth, [&](int tid, int n) { int r0, r1; common::ThreadPool::split(m, tid, n, 1, r0, r1); if (r0 < r1) rows(r0, r1); });
 }
 
 // One tile: 8 columns (panel p) x NT tokens of group g (NT = 1..8: the last group computes only its
@@ -478,7 +478,7 @@ static inline void i8_tile(const I8Act &A, const I8Mat &W, const float *bias, fl
 }
 
 template <bool SILU>
-static void gemm_i8_(const I8Act &A, const I8Mat &W, const float *bias, float *C, ThreadPool *pool, int nth) {
+static void gemm_i8_(const I8Act &A, const I8Mat &W, const float *bias, float *C, common::ThreadPool *pool, int nth) {
     if (A.K != W.K || A.KB != W.KB) throw std::runtime_error("gemm_i8: K or block mismatch");
     const int np = W.N / 8, ng = A.Mp / 8, last = A.M - (ng - 1) * 8;   // tokens in the last group: 1..8
     if (ng == 0) return;
@@ -513,7 +513,7 @@ static void gemm_i8_(const I8Act &A, const I8Mat &W, const float *bias, float *C
     });
 }
 
-void gemm_i8(const I8Act &A, const I8Mat &W, const float *bias, float *C, ThreadPool *pool, int nth, bool silu) {
+void gemm_i8(const I8Act &A, const I8Mat &W, const float *bias, float *C, common::ThreadPool *pool, int nth, bool silu) {
     if (silu) gemm_i8_<true>(A, W, bias, C, pool, nth); else gemm_i8_<false>(A, W, bias, C, pool, nth);
 }
 

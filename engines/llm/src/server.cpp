@@ -38,7 +38,7 @@
 #include <string>
 #include <thread>
 
-#include "json.h"
+#include "common/json.h"
 #include "session.h"
 
 namespace g4 {
@@ -185,12 +185,12 @@ private:
                 }
                 Cmd c;
                 try {
-                    const Json j = Json::parse(line);
-                    const Json *type = j.find("type");
-                    if (!type || type->kind != Json::Str) { send("{\"type\":\"error\",\"message\":\"bad message: no type\"}"); continue; }
+                    const common::Json j = common::Json::parse(line);
+                    const common::Json *type = j.find("type");
+                    if (!type || type->kind != common::Json::Str) { send("{\"type\":\"error\",\"message\":\"bad message: no type\"}"); continue; }
                     c.type = type->str;
-                    if (const Json *t = j.find("text"); t && t->kind == Json::Str) c.text = t->str;
-                    if (const Json *sp = j.find("spoken"); sp && sp->kind == Json::Str) { c.text = sp->str; c.has_spoken = true; }
+                    if (const common::Json *t = j.find("text"); t && t->kind == common::Json::Str) c.text = t->str;
+                    if (const common::Json *sp = j.find("spoken"); sp && sp->kind == common::Json::Str) { c.text = sp->str; c.has_spoken = true; }
                 } catch (const std::exception &e) {
                     send("{\"type\":\"error\",\"message\":\"bad message: " + json_escape(e.what()) + "\"}");
                     continue;

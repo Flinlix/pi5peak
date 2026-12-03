@@ -14,11 +14,12 @@
 
 #include "model.h"
 
+namespace common { class ThreadPool; }
+
 namespace p40 {
 
 class SafeTensors;
 class Tokenizer;
-class ThreadPool;
 
 struct Chunk {
     std::string text;                 // normalized, before prepare_text_prompt
@@ -130,7 +131,7 @@ public:
     const Tokenizer &tokenizer() const { return *tok_; }
 
 private:
-    std::unique_ptr<ThreadPool> pool_;
+    std::unique_ptr<common::ThreadPool> pool_;
     std::unique_ptr<Tokenizer> tok_;
     Weights w_;
     std::unique_ptr<FlowLM> lm_;

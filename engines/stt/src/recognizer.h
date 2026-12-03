@@ -9,7 +9,7 @@
 #include "audio.h"
 #include "model.h"
 #include "stream.h"
-#include "threadpool.h"
+#include "common/threadpool.h"
 
 namespace stt {
 
@@ -37,7 +37,7 @@ public:
 
 private:
     RecognizerConfig cfg_;
-    std::unique_ptr<ThreadPool> pool_;
+    std::unique_ptr<common::ThreadPool> pool_;
     Weights w_;
     std::unique_ptr<Vocab> vocab_;
     std::unique_ptr<Encoder> enc_;

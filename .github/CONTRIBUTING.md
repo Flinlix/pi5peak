@@ -33,7 +33,7 @@ other programs that use the processor before the tests.
 - **A decision record** in the part's `docs/decisions/`, with the measurement, in the same commit as
   the change, if it makes or revises a design decision. A measured idea that was left out gets one too.
 - **The parts stay separate.** `engines/stt/`, `engines/llm/` and `engines/tts/` do not use one another, only
-  `pipeline/` uses all three. Each part's `AGENTS.md` has its goals and rules.
+  `pipeline/` uses all three; what they share is in `engines/common/`. Each part's `AGENTS.md` has its goals and rules.
 - **No new dependency at run time.** The C++ uses the standard library, POSIX, NEON and what is
   linked already; the Python package uses only its standard library.
 - **Your own work.** Only contribute what you may publish under the Apache License 2.0. Name the

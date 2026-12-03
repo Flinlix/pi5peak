@@ -58,7 +58,7 @@ static std::vector<g4::ToolSpec> bench_tools() {
  {"name": "set_timer", "description": "Startet einen Timer.", "parameters": {"type": "object", "properties": {"minutes": {"type": "integer", "description": "Dauer in Minuten"}}, "required": ["minutes"]}}
 ])";
     std::vector<g4::ToolSpec> v;
-    for (auto &t : g4::Json::parse(j).arr) v.push_back(g4::ToolSpec::from_json(t));
+    for (auto &t : common::Json::parse(j).arr) v.push_back(g4::ToolSpec::from_json(t));
     return v;
 }
 
