@@ -1,5 +1,7 @@
 # pi5peak: a push-to-talk voice assistant on custom C++ engines for the Raspberry Pi 5
 
+[![checks](https://github.com/Flinlix/pi5peak/actions/workflows/checks.yml/badge.svg)](https://github.com/Flinlix/pi5peak/actions/workflows/checks.yml)
+
 <!-- start: lead -->
 A voice assistant that runs **entirely on a Raspberry Pi 5, in 2.6 GiB, so a 4 GB Pi is enough**,
 and speaks German, English, French, Spanish and Portuguese, each with a native speech model.
@@ -185,7 +187,7 @@ share it only on a trusted network.
 The engines are independent libraries (sharing only `engines/common/`); only `pipeline/` uses them. `make` builds everything,
 `make test` runs the static checks and every test that needs only the models (after
 `./install.sh --dev`, about 8 minutes); the comparisons with the reference runtimes need each
-part's `scripts/setup-reference.sh`.
+engine's `research/setup-reference.sh`.
 
 ## Documentation
 

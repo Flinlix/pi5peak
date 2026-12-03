@@ -64,14 +64,18 @@ come in, and streamed 24 kHz PCM goes out. A cancel can come at any moment.
 
 ## Layout
 
-- `src/`: the engine
+- `include/p40/`: the public headers (`synth.h` is the library's entry point)
+- `src/`: the engine's sources and private headers
+- `tests/`: the tests, with the normalization corpora and their expected output in `tests/data/`
+- `tools/`: `normgen/` (how the normalizer is generated)
+- `scripts/`: model and voice download
+- `research/`: `setup-reference.sh` (xn-ptts and reftool), the comparisons with the reference
+  (`reference/`: `reftool/`, `compare_norm.py`, `compare_chunks.py`, `cmp_wav.py`), the kernel
+  benchmarks (`microbench/`, `make bench-kernels`) and the probes (`experiments/`)
 - `docs/reference/phonon-40m-architecture.md`: the model spec, with citations into the reference
 - `docs/decisions/`: the decision log
-- `tests/`: comparisons with the reference (`compare_norm.py`, `compare_chunks.py`), the corpora,
-  `bench_kernels.cpp` (`make bench-kernels`)
-- `tools/`: `reftool/` (reference dumps), `normgen/` (how the normalizer is generated),
-  `cmp_wav.py` (SNR between two WAVs)
-- `scripts/`: setup, model and voice download, `setup-reference.sh` (xn-ptts and reftool)
+- `results/`: measured results, one folder each (`results/README.md`)
 - `third_party/`: the reference runtimes (git-ignored)
 - `models/`: the checkpoints, one per language in `models/<lang>/` with its converted weight
   file `p40-q8-dd0.p40w`, and the voices (git-ignored, fetched by `scripts/fetch-models.sh`)
+- The helpers the engines share (JSON, writing a file whole, the thread pool) are `../common/`

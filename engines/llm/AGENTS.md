@@ -89,13 +89,18 @@ its tool semantics are in `docs/reference/tool-semantics-reference.md`.
 
 ## Layout
 
-- `src/` holds the engine: GGUF reader, tokenizer, kernels, model, engine, CLI/server.
-- `research/reference/` holds the llama.cpp-linked reference tools; they are only built for
-  validation (`research/setup-reference.sh` clones and builds llama.cpp at the commit used, then
-  `make ref`).
-- `tests/` holds the session and tool tests (`make test tools-check tool-test`), the
-  tokenizer comparison against llama.cpp (`make tok-check`, on `tok_corpus*.txt`), and the
-  microbenchmarks behind the decisions (`make bench-kernels`: `gemv_bw`, `gemm_bw`, `draft_time`).
+- `include/g4/` holds the public headers (`session.h` is the library's entry point).
+- `src/` holds the engine's sources and private headers: GGUF reader, tokenizer, the engine's own
+  thread pool, kernels, model, mtp, the session (context, reply and tool calls in three files),
+  CLI/server.
+- `tests/` holds the session and tool tests (`make test tool-test`, `make test-nomodels` for those
+  without the model), with their data in `tests/data/`.
+- `research/` holds the llama.cpp-linked reference tools (`reference/`, only built for validation:
+  `research/setup-reference.sh` clones and builds llama.cpp at the commit used, then `make ref`;
+  the tokenizer comparison `make tok-check`), the microbenchmarks behind the decisions
+  (`microbench/`, `make bench-kernels`) and the probes of ideas (`experiments/`).
 - `docs/reference/gemma4-e2b-architecture.md` is the exact model spec.
 - `docs/decisions/` is the decision log.
-- `scripts/` holds the setup and model download scripts.
+- `scripts/` holds the model download script.
+- `results/` holds the measured results, one folder each (`results/README.md`).
+- JSON and writing a file whole come from the engines' shared library, `../common/`.

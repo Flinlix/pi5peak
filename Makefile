@@ -5,7 +5,7 @@
 #   make check    the static checks: prose, Python lint and types (C++ is built with -Werror)
 #   make test     the static checks and every test that needs only the models (./install.sh);
 #                 about 8 minutes. The comparisons with the reference runtimes are not part of
-#                 it (each part's scripts/setup-reference.sh). The pre-push hook runs it and
+#                 it (each engine's research/setup-reference.sh). The pre-push hook runs it and
 #                 make docs.
 #   make sanitize, make fuzz, make mutation, make conversions, make failures, make sequences,
 #   make longrun
@@ -35,13 +35,22 @@ check:
 	$(T) $(PYTHON) -m ruff check .
 	$(T) $(PYTHON) -m mypy
 
+# the tests that need no model: what GitHub runs on each push, after make check
+test-nomodels: all
+	$(T) $(PYTHON) tests/limited_test.py
+	$(T) $(PYTHON) tools/checks/fuzz.py --replay
+	$(MAKE) -C engines/common test-nomodels
+	$(MAKE) -C engines/llm test-nomodels
+	$(MAKE) -C engines/tts test-nomodels
+	$(MAKE) -C pipeline test-nomodels
+
 test: all check
 	$(T) $(PYTHON) tests/limited_test.py
 	$(T) $(PYTHON) tools/checks/fuzz.py --replay
 	$(MAKE) -C engines/common test
 	$(MAKE) -C engines/stt test
 	$(MAKE) -C engines/tts test
-	$(MAKE) -C engines/llm test tools-check tool-test
+	$(MAKE) -C engines/llm test tool-test
 	$(MAKE) -C pipeline test
 	$(T) $(PYTHON) tests/conversions_test.py tts-de
 	python3 tools/checks/limited.py 900 $(PYTHON) tests/examples_test.py
@@ -73,4 +82,4 @@ sequences: all
 longrun: all
 	python3 pipeline/tools/long_run.py
 
-.PHONY: all check test docs sanitize fuzz mutation conversions failures sequences longrun
+.PHONY: all check test docs sanitize fuzz mutation conversions failures sequences longrun test-nomodels

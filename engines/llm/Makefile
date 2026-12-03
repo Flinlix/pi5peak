@@ -99,9 +99,12 @@ build/gemv_bw: research/microbench/gemv_bw.cpp $(OBJ) $(COMMON)
 bench-kernels: build/draft_time build/gemm_bw build/gemv_bw build/fwd_bench
 
 # needs models/gemma4-e2b.g4w; tokenizer check against llama.cpp needs `make ref`
-test: build/session_test build/tok_dump build/pool_test build/turns_test build/g4
+# the steps that need no model (also run on GitHub), then those that do
+test-nomodels: build/pool_test build/turns_test tools-check
 	$(T) ./build/pool_test
 	$(T) ./build/turns_test
+
+test: test-nomodels build/session_test build/tok_dump build/g4
 	$(TM) ./build/session_test models/gemma4-e2b.g4w
 	$(TM) python3 tests/replies_test.py
 
@@ -123,4 +126,4 @@ tok-check: build/tok_dump build/tok_ref
 	  cmp build/tok_ours.txt build/tok_ref.txt && echo "$$c: identical to llama.cpp" || exit 1; done
 
 clean: ; rm -rf build
-.PHONY: all ref clean bench-kernels tok-check test tools-check tool-test FORCE
+.PHONY: all ref clean bench-kernels tok-check test tools-check tool-test FORCE test-nomodels

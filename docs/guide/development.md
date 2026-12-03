@@ -11,7 +11,7 @@ make docs               # this site, into build/site, with warnings as errors
 The pre-push hook runs `make test` and then `make docs`, so a warning in the site also stops a
 push (`git push --no-verify` skips it once). The comparisons with the reference runtimes
 (`llm`: `make tok-check`; `tts`: `tests/compare_norm.py`, `tests/compare_chunks.py`) are not
-part of `make test`: they need each part's `scripts/setup-reference.sh` first. Neither is
+part of `make test`: they need each engine's `research/setup-reference.sh` first. Neither is
 `stt`'s `make i8-check`, which also times the int8 kernel (one benchmark at a time).
 
 Every step of `make check` and `make test` except the builds runs with a time limit

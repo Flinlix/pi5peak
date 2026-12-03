@@ -28,7 +28,7 @@ TREE = os.path.join(BASE, "tree")
 # as the Makefiles, plus the sanitizers; without -Werror, as they bring warnings of their own
 FLAGS = ("-O3 -mcpu=cortex-a76 -std=c++17 -pthread -g -fno-omit-frame-pointer "
          "-fsanitize=address,undefined -fno-sanitize-recover=all")
-TARGETS = {"common": ["test"], "stt": ["test"], "tts": ["test"], "llm": ["test", "tools-check", "tool-test"], "pipeline": ["test"]}
+TARGETS = {"common": ["test"], "stt": ["test"], "tts": ["test"], "llm": ["test", "tool-test"], "pipeline": ["test"]}
 FOLDERS = {"common": "engines/common", "stt": "engines/stt", "tts": "engines/tts", "llm": "engines/llm", "pipeline": "pipeline"}
 CONVERTED = ("engines/stt/models/nemo/pk-i8b256.pkw", "engines/llm/models/gemma4-e2b.g4w", *(f"engines/tts/models/{x}/p40-q8-dd0.p40w" for x in ("de", "en")))
 

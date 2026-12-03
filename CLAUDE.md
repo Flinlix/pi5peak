@@ -3,7 +3,14 @@
 - `engines/llm/`: Gemma 4 E2B engine (see engines/llm/AGENTS.md)
 - `engines/stt/`: parakeet-tdt-0.6b-v3 speech-to-text engine (see engines/stt/AGENTS.md)
 - `engines/tts/`: Phonon text-to-speech engine, one model per language (40m: de, fr, es, pt; 31M: en; default voice Jette) (see engines/tts/AGENTS.md)
+- `engines/common/`: what the engines share (a file written whole, the stt/tts thread pool, JSON)
 - `pipeline/`: push-to-talk STT -> LLM -> TTS pipeline and end-to-end benchmark
+- `tools/checks/`: the checks and test harnesses; `tests/`: the tests across parts;
+  `scripts/`: the CPU governor and the git hook; `docs/`: the documentation site
+
+Each part has one layout: `include/<lib>/` public headers, `src/`, `tests/` (data in `tests/data/`),
+`tools/`, `scripts/`, `research/` (reference runtimes, benchmarks, experiments), `docs/decisions/`
+and `docs/reference/`, `results/YYYY-MM-DD-topic/` (indexed in `results/README.md`).
 
 Until 2026-11-24 these were four repositories. The published history starts with one commit
 ("initial commit", author e-mail the GitHub no-reply address); the full earlier history is the

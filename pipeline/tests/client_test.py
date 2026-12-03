@@ -52,7 +52,14 @@ def make(folder: str, mode: str, **options: Any) -> Pi5peak:
     os.chmod(path, stat.S_IRWXU)
     os.environ["FAKE_DAEMON"] = mode
     os.environ["RESULTS"] = os.path.join(folder, "results")
-    return Pi5peak({}, binary=path, voice_dir=os.path.join(PIPE, "..", "engines", "tts", "models", "voices"), log=lambda s: None, **options)
+    # a catalog of one voice whose file the stand-in never reads: no model or voice is needed
+    voices = os.path.join(folder, "voices")
+    os.makedirs(voices, exist_ok=True)
+    with open(os.path.join(voices, "voices.jsonl"), "w") as f:
+        f.write(json.dumps({"filename": "voices/test.safetensors", "name": "Jette", "voice_id": "test", "language": "de",
+                            "locale": "de-de", "gender": "female", "age": "Adult", "description": "a stand-in"}) + "\n")
+    open(os.path.join(voices, "test.safetensors"), "wb").close()
+    return Pi5peak({}, binary=path, voice_dir=voices, log=lambda s: None, **options)
 
 
 def results(folder: str) -> list[dict[str, Any]]:

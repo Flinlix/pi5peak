@@ -17,6 +17,20 @@ FOLDER = re.compile(r"^\d{4}-\d{2}-\d{2}-[a-z0-9][a-z0-9-]*$")
 PARTS = ("engines/stt", "engines/llm", "engines/tts", "pipeline")
 
 
+# the documentation build writes docs/decisions/ from the parts' records (docs/conf.py)
+DECISIONS = {"pipeline": "pipeline", "stt": "engines/stt", "llm": "engines/llm", "tts": "engines/tts"}
+
+
+def generated(path: str) -> bool:
+    parts = path.split("/")
+    if parts[:2] != ["docs", "decisions"]:
+        return False
+    if parts[2:] == ["index.md"]:
+        return True
+    return (len(parts) == 4 and parts[2] in DECISIONS
+            and os.path.isfile(os.path.join(ROOT, DECISIONS[parts[2]], "docs", "decisions", parts[3])))
+
+
 def links(files: list[str]) -> list[str]:
     found = []
     for f in files:
@@ -26,7 +40,8 @@ def links(files: list[str]) -> list[str]:
             target = m.group(1).split("#")[0]
             if not target or re.match(r"^[a-z]+:", target):
                 continue
-            if not os.path.exists(os.path.normpath(os.path.join(ROOT, os.path.dirname(f), target))):
+            path = os.path.normpath(os.path.join(os.path.dirname(f), target))
+            if not os.path.exists(os.path.join(ROOT, path)) and not generated(path):
                 line = text.count("\n", 0, m.start()) + 1
                 found.append(f"{f}:{line}: the link to {m.group(1)} names no file")
     return found

@@ -25,10 +25,13 @@ build/libcommon.a: $(OBJ)
 build/pool_test: tests/pool_test.cpp build/libcommon.a
 	$(CXX) $(CXXFLAGS) $(CPPFLAGS) $^ -o $@
 
-test: build/pool_test
+# everything here needs no model (also run on GitHub: make test-nomodels)
+test-nomodels: build/pool_test
 	$(T) ./build/pool_test
+
+test: test-nomodels
 
 build:
 	mkdir -p build
 
-.PHONY: all test FORCE
+.PHONY: all test test-nomodels FORCE

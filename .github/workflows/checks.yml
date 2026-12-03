@@ -1,0 +1,36 @@
+# The checks that need no models, on every push and pull request: make check (prose, version,
+# rules, links, time limits, API, ruff, mypy), the whole C++ build with warnings as errors, and
+# make test-nomodels (the tests without the models). On an ARM runner, as the Pi is one; GCC 14
+# and the system Python as on the Pi (Debian trixie). The tests with the models run on the Pi
+# (make test, before each push).
+name: checks
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 45
+    env:
+      CXX: g++-14
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4.4.0
+        with:
+          persist-credentials: false
+      - name: Packages (as install.sh installs them, with GCC 14)
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends g++-14 make python3-venv python3-jinja2 libasound2-dev
+      - name: Development tools (as install.sh --dev)
+        run: |
+          python3 -m venv .venv
+          .venv/bin/python -m pip install -e ".[dev]"
+      - run: make check
+      - run: make -j4 test-nomodels

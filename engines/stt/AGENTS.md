@@ -68,17 +68,20 @@ transcript follows as fast as possible.
 
 ## Layout
 
-- `src/`: the engine. `ckpt.*` reads the `.nemo` / torch zip checkpoint.
+- `include/pk/`: the public headers (`recognizer.h` is the library's entry point).
+- `src/`: the engine's sources and private headers. `ckpt.*` reads the `.nemo` / torch zip checkpoint.
+- `tests/`: `mel_check` (a real Stream's mel and transcripts against the offline ones,
+  `make test`), `i8_check` (the int8 kernel's exactness, `make i8-check`).
+- `tools/`: `wer.py` (the WER scorer) and `ckpt_list.cpp` (the tensors of a checkpoint).
+- `scripts/`: model and data download.
+- `research/`: the onnx-asr reference (`setup-reference.sh`, `reference/`), `list_ckpt.py`,
+  `bench_enc.sh` (encoder timing), `eval_queue.sh` (the full-test-set evaluations) and
+  `microbench/i8_cold.cpp` (the int8 kernel's speed, `make i8-check`).
 - `docs/reference/parakeet-tdt-0.6b-v3-architecture.md`: the model spec.
 - `docs/decisions/`: the decision log.
-- `tools/`: `wer.py`, `list_ckpt.py` (the tensors of a checkpoint) and `ref/` (the onnx-asr
-  reference scripts).
-- `tests/`: `mel_check` (a real Stream's mel and transcripts against the offline ones,
-  `make test`), `i8_check` and `i8_cold` (the int8 kernel's exactness and speed,
-  `make i8-check`).
-- `scripts/`: setup, model and data download, `bench_enc.sh` (encoder timing) and
-  `eval_queue.sh` (the full-test-set evaluations).
+- `results/`: measured results, one folder each (`results/README.md`).
 - `third_party/` (git-ignored): `venv/`, the onnx-asr reference (`research/setup-reference.sh`),
   and `nemo-src/`, the NeMo source the spec's `N/` citations point into (cloned by hand at the
   commit the spec names; no script fetches it).
 - `models/`, `data/`: the checkpoint and the test sets (git-ignored).
+- The helpers the engines share (writing a file whole, the thread pool) are `../common/`.

@@ -53,13 +53,16 @@ build/files_test: ../tests/files_test.cpp $(LIBS) $(ENGINE_H) | build
 
 # needs the models (../install.sh)
 # (build/pi5peak_fail is only built: a call it wraps that was renamed shows at once, not in make failures)
-test: build/pi5peak build/split_test build/wake_test build/files_test build/pi5peak_fail
+# the steps that need no model (also run on GitHub), then those that do
+test-nomodels: build/split_test build/wake_test build/files_test
 	$(T) ./build/files_test
 	$(T) ./build/split_test | diff -u tests/data/split_expected.txt -
 	$(T) ./build/wake_test
 	$(T) python3 tests/tool_spec_test.py
 	$(T) python3 tests/client_test.py
 	$(T) python3 tests/webui_unit_test.py
+
+test: test-nomodels build/pi5peak build/pi5peak_fail
 	$(TM) python3 tests/engines_test.py
 	$(TM) python3 tests/adapter_test.py
 	$(TM) python3 tests/webui_test.py
@@ -90,4 +93,4 @@ build:
 clean:
 	rm -rf build
 
-.PHONY: all clean engines test failures FORCE
+.PHONY: all clean engines test failures FORCE test-nomodels

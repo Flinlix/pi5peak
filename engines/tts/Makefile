@@ -65,13 +65,16 @@ build/q8_round_check: tests/q8_round_check.cpp $(OBJ) $(COMMON)
 NORM_LANGS := de en fr es pt
 # the corpus of a language: tests/data/norm_corpus.txt (de) or tests/data/norm_corpus_<lang>.txt
 NORM_CORPUS = c=tests/data/norm_corpus_$$l.txt; [ $$l != de ] || c=tests/data/norm_corpus.txt
-test: build/norm_dump build/incremental_test build/q8_round_check build/voice_cache_test
-	$(TM) ./build/q8_round_check
-	$(TM) ./build/incremental_test models/de models/voices/4Mn9VfG2wsLLEzi5.safetensors
-	$(TM) ./build/voice_cache_test models/de models/voices/4Mn9VfG2wsLLEzi5.safetensors
+# the steps that need no model (also run on GitHub), then those that do
+test-nomodels: build/norm_dump
 	for l in $(NORM_LANGS); do $(NORM_CORPUS); \
 	    $(T) ./build/norm_dump $$l < $$c | diff -u tests/data/norm_expected_$$l.txt - || exit 1; \
 	    echo "normalization $$l: as the reference ($$(wc -l < $$c) lines)"; done
+
+test: test-nomodels build/incremental_test build/q8_round_check build/voice_cache_test
+	$(TM) ./build/q8_round_check
+	$(TM) ./build/incremental_test models/de models/voices/4Mn9VfG2wsLLEzi5.safetensors
+	$(TM) ./build/voice_cache_test models/de models/voices/4Mn9VfG2wsLLEzi5.safetensors
 
 # rewrite tests/data/norm_expected_<lang>.txt from the reference (research/setup-reference.sh), for a
 # new reference commit or corpus line; research/reference/compare_norm.py compares with the reference directly
@@ -95,4 +98,4 @@ build:
 clean:
 	rm -rf build
 
-.PHONY: all clean bench-kernels test norm-expected FORCE
+.PHONY: all clean bench-kernels test norm-expected FORCE test-nomodels
