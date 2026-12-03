@@ -28,8 +28,8 @@ readings, the "numbered" reading, the Finnish, Swedish, Norwegian and Polish tho
 decline every word of the five languages, so leaving them out changes no output; the structure
 keeps a place for them (marked "other languages" in the source).
 
-How it is checked: `tests/compare_norm.py` runs `build/norm_dump <lang>` against
-`reftool chunks models/<lang>/tokenizer.json <lang>`, and `tests/compare_chunks.py` the chunks of
+How it is checked: `research/reference/compare_norm.py` runs `build/norm_dump <lang>` against
+`reftool chunks models/<lang>/tokenizer.json <lang>`, and `research/reference/compare_chunks.py` the chunks of
 `build/p40 chunks --lang <lang>` (tokens, frames after EOS, frame budget), one corpus per
 language: the cases of the reference's own unit tests and hand-written lines
 (`tools/normgen/hand_<lang>.txt`), then generated numbers, amounts and currencies, dates, times,
@@ -40,11 +40,11 @@ capital, the half star, Greek capitals) each make the comparison fail.
 
 | language | corpus | lines | normalization | chunks |
 |---|---|---|---|---|
-| de | `tests/norm_corpus.txt` (unchanged) | 1046 | identical | identical |
-| en | `tests/norm_corpus_en.txt` | 947 | identical | identical |
-| fr | `tests/norm_corpus_fr.txt` | 765 | identical | identical |
-| es | `tests/norm_corpus_es.txt` | 725 | identical | identical |
-| pt | `tests/norm_corpus_pt.txt` | 725 | identical | identical |
+| de | `tests/data/norm_corpus.txt` (unchanged) | 1046 | identical | identical |
+| en | `tests/data/norm_corpus_en.txt` | 947 | identical | identical |
+| fr | `tests/data/norm_corpus_fr.txt` | 765 | identical | identical |
+| es | `tests/data/norm_corpus_es.txt` | 725 | identical | identical |
+| pt | `tests/data/norm_corpus_pt.txt` | 725 | identical | identical |
 
 Consequence: every checkpoint is spoken from the text the reference would give it; German output
 is byte for byte what it was.

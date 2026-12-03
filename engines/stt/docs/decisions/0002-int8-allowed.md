@@ -29,7 +29,7 @@ FLEURS test, full sets (`tools/wer.py`). Own int8 = `--prec i8256` (gemm_i8 with
 | onnx-asr int8 (`results/ref_int8_fleurs.jsonl`) | 7.20 % | 7.40 % |
 | own int8, final build (vectorized softmax, tail tile; `results/own_i8256_final.jsonl`) | 5.22 % | 5.48 % |
 
-(`scripts/eval_queue.sh` runs the evaluations one at a time: the onnx-asr int8 reference, the own
+(`research/eval_queue.sh` runs the evaluations one at a time: the onnx-asr int8 reference, the own
 int8 encoder, then the fp32 reference; `tools/wer.py` scores them.)
 
 Against fp32 (`results/ref_fp32_fleurs.jsonl`, a run stopped after all 862 German and the first

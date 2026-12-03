@@ -74,7 +74,7 @@ Client to engine:
 
 Engine to client: `ready`, `token` (each piece of text as soon as it is known), `sentence` (text ready for TTS, cut at sentence ends), `done` (with `stop`, `ttft_ms`, `ttfs_ms`, `total_ms`, `tokens`, `spec_tokens`), and `error`. A malformed message gets an `error`; a line that is not a JSON object (an HTTP request, for one) closes the connection. A line longer than 1 MiB also closes it. `--listen` takes an IPv4 address and port or `unix:PATH`; the server has no authentication, so keep it on 127.0.0.1. Even there every local account can connect to the port, set the system prompt and read the replies (the `G4_SERVICE=1` unit listens on 127.0.0.1:8765); `unix:PATH` in a directory only you can open (mode 0700) keeps other accounts out.
 
-`tools/pipeline_client.py` simulates a voice pipeline against the server: partials word by word, endpointing, barge-in, and a memory check after a barge-in.
+`research/experiments/pipeline_client.py` simulates a voice pipeline against the server: partials word by word, endpointing, barge-in, and a memory check after a barge-in.
 
 ## How it is fast
 
@@ -89,4 +89,4 @@ Engine to client: `ready`, `token` (each piece of text as soon as it is known), 
 
 ## Layout
 
-`src/` holds the engine (gguf, tokenizer, kernels, model, mtp, session, server, weightfile, main). `tests/` holds the tokenizer, logits and microbenchmarks. `tools/ref/` holds the llama.cpp reference tools (`make ref`). `docs/` holds the model spec and the decision records. `results/` holds the benchmark outputs.
+`src/` holds the engine (gguf, tokenizer, kernels, model, mtp, session, server, weightfile, main). `tests/` holds the tokenizer, logits and microbenchmarks. `research/reference/` holds the llama.cpp reference tools (`make ref`). `docs/` holds the model spec and the decision records. `results/` holds the benchmark outputs.

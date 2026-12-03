@@ -33,12 +33,12 @@ build/libpk.a: $(OBJ)
 build/pk: src/main.cpp $(OBJ) $(COMMON)
 	$(CXX) $(CXXFLAGS) $(CPPFLAGS) $^ -o $@
 
-build/ckpt_list: tests/ckpt_list.cpp build/ckpt.o
+build/ckpt_list: tools/ckpt_list.cpp build/ckpt.o
 	$(CXX) $(CXXFLAGS) $(CPPFLAGS) -Isrc $^ -o $@
 
 build/i8_check: tests/i8_check.cpp $(OBJ) $(COMMON)
 	$(CXX) $(CXXFLAGS) $(CPPFLAGS) -Isrc $^ -o $@
-build/i8_cold: tests/i8_cold.cpp $(OBJ) $(COMMON)
+build/i8_cold: research/microbench/i8_cold.cpp $(OBJ) $(COMMON)
 	$(CXX) $(CXXFLAGS) $(CPPFLAGS) -Isrc $^ -o $@
 # the int8 kernel against its scalar reference and f32, then its speed hot and streamed (decision 0003)
 i8-check: build/i8_check build/i8_cold

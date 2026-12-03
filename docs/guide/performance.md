@@ -34,7 +34,7 @@ does not play it (pipeline decision 0015).
 | pi5peak with `--tools` (one run) | 305 ms | 205 ms |
 | with the prompt under which the model calls tools (measured on 27 November 2026) | 582 ms | 552 ms (the tool turns: 840 and 759 ms) |
 
-The baseline v1 (`pipeline/tools/baseline_v1.py`, pipeline decision 0011) runs each stage at the
+The baseline v1 (`pipeline/research/baseline_v1.py`, pipeline decision 0011) runs each stage at the
 best of the settings tried on these questions: onnx-asr int8 on 2 threads (273 ms), llama-server
 with the same QAT Q4_0 weights, Gemma 4's MTP drafter (3 tokens drafted), flash attention, the
 full sliding-window cache and the prompt cache across turns (first sentence 2335 ms), and xn-ptts

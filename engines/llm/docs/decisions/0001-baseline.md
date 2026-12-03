@@ -7,7 +7,7 @@ Date: 2026-11-24
 - llama-bench decode tg32: 6.28 (1 thread), **7.05 (2)**, 6.87 (3), 6.28 (4) tok/s. Decode is memory-bound and peaks at 2 threads.
 - prefill (4 threads): pp1 6.4, pp2 11.3, pp4 21.2, pp8 37.1, pp32 63.8, pp128 77.6 tok/s.
 - Q4_K_M: pp32 51, tg 6.07, so it is slower than Q4_0 for prefill.
-- Memory read bandwidth (tools/bw.c, 1 GiB NEON stream): 13.97 GB/s at 1 thread, 13.0 at 2, 12.5 at 4. A single core saturates DRAM.
+- Memory read bandwidth (research/microbench/bw.c, 1 GiB NEON stream): 13.97 GB/s at 1 thread, 13.0 at 2, 12.5 at 4. A single core saturates DRAM.
 - Bytes read per decoded token (Q4_0 file): about 1.50 GB:
   - 20 KV-shared layers: 697 MiB
   - 15 KV layers: 303 MiB

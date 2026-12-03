@@ -30,7 +30,7 @@ are the same, token for token: four benchmark runs on the new library gave the 1
 run before it (`pipeline/results/vadfix2/ab_*.tsv` against
 `pipeline/results/baseline_v1/pi5peak_notools_2.tsv`).
 
-`tests/tree_probe.cpp` again, its verify timed on 3 threads at the conversation's end (about 2400
+`research/experiments/tree_probe.cpp` again, its verify timed on 3 threads at the conversation's end (about 2400
 tokens; `results/tree_probe_3threads.txt`): 102.6, 111.1, 114.7, 134.0, 155.8, 172.2, 213.2,
 222.9 ms for 1 to 8 rows. The chain in use is still the best policy (15.9 s for the 15 first
 sentences; the next best, a chain of 5 stopping below 0.3, 17.4 s; trees 17.5 s and more). At these

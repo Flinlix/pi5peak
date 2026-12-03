@@ -12,7 +12,7 @@ German one moved to `models/de/`; `scripts/fetch-models.sh [lang ...]` downloads
 revisions with their SHA-256).
 
 Checked as decision 0001 checked German: the f32 engine against xn-ptts (`ptts --lang none`, the
-text as written, so only the models are compared) with the same noise replayed, `tools/cmp_wav.py`:
+text as written, so only the models are compared) with the same noise replayed, `research/reference/cmp_wav.py`:
 
 | checkpoint | sentence | SNR |
 |---|---|---|

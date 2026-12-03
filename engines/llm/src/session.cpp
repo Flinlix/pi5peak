@@ -25,7 +25,7 @@ namespace g4 {
 
 namespace {
 constexpr int32_t BOS = 2, TURN = 105, END_TURN = 106, NL = 107, USER = 2364, MODEL = 4368, SYSTEM = 9731, EOS = 1;
-// tool tags (docs/gemma4-tool-calling.md)
+// tool tags (docs/reference/gemma4-tool-calling.md)
 constexpr int32_t TOOL_DECL = 46, TOOL_DECL_END = 47, CALL = 48, CALL_END = 49, TOOL_RESP = 50;
 constexpr int32_t CHANNEL = 100, CHANNEL_END = 101;   // a thought channel (thinking is off; the model may still open one)
 double now_ms() { return std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now().time_since_epoch()).count(); }
@@ -37,7 +37,7 @@ bool cancelled(const std::atomic<bool> *c) { return c && c->load(std::memory_ord
 const std::vector<int32_t> kCloseAndOpenUser = {END_TURN, NL, TURN, USER, NL};
 const std::vector<int32_t> kGenPrompt = {END_TURN, NL, TURN, MODEL, NL};
 // A tool response block: the frame with its tags, the result as plain text (a tag inside a
-// result must not close the block early or forge a call; docs/gemma4-tool-calling.md), and neither
+// result must not close the block early or forge a call; docs/reference/gemma4-tool-calling.md), and neither
 // must the name of a tool that does not exist, which the model wrote
 std::vector<int32_t> response_tokens(const Tokenizer &tok, const std::string &name, const std::string &text) {
     std::vector<int32_t> o = tok.encode(tools::response_open(name.find('<') == std::string::npos ? name : "unknown"));

@@ -1,5 +1,5 @@
 // Tool calling in Gemma 4's native format, with the semantics of llama-cpp-conversation
-// (docs/tool-semantics-reference.md, docs/gemma4-tool-calling.md, docs/decisions/0012).
+// (docs/reference/tool-semantics-reference.md, docs/reference/gemma4-tool-calling.md, docs/decisions/0012).
 #pragma once
 #include <functional>
 #include <string>

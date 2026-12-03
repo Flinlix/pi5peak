@@ -2,9 +2,9 @@
 
 Date: 2026-11-26. Status: accepted (supersedes the comparison with baseline v0 in the README).
 
-Baseline v0 (`tools/baseline_v0.py`, 2880 ms) ran llama.cpp with the Q4_K_M weights, no drafter,
+Baseline v0 (`research/baseline_v0.py`, 2880 ms) ran llama.cpp with the Q4_K_M weights, no drafter,
 and onnx-asr with its default threads, and the README compared it with pi5peak measured under the
-benchmark's tools: not like for like. Baseline v1 (`tools/baseline_v1.py`) gives each stage of the
+benchmark's tools: not like for like. Baseline v1 (`research/baseline_v1.py`) gives each stage of the
 same pipeline (the reference runtimes, one after another, each with the whole CPU) its best
 setting on the benchmark itself, and pi5peak is measured with the same prompt.
 

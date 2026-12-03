@@ -13,7 +13,7 @@ import sys
 
 DASH = "\u2014"
 # data, not prose: what a test feeds in, a copy of a third party's file, generated tables, results
-SKIP = re.compile(r"(^|/)(results|data)/|/tests/[^/]*corpus[^/]*\.txt$|^engines/llm/docs/gemma4-chat-template\.jinja$|\.inc$|\.jsonl$|\.tsv$|\.wav$")
+SKIP = re.compile(r"(^|/)(results|data)/|/tests/[^/]*corpus[^/]*\.txt$|^engines/llm/docs/reference/gemma4-chat-template\.jinja$|\.inc$|\.jsonl$|\.tsv$|\.wav$")
 
 
 def markdown(text: str) -> list[tuple[int, str]]:

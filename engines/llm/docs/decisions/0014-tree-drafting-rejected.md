@@ -8,7 +8,7 @@ weights once (104 ms, at the DRAM roofline); the chain of decision 0003 gets 1.5
 it. A tree of drafts (several candidates per position, verified in one forward with a tree mask)
 gets more tokens per forward, so it was probed before it would be built.
 
-`tests/tree_probe.cpp` (`make build/tree_probe`; inputs `bench/tree_probe_system.txt` and
+`research/experiments/tree_probe.cpp` (`make build/tree_probe`; inputs `bench/tree_probe_system.txt` and
 `bench/tree_probe_questions.txt`, the benchmark's prompt and its 15 transcribed questions; output
 `results/tree_probe.txt`) runs the conversation greedily one token at a time. Before each token
 is decoded it builds the drafts each policy would verify, from the MTP drafter at that point:
@@ -55,7 +55,7 @@ conversation's positions the attention adds to it (its K/V are converted from f1
 row). The verify runs on 4 threads for every row count, which is not the fastest for 1, 2 or 4
 rows. A cheaper screen per row, a thread count per row count and a multi-row attention would
 make rows cheaper, and then trees and longer chains have to be measured again with
-`tests/tree_probe.cpp`.
+`research/experiments/tree_probe.cpp`.
 
 Consequence: the chain of 0003 stays for now. The probe and the drafter's top-k output stay as
 the measurement behind this record and for the measurement again once the rows are cheaper.

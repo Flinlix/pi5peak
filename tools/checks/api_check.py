@@ -5,7 +5,7 @@ says what that means for a version).
 The Python part: every name pi5peak exports, with its signature, and the public methods and
 attributes of its classes. The socket part, read from pipeline/src/server.cpp: the messages the daemon
 takes with their keys, the config's keys, and the events it sends with their fields. Each of their names must
-also stand in pipeline/docs/protocol.md.
+also stand in pipeline/docs/reference/protocol.md.
 
     python3 tools/checks/api_check.py [--update]    # --update writes the list anew, for a deliberate change
 """
@@ -20,7 +20,7 @@ from typing import Any
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 LIST = os.path.join(ROOT, "tools", "checks", "public_api.txt")
 SERVER = os.path.join(ROOT, "pipeline", "src", "server.cpp")
-PROTOCOL = os.path.join(ROOT, "pipeline", "docs", "protocol.md")
+PROTOCOL = os.path.join(ROOT, "pipeline", "docs", "reference", "protocol.md")
 CLIENT = os.path.join(ROOT, "pipeline", "python", "pi5peak", "_client.py")
 sys.path.insert(0, os.path.join(ROOT, "pipeline", "python"))
 import pi5peak  # noqa: E402

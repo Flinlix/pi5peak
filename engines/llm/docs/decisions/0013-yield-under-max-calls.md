@@ -4,7 +4,7 @@ Date: 2026-11-25 (from an independent review)
 
 ## Context
 
-The reference (`docs/tool-semantics-reference.md`) applies `max_calls` only to a registry, and
+The reference (`docs/reference/tool-semantics-reference.md`) applies `max_calls` only to a registry, and
 0012 followed it: under yield every failure was worded "try again", and the caller had to keep
 its own limit. The pipeline did, answering a yielded call past `max_calls` with
 `{"error": "tool_limit_reached", ...}` through `inject_tool_result()`. That path worded it
@@ -28,7 +28,7 @@ limit says "do not call again" and no call follows.
 
 The reference leaves yield without a limit. A limit per reply is what a voice turn needs (the
 reply's tokens are bounded anyway) and what the pipeline already promised for yield
-(`pipeline/docs/protocol.md`: `max_calls` applies to yield too).
+(`pipeline/docs/reference/protocol.md`: `max_calls` applies to yield too).
 
 ## Measured
 

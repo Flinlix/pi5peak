@@ -15,7 +15,7 @@ Date: 2026-11-24
 
 ## Threads
 
-- The GEMV microbenchmark (`tests/gemv_bw.cpp`, about 640 MB of Q4) gives 13.64 GB/s on 1 thread, 13.82 on 2 and 13.02 on 3, all with no software prefetch. A software prefetch 1 KiB ahead made one thread slower (11.9 GB/s), so there is no software prefetch.
+- The GEMV microbenchmark (`research/microbench/gemv_bw.cpp`, about 640 MB of Q4) gives 13.64 GB/s on 1 thread, 13.82 on 2 and 13.02 on 3, all with no software prefetch. A software prefetch 1 KiB ahead made one thread slower (11.9 GB/s), so there is no software prefetch.
 - Decode runs on 3 threads. The memory-bound weight GEMVs use 2 of them (`gemv_threads`); attention and the 2-bit LM screen use all 3.
 
   | Threads, GEMV threads | Decode at position 100 |

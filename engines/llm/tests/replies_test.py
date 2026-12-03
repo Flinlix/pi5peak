@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """The model's greedy replies to the 14 questions of bench/conversation.txt must be those recorded in
-tests/replies_expected.txt, and the same without the MTP drafter, and with the questions word by word
+tests/data/replies_expected.txt, and the same without the MTP drafter, and with the questions word by word
 and speculated on (the stale drafts too). Speed work must not change a word.
 
 With PI5PEAK_OTHER_BUILD=1 (tools/checks/sanitize.py) the replies are only compared with each other, and not
@@ -12,7 +12,7 @@ import os
 import subprocess
 import sys
 
-EXPECTED = "tests/replies_expected.txt"
+EXPECTED = "tests/data/replies_expected.txt"
 MODES = {"with the drafter": [], "without it": ["--no-mtp"], "word by word, speculated": ["--live", "200", "--eager"]}
 
 

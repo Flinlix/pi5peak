@@ -34,7 +34,7 @@ when the speech comes near the end of its text (pipeline decision 0014).
 
 ## The listening check
 
-`tests/incremental_probe.cpp` (`make build/incremental_probe`) writes, for each sentence of a
+`research/experiments/incremental_probe.cpp` (`make build/incremental_probe`) writes, for each sentence of a
 file, A: the sentence synthesized whole, and B: started on its first W words and extended as the
 rest arrives at the language model's rate (one word every 100 ms), each frame made with the text
 that had arrived by the time it plays. Seven German sentences (numbers, a question, a list, a

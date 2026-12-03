@@ -34,7 +34,7 @@ PY = BOTH + [(r"\band\b", "or"), (r"\bor\b", "and"), (r"\bis not\b", "is"), (r"\
 
 # name -> the file, its test, the other files both need, and the expected output of the test, if it prints one
 TARGETS = {
-    "sentences": ("pipeline/src/sentences.cpp", "pipeline/tests/split_test.cpp", ["pipeline/src/sentences.h"], "pipeline/tests/split_expected.txt"),
+    "sentences": ("pipeline/src/sentences.cpp", "pipeline/tests/split_test.cpp", ["pipeline/src/sentences.h"], "pipeline/tests/data/split_expected.txt"),
     "wake": ("pipeline/src/wake.cpp", "pipeline/tests/wake_test.cpp", ["pipeline/src/wake.h"], ""),
     "tools": ("pipeline/python/pi5peak/_tools.py", "pipeline/tests/tool_spec_test.py", ["pipeline/python/pi5peak"], ""),
 }

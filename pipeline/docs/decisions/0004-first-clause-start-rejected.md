@@ -10,7 +10,7 @@ colon or dash), the rest of the sentence follows as its own chunk. It cut the me
 773 ms to 503 ms (`results/bench_v4_boost_clause4.tsv`, decision 0002).
 
 Listening check by the owner (three sentences, each rendered whole and split at its first clause
-by `tools/clause_samples.py`, which writes them to `results/listening/`; the samples are not kept):
+by `research/clause_samples.py`, which writes them to `results/listening/`; the samples are not kept):
 the split version has an unnatural pause between the clause and the rest of the sentence (each
 chunk is synthesized on its own, so the prosody ends at the comma and the second chunk starts
 fresh). The option stays in `Config` for experiments; the default is the whole first sentence.

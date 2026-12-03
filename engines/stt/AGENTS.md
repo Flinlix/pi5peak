@@ -69,7 +69,7 @@ transcript follows as fast as possible.
 ## Layout
 
 - `src/`: the engine. `ckpt.*` reads the `.nemo` / torch zip checkpoint.
-- `docs/parakeet-tdt-0.6b-v3-architecture.md`: the model spec.
+- `docs/reference/parakeet-tdt-0.6b-v3-architecture.md`: the model spec.
 - `docs/decisions/`: the decision log.
 - `tools/`: `wer.py`, `list_ckpt.py` (the tensors of a checkpoint) and `ref/` (the onnx-asr
   reference scripts).
@@ -78,7 +78,7 @@ transcript follows as fast as possible.
   `make i8-check`).
 - `scripts/`: setup, model and data download, `bench_enc.sh` (encoder timing) and
   `eval_queue.sh` (the full-test-set evaluations).
-- `third_party/` (git-ignored): `venv/`, the onnx-asr reference (`scripts/setup-reference.sh`),
+- `third_party/` (git-ignored): `venv/`, the onnx-asr reference (`research/setup-reference.sh`),
   and `nemo-src/`, the NeMo source the spec's `N/` citations point into (cloned by hand at the
   commit the spec names; no script fetches it).
 - `models/`, `data/`: the checkpoint and the test sets (git-ignored).

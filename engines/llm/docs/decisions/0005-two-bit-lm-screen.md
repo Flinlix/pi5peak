@@ -6,7 +6,7 @@ Date: 2026-11-24
 
 The tied LM head is 262144 x 1536. Read in Q8_0 it is 408 MiB per token, and the 4-bit screen (0002) is 226 MB. Only the best few logits matter: greedy decoding needs the top 1, and sampling needs the top 64.
 
-## Measurement (tools/research/lm_screen.py, 319 real final hidden states from the bench conversation)
+## Measurement (research/experiments/lm_screen.py, 319 real final hidden states from the bench conversation)
 
 The hidden states come from a research build (`make clean && make RESEARCH=1`) run with `G4_DUMP_H=FILE`, which appends each final hidden state (fp32, 1536 per row) to FILE.
 

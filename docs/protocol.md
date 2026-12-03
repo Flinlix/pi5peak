@@ -1,2 +1,2 @@
-```{include} ../pipeline/docs/protocol.md
+```{include} ../pipeline/docs/reference/protocol.md
 ```

@@ -4,7 +4,7 @@ Date: 2026-11-24. Status: accepted (WER check in 0002).
 
 Release latency = mel tail + full encoder + greedy TDT decoding of the utterance (0001). Measured
 on two 4 s FLEURS questions (de_de/16685090897367040825, de_de/14127459823697664767), 4 threads,
-performance governor, nothing else running (`scripts/bench_enc.sh`, `pk transcribe --stream 0`).
+performance governor, nothing else running (`research/bench_enc.sh`, `pk transcribe --stream 0`).
 
 | step | release -> text, 4 s question |
 |------|------|
@@ -26,7 +26,7 @@ Kept:
   time (each row is summed in the same order).
 
 The kernel's exactness against its scalar reference and its speed hot and streamed from memory:
-`make i8-check` (`tests/i8_check.cpp`, `tests/i8_cold.cpp`).
+`make i8-check` (`tests/i8_check.cpp`, `research/microbench/i8_cold.cpp`).
 
 Done later: the 4-token tail tile (M=50 pads to 52 instead of 56; `i8_tile<4>` in the final
 build, decision 0002). Not done / ideas: the 2-3 % thread pool spin, the

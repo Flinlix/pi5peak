@@ -63,7 +63,7 @@ class Pi5peak:
     """The push-to-talk pipeline (STT, LLM, TTS) in the daemon this object starts.
 
     Args:
-        config: the daemon's configuration, every key optional (``docs/protocol.md``):
+        config: the daemon's configuration, every key optional (``docs/reference/protocol.md``):
             ``system_prompt``, ``voice`` (a catalog name, voice id or ``.safetensors`` path),
             ``language`` (the speech model and text normalization; default: the voice's),
             ``max_reply_tokens``, ``cut_mark``, the devices ``playback``, ``capture`` and

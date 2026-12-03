@@ -19,7 +19,7 @@ scripts/fetch-models.sh                  # the five checkpoints into models/<lan
 scripts/fetch-voices.sh                  # all 102 voices
 make                                     # build/p40, build/libp40.a (the library the pipeline links)
 build/p40 say -o out.wav "Hallo, wie geht es dir?"
-make test                                # the thread pool; each language's normalization against tests/norm_expected_<lang>.txt
+make test                                # each language's normalization against tests/data/norm_expected_<lang>.txt
 make bench-kernels                       # the kernels' speeds
 ```
 
@@ -33,8 +33,8 @@ a checkpoint (a `say` in its language, or the pipeline) writes the converted wei
 is converted again.
 
 `build/p40 say --lang en ...` normalizes the text in English (de, en, fr, es or pt; default de)
-and loads the checkpoint `models/<lang>`. `scripts/setup-reference.sh` builds xn-ptts and
-`tools/reftool`; then `tests/compare_norm.py` and `tests/compare_chunks.py` compare the text
+and loads the checkpoint `models/<lang>`. `research/setup-reference.sh` builds xn-ptts and
+`research/reference/reftool`; then `research/reference/compare_norm.py` and `research/reference/compare_chunks.py` compare the text
 preparation with the reference in all five languages (decision 0003), and
 `tools/normgen/` regenerates the normalizer (its README). The pipeline's
 `tests/engines_test.py` checks that the output for a fixed seed stays the same.

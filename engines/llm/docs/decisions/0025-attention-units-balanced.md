@@ -21,7 +21,7 @@ nothing is shared. A chunk computes the same however it is assigned, and the mer
 in position order as before, so the result is bitwise the same. Row `nw + i` is merged by thread
 `i % nth`, the thread that has that row in the other phases.
 
-Measured with `tests/fwd_bench.cpp` (`build/fwd_bench`): the cache filled to position 2400, the
+Measured with `research/microbench/fwd_bench.cpp` (`build/fwd_bench`): the cache filled to position 2400, the
 pipeline's threads (3 for a verify, GEMVs on 2 or 3; 4 for the first pass), each shape 9 times in
 a run, the median of a run; three runs of each build alternating, one lock (median of the three
 and their range):

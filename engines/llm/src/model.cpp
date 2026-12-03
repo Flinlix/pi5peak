@@ -380,7 +380,7 @@ void Model::forward_chunk(const int32_t *toks, int n, int pos0, int n_out, Candi
         auto ph = [&](int k) { if (prof && tid == 0) { double t = tnow(); acc_ph[k] += t - tp; tp = t; } };
         int ta = 0, tb = 0;
         // memory-bound single-token GEMVs may use fewer threads than the compute-bound parts
-        // threads that stream weights for a matmul over nt_rows tokens (measured, tests/gemm_bw.cpp):
+        // threads that stream weights for a matmul over nt_rows tokens (measured, research/microbench/gemm_bw.cpp):
         // 1-2 tokens saturate DRAM with 2 threads, up to 4 tokens with 3, more need all
         auto threads_for = [&](int nt_rows) {
             int g = nth;
@@ -552,7 +552,7 @@ void Model::forward_chunk(const int32_t *toks, int n, int pos0, int n_out, Candi
         if (n_out == 0) { ph(7); return; }
         ph(7);
 #ifdef G4_RESEARCH
-        // research (0005): append the final hidden states for tools/research/lm_screen.py
+        // research (0005): append the final hidden states for research/experiments/lm_screen.py
         static FILE *dump = [] {
             const char *path = getenv("G4_DUMP_H");
             FILE *f = path ? fopen(path, "ab") : nullptr;

@@ -40,7 +40,7 @@ Third-party material in this repository
 ---------------------------------------
 
 - engines/tts/src/normalize.cpp, engines/tts/tools/normgen/ and the test corpora
-  engines/tts/tests/norm_corpus*.txt are a port of the German, English, French,
+  engines/tts/tests/data/norm_corpus*.txt are a port of the German, English, French,
   Spanish and Portuguese text normalization of xn-ptts
   (https://github.com/gradium-ai/xn-ptts) and of test strings from its
   sources. The text preparation and chunking of engines/tts/src/synth.cpp and
@@ -55,7 +55,7 @@ Third-party material in this repository
   the Rust standard library by engines/tts/tools/normgen/gen.rs and upper.rs. They
   are used under the Unicode License v3; its notice is in
   LICENSES/Unicode-3.0.txt.
-- engines/llm/docs/gemma4-chat-template.jinja is the chat template of the Gemma 4 E2B
+- engines/llm/docs/reference/gemma4-chat-template.jinja is the chat template of the Gemma 4 E2B
   model files by Google, kept as test data under the Apache License 2.0.
 - pipeline/bench/audio/ holds speech synthesized with gradium/phonon-40m-de
   (voice "Henrik", yyS1KYWs6mXoEw7D of gradium/phonon-voices), and

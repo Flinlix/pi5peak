@@ -71,7 +71,7 @@ python3 tools/long_run.py 200                            # memory and TTFA over 
 | `src/pipeline.{h,cpp}` | the turn logic, the TTS thread, the heard text |
 | `src/sentences.{h,cpp}` | the streaming sentence splitter |
 | `src/sink.{h,cpp}`, `src/alsa.{h,cpp}`, `src/gpio.{h,cpp}` | the null sink, ALSA playback and capture, the GPIO button (v2 uAPI) |
-| `src/server.cpp`, `src/main.cpp` | `pi5peak serve` (the socket protocol, `docs/protocol.md`) and `pi5peak bench` |
+| `src/server.cpp`, `src/main.cpp` | `pi5peak serve` (the socket protocol, `docs/reference/protocol.md`) and `pi5peak bench` |
 | `python/pi5peak/` | the Python package |
 | `webui/` | the web UI: a standard-library server and one page |
 | `bench/`, `tools/`, `results/` | the benchmark questions (the audio in `bench/audio*/` was synthesized with the Phonon 40m models and is CC BY-NC 4.0, non-commercial use only; see NOTICE), the measurement scripts and their results |

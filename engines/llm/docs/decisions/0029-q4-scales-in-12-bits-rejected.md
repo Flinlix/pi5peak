@@ -10,7 +10,7 @@ and 4 blocks, 24 bytes of scale codes then the 4 blocks' nibbles: 70 bytes a blo
 2.8 % fewer bytes (the 1048 MB of layer matrices become 1019 MB; 241 of the 245 matrices fit, the
 other 4 would keep the old layout).
 
-The microbenchmark first (`tests/scale_bw.cpp`, `build/scale_bw`: the GEMV over 60 matrices of
+The microbenchmark first (`research/microbench/scale_bw.cpp`, `build/scale_bw`: the GEMV over 60 matrices of
 10.6 MB, so the weights come from DRAM, median of 12, alternating; and every matrix of the model
 rebuilt and its GEMV compared, bitwise equal):
 
@@ -41,5 +41,5 @@ multi-row tile lost in every version: the scales rebuilt per 4 blocks inside the
 4 rows +41 ms), the group's scales rebuilt first into a buffer and then the old tile (the table);
 the cause was not found.
 Verify rows are most of the forwards after the release, so it is not kept. The engine is
-unchanged; `tests/scale_bw.cpp` stays as the microbenchmark. A later attempt would start from a
+unchanged; `research/microbench/scale_bw.cpp` stays as the microbenchmark. A later attempt would start from a
 microbenchmark of the multi-row tile (`gemm_bw` on the new layout), not from the engine.

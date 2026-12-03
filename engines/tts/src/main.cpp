@@ -2,7 +2,7 @@
 //   p40 say [--lang L] [--model DIR] [--voice FILE] [-o OUT.wav] [--temp T] [--seed S] [--threads N]
 //           [--f32] [--noise-out F.json] [--noise-in F.json] [--no-norm] TEXT
 //   p40 chunks [--lang L] [--model DIR] < lines   (each line's chunks as JSON, compared with
-//           tools/reftool)
+//           research/reference/reftool)
 // L is de (the default), en, fr, es or pt: the language the text is normalized in, and the
 // default model, models/L.
 #include <chrono>

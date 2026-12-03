@@ -11,11 +11,11 @@ confidence is at least 0.5, at most 3), in a turn's first decode steps, and what
 
 ## The replay
 
-`tools/research/question_probe.cpp` (decision 0022) decodes the bench conversations as the
+`research/experiments/question_probe.cpp` (decision 0022) decodes the bench conversations as the
 pipeline does (its 15 German and 15 French replies are byte-identical to `pipeline/results/final3/`)
 and logs at every reply token the drafter's chain of 7 and its confidences, the conversation
 before the question, and the first 8 reply tokens to every partial transcript of the turn.
-`tools/research/span_drafts.py` replays from where each bench turn started decoding (after the
+`research/experiments/span_drafts.py` replays from where each bench turn started decoding (after the
 tokens ready at the release, or after the stale drafts accepted and their bonus token;
 `final3/de_r1.tsv`, `fr.tsv`), 10 forwards, with the verify costs of decision 0017. The measure is
 the time until the reply's first 8 tokens are known (the first audio waits for about 4 words);

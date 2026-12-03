@@ -1,5 +1,5 @@
 // Phonon 40m (and 31M, the same with 6 flow layers): flow-LM transformer + LSD flow head + Mimi
-// decoder (see docs/phonon-40m-architecture.md).
+// decoder (see docs/reference/phonon-40m-architecture.md).
 #pragma once
 #include <atomic>
 #include <cstdint>

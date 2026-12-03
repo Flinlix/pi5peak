@@ -1,5 +1,5 @@
 // pi5peak serve: the daemon the Python adapter talks to, over a Unix socket, one JSON object per
-// line (docs/protocol.md). The adapter connects and sends {"type": "config", ...}; the engines
+// line (docs/reference/protocol.md). The adapter connects and sends {"type": "config", ...}; the engines
 // load and the daemon answers {"type": "ready"}. Devices, button, prompt, tools and policies all
 // come from that config. The daemon serves one connection and ends when it closes, so a client
 // that goes away (or crashes) does not leave the engines loaded.

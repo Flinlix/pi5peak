@@ -20,7 +20,7 @@ seed and voice); the 31M in this engine speaks bit for bit as in a copy built wi
 ## Checked against the reference
 
 As decision 0004: the f32 engine against xn-ptts (`--lang none`, temperature 0.3, the same noise
-replayed), `tools/cmp_wav.py`, the three English sentences of 0004:
+replayed), `research/reference/cmp_wav.py`, the three English sentences of 0004:
 
 | sentence | SNR (31M) | 0004 (40m) |
 |---|---|---|
@@ -28,8 +28,8 @@ replayed), `tools/cmp_wav.py`, the three English sentences of 0004:
 | "The capital of Australia is Canberra, not Sydney." | 60.1 dB | 60.9 dB |
 | "Hello! The weather is nice today, so let's take a walk in the park." | 73.3 dB | 18.7 dB (drift) |
 
-Tokens against `tools/reftool tok`: identical on `tests/tok_corpus.txt` (456 lines) and on
-`tests/norm_corpus_en.txt` but for its two empty lines, where this tokenizer gives one token and
+Tokens against `research/reference/reftool tok`: identical on `tests/data/tok_corpus.txt` (456 lines) and on
+`tests/data/norm_corpus_en.txt` but for its two empty lines, where this tokenizer gives one token and
 the reference none, as with the 40m English tokenizer (an empty text is never spoken).
 
 ## Measured

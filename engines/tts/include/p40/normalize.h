@@ -2,7 +2,7 @@
 // with `Rules::DEFAULT` (xn-ptts `ptts/src/preprocess.rs` and `preprocess/rewrite/*.rs`) for the
 // five languages the Phonon checkpoints are trained for: German, English, French, Spanish and
 // Portuguese. The output matches the reference byte for byte in each of them (checked by
-// tests/compare_norm.py against reftool, one corpus per language). xn-ptts
+// research/reference/compare_norm.py against reftool, one corpus per language). xn-ptts
 // (https://github.com/gradium-ai/xn-ptts) is MIT OR Apache-2.0; the port is used under the
 // Apache License 2.0 (NOTICE).
 #pragma once

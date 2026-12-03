@@ -65,7 +65,7 @@ come in, and streamed 24 kHz PCM goes out. A cancel can come at any moment.
 ## Layout
 
 - `src/`: the engine
-- `docs/phonon-40m-architecture.md`: the model spec, with citations into the reference
+- `docs/reference/phonon-40m-architecture.md`: the model spec, with citations into the reference
 - `docs/decisions/`: the decision log
 - `tests/`: comparisons with the reference (`compare_norm.py`, `compare_chunks.py`), the corpora,
   `bench_kernels.cpp` (`make bench-kernels`)

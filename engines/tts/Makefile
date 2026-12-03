@@ -37,21 +37,21 @@ build/libp40.a: $(OBJ)
 build/p40: src/main.cpp $(OBJ) $(COMMON)
 	$(CXX) $(CXXFLAGS) $(CPPFLAGS) $^ -o $@
 
-build/tok_dump: tests/tok_dump.cpp $(OBJ) $(COMMON)
+build/tok_dump: research/reference/tok_dump.cpp $(OBJ) $(COMMON)
 	$(CXX) $(CXXFLAGS) $(CPPFLAGS) -Isrc $^ -o $@
 
 # kernel microbenchmarks (decision 0002)
-build/bench_kernels: tests/bench_kernels.cpp $(OBJ) $(COMMON)
+build/bench_kernels: research/microbench/bench_kernels.cpp $(OBJ) $(COMMON)
 	$(CXX) $(CXXFLAGS) $(CPPFLAGS) -Isrc $^ -o $@
 build/incremental_test: tests/incremental_test.cpp $(OBJ) $(COMMON)
 	$(CXX) $(CXXFLAGS) $(CPPFLAGS) -Isrc $^ -o $@
 # first audio, extend and frame costs, and the outputs a change must keep bit for bit
-build/bench_start: tests/bench_start.cpp $(OBJ) $(COMMON)
+build/bench_start: research/microbench/bench_start.cpp $(OBJ) $(COMMON)
 	$(CXX) $(CXXFLAGS) $(CPPFLAGS) -Isrc $^ -o $@
 # a decode-like memory load on cores 1-3 to measure beside (decision 0011): build/membw SECONDS
-build/membw: tests/membw.cpp | build
+build/membw: research/microbench/membw.cpp | build
 	$(CXX) $(CXXFLAGS) $(CPPFLAGS) $< -o $@
-build/incremental_probe: tests/incremental_probe.cpp $(OBJ) $(COMMON)
+build/incremental_probe: research/experiments/incremental_probe.cpp $(OBJ) $(COMMON)
 	$(CXX) $(CXXFLAGS) $(CPPFLAGS) -Isrc $^ -o $@
 build/voice_cache_test: tests/voice_cache_test.cpp $(OBJ) $(COMMON)
 	$(CXX) $(CXXFLAGS) $(CPPFLAGS) -Isrc $^ -o $@
@@ -60,28 +60,28 @@ build/q8_round_check: tests/q8_round_check.cpp $(OBJ) $(COMMON)
 
 # the Q8 activation rounding as lround for every
 # float (decision 0009), incremental text bit for bit (decision 0005), and the text normalization of every language against the reference's output for its corpus
-# (tests/norm_expected_<lang>.txt, written by make norm-expected); the speech is checked by
+# (tests/data/norm_expected_<lang>.txt, written by make norm-expected); the speech is checked by
 # ../../pipeline/tests/engines_test.py
 NORM_LANGS := de en fr es pt
-# the corpus of a language: tests/norm_corpus.txt (de) or tests/norm_corpus_<lang>.txt
-NORM_CORPUS = c=tests/norm_corpus_$$l.txt; [ $$l != de ] || c=tests/norm_corpus.txt
+# the corpus of a language: tests/data/norm_corpus.txt (de) or tests/data/norm_corpus_<lang>.txt
+NORM_CORPUS = c=tests/data/norm_corpus_$$l.txt; [ $$l != de ] || c=tests/data/norm_corpus.txt
 test: build/norm_dump build/incremental_test build/q8_round_check build/voice_cache_test
 	$(TM) ./build/q8_round_check
 	$(TM) ./build/incremental_test models/de models/voices/4Mn9VfG2wsLLEzi5.safetensors
 	$(TM) ./build/voice_cache_test models/de models/voices/4Mn9VfG2wsLLEzi5.safetensors
 	for l in $(NORM_LANGS); do $(NORM_CORPUS); \
-	    $(T) ./build/norm_dump $$l < $$c | diff -u tests/norm_expected_$$l.txt - || exit 1; \
+	    $(T) ./build/norm_dump $$l < $$c | diff -u tests/data/norm_expected_$$l.txt - || exit 1; \
 	    echo "normalization $$l: as the reference ($$(wc -l < $$c) lines)"; done
 
-# rewrite tests/norm_expected_<lang>.txt from the reference (scripts/setup-reference.sh), for a
-# new reference commit or corpus line; tests/compare_norm.py compares with the reference directly
-REFTOOL := tools/reftool/target/release/reftool
+# rewrite tests/data/norm_expected_<lang>.txt from the reference (research/setup-reference.sh), for a
+# new reference commit or corpus line; research/reference/compare_norm.py compares with the reference directly
+REFTOOL := research/reference/reftool/target/release/reftool
 norm-expected:
-	@[ -x $(REFTOOL) ] || { echo "make norm-expected needs the reference: scripts/setup-reference.sh" >&2; exit 1; }
+	@[ -x $(REFTOOL) ] || { echo "make norm-expected needs the reference: research/setup-reference.sh" >&2; exit 1; }
 	for l in $(NORM_LANGS); do $(NORM_CORPUS); \
 	    $(REFTOOL) chunks models/$$l/tokenizer.json $$l < $$c \
 	    | python3 -X utf8 -c 'import json, sys; [print(json.loads(j)["normalized"]) for j in sys.stdin if j.strip()]' \
-	    > tests/norm_expected_$$l.txt || exit 1; done
+	    > tests/data/norm_expected_$$l.txt || exit 1; done
 
 bench-kernels: build/bench_kernels
 	./build/bench_kernels

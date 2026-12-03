@@ -55,7 +55,7 @@ build/files_test: ../tests/files_test.cpp $(LIBS) $(ENGINE_H) | build
 # (build/pi5peak_fail is only built: a call it wraps that was renamed shows at once, not in make failures)
 test: build/pi5peak build/split_test build/wake_test build/files_test build/pi5peak_fail
 	$(T) ./build/files_test
-	$(T) ./build/split_test | diff -u tests/split_expected.txt -
+	$(T) ./build/split_test | diff -u tests/data/split_expected.txt -
 	$(T) ./build/wake_test
 	$(T) python3 tests/tool_spec_test.py
 	$(T) python3 tests/client_test.py
@@ -70,7 +70,7 @@ test: build/pi5peak build/split_test build/wake_test build/files_test build/pi5p
 	$(TM) python3 tests/sequence_test.py
 
 # another program to run the bench beside (decision 0033): build/loadgen MEM CPU SECONDS
-build/loadgen: tests/loadgen.cpp | build
+build/loadgen: research/loadgen.cpp | build
 	$(CXX) $(CXXFLAGS) $(CPPFLAGS) $< -o $@
 
 # the daemon with failures on demand, for tests/failure_test.py only: the same objects, some calls

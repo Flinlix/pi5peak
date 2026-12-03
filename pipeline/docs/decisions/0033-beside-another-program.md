@@ -3,7 +3,7 @@
 Date: 2026-11-28. Status: accepted (the owner's request: the pipeline must still run when another
 program on the Pi takes bandwidth and compute; measured; exact).
 
-`tests/loadgen.cpp` (`build/loadgen MEM CPU SECONDS`) is the other program: MEM threads stream
+`research/loadgen.cpp` (`build/loadgen MEM CPU SECONDS`) is the other program: MEM threads stream
 128 MB each (memory bandwidth, as a decode or a video does), CPU threads compute in their
 registers, none pinned, at nice 0. `bench bench/audio/q*.wav`, German, one run each beside it
 (`results/load/`, `load3/`, `load4/`); the median time to first audio and the underruns in the

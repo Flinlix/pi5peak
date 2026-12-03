@@ -7,7 +7,7 @@ Date: 2026-11-24. Status: accepted.
   template renders them (`make tools-check`: byte-identical with jinja2 on enum, array, nested
   object, nullable and parameterless tools), so they are part of the system-prompt snapshot.
 - `set_tool_options({policy, max_calls, runner})` applies to the following replies and to
-  speculation. Policies as the reference (`docs/tool-semantics-reference.md`):
+  speculation. Policies as the reference (`docs/reference/tool-semantics-reference.md`):
   refuse (default), withhold (the call-opening token is never drawn, also in drafts and
   verification), yield (`reply` returns `StopReason::ToolCall`; `inject_tool_result(id, r)`,
   then `continue_reply`), registry (the runner is called and generation goes on, under

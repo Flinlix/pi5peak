@@ -1,5 +1,5 @@
 // parakeet-tdt-0.6b-v3: mel front end, FastConformer encoder (24 layers), TDT decoder.
-// See docs/parakeet-tdt-0.6b-v3-architecture.md.
+// See docs/reference/parakeet-tdt-0.6b-v3-architecture.md.
 #pragma once
 #include <atomic>
 #include <cstdint>

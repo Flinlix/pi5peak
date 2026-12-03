@@ -20,14 +20,14 @@ utterance gives the final transcript, so the result is the offline one (decision
 scripts/fetch-models.sh          # the checkpoint (the installer does this)
 make                             # build/pk, build/libpk.a (the library the pipeline links)
 build/pk transcribe q.wav        # path, milliseconds, transcript (16 kHz mono WAV)
-make test                        # the incremental mel spectrogram against the offline one; the thread pool
+make test                        # the incremental mel spectrogram against the offline one
 make i8-check                    # the int8 kernel against its scalar reference, and its speed
 ```
 
 `build/pk eval out.jsonl` transcribes the FLEURS test sets (`scripts/fetch-data.sh`) and
-`tools/wer.py out.jsonl` scores them; `scripts/setup-reference.sh` installs onnx-asr, the
-reference (`tools/ref/`). `scripts/eval_queue.sh` runs the evaluations one at a time and
-`scripts/bench_enc.sh` times the encoder.
+`tools/wer.py out.jsonl` scores them; `research/setup-reference.sh` installs onnx-asr, the
+reference (`research/reference/`). `research/eval_queue.sh` runs the evaluations one at a time and
+`research/bench_enc.sh` times the encoder.
 
 ## Layout
 

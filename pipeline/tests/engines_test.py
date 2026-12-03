@@ -3,7 +3,7 @@
 what they compute shows here.
 
 - STT: the 15 benchmark questions (bench/audio) must give exactly the transcripts in
-  tests/expected/stt_bench.tsv (int8 encoder, as the pipeline runs it).
+  tests/data/stt_bench.tsv (int8 encoder, as the pipeline runs it).
 - TTS: one sentence with a fixed seed must give exactly the same samples (the WAV's SHA-256),
   on 1 and on 4 threads.
 
@@ -23,7 +23,7 @@ import tempfile
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 PIPE = os.path.join(ROOT, "pipeline")
-STT_EXPECTED = os.path.join(PIPE, "tests", "expected", "stt_bench.tsv")
+STT_EXPECTED = os.path.join(PIPE, "tests", "data", "stt_bench.tsv")
 TTS_TEXT = "Die Hauptstadt von Australien ist Canberra."
 TTS_SHA256 = "2a489cc4c3f1fa90eb359540c5c143420e6435a4a66aca97ff1bfd26635ed7c6"
 update = "--update" in sys.argv

@@ -1,5 +1,5 @@
-"""Write the normalization corpora, one per language: tests/norm_corpus.txt (German: the
-hand-written lines of hand.txt, then 520 generated ones) and tests/norm_corpus_<lang>.txt for en,
+"""Write the normalization corpora, one per language: tests/data/norm_corpus.txt (German: the
+hand-written lines of hand.txt, then 520 generated ones) and tests/data/norm_corpus_<lang>.txt for en,
 fr, es and pt (hand_<lang>.txt, then 640 generated ones). The generated lines are numbers,
 currencies, dates, times, units, symbols, addresses and mixed fragments, from a fixed seed per
 language."""
@@ -255,7 +255,7 @@ for _ in range(120):
     )
 out = [""] + hand + lines
 open(
-    os.path.join(HERE, "..", "..", "tests", "norm_corpus.txt"), "w", encoding="utf-8"
+    os.path.join(HERE, "..", "..", "tests", "data", "norm_corpus.txt"), "w", encoding="utf-8"
 ).write("\n".join(out) + "\n")
 print("de", len(out))
 
@@ -411,6 +411,6 @@ for lang in ["en", "fr", "es", "pt"]:
         own.pop()
     lang_out = [""] + own + generated(lang)
     open(
-        os.path.join(HERE, "..", "..", "tests", f"norm_corpus_{lang}.txt"), "w", encoding="utf-8"
+        os.path.join(HERE, "..", "..", "tests", "data", f"norm_corpus_{lang}.txt"), "w", encoding="utf-8"
     ).write("\n".join(lang_out) + "\n")
     print(lang, len(lang_out))

@@ -1,6 +1,6 @@
 // pi5peak: the push-to-talk voice pipeline.
 //   pi5peak serve [--socket PATH]               the daemon for one client of the Python adapter
-//                                              (docs/protocol.md); default $XDG_RUNTIME_DIR/pi5peak.sock
+//                                              (docs/reference/protocol.md); default $XDG_RUNTIME_DIR/pi5peak.sock
 //   pi5peak bench [options] q1.wav q2.wav ...   each file is spoken into the pipeline in real time
 //                                              (press, audio, release) as one turn of a conversation;
 //                                              prints the time to first audio and its breakdown

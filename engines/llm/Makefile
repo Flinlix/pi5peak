@@ -54,19 +54,19 @@ build/turns_test: tests/turns_test.cpp $(addprefix build/obj/,session.o tools.o 
 	$(CXX) $(CXXFLAGS) $(CPPFLAGS) $^ -o $@
 build/spec_test: tests/spec_test.cpp $(OBJ) $(COMMON)
 	$(CXX) $(CXXFLAGS) $(CPPFLAGS) $^ -o $@
-build/ppl: tests/ppl.cpp $(OBJ) $(COMMON)
+build/ppl: research/reference/ppl.cpp $(OBJ) $(COMMON)
 	$(CXX) $(CXXFLAGS) $(CPPFLAGS) $^ -o $@
 build/tools_unit: tests/tools_unit.cpp build/obj/tools.o $(COMMON)
 	$(CXX) $(CXXFLAGS) $(CPPFLAGS) -Isrc $^ -o $@
 # tool format against the chat template (needs python3-jinja2)
 tools-check: build/tools_unit
-	$(T) python3 tests/tools_render_ref.py docs/gemma4-chat-template.jinja tests/data/tools.json tests/data/calls.json | $(T) ./build/tools_unit tests/data/tools.json tests/data/calls.json
+	$(T) python3 tests/tools_render_ref.py docs/reference/gemma4-chat-template.jinja tests/data/tools.json tests/data/calls.json | $(T) ./build/tools_unit tests/data/tools.json tests/data/calls.json
 build/tool_test: tests/tool_test.cpp $(OBJ) $(COMMON)
 	$(CXX) $(CXXFLAGS) $(CPPFLAGS) $^ -o $@
 # tool turns with the real model, cache against the chat template (needs python3-jinja2)
 tool-test: build/tool_test
-	$(TM) ./build/tool_test models/gemma4-e2b.g4w | $(TM) python3 tests/tool_check.py docs/gemma4-chat-template.jinja
-build/prof_one: tests/prof_one.cpp $(OBJ) $(COMMON)
+	$(TM) ./build/tool_test models/gemma4-e2b.g4w | $(TM) python3 tests/tool_check.py docs/reference/gemma4-chat-template.jinja
+build/prof_one: research/microbench/prof_one.cpp $(OBJ) $(COMMON)
 	$(CXX) $(CXXFLAGS) $(CPPFLAGS) $^ -o $@
 # microbenchmarks behind numbers in the decisions (run by hand: build/gemv_bw THREADS, build/gemm_bw THREADS,
 # build/draft_time models/gemma4-e2b.g4w)
@@ -74,27 +74,27 @@ build/prof_one: tests/prof_one.cpp $(OBJ) $(COMMON)
 # bench/tree_probe_system.txt bench/tree_probe_questions.txt
 # a provably exact LM-head screen (decision 0018): build/screen_bound_probe models/gemma4-e2b.g4w
 # STATES.f32 (final hidden states from a research build's G4_DUMP_H)
-build/screen_bound_probe: tests/screen_bound_probe.cpp $(OBJ) $(COMMON)
+build/screen_bound_probe: research/experiments/screen_bound_probe.cpp $(OBJ) $(COMMON)
 	$(CXX) $(CXXFLAGS) $(CPPFLAGS) $^ -o $@
-build/tree_probe: tests/tree_probe.cpp $(OBJ) $(COMMON)
+build/tree_probe: research/experiments/tree_probe.cpp $(OBJ) $(COMMON)
 	$(CXX) $(CXXFLAGS) $(CPPFLAGS) $^ -o $@
 # forward time by shape at a cache position, the pipeline's threads; --dump for bitwise checks:
 # build/fwd_bench models/gemma4-e2b.g4w 2400 15 1 2 3 4 5 12:5:4
-build/fwd_bench: tests/fwd_bench.cpp $(OBJ) $(COMMON)
+build/fwd_bench: research/microbench/fwd_bench.cpp $(OBJ) $(COMMON)
 	$(CXX) $(CXXFLAGS) $(CPPFLAGS) $^ -o $@
 # page faults per reply (decision 0030): build/faults models/gemma4-e2b.g4w bench/conversation.txt 2000
 build/faults: tests/faults.cpp $(OBJ) $(COMMON)
 	$(CXX) $(CXXFLAGS) $(CPPFLAGS) $^ -o $@
 # Q4 block scales in 12 bits, the GEMV against today's layout (decision 0029): build/scale_bw [models/gemma4-e2b.g4w]
-build/scale_bw: tests/scale_bw.cpp $(OBJ) $(COMMON)
+build/scale_bw: research/microbench/scale_bw.cpp $(OBJ) $(COMMON)
 	$(CXX) $(CXXFLAGS) $(CPPFLAGS) $^ -o $@
-build/draft_time: tests/draft_time.cpp $(OBJ) $(COMMON)
+build/draft_time: research/microbench/draft_time.cpp $(OBJ) $(COMMON)
 	$(CXX) $(CXXFLAGS) $(CPPFLAGS) $^ -o $@
 build/pool_test: tests/pool_test.cpp build/obj/threadpool.o
 	$(CXX) $(CXXFLAGS) $(CPPFLAGS) $^ -o $@
-build/gemm_bw: tests/gemm_bw.cpp $(OBJ) $(COMMON)
+build/gemm_bw: research/microbench/gemm_bw.cpp $(OBJ) $(COMMON)
 	$(CXX) $(CXXFLAGS) $(CPPFLAGS) $^ -o $@
-build/gemv_bw: tests/gemv_bw.cpp $(OBJ) $(COMMON)
+build/gemv_bw: research/microbench/gemv_bw.cpp $(OBJ) $(COMMON)
 	$(CXX) $(CXXFLAGS) $(CPPFLAGS) $^ -o $@
 bench-kernels: build/draft_time build/gemm_bw build/gemv_bw build/fwd_bench
 
@@ -111,13 +111,13 @@ REFFLAGS := -O2 -std=c++17 -w -I$(LLAMA)/include -I$(LLAMA)/ggml/include -L$(LLA
 ref: build/llama_ttfs build/llama_gen build/tok_ref build/llama_ppl
 # order-only: on a fresh clone `make ref` comes before any engine build has made build/
 build: ; mkdir -p build
-build/llama_ttfs: tools/ref/llama_ttfs.cpp | build ; $(CXX) $< $(REFFLAGS) -o $@
-build/llama_gen: tools/ref/llama_gen.cpp | build ; $(CXX) $< $(REFFLAGS) -o $@
-build/tok_ref: tests/tok_ref.cpp | build ; $(CXX) $< $(REFFLAGS) -o $@
-build/llama_ppl: tools/ref/llama_ppl.cpp | build ; $(CXX) $< $(REFFLAGS) -o $@
-# the tokenizer against llama.cpp's on both corpora (needs scripts/setup-reference.sh and make ref)
+build/llama_ttfs: research/reference/llama_ttfs.cpp | build ; $(CXX) $< $(REFFLAGS) -o $@
+build/llama_gen: research/reference/llama_gen.cpp | build ; $(CXX) $< $(REFFLAGS) -o $@
+build/tok_ref: research/reference/tok_ref.cpp | build ; $(CXX) $< $(REFFLAGS) -o $@
+build/llama_ppl: research/reference/llama_ppl.cpp | build ; $(CXX) $< $(REFFLAGS) -o $@
+# the tokenizer against llama.cpp's on both corpora (needs research/setup-reference.sh and make ref)
 tok-check: build/tok_dump build/tok_ref
-	for c in tests/tok_corpus.txt tests/tok_corpus_unicode.txt; do \
+	for c in tests/data/tok_corpus.txt tests/data/tok_corpus_unicode.txt; do \
 	  ./build/tok_dump models/gemma-4-E2B-it-Q4_0.gguf $$c > build/tok_ours.txt && \
 	  ./build/tok_ref models/gemma-4-E2B-it-Q4_0.gguf $$c > build/tok_ref.txt && \
 	  cmp build/tok_ours.txt build/tok_ref.txt && echo "$$c: identical to llama.cpp" || exit 1; done

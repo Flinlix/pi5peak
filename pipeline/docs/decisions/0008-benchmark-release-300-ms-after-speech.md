@@ -15,7 +15,7 @@ frame above -60 dBFS) before it adds the 300 ms on either side; the committed fi
 trimmed the same way and the script reproduces them byte for byte. Every file now ends exactly
 300 ms after its last frame above the threshold. One recorded transcript changed with it
 ("Erzähl mir einen kurzen Witz!" became "... Witz.", as in the script;
-`tests/expected/stt_bench.tsv`).
+`tests/data/stt_bench.tsv`).
 
 Re-measured with the trimmed questions (`bench --tools bench/audio/q*.wav`, 15 questions, one
 conversation, null sink, performance governor):

@@ -12,9 +12,9 @@ that ratio, else drafting stops.
 
 ## The replay
 
-`tests/tree_probe.cpp` now also writes a chain log (its 6th argument): at every token of the
+`research/experiments/tree_probe.cpp` now also writes a chain log (its 6th argument): at every token of the
 conversation the drafter's chain of 7 with its confidences, and how deep it follows the reply.
-Every chain policy verifies a prefix of that chain, so `tools/research/draft_policy.py` replays
+Every chain policy verifies a prefix of that chain, so `research/experiments/draft_policy.py` replays
 any of them with the probe's verify times (3 threads, the conversation's end: 102.7, 111.8,
 116.9, 135.8, 154.5 ms for 1 to 5 rows; a drafter step 2.1 ms). It reproduces the probe's own
 number for the chain in use (16.06 s for the 15 German first sentences, decision 0014).

@@ -38,7 +38,7 @@ than the bytes it saves when the bandwidth is free).
 ## Quality
 
 The 20 German (40m) and 20 English (31M) sentences of the benchmark replies, voice Jette, seed
-1, f32 against bf16 (`tools/cmp_wav.py`; `results/0014-ab/snr_*.txt`, `asr.tsv`): the same lengths, SNR 54.0 dB median for German
+1, f32 against bf16 (`research/reference/cmp_wav.py`; `results/0014-ab/snr_*.txt`, `asr.tsv`): the same lengths, SNR 54.0 dB median for German
 (49.6 to 55.7) and 54.8 dB for English (52.0 to 57.6). The speech recognizer (`pk`) gives the
 same transcript for 39 of the 40; in one German sentence "Tomatensauce" became
 "Tomatensause" (word errors against the text: German 3 with f32, 4 with bf16, of 231; English
@@ -51,7 +51,7 @@ is not bit for bit; the owner's listening would decide.
 
 12 blind pairs in `engines/tts/build/listen_bf16/` (`pNN_x.wav`, `pNN_y.wav`; git-ignored, also as
 `engines/tts/build/listen_bf16.zip`), the key apart in `engines/tts/build/listen_bf16_key.txt`: 8 German sentences
-of `tests/bench_sentences_de.txt` (40m) and 4 English of `tests/bench_sentences_en.txt` (31M),
+of `research/microbench/bench_sentences_de.txt` (40m) and 4 English of `research/microbench/bench_sentences_en.txt` (31M),
 drawn at random, voice Jette, seed 1, `p40 say` with and without `--mimi-bf16`; which of x and y
 is the f32 one was drawn at random for each pair. The two files of a pair have the same length
 and differ in their bytes in all 12.

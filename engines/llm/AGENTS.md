@@ -40,7 +40,7 @@ can barge in at any moment.
 ## Rules adopted from llama-cpp-conversation (only those that fit)
 
 The reference is [Flinlix/llama-cpp-conversation](https://github.com/Flinlix/llama-cpp-conversation);
-its tool semantics are in `docs/tool-semantics-reference.md`.
+its tool semantics are in `docs/reference/tool-semantics-reference.md`.
 
 1. **Prefill as little as possible.** The KV cache survives across turns, and only
    tokens that are genuinely new are decoded.
@@ -83,19 +83,19 @@ its tool semantics are in `docs/tool-semantics-reference.md`.
 - Results are kept in `results/`.
 - Research hooks are compiled only into a research build (`make clean && make RESEARCH=1`,
   never shipped): `G4_SIM_SCALE8` (8-bit block scales, rejected in 0008) and `G4_DUMP_H=FILE`
-  (final hidden states for `tools/research/lm_screen.py`, 0005). Every build reads
+  (final hidden states for `research/experiments/lm_screen.py`, 0005). Every build reads
   `G4_DRAFT_CLUSTERS` (1..64, default 64; 0011), `G4_PROFILE` (per-phase times) and
   `G4_DUMP_CACHE` (`g4 bench`: the cache text at the end).
 
 ## Layout
 
 - `src/` holds the engine: GGUF reader, tokenizer, kernels, model, engine, CLI/server.
-- `tools/ref/` holds the llama.cpp-linked reference tools; they are only built for
-  validation (`scripts/setup-reference.sh` clones and builds llama.cpp at the commit used, then
+- `research/reference/` holds the llama.cpp-linked reference tools; they are only built for
+  validation (`research/setup-reference.sh` clones and builds llama.cpp at the commit used, then
   `make ref`).
 - `tests/` holds the session and tool tests (`make test tools-check tool-test`), the
   tokenizer comparison against llama.cpp (`make tok-check`, on `tok_corpus*.txt`), and the
   microbenchmarks behind the decisions (`make bench-kernels`: `gemv_bw`, `gemm_bw`, `draft_time`).
-- `docs/gemma4-e2b-architecture.md` is the exact model spec.
+- `docs/reference/gemma4-e2b-architecture.md` is the exact model spec.
 - `docs/decisions/` is the decision log.
 - `scripts/` holds the setup and model download scripts.

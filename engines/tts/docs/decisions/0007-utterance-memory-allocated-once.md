@@ -25,9 +25,9 @@ utterance, and reset twice.
 
 ## Exact
 
-`tests/bench_start.cpp` (`make build/bench_start`), `dump`: the samples (f32, not only the
+`research/microbench/bench_start.cpp` (`make build/bench_start`), `dump`: the samples (f32, not only the
 WAV's 16 bits) of 10 German sentences (40m) and 10 English ones (31M) of the benchmark replies
-(`tests/bench_sentences_de.txt`, `_en.txt`), voice Jette, seed 1000 + i, on 1 and 4 threads,
+(`research/microbench/bench_sentences_de.txt`, `_en.txt`), voice Jette, seed 1000 + i, on 1 and 4 threads,
 each spoken whole (`start`) and as a partial utterance started on 2 words and extended by one
 word every 2 frames: 80 outputs, all bit for bit as before. `tests/incremental_test` passes for
 `models/de` and `models/en`.

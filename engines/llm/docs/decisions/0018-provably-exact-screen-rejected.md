@@ -14,11 +14,11 @@ activation x, so
 screen score plus its bound reaches the best rescored score would be exact by construction; the
 row bound costs one number per row, the block bound 48.
 
-`tests/screen_bound_probe.cpp` (`make build/screen_bound_probe`) counts those rows. It reads the
+`research/experiments/screen_bound_probe.cpp` (`make build/screen_bound_probe`) counts those rows. It reads the
 weight file's Q8 head and 2-bit screen, checks its own decoding against the kernels (4096 rows,
 the screen within 8.6e-6 and Q8 within 5.5e-6 of them), and adds a margin for the float
 evaluation of both scores (at most 0.005). The states: the 685 final hidden states of the 15
-German benchmark questions, from a research build (`G4_DUMP_H`) running `tests/tree_probe.cpp`
+German benchmark questions, from a research build (`G4_DUMP_H`) running `research/experiments/tree_probe.cpp`
 (`results/screen_bound_de.txt`):
 
 | rows to rescore, of 262144 | median | mean | states with at most 128 |

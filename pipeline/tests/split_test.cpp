@@ -1,6 +1,6 @@
 // Golden test of the sentence splitter: each text is fed in 3-byte pieces (as tokens arrive), with
 // sentences only and with the first-clause option; `make test` compares the output with
-// tests/split_expected.txt. Terminators and closing quotes that arrive after a sentence was
+// tests/data/split_expected.txt. Terminators and closing quotes that arrive after a sentence was
 // handed to TTS are dropped from it (the sentence is not held back for them), as the expected
 // output shows for "Wirklich?!" and "»Ja.«"; take_late() hands them out for the heard text ("late").
 // Then more texts (line ends, dashes, numbers, closing quotes, ...) in pieces of 1 byte, of 5 bytes

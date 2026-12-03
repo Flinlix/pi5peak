@@ -21,7 +21,7 @@ and `tests/incremental_test` passes for `models/de` and `models/en`.
 
 `bench_start time`, German, three runs of each build, alternating, each run's median; first
 with the machine otherwise idle (`results/0011-ab/`), then beside a decode-like memory load on
-cores 1 to 3 (`tests/membw.cpp`, `make build/membw`: 3 threads each streaming 200 MB, as a
+cores 1 to 3 (`research/microbench/membw.cpp`, `make build/membw`: 3 threads each streaming 200 MB, as a
 decode reads its weights; `results/0011-load/`; only the one-thread lines count there, the
 four-thread ones share their cores with the load):
 

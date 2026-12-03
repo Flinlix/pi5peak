@@ -42,7 +42,7 @@ int main(int argc, char **argv) {
     // one line for the system block and one per reference call: fewer means the reference
     // render failed (for example, jinja2 missing)
     if (k != (int)cj.arr.size()) { printf("BAD: %d reference calls read, %zu expected\n", k < 0 ? 0 : k, cj.arr.size()); bad++; }
-    // failure wording and argument checks, against the wording of docs/tool-semantics-reference.md
+    // failure wording and argument checks, against the wording of docs/reference/tool-semantics-reference.md
     auto expect = [&](const std::string &what, const std::string &got, const std::string &want) {
         printf("%s %s: %s\n", got == want ? "ok  " : "BAD ", what.c_str(), got.c_str());
         if (got != want) { printf("     want: %s\n", want.c_str()); bad++; }
