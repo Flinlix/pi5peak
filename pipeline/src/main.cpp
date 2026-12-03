@@ -101,6 +101,7 @@ int bench(int argc, char **argv) {
         else if (a == "--start-lead") cfg.start_lead_tokens = std::stoi(next());
         else if (a == "--vad") cfg.mode = "vad";
         else if (a == "--vad-end") cfg.vad_end_ms = std::stoi(next());
+        else if (a == "--vad-unchanged") cfg.vad_unchanged_ms = std::stoi(next());
         else if (a == "--wake-word") cfg.wake_word = next();
         else if (a == "--delay") delay_ms = std::stod(next());
         else if (a == "--max") cfg.max_reply_tokens = std::stoi(next());
@@ -232,7 +233,7 @@ int main(int argc, char **argv) {
     try {
         if (argc < 2) { fprintf(stderr, "usage: pi5peak serve [--socket PATH] | pi5peak bench [options] q.wav ... | pi5peak --version\n"
                                 "bench options: --system FILE --partial MS --no-spec --delay MS --max N --interrupt MS\n"
-                                "  --start-bytes N --start-lead TOKENS --partial-gap MS --no-park --vad --vad-end MS --wake-word WORD\n"
+                                "  --start-bytes N --start-lead TOKENS --partial-gap MS --no-park --vad --vad-end MS --vad-unchanged MS --wake-word WORD\n"
                                 "  --tools --gap MS --clause N --incremental N --save DIR --no-trim --no-boost --tts-threads N --llm-decode N\n"
                                 "  --lang L --voice FILE --mlock --no-stale\n"); return 2; }
         std::string cmd = argv[1];

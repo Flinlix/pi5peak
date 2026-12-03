@@ -306,7 +306,7 @@ int serve_main(const std::string &socket_path) {
         const Keys k{m, "config"};
         k.only({"type", "stt_model", "llm_model", "tts_models", "voice", "language", "tts_normalize", "system_prompt", "max_reply_tokens",
                 "cut_mark", "partial_ms", "partial_gap_ms", "speculate", "incremental_words", "start_lead_tokens", "trim_leading_silence", "preroll_ms", "mlock", "tools",
-                "mode", "vad_end_ms", "vad_start_ms", "vad_tail_ms", "wake_word", "nice", "tts_rt_priority",
+                "mode", "vad_end_ms", "vad_unchanged_ms", "vad_start_ms", "vad_tail_ms", "wake_word", "nice", "tts_rt_priority",
                 "tool_policy", "max_calls", "tool_timeout_s", "playback", "capture", "button"});
         Config cfg;
         cfg.stt_model = k.str("stt_model", cfg.stt_model);
@@ -327,6 +327,7 @@ int serve_main(const std::string &socket_path) {
         cfg.preroll_ms = k.integer("preroll_ms", cfg.preroll_ms);
         cfg.mode = k.str("mode", cfg.mode);
         cfg.vad_end_ms = k.integer("vad_end_ms", cfg.vad_end_ms);
+        cfg.vad_unchanged_ms = k.integer("vad_unchanged_ms", cfg.vad_unchanged_ms);
         cfg.vad_start_ms = k.integer("vad_start_ms", cfg.vad_start_ms);
         cfg.vad_tail_ms = k.integer("vad_tail_ms", cfg.vad_tail_ms);
         cfg.wake_word = k.str("wake_word", cfg.wake_word);

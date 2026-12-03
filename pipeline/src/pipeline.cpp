@@ -67,6 +67,7 @@ void check_config(const Config &c) {
     if (c.mode != "push_to_talk" && c.mode != "vad")
         throw std::runtime_error("config: mode must be \"push_to_talk\" or \"vad\", not \"" + c.mode + "\"");
     range("vad_end_ms", c.vad_end_ms, 100, 10000);
+    if (c.vad_unchanged_ms != 0) range("vad_unchanged_ms", c.vad_unchanged_ms, 100, 60000);
     range("vad_start_ms", c.vad_start_ms, 20, 2000);
     range("vad_tail_ms", c.vad_tail_ms, 0, 10000);
     parse_wake_words(c.wake_word);   // throws if it names no word
@@ -350,7 +351,7 @@ void Pipeline::hands_free_audio(const float *x, int n, std::vector<bool> &ev) {
 }
 
 // The open hands-free turn ends as after a pause, although the energy VAD still hears sound: its
-// transcript has stayed the same over vad_end_ms of audio (a fan, a street, a microphone's gain
+// transcript has stayed the same over vad_unchanged_ms of audio (vad_end_ms if 0) (a fan, a street, a microphone's gain
 // raised by the browser), or it has reached the transcriber's 60 s (a radio). Pipeline thread.
 void Pipeline::hands_free_end(double speech_end_ms) {
     {

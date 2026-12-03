@@ -6,12 +6,15 @@
 - a press in the pause after the speech does not forget that speech: the pause ends the turn;
 - a switch from push-to-talk to hands-free in a gap between two words does not end the turn;
 - a turn that reaches the transcriber's 60 s ends, although its speech has no pause;
-- large blocks of audio (1 s) lose nothing of the speech's beginning.
+- large blocks of audio (1 s) lose nothing of the speech's beginning;
+- a transcript that stays the same in bursts of noise ends the turn after vad_unchanged_ms (by
+  default vad_end_ms).
 
     python3 tests/handsfree_turns_test.py [CASE...]
 """
 import array
 import os
+import random
 import sys
 import threading
 import time
@@ -230,6 +233,32 @@ def large_blocks() -> str:
         close(a.v)
 
 
+def unchanged_setting() -> str:
+    # bursts of noise without words (200 ms loud, 200 ms quiet: the pause detector hears speech in
+    # each burst, so no pause ends the turn) end it when the transcript has stayed the same for
+    # vad_unchanged_ms; by default that is vad_end_ms (600 ms) (decision 0044)
+    rng = random.Random(7)
+    noise = array.array("h", (max(-32768, min(32767, int(rng.gauss(0, 3000 if (i // 3200) % 2 == 0 else 200))))
+                              for i in range(16000 * 12)))
+    unchanged = {}
+    for setting in (0, 2000):
+        a = Assistant(**({"vad_unchanged_ms": setting} if setting else {}))
+        try:
+            a.hands_free()
+            k, end = 0, time.monotonic() + 15
+            while not a.of("turn") and time.monotonic() < end:
+                a.stream(noise[k:k + 1280].tobytes())
+                k = (k + 1280) % (len(noise) - 1280)
+            turns = [e for _, e in a.of("turn")]
+            if not turns or turns[0]["stop"] != "no_speech":
+                return f"vad_unchanged_ms {setting}: the turns {[(e['stop'], e['transcript']) for e in turns]}, not one without speech"
+            unchanged[setting] = turns[0]["speech_end_ms"]
+        finally:
+            close(a.v)
+    ok = 600 <= unchanged[0] < 1000 and 2000 <= unchanged[2000] < 2400
+    return "" if ok else f"the transcript stayed the same for {unchanged} ms when the turns ended, not 0.6 to 1 s and 2 to 2.4 s"
+
+
 CASES: list[tuple[str, Callable[[], str]]] = [
     ("press, 4 s of silence, then the question (with a wake word)", press_then_wait),
     ("press, a click, 3 s of silence, then the question", press_with_a_click),
@@ -238,6 +267,7 @@ CASES: list[tuple[str, Callable[[], str]]] = [
     ("hands-free switched on in a gap between words", mode_in_a_gap),
     ("speech past 60 s without a pause", past_60_s),
     ("blocks of 1 s", large_blocks),
+    ("bursts of noise: vad_unchanged_ms ends the turn", unchanged_setting),
 ]
 
 

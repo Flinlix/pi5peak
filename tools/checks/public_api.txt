@@ -62,7 +62,7 @@ event voice: language, voice
 event wake_word: wake_word
 message audio: pcm
 message begin: system_prompt, tools
-message config: button, capture, cut_mark, incremental_words, language, llm_model, max_calls, max_reply_tokens, mlock, mode, nice, partial_gap_ms, partial_ms, playback, preroll_ms, speculate, start_lead_tokens, stt_model, system_prompt, tool_policy, tool_timeout_s, tools, trim_leading_silence, tts_models, tts_normalize, tts_rt_priority, vad_end_ms, vad_start_ms, vad_tail_ms, voice, wake_word
+message config: button, capture, cut_mark, incremental_words, language, llm_model, max_calls, max_reply_tokens, mlock, mode, nice, partial_gap_ms, partial_ms, playback, preroll_ms, speculate, start_lead_tokens, stt_model, system_prompt, tool_policy, tool_timeout_s, tools, trim_leading_silence, tts_models, tts_normalize, tts_rt_priority, vad_end_ms, vad_start_ms, vad_tail_ms, vad_unchanged_ms, voice, wake_word
 message config.button: active_low, bias, chip, debounce_ms, line
 message config.capture: channels, device, period_ms, speech_channel
 message config.playback: channels, device, period_ms, periods

@@ -23,8 +23,9 @@ floor), so a loud room may start turns by itself, and very quiet speech may star
 
 A turn also ends:
 
-- when its transcript has stayed the same for `vad_end_ms` of audio, although there still is sound (a
-  steady noise). This can also end a turn while someone speaks;
+- when its transcript has stayed the same for `vad_unchanged_ms` of audio (by default `vad_end_ms`),
+  although there still is sound (a steady noise). This can also end a turn while someone speaks
+  slowly in a noisy room; a longer `vad_unchanged_ms` lets such a pause go on;
 - 8 s after a press, if nobody has begun to speak (as `no_speech`);
 - after 60 s of audio, which is all the transcriber takes;
 - when the microphone fails (as `error`).
@@ -69,6 +70,7 @@ reply had begun, the part that was heard in `heard`. Its `stop` says how the mod
 | `trim_leading_silence` | `true` | the silence the speech model makes before the answer's first words (100 to 170 ms) is not played |
 | `mode` | `"push_to_talk"` | `"vad"`: hands-free (above) |
 | `vad_end_ms` | `600` | hands-free: the pause that ends a turn |
+| `vad_unchanged_ms` | `0` (`vad_end_ms`) | hands-free: a turn also ends when its transcript has stayed the same this long, although there still is sound; longer lets a slow speaker's pause go on in a noisy room, shorter ends a noise sooner |
 | `vad_start_ms` | `100` | hands-free: the speech that starts one |
 | `vad_tail_ms` | `300` | hands-free: after the answer, the microphone is still not listened to this long |
 | `wake_word` | `""` | hands-free: only questions with this word are answered (above; `""`: all) |

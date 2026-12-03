@@ -75,6 +75,9 @@ struct Config {
     // says so on stderr (decision 0033)
     int tts_rt_priority = 10;
     int vad_end_ms = 600;
+    // hands-free: a turn also ends when its transcript has stayed the same this long, although
+    // the energy VAD still hears sound (a fan, a street); 0: vad_end_ms (decision 0044)
+    int vad_unchanged_ms = 0;
     int vad_start_ms = 100;             // speech that starts a turn
     int vad_tail_ms = 300;
     // hands-free: a turn that speech started is answered only if its transcript has this word (or
@@ -298,7 +301,7 @@ private:
     int hf_run_ = 0;                    // speech frames before a turn (decays in silence)
     int64_t hf_turn_frames_ = 0;
     double hf_speech_end_ms_ = -1;      // the last release's silence after the speech
-    // a hands-free turn also ends when its transcript has not changed for vad_end_ms of audio:
+    // a hands-free turn also ends when its transcript has not changed for vad_unchanged_ms of audio:
     // a room's noise passes the energy VAD but gives no words (pipeline thread)
     void hands_free_end(double speech_end_ms);
     bool mic_lost_ = false;             // capture_failed()

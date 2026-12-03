@@ -229,7 +229,7 @@ void Pipeline::listen_step() {
             if (!speech || hf_text_n_++ == 0 || t != hf_text_) {
                 hf_text_ = t;
                 hf_text_at_ = partial_at_;
-            } else if (partial_at_ - hf_text_at_ >= (int64_t)cfg_.vad_end_ms * 16) {
+            } else if (partial_at_ - hf_text_at_ >= (int64_t)(cfg_.vad_unchanged_ms ? cfg_.vad_unchanged_ms : cfg_.vad_end_ms) * 16) {
                 hands_free_end((pushed_ - hf_text_at_) / 16.0);
             }
         }

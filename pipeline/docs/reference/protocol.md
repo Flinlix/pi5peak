@@ -43,7 +43,9 @@ interrupted reply in the context; default `" …"`, `""` for none), `partial_ms`
 `speculate`, `incremental_words` (default 4, `0`: off), `start_lead_tokens` (default 4, 0 to 100,
 `0`: the start waits for 24 bytes), `trim_leading_silence` (default true), `preroll_ms`
 (0 to 60000), `mode` (`push_to_talk`, the default, or `vad`: hands-free), `vad_end_ms` (the
-silence that ends a hands-free turn, default 600, 100 to 10000), `vad_start_ms` (the speech that
+silence that ends a hands-free turn, default 600, 100 to 10000), `vad_unchanged_ms` (a hands-free
+turn also ends when its transcript has stayed the same this long, although sound goes on;
+default 0: `vad_end_ms`, else 100 to 60000), `vad_start_ms` (the speech that
 starts one, default 100, 20 to 2000), `vad_tail_ms` (how long after a reply the microphone is
 still not listened to, default 300, 0 to 10000), `wake_word` (a hands-free turn that speech began
 is answered only if its transcript has this word, or these words in a row; commas separate

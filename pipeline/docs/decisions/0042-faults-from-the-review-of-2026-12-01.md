@@ -252,3 +252,15 @@ With these removals, the encoder's output for 100 FLEURS recordings (50 German, 
 texts in the five languages, on 1 and 4 threads, are bit for bit those of the code before. `make test` (in 565 s), the
 replies to the 53 questions of both conversations in all three ways, the seven conversions, the memory checks of all four
 parts, `make failures` (26 of 26) and 81 new random sequences pass, and the models and caches are unchanged.
+
+## The time to the first audio
+
+The fixes do not change it (measured on 2 December 2026, rules written before the runs,
+`~/.cache/pi5peak-research/2026-12-02-ttfa/` on the Pi): 0308eb9 (before the fixes) against c7ddf9e,
+the German benchmark, three pairs in alternating order for each condition, all runs undisturbed.
+With the defaults the median over 45 turns is 234 ms before and 225 ms after, the median of the
+paired differences -3 ms (faster in 29 turns, slower in 11); with the language model starting only
+at the release (`--no-spec`) 520 and 519 ms, the paired median 0 ms. The 90 transcripts and replies
+are the same. Both builds ran beside an idle web UI daemon, which holds its own models: the times
+of that day are about 35 ms above those of the same code on 30 November (197 ms), and with the web
+UI stopped on 3 December the median was 196 ms again (decision 0043).
