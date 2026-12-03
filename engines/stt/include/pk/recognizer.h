@@ -6,9 +6,9 @@
 #include <string>
 #include <vector>
 
-#include "audio.h"
-#include "model.h"
-#include "stream.h"
+#include "pk/audio.h"
+#include "pk/model.h"
+#include "pk/stream.h"
 #include "common/threadpool.h"
 
 namespace stt {

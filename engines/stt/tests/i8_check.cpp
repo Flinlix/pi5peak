@@ -6,7 +6,7 @@
 #include <random>
 #include <vector>
 
-#include "kernels.h"
+#include "pk/kernels.h"
 #include "common/threadpool.h"
 
 using namespace stt;

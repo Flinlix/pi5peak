@@ -3,7 +3,7 @@
 // `split_into_best_sentences` with SENTENCE_ENDS (`ptts/src/tts_model.rs`), `frame_budget` and
 // `chunks` (`ptts/src/plan.rs`). xn-ptts is MIT OR Apache-2.0; the port is used under the Apache
 // License 2.0 (NOTICE).
-#include "synth.h"
+#include "p40/synth.h"
 
 #include <sys/stat.h>
 
@@ -14,7 +14,7 @@
 #include <stdexcept>
 
 #include "common/newfile.h"
-#include "normalize.h"
+#include "p40/normalize.h"
 #include "safetensors.h"
 #include "common/threadpool.h"
 #include "tokenizer.h"

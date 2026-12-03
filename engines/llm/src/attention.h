@@ -9,7 +9,7 @@
 #include <cmath>
 #include <cstdint>
 
-#include "kernels.h"
+#include "g4/kernels.h"
 
 namespace g4 {
 

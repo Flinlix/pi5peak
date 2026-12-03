@@ -1,11 +1,11 @@
-#include "stream.h"
+#include "pk/stream.h"
 
 #include <chrono>
 #include <cmath>
 #include <cstring>
 #include <stdexcept>
 
-#include "audio.h"
+#include "pk/audio.h"
 
 namespace stt {
 

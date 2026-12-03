@@ -11,8 +11,8 @@
 #include <sstream>
 #include <string>
 #include <vector>
-#include "../src/normalize.h"
-#include "../src/synth.h"
+#include "p40/normalize.h"
+#include "p40/synth.h"
 using namespace p40;
 
 static std::vector<std::string> words_of(const std::string &s) {

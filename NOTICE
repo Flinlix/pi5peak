@@ -39,23 +39,23 @@ Hugging Face; each one is used under its own license:
 Third-party material in this repository
 ---------------------------------------
 
-- tts/src/normalize.cpp, tts/tools/normgen/ and the test corpora
-  tts/tests/norm_corpus*.txt are a port of the German, English, French,
+- engines/tts/src/normalize.cpp, engines/tts/tools/normgen/ and the test corpora
+  engines/tts/tests/norm_corpus*.txt are a port of the German, English, French,
   Spanish and Portuguese text normalization of xn-ptts
   (https://github.com/gradium-ai/xn-ptts) and of test strings from its
-  sources. The text preparation and chunking of tts/src/synth.cpp and
-  tts/src/synth.h (prepare_text_prompt, frame_budget and Synth::chunks) are
+  sources. The text preparation and chunking of engines/tts/src/synth.cpp and
+  engines/tts/include/p40/synth.h (prepare_text_prompt, frame_budget and Synth::chunks) are
   a port of xn-ptts too: prepare_text_prompt, split_into_best_sentences and
   SENTENCE_ENDS of ptts/src/tts_model.rs, frame_budget and chunks of
   ptts/src/plan.rs. xn-ptts is licensed under the Apache License 2.0 or the
   MIT license; these ports are used here under the Apache License 2.0.
-- tts/src/unicode_upper.inc and the character-class tables in
-  tts/src/normalize.cpp (kAlphabetic, kNumeric, kWhitespace, kControl,
+- engines/tts/src/unicode_upper.inc and the character-class tables in
+  engines/tts/src/normalize.cpp (kAlphabetic, kNumeric, kWhitespace, kControl,
   kUpperToAscii) are derived from the Unicode Character Database, dumped from
-  the Rust standard library by tts/tools/normgen/gen.rs and upper.rs. They
+  the Rust standard library by engines/tts/tools/normgen/gen.rs and upper.rs. They
   are used under the Unicode License v3; its notice is in
   LICENSES/Unicode-3.0.txt.
-- llm/docs/gemma4-chat-template.jinja is the chat template of the Gemma 4 E2B
+- engines/llm/docs/gemma4-chat-template.jinja is the chat template of the Gemma 4 E2B
   model files by Google, kept as test data under the Apache License 2.0.
 - pipeline/bench/audio/ holds speech synthesized with gradium/phonon-40m-de
   (voice "Henrik", yyS1KYWs6mXoEw7D of gradium/phonon-voices), and
@@ -67,7 +67,7 @@ Third-party material in this repository
   was resampled from 24 kHz to 16 kHz, its silence before and after the speech
   trimmed, and 300 ms of silence added. It falls under the models' license,
   CC BY-NC 4.0, https://creativecommons.org/licenses/by-nc/4.0/.
-- stt/results/ holds transcripts that the speech recognizers produced for
+- engines/stt/results/ holds transcripts that the speech recognizers produced for
   utterances of the FLEURS dataset by Google (google/fleurs,
   https://huggingface.co/datasets/google/fleurs), CC BY 4.0,
   https://creativecommons.org/licenses/by/4.0/.

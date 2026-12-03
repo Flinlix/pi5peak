@@ -8,13 +8,13 @@ T := python3 ../tools/checks/limited.py 120
 TM := python3 ../tools/checks/limited.py 600
 # the engines, each built in its own directory as a library
 LIBS := ../engines/stt/build/libpk.a ../engines/llm/build/libg4.a ../engines/tts/build/libp40.a ../engines/common/build/libcommon.a
-# the engines' shared helpers (../engines/common), which their headers include
-CPPFLAGS := -I../engines/common/include
+# the engines' public headers (included as pk/..., g4/..., p40/...) and their shared helpers (../engines/common)
+CPPFLAGS := -I../engines/stt/include -I../engines/llm/include -I../engines/tts/include -I../engines/common/include
 SRC := $(wildcard src/*.cpp)
 OBJ := $(patsubst src/%.cpp,build/%.o,$(SRC))
 # the engine headers the daemon includes: an object built against an older one would not match
 # the rebuilt library (sizes and offsets of its types)
-ENGINE_H := $(wildcard ../engines/llm/src/*.h ../engines/stt/src/*.h ../engines/tts/src/*.h ../engines/common/include/common/*.h)
+ENGINE_H := $(wildcard ../engines/*/src/*.h ../engines/*/include/*/*.h)
 # the version, stated once in ../pyproject.toml
 VERSION := $(shell sed -n 's/^version = "\(.*\)"/\1/p' ../pyproject.toml)
 

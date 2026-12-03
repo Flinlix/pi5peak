@@ -10,8 +10,8 @@
 #include <thread>
 #include <vector>
 
-#include "model.h"
-#include "tools.h"
+#include "g4/model.h"
+#include "g4/tools.h"
 
 namespace g4 {
 class Tokenizer;

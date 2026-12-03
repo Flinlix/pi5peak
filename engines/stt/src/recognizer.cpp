@@ -1,4 +1,4 @@
-#include "recognizer.h"
+#include "pk/recognizer.h"
 
 #include <dirent.h>
 

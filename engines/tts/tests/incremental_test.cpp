@@ -9,8 +9,8 @@
 #include <cstdio>
 #include <cstring>
 #include <vector>
-#include "normalize.h"
-#include "synth.h"
+#include "p40/normalize.h"
+#include "p40/synth.h"
 using namespace p40;
 
 int main(int argc, char **argv) {

@@ -3,7 +3,7 @@
 #include <cstdio>
 #include <vector>
 #include <random>
-#include "kernels.h"
+#include "p40/kernels.h"
 #include "common/threadpool.h"
 using namespace p40;
 static double ms(std::chrono::steady_clock::time_point a) { return std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - a).count(); }

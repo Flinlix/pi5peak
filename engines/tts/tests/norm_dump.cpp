@@ -4,7 +4,7 @@
 #include <cstdio>
 #include <iostream>
 #include <string>
-#include "normalize.h"
+#include "p40/normalize.h"
 int main(int argc, char **argv) {
     p40::Lang lang = p40::Lang::De;
     if (argc > 2 || (argc == 2 && !p40::parse_lang(argv[1], lang))) {

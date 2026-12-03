@@ -16,7 +16,7 @@
 #include <vector>
 #include <unistd.h>
 
-#include "session.h"
+#include "g4/session.h"
 
 using namespace g4;
 namespace g4 { int serve_main(Session &s, const std::string &listen, const std::string &system_prompt, bool eager, int spec_budget, double startup_ms); }

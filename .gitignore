@@ -17,7 +17,7 @@ models/
 third_party/
 /engines/stt/data/
 
-# build output (target/: Rust; tables.txt: tts/tools/normgen/gen.rs)
+# build output (target/: Rust; tables.txt: engines/tts/tools/normgen/gen.rs)
 build/
 dist/
 target/

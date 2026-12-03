@@ -9,7 +9,7 @@
 #include <string>
 #include <vector>
 #include "../src/gguf.h"
-#include "../src/model.h"
+#include "g4/model.h"
 #include "../src/threadpool.h"
 #include "../src/tokenizer.h"
 #include "../src/weightfile.h"

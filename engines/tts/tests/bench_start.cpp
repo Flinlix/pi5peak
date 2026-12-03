@@ -24,8 +24,8 @@
 #include <string>
 #include <vector>
 
-#include "normalize.h"
-#include "synth.h"
+#include "p40/normalize.h"
+#include "p40/synth.h"
 using namespace p40;
 
 using clk = std::chrono::steady_clock;

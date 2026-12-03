@@ -12,7 +12,8 @@ OBJ := $(patsubst src/%.cpp,build/%.o,$(SRC))
 all: build/p40 build/libp40.a build/tok_dump build/norm_dump
 
 # the helpers the engines share (../common): its headers, and its library linked into each program
-CPPFLAGS := -I../common/include
+# its public headers (include/p40/, included as "p40/...") and the shared library's
+CPPFLAGS := -Iinclude -I../common/include
 COMMON := ../common/build/libcommon.a
 COMMON_H := $(wildcard ../common/include/common/*.h)
 $(COMMON): FORCE
@@ -25,7 +26,7 @@ build/flags: FORCE
 FORCE:
 
 # src/*.inc: generated tables that sources include (normalize.cpp: unicode_upper.inc)
-build/%.o: src/%.cpp $(wildcard src/*.h src/*.inc) $(COMMON_H) Makefile build/flags | build
+build/%.o: src/%.cpp $(wildcard src/*.h src/*.inc include/p40/*.h) $(COMMON_H) Makefile build/flags | build
 	$(CXX) $(CXXFLAGS) $(CPPFLAGS) -c $< -o $@
 
 # the library the pipeline links: everything except the CLI

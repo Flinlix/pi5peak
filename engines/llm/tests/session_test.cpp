@@ -5,7 +5,7 @@
 #include <cstdio>
 #include <string>
 #include <vector>
-#include "../src/session.h"
+#include "g4/session.h"
 using namespace g4;
 struct Turn { std::string user, reply; };
 static std::string render(const std::string &sys, const std::vector<Turn> &turns) {

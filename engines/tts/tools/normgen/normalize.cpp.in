@@ -31,7 +31,7 @@
 // Invalid UTF-8 input is decoded as U+FFFD per maximal invalid subsequence, as Rust's
 // `String::from_utf8_lossy` does (the reference only accepts valid UTF-8, so this cannot be
 // compared against it).
-#include "normalize.h"
+#include "p40/normalize.h"
 
 #include <algorithm>
 #include <cstdint>

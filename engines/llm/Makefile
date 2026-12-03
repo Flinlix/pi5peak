@@ -16,7 +16,8 @@ OBJ := $(SRC:src/%.cpp=build/obj/%.o)
 all: build/g4 build/libg4.a build/gen_test build/tok_dump build/session_test build/spec_test build/ppl build/prof_one
 
 # the helpers the engines share (../common): its headers, and its library linked into each program
-CPPFLAGS := -I../common/include
+# its public headers (include/g4/, included as "g4/...") and the shared library's
+CPPFLAGS := -Iinclude -I../common/include
 COMMON := ../common/build/libcommon.a
 COMMON_H := $(wildcard ../common/include/common/*.h)
 $(COMMON): FORCE
@@ -28,7 +29,7 @@ build/flags: FORCE
 	@echo '$(CXX) $(CXXFLAGS)' | cmp -s - $@ || echo '$(CXX) $(CXXFLAGS)' > $@
 FORCE:
 
-build/obj/%.o: src/%.cpp src/*.h $(COMMON_H) Makefile build/flags
+build/obj/%.o: src/%.cpp src/*.h include/g4/*.h $(COMMON_H) Makefile build/flags
 	@mkdir -p build/obj
 	$(CXX) $(CXXFLAGS) $(CPPFLAGS) -c $< -o $@
 

@@ -14,8 +14,8 @@
 #include <vector>
 
 #include "common/json.h"
-#include "normalize.h"
-#include "synth.h"
+#include "p40/normalize.h"
+#include "p40/synth.h"
 
 using namespace p40;
 

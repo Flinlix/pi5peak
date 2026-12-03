@@ -7,7 +7,7 @@
 #include <string>
 #include <vector>
 #include "common/json.h"
-#include "../src/session.h"
+#include "g4/session.h"
 using namespace g4;
 
 static common::Json S(const std::string &v) { return common::Json::str_of(v); }

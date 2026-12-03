@@ -1,4 +1,4 @@
-#include "kernels.h"
+#include "p40/kernels.h"
 
 #include <arm_neon.h>
 

@@ -10,7 +10,7 @@
 #include <sstream>
 #include <string>
 
-#include "../src/synth.h"
+#include "p40/synth.h"
 
 static std::string content(const std::string &p) { std::ifstream f(p, std::ios::binary); std::stringstream s; s << f.rdbuf(); return s.str(); }
 

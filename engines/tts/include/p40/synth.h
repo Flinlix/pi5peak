@@ -12,7 +12,7 @@
 #include <string>
 #include <vector>
 
-#include "model.h"
+#include "p40/model.h"
 
 namespace common { class ThreadPool; }
 

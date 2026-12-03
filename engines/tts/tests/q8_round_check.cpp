@@ -11,7 +11,7 @@
 #include <thread>
 #include <vector>
 
-#include "kernels.h"
+#include "p40/kernels.h"
 using namespace p40;
 
 static void scalar_quantize(const float *x, int m, int k, std::vector<int8_t> &q, std::vector<float> &d) {

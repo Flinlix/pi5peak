@@ -9,7 +9,8 @@ OBJ := $(patsubst src/%.cpp,build/%.o,$(SRC))
 all: build/pk build/libpk.a build/ckpt_list
 
 # the helpers the engines share (../common): its headers, and its library linked into each program
-CPPFLAGS := -I../common/include
+# its public headers (include/pk/, included as "pk/...") and the shared library's
+CPPFLAGS := -Iinclude -I../common/include
 COMMON := ../common/build/libcommon.a
 COMMON_H := $(wildcard ../common/include/common/*.h)
 $(COMMON): FORCE
@@ -21,7 +22,7 @@ build/flags: FORCE
 	@echo '$(CXX) $(CXXFLAGS)' | cmp -s - $@ || echo '$(CXX) $(CXXFLAGS)' > $@
 FORCE:
 
-build/%.o: src/%.cpp $(wildcard src/*.h) $(COMMON_H) Makefile build/flags | build
+build/%.o: src/%.cpp $(wildcard src/*.h include/pk/*.h) $(COMMON_H) Makefile build/flags | build
 	$(CXX) $(CXXFLAGS) $(CPPFLAGS) -c $< -o $@
 
 # the library the pipeline links: everything except the CLI

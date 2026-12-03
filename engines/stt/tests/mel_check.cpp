@@ -11,7 +11,7 @@
 #include <string>
 #include <vector>
 
-#include "recognizer.h"
+#include "pk/recognizer.h"
 
 using namespace stt;
 

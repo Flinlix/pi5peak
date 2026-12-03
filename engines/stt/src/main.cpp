@@ -21,8 +21,8 @@
 #include <string>
 #include <vector>
 
-#include "recognizer.h"
-#include "vad.h"
+#include "pk/recognizer.h"
+#include "pk/vad.h"
 
 using namespace stt;
 

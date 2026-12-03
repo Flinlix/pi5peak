@@ -16,7 +16,7 @@
 #include <cstring>
 #include <string>
 #include <vector>
-#include "../src/model.h"
+#include "g4/model.h"
 #include "../src/threadpool.h"
 using namespace g4;
 

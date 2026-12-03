@@ -39,7 +39,7 @@
 #include <thread>
 
 #include "common/json.h"
-#include "session.h"
+#include "g4/session.h"
 
 namespace g4 {
 

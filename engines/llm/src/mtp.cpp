@@ -13,7 +13,7 @@
 #include <map>
 #include <stdexcept>
 
-#include "model.h"
+#include "g4/model.h"
 #include "weightfile.h"
 #include "attention.h"
 #include "threadpool.h"

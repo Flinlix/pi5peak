@@ -14,10 +14,10 @@
 #include <thread>
 #include <vector>
 
-#include "../../engines/llm/src/session.h"
-#include "../../engines/stt/src/recognizer.h"
-#include "../../engines/stt/src/vad.h"
-#include "../../engines/tts/src/synth.h"
+#include "g4/session.h"
+#include "pk/recognizer.h"
+#include "pk/vad.h"
+#include "p40/synth.h"
 #include "sink.h"
 
 namespace vp {

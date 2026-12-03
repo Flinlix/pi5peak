@@ -8,7 +8,7 @@
 #include <fstream>
 #include <string>
 #include <vector>
-#include "../src/session.h"
+#include "g4/session.h"
 using namespace g4;
 static double now_ms() { return std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now().time_since_epoch()).count(); }
 static void flt(long &mi, long &ma) { rusage r; getrusage(RUSAGE_SELF, &r); mi = r.ru_minflt; ma = r.ru_majflt; }

@@ -16,7 +16,7 @@
 #include <cstring>
 #include <thread>
 #include <vector>
-#include "../src/kernels.h"
+#include "g4/kernels.h"
 #include "../src/weightfile.h"
 using namespace g4;
 

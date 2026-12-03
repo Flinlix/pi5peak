@@ -25,9 +25,9 @@
 #include "common/threadpool.h"
 #include "../engines/llm/src/threadpool.h"
 #include "../engines/llm/src/weightfile.h"
-#include "../engines/stt/src/model.h"
-#include "../engines/tts/src/model.h"
-#include "../engines/tts/src/synth.h"
+#include "pk/model.h"
+#include "p40/model.h"
+#include "p40/synth.h"
 
 static std::string dir;
 static int fails = 0;

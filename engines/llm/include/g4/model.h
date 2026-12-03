@@ -10,7 +10,7 @@
 #include <utility>
 #include <vector>
 
-#include "kernels.h"
+#include "g4/kernels.h"
 
 namespace g4 {
 class Gguf;

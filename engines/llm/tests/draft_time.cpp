@@ -1,7 +1,7 @@
 #include <chrono>
 #include <cstdio>
 #include <vector>
-#include "../src/model.h"
+#include "g4/model.h"
 #include "../src/mtp.h"
 #include "../src/threadpool.h"
 #include "../src/weightfile.h"

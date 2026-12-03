@@ -41,14 +41,14 @@ SOURCES = ["tools/checks/fuzz_inputs.cpp", *(f"engines/common/src/{n}.cpp" for n
            *(f"engines/llm/src/{n}.cpp" for n in ("gguf", "tokenizer", "tools", "weightfile")),
            *(f"pipeline/src/{n}.cpp" for n in ("sentences", "wake"))]
 FLAGS = ["-O1", "-g", "-std=c++17", "-pthread", "-mcpu=cortex-a76", "-fno-omit-frame-pointer",
-         "-fsanitize=address,undefined,float-cast-overflow", "-fno-sanitize-recover=all", f"-I{ROOT}/engines/common/include"]
+         "-fsanitize=address,undefined,float-cast-overflow", "-fno-sanitize-recover=all", *(f"-I{ROOT}/engines/{p}/include" for p in ("common", "stt", "llm", "tts"))]
 BATCH = 100   # files one process reads
 
 
 def build() -> str:
     """The sanitized reader, its objects built again when a source or any header is newer."""
     os.makedirs(OUT, exist_ok=True)
-    headers = [f for p in ("engines/stt/src", "engines/tts/src", "engines/llm/src", "engines/common/include/common", "pipeline/src") for e in ("h", "inc") for f in glob.glob(f"{ROOT}/{p}/*.{e}")]
+    headers = [f for p in ("engines/*/src", "engines/*/include/*", "pipeline/src") for e in ("h", "inc") for f in glob.glob(f"{ROOT}/{p}/*.{e}")]
     newest = max(os.path.getmtime(f) for f in [*headers, os.path.abspath(__file__)])
 
     def compile_one(source: str) -> str:

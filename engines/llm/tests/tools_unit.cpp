@@ -7,7 +7,7 @@
 #include <string>
 #include <vector>
 #include "common/json.h"
-#include "tools.h"
+#include "g4/tools.h"
 using namespace g4;
 int main(int argc, char **argv) {
     common::Json tj = common::Json::parse(common::read_file(argv[1])), cj = common::Json::parse(common::read_file(argv[2]));

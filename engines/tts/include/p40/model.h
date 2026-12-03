@@ -7,7 +7,7 @@
 #include <string>
 #include <vector>
 
-#include "kernels.h"
+#include "p40/kernels.h"
 
 namespace common { class ThreadPool; }
 

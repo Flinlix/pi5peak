@@ -17,9 +17,9 @@
 
 #define private public   // the stand-in fills the tokenizer, and the checks look at the context
 #include "../src/gguf.h"
-#include "../src/model.h"
+#include "g4/model.h"
 #include "../src/mtp.h"
-#include "../src/session.h"
+#include "g4/session.h"
 #include "../src/tokenizer.h"
 #undef private
 #include "common/json.h"

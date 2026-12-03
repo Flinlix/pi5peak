@@ -11,7 +11,7 @@
 #include <cstdio>
 #include <cstring>
 
-#include "../../engines/tts/src/normalize.h"
+#include "p40/normalize.h"
 #include "sentences.h"
 #include "wake.h"
 

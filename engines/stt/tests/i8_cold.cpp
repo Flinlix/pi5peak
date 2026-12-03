@@ -4,7 +4,7 @@
 #include <cstdlib>
 #include <random>
 #include <vector>
-#include "kernels.h"
+#include "pk/kernels.h"
 #include "common/threadpool.h"
 using namespace stt;
 static double now_ms() { return std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now().time_since_epoch()).count(); }
