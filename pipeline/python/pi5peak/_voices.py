@@ -11,7 +11,7 @@ from typing import TypedDict
 from ._paths import default_voice_dir
 
 LANGUAGES = ("de", "en", "fr", "es", "pt")
-"""The languages the assistant speaks: one Phonon model each (``tts/models/<language>``)."""
+"""The languages the assistant speaks: one Phonon model each (``engines/tts/models/<language>``)."""
 
 
 class Voice(TypedDict, total=False):
@@ -63,10 +63,10 @@ def list_voices(voice_dir: str | os.PathLike[str] | None = None, *, language: st
     """The catalog's voices, in its order.
 
     Args:
-        voice_dir: the folder with ``voices.jsonl``; default: the checkout's ``tts/models/voices``.
+        voice_dir: the folder with ``voices.jsonl``; default: the checkout's ``engines/tts/models/voices``.
         language: only this language (``"de"``, ``"en"``, ...).
         gender: only this gender (``"female"``, ``"male"``).
-        available_only: only voices whose file is downloaded (``tts/scripts/fetch-voices.sh``
+        available_only: only voices whose file is downloaded (``engines/tts/scripts/fetch-voices.sh``
             downloads them all).
 
     Raises:
@@ -115,6 +115,6 @@ def find_voice(voice: str, voice_dir: str | os.PathLike[str] | None = None) -> V
     for v in list_voices(folder, available_only=False):
         if voice.lower() in (v["name"].lower(), v["voice_id"].lower()):
             if not v["available"]:
-                raise FileNotFoundError(f"voice {v['name']} is not downloaded: run tts/scripts/fetch-voices.sh {v['voice_id']}")
+                raise FileNotFoundError(f"voice {v['name']} is not downloaded: run engines/tts/scripts/fetch-voices.sh {v['voice_id']}")
             return v
     raise _UnknownVoice(f"no voice named {voice!r} in {folder}/voices.jsonl")

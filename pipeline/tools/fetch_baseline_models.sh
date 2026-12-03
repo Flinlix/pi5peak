@@ -2,10 +2,10 @@
 # The two model files only the baseline (tools/baseline_v0.py) needs, at the revisions it was
 # measured with, checked by SHA-256: llama.cpp's Q4_K_M GGUF of Gemma 4 E2B (unsloth) and the
 # xn-ptts q8_0 GGUF of Phonon 40m DE (gated like the model: the Hugging Face token, taken as
-# install.sh and tts/scripts/fetch-models.sh take it, from $HF_TOKEN, else from
+# install.sh and engines/tts/scripts/fetch-models.sh take it, from $HF_TOKEN, else from
 # ~/.cache/huggingface/token).
-# The baseline also needs the references: ../llm/scripts/setup-reference.sh (llama.cpp),
-# ../tts/scripts/setup-reference.sh (xn-ptts) and ../stt/scripts/setup-reference.sh (onnx-asr).
+# The baseline also needs the references: ../engines/llm/scripts/setup-reference.sh (llama.cpp),
+# ../engines/tts/scripts/setup-reference.sh (xn-ptts) and ../engines/stt/scripts/setup-reference.sh (onnx-asr).
 set -eu
 cd "$(dirname "$0")/../.."
 TOKEN_FILE="${HF_TOKEN_FILE:-$HOME/.cache/huggingface/token}"
@@ -29,6 +29,6 @@ get() {   # repo revision file dest sha256 [auth]
     echo "$4 ok"
 }
 get unsloth/gemma-4-E2B-it-GGUF 0314792d7f1f7e229411f620751375812bb9faf2 gemma-4-E2B-it-Q4_K_M.gguf \
-    llm/models/gemma-4-E2B-it-Q4_K_M.gguf 740185b21d22ceb83a11c3aa62ad5842ef32c70f6096d756bbee85a1e4ec34b8
+    engines/llm/models/gemma-4-E2B-it-Q4_K_M.gguf 740185b21d22ceb83a11c3aa62ad5842ef32c70f6096d756bbee85a1e4ec34b8
 get gradium/phonon-40m-de 79cfc7b47fcfc0b666657b981eb366415023a862 model.q8.gguf \
-    tts/models/de/model.q8.gguf f8680286808bccc1a158a4ba5a2a143b17542f84023f4b7ef9f26bd0e1d08cb4 auth
+    engines/tts/models/de/model.q8.gguf f8680286808bccc1a158a4ba5a2a143b17542f84023f4b7ef9f26bd0e1d08cb4 auth

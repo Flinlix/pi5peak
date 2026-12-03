@@ -14,20 +14,20 @@
 #include <thread>
 #include <vector>
 
-#include "../../llm/src/session.h"
-#include "../../stt/src/recognizer.h"
-#include "../../stt/src/vad.h"
-#include "../../tts/src/synth.h"
+#include "../../engines/llm/src/session.h"
+#include "../../engines/stt/src/recognizer.h"
+#include "../../engines/stt/src/vad.h"
+#include "../../engines/tts/src/synth.h"
 #include "sink.h"
 
 namespace vp {
 
 struct Config {
     // engines
-    std::string stt_model = "../stt/models/nemo";
-    std::string llm_model = "../llm/models/gemma4-e2b.g4w";
-    std::string tts_models = "../tts/models";   // one Phonon 40m checkpoint per language: <tts_models>/<language>
-    std::string voice = "../tts/models/voices/4Mn9VfG2wsLLEzi5.safetensors";
+    std::string stt_model = "../engines/stt/models/nemo";
+    std::string llm_model = "../engines/llm/models/gemma4-e2b.g4w";
+    std::string tts_models = "../engines/tts/models";   // one Phonon 40m checkpoint per language: <tts_models>/<language>
+    std::string voice = "../engines/tts/models/voices/4Mn9VfG2wsLLEzi5.safetensors";
     std::string language = "de";        // the voice's language: de, en, fr, es or pt (its TTS model and normalization)
     std::string tts_normalize = "auto"; // text normalizer before TTS: "auto" (as `language`) or "none"
     // conversation

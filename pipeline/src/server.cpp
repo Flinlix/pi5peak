@@ -24,7 +24,7 @@
 #include <set>
 #include <string>
 
-#include "../../llm/src/json.h"
+#include "../../engines/llm/src/json.h"
 #include "alsa.h"
 #include "gpio.h"
 #include "pipeline.h"

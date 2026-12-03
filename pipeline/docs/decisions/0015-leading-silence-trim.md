@@ -53,6 +53,6 @@ its boost also lasts until 250 ms are queued, no longer only until its first blo
 
 ## Listening
 
-Seven pairs (`tts/build/listen_trim/`): the first 4 s of seven replies with soft beginnings
+Seven pairs (`engines/tts/build/listen_trim/`): the first 4 s of seven replies with soft beginnings
 ("Hallo", "Als", "Ich", "Gerne", "Um", "Die", "Gern"), each as rendered and with the trim applied
 to the same audio, in random order. The owner, blind: no difference (no start sounds clipped).

@@ -10,9 +10,9 @@ speech synthesizer starts the first sentence. TTFA_v1 = STT + LLM first sentence
     python3 tools/baseline_v1.py tts NAME                  # every TTS setting on the first sentences of run NAME
     python3 tools/baseline_v1.py combine NAME              # the best of each stage
 
-Results go to results/baseline_v1/. Prerequisites: stt/scripts/setup-reference.sh (onnx-asr),
-llm/scripts/setup-reference.sh (llama.cpp), tts/scripts/setup-reference.sh (xn-ptts), and the
-models (llm/models/gemma-4-E2B-it-Q4_0.gguf and mtp-gemma-4-E2B-it-Q4_0.gguf, tts/models/de with
+Results go to results/baseline_v1/. Prerequisites: engines/stt/scripts/setup-reference.sh (onnx-asr),
+engines/llm/scripts/setup-reference.sh (llama.cpp), engines/tts/scripts/setup-reference.sh (xn-ptts), and the
+models (engines/llm/models/gemma-4-E2B-it-Q4_0.gguf and mtp-gemma-4-E2B-it-Q4_0.gguf, engines/tts/models/de with
 model.q8.gguf and model.q4k.gguf: tools/fetch_baseline_models.sh). Run one at a time, with the
 governor at performance and nothing else running."""
 
@@ -82,8 +82,8 @@ def stt() -> None:
     """onnx-asr int8 and fp32 on 2, 3 and 4 threads (each warmed up): the fastest by median."""
     py = f"""
 import json, sys, time, os, onnx_asr, soundfile as sf, onnxruntime as rt
-os.environ.setdefault("HF_HOME", "{inf}/stt/models/hf")
-path = "{inf}/stt/models/hf/hub/models--istupakov--parakeet-tdt-0.6b-v3-onnx/snapshots/8f23f0c03c8761650bdb5b40aaf3e40d2c15f1ce"
+os.environ.setdefault("HF_HOME", "{inf}/engines/stt/models/hf")
+path = "{inf}/engines/stt/models/hf/hub/models--istupakov--parakeet-tdt-0.6b-v3-onnx/snapshots/8f23f0c03c8761650bdb5b40aaf3e40d2c15f1ce"
 q = None if sys.argv[1] == "fp32" else sys.argv[1]
 so = rt.SessionOptions(); so.intra_op_num_threads = int(sys.argv[2]); so.inter_op_num_threads = 1
 m = onnx_asr.load_model("nemo-parakeet-tdt-0.6b-v3", path, quantization=q, sess_options=so)
@@ -92,13 +92,13 @@ for p in sys.argv[3:4] + sys.argv[3:]:   # the first one twice: a warm-up
     t0 = time.perf_counter(); txt = m.recognize(a, sample_rate=sr); dt = time.perf_counter() - t0
     print(json.dumps({{"wav": os.path.basename(p), "text": txt, "ms": dt * 1000}}, ensure_ascii=False), flush=True)
 """
-    env = dict(os.environ, HF_HOME=f"{inf}/stt/models/hf")
+    env = dict(os.environ, HF_HOME=f"{inf}/engines/stt/models/hf")
     best = None
     with open(out_dir + "/stt.tsv", "w", encoding="utf-8") as f:
         f.write("quant\tthreads\tmedian_ms\tmin_ms\tmax_ms\n")
         for quant in ("int8", "fp32"):
             for th in (2, 3, 4):
-                out = subprocess.run([f"{inf}/stt/third_party/venv/bin/python", "-c", py, quant, str(th)] + wavs,
+                out = subprocess.run([f"{inf}/engines/stt/third_party/venv/bin/python", "-c", py, quant, str(th)] + wavs,
                                      capture_output=True, text=True, env=env, check=True).stdout
                 rows = [json.loads(x) for x in out.splitlines() if x.startswith("{")][1:]
                 ms = [r["ms"] for r in rows]
@@ -123,10 +123,10 @@ def llm(name: str, server_args: list[str]) -> None:
     conversation, the full replies kept in it): time from the request to the end of the first
     sentence (first_sentence_ms), and to the first token."""
     turns = json.load(open(out_dir + "/stt_best.json", encoding="utf-8"))["turns"]
-    cpp = f"{inf}/llm/third_party/llama.cpp/build/bin"
+    cpp = f"{inf}/engines/llm/third_party/llama.cpp/build/bin"
     port = 8093
     log = open(f"{out_dir}/llm_{name}.server.log", "w")
-    srv = subprocess.Popen([f"{cpp}/llama-server", "-m", f"{inf}/llm/models/gemma-4-E2B-it-Q4_0.gguf", "-c", "4096",
+    srv = subprocess.Popen([f"{cpp}/llama-server", "-m", f"{inf}/engines/llm/models/gemma-4-E2B-it-Q4_0.gguf", "-c", "4096",
                             "--host", "127.0.0.1", "--port", str(port), "--jinja", "-np", "1",
                             # the full sliding-window cache: without it a turn reads the previous answer again
                             "--swa-full"] + server_args,
@@ -194,7 +194,7 @@ def tts(name: str) -> None:
     its first-chunk time (the CLI's own, the model load not counted)."""
     import re
     rows = json.load(open(f"{out_dir}/llm_{name}.json", encoding="utf-8"))["turns"]
-    ptts = f"{inf}/tts/third_party/xn-ptts/target/release/ptts"
+    ptts = f"{inf}/engines/tts/third_party/xn-ptts/target/release/ptts"
     results = {}
     with open(out_dir + "/tts.tsv", "w", encoding="utf-8") as f:
         f.write("quant\tthreads\tmedian_ms\tmin_ms\tmax_ms\n")
@@ -202,9 +202,9 @@ def tts(name: str) -> None:
             for th in (2, 3, 4):
                 ms = []
                 for r in rows:
-                    p = subprocess.run([ptts, "-m", f"{inf}/tts/models/de", "--weights", weights, "--quant", quant,
+                    p = subprocess.run([ptts, "-m", f"{inf}/engines/tts/models/de", "--weights", weights, "--quant", quant,
                                         "--threads", str(th), "--lang", "de", "-v",
-                                        f"{inf}/tts/models/voices/4Mn9VfG2wsLLEzi5.safetensors",
+                                        f"{inf}/engines/tts/models/voices/4Mn9VfG2wsLLEzi5.safetensors",
                                         "-o", out_dir + "/tts_tmp.wav", r["first_sentence"]],
                                        capture_output=True, text=True, check=True)
                     m = re.search(r"first[ _]chunk[^0-9]*([0-9.]+)\s*ms", p.stderr + p.stdout, re.I)

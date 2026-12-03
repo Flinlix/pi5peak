@@ -29,7 +29,8 @@ TREE = os.path.join(BASE, "tree")
 FLAGS = ("-O3 -mcpu=cortex-a76 -std=c++17 -pthread -g -fno-omit-frame-pointer "
          "-fsanitize=address,undefined -fno-sanitize-recover=all")
 TARGETS = {"stt": ["test"], "tts": ["test"], "llm": ["test", "tools-check", "tool-test"], "pipeline": ["test"]}
-CONVERTED = ("stt/models/nemo/pk-i8b256.pkw", "llm/models/gemma4-e2b.g4w", *(f"tts/models/{x}/p40-q8-dd0.p40w" for x in ("de", "en")))
+FOLDERS = {"stt": "engines/stt", "tts": "engines/tts", "llm": "engines/llm", "pipeline": "pipeline"}
+CONVERTED = ("engines/stt/models/nemo/pk-i8b256.pkw", "engines/llm/models/gemma4-e2b.g4w", *(f"engines/tts/models/{x}/p40-q8-dd0.p40w" for x in ("de", "en")))
 
 
 def copy_tree() -> None:
@@ -51,9 +52,9 @@ def copy_tree() -> None:
             if not os.path.islink(path) and os.path.relpath(path, TREE) not in files:
                 os.remove(path)   # deleted from the working tree since
     for part in ("stt", "llm", "tts"):
-        link = os.path.join(TREE, part, "models")
+        link = os.path.join(TREE, FOLDERS[part], "models")
         if not os.path.lexists(link):
-            os.symlink(os.path.realpath(os.path.join(ROOT, part, "models")), link)
+            os.symlink(os.path.realpath(os.path.join(ROOT, FOLDERS[part], "models")), link)
 
 
 def main() -> int:
@@ -77,8 +78,8 @@ def main() -> int:
         t0 = time.monotonic()
         print(f"=== {part}", flush=True)
         # the limits of make test are for the normal build; -B is not needed, the copy has its own objects
-        p = subprocess.run(["make", "-k", "-C", os.path.join(TREE, part), *TARGETS[part], f"CXXFLAGS={FLAGS}",
-                            "T=python3 ../tools/checks/limited.py 1200", "TM=python3 ../tools/checks/limited.py 3600"], env=env)
+        p = subprocess.run(["make", "-k", "-C", os.path.join(TREE, FOLDERS[part]), *TARGETS[part], f"CXXFLAGS={FLAGS}",
+                            f"T=python3 {TREE}/tools/checks/limited.py 1200", f"TM=python3 {TREE}/tools/checks/limited.py 3600"], env=env)
         failed += [part] if p.returncode else []
         print(f"=== {part}: {'FAILED' if p.returncode else 'passed'} after {time.monotonic() - t0:.0f} s", flush=True)
     print("sanitize: " + (f"FAILED: {', '.join(failed)}" if failed else "all passed"))

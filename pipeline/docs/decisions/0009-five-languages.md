@@ -9,7 +9,7 @@ does (tts decision 0003).
 
 ## What the pipeline does
 
-- **One model per language,** `tts_models/<language>` (`../tts/models/de`, `en`, `fr`, `es`,
+- **One model per language,** `tts_models/<language>` (`../engines/tts/models/de`, `en`, `fr`, `es`,
   `pt`). The config key `language` (default `de`) chooses it at the start, and a `voice` message
   may carry the voice's `language`; the Python package fills both in from the voice catalog, so
   `set_voice("Zoey")` speaks US English with the English model. `tts_normalize` is `auto` (the

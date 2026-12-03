@@ -17,21 +17,21 @@
 #include <string>
 #include <vector>
 
-#include "../../llm/src/gguf.h"
-#include "../../llm/src/json.h"
-#include "../../llm/src/tokenizer.h"
-#include "../../llm/src/tools.h"
-#include "../../llm/src/weightfile.h"
+#include "../../engines/llm/src/gguf.h"
+#include "../../engines/llm/src/json.h"
+#include "../../engines/llm/src/tokenizer.h"
+#include "../../engines/llm/src/tools.h"
+#include "../../engines/llm/src/weightfile.h"
 #include "../../pipeline/src/sentences.h"
 #include "../../pipeline/src/wake.h"
-#include "../../stt/src/audio.h"
-#include "../../stt/src/ckpt.h"
-#include "../../stt/src/model.h"
-#include "../../tts/src/json.h"
-#include "../../tts/src/model.h"
-#include "../../tts/src/normalize.h"
-#include "../../tts/src/safetensors.h"
-#include "../../tts/src/tokenizer.h"
+#include "../../engines/stt/src/audio.h"
+#include "../../engines/stt/src/ckpt.h"
+#include "../../engines/stt/src/model.h"
+#include "../../engines/tts/src/json.h"
+#include "../../engines/tts/src/model.h"
+#include "../../engines/tts/src/normalize.h"
+#include "../../engines/tts/src/safetensors.h"
+#include "../../engines/tts/src/tokenizer.h"
 
 static volatile uint64_t sink;   // what is read is used, so that the reads are not left out
 static void use(const void *p, size_t n) {

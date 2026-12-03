@@ -32,16 +32,16 @@ fails = 0
 
 def stt() -> list[str]:
     wavs = sorted(f for f in os.listdir(os.path.join(PIPE, "bench", "audio")) if f.startswith("q") and f.endswith(".wav"))
-    out = subprocess.run([os.path.join(ROOT, "stt", "build", "pk"), "transcribe"] + [os.path.join(PIPE, "bench", "audio", w) for w in wavs],
-                         cwd=os.path.join(ROOT, "stt"), capture_output=True, text=True, check=True).stdout
+    out = subprocess.run([os.path.join(ROOT, "engines", "stt", "build", "pk"), "transcribe"] + [os.path.join(PIPE, "bench", "audio", w) for w in wavs],
+                         cwd=os.path.join(ROOT, "engines", "stt"), capture_output=True, text=True, check=True).stdout
     return [os.path.basename(line.split("\t")[0]) + "\t" + line.split("\t")[2] for line in out.splitlines() if line.count("\t") >= 2]
 
 
 def tts(threads: int) -> str:
     with tempfile.TemporaryDirectory() as d:
         wav = os.path.join(d, "t.wav")
-        subprocess.run([os.path.join(ROOT, "tts", "build", "p40"), "say", "--seed", "7", "--threads", str(threads), "-o", wav, TTS_TEXT],
-                       cwd=os.path.join(ROOT, "tts"), capture_output=True, check=True,
+        subprocess.run([os.path.join(ROOT, "engines", "tts", "build", "p40"), "say", "--seed", "7", "--threads", str(threads), "-o", wav, TTS_TEXT],
+                       cwd=os.path.join(ROOT, "engines", "tts"), capture_output=True, check=True,
                        env={**os.environ, "XDG_CACHE_HOME": d})   # the voice is prepared anew, so the samples cover that too
         return hashlib.sha256(open(wav, "rb").read()).hexdigest()
 

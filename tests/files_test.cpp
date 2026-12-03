@@ -22,13 +22,13 @@
 #include <thread>
 #include <vector>
 
-#include "../llm/src/threadpool.h"
-#include "../llm/src/weightfile.h"
-#include "../stt/src/model.h"
-#include "../stt/src/threadpool.h"
-#include "../tts/src/model.h"
-#include "../tts/src/synth.h"
-#include "../tts/src/threadpool.h"
+#include "../engines/llm/src/threadpool.h"
+#include "../engines/llm/src/weightfile.h"
+#include "../engines/stt/src/model.h"
+#include "../engines/stt/src/threadpool.h"
+#include "../engines/tts/src/model.h"
+#include "../engines/tts/src/synth.h"
+#include "../engines/tts/src/threadpool.h"
 
 static std::string dir;
 static int fails = 0;

@@ -40,8 +40,8 @@ could not read.
 | `pi5peak: ...` naming a sound device | the ALSA name is wrong or the device is in use: `aplay -L`, `arecord -L`; `fuser -v /dev/snd/*` shows who holds it |
 | `pi5peak: ...` naming `/dev/gpiochip0` | the user is not in the `gpio` group yet: log out and in again after the installer added it |
 | `no voice named ...` | not a catalog name or id: `list_voices()` lists them |
-| `no TTS model for en in ...` | that language's speech model is not downloaded: `tts/scripts/fetch-models.sh en` (accept its terms on its model page first) |
-| `voice ... is not downloaded` | `tts/scripts/fetch-voices.sh VOICE_ID` downloads it (the installer gets all of them unless `--no-voices`) |
+| `no TTS model for en in ...` | that language's speech model is not downloaded: `engines/tts/scripts/fetch-models.sh en` (accept its terms on its model page first) |
+| `voice ... is not downloaded` | `engines/tts/scripts/fetch-voices.sh VOICE_ID` downloads it (the installer gets all of them unless `--no-voices`) |
 | `no pi5peak binary at ...` | the daemon is not built: `make` in the repository |
 | `cannot find the pi5peak binary: this package is not inside a pi5peak checkout` | the package was installed elsewhere: set `PI5PEAK_HOME` to the repository |
 | `pi5peak: cannot open ...` naming a model's file | the model is missing: run `./install.sh` again |

@@ -11,7 +11,7 @@
 #include <cstdio>
 #include <cstring>
 
-#include "../../tts/src/normalize.h"
+#include "../../engines/tts/src/normalize.h"
 #include "sentences.h"
 #include "wake.h"
 
@@ -167,7 +167,7 @@ static std::string model_dir(const Config &c, const std::string &language) {
     const std::string dir = c.tts_models + "/" + language;
     for (const char *f : {"/tokenizer.json", "/model.safetensors"})
         if (access((dir + f).c_str(), R_OK) != 0)
-            throw std::runtime_error("no TTS model for " + language + " in " + dir + ": run tts/scripts/fetch-models.sh " + language);
+            throw std::runtime_error("no TTS model for " + language + " in " + dir + ": run engines/tts/scripts/fetch-models.sh " + language);
     return dir;
 }
 

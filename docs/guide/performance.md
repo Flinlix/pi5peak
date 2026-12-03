@@ -76,7 +76,7 @@ run each, without tools, measured on 27 November 2026 (before decisions 0030 and
 English with Zoey:
 
 ```bash
-./build/pi5peak bench --lang en --voice ../tts/models/voices/NbpkqMVS3CJeq2j8.safetensors \
+./build/pi5peak bench --lang en --voice ../engines/tts/models/voices/NbpkqMVS3CJeq2j8.safetensors \
     --system bench/system_en.txt bench/audio_en/q*.wav
 ```
 

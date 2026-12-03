@@ -39,8 +39,8 @@ _PATH_KEYS = ("stt_model", "llm_model", "tts_models")
 
 
 def _pipeline_dir(binary: Path) -> Path:
-    """The folder the daemon runs in, where its default model paths (``../stt/models/nemo``,
-    ``../llm/models/...``, ``../tts/models``) point: a checkout's ``pipeline/``. That is the
+    """The folder the daemon runs in, where its default model paths (``../engines/stt/models/nemo``,
+    ``../engines/llm/models/...``, ``../engines/tts/models``) point: a checkout's ``pipeline/``. That is the
     binary's own checkout when it is one's ``pipeline/build/pi5peak``, else :func:`home`'s, else
     the binary's parent's parent (then the model paths have to be configured)."""
     own = binary.parent.parent
@@ -488,7 +488,7 @@ class Pi5peak:
 
     def _tts_models(self) -> Path | None:
         """The folder with one speech model per language, as the daemon looks it up (the
-        ``tts_models`` config key, else ``../tts/models`` from where it runs); None when there is
+        ``tts_models`` config key, else ``../engines/tts/models`` from where it runs); None when there is
         no binary to tell."""
         t = self.config.get("tts_models")
         if isinstance(t, str) and t:
@@ -497,7 +497,7 @@ class Pi5peak:
             binary = (self.binary or default_binary()).resolve()
         except FileNotFoundError:
             return None
-        return _pipeline_dir(binary).parent / "tts" / "models"
+        return _pipeline_dir(binary).parent / "engines" / "tts" / "models"
 
     def _missing_model(self, language: str) -> str | None:
         """Why the daemon would refuse this language, worded as it words it, or None (also when
@@ -508,7 +508,7 @@ class Pi5peak:
         d = models / language
         if all((d / f).is_file() for f in ("tokenizer.json", "model.safetensors")):
             return None
-        return f"no TTS model for {language} in {d}: run tts/scripts/fetch-models.sh {language}"
+        return f"no TTS model for {language} in {d}: run engines/tts/scripts/fetch-models.sh {language}"
 
     def _warn(self, line: str) -> None:
         if self.log:

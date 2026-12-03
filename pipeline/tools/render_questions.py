@@ -7,10 +7,10 @@ the release comes 300 ms after the end of speech as the STT sees it.
 
     python3 tools/render_questions.py [voice.safetensors] [--out DIR] [--lang L] [--questions FILE]
 
-Defaults: bench/audio, German (the model ../tts/models/<L> and its normalization), and
+Defaults: bench/audio, German (the model ../engines/tts/models/<L> and its normalization), and
 bench/questions.txt. Another language needs a voice of that language.
 
-Needs numpy (apt install python3-numpy) and the built TTS CLI (../tts/build/p40).
+Needs numpy (apt install python3-numpy) and the built TTS CLI (../engines/tts/build/p40).
 """
 
 import os

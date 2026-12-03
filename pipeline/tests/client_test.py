@@ -52,7 +52,7 @@ def make(folder: str, mode: str, **options: Any) -> Pi5peak:
     os.chmod(path, stat.S_IRWXU)
     os.environ["FAKE_DAEMON"] = mode
     os.environ["RESULTS"] = os.path.join(folder, "results")
-    return Pi5peak({}, binary=path, voice_dir=os.path.join(PIPE, "..", "tts", "models", "voices"), log=lambda s: None, **options)
+    return Pi5peak({}, binary=path, voice_dir=os.path.join(PIPE, "..", "engines", "tts", "models", "voices"), log=lambda s: None, **options)
 
 
 def results(folder: str) -> list[dict[str, Any]]:

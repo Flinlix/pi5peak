@@ -1,6 +1,6 @@
 # pi5peak: the push-to-talk voice pipeline (STT -> LLM -> TTS) for the Raspberry Pi 5
 
-One C++ process links the three engines (`../stt`, `../llm`, `../tts`, each its own library),
+One C++ process links the three engines (`../engines/stt`, `../engines/llm`, `../engines/tts`, each its own library),
 owns the audio devices and the push-to-talk button, and plans the 4 cores. A slim Python
 adapter (standard library only) configures it and receives its events over a socket.
 The full plan, as approved by the owner, is `../docs/history/plan.md`.

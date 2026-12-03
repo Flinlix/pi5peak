@@ -17,10 +17,10 @@
 #include <string>
 #include <thread>
 
-#include "../../llm/src/session.h"
-#include "../../stt/src/recognizer.h"
-#include "../../stt/src/stream.h"
-#include "../../tts/src/synth.h"
+#include "../../engines/llm/src/session.h"
+#include "../../engines/stt/src/recognizer.h"
+#include "../../engines/stt/src/stream.h"
+#include "../../engines/tts/src/synth.h"
 
 using Str = std::string;
 using Cancel = const std::atomic<bool> *;

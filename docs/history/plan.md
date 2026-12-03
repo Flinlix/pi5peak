@@ -41,9 +41,9 @@ are configured through Python.)
 
 | Repo | Content |
 |---|---|
-| `llm/` | The Gemma 4 E2B engine (existing). It gains tool calling and context injection without a reply. |
-| `stt/` | parakeet-tdt-0.6b-v3: a C++ library and CLI, with its own benchmarks and reference checks. |
-| `tts/` | Phonon 40m DE (default voice Jette, any voice file): a C++ library and CLI, with its own benchmarks and reference checks. |
+| `engines/llm/` | The Gemma 4 E2B engine (existing). It gains tool calling and context injection without a reply. |
+| `engines/stt/` | parakeet-tdt-0.6b-v3: a C++ library and CLI, with its own benchmarks and reference checks. |
+| `engines/tts/` | Phonon 40m DE (default voice Jette, any voice file): a C++ library and CLI, with its own benchmarks and reference checks. |
 | `pipeline/` | The C++ daemon `pi5peak`. It runs all three engines in one process with one plan for the 4 cores, holds the turn logic and the socket protocol, the end-to-end benchmark, and the slim Python adapter (standard library only). |
 
 The engines do not reference one another; only `pipeline/` uses them. (All four were separate
@@ -84,10 +84,10 @@ repositories until 2026-11-24 and are now one, each part in its directory.)
   - Implementation: flow LM with the LSD flow head, Mimi decoder, unigram tokenizer, and
     a port of the German normaliser.
   - Caching: the voice prompt is primed once and cached.
-  - Reference: xn-ptts, built in `tts/third_party`.
+  - Reference: xn-ptts, built in `engines/tts/third_party`.
   - Quality: comparison with the reference on fixed noise, an ASR round trip, and
     listening checks by the owner.
-- **LLM:** see `llm/`. It is already at the DRAM roofline. What it gains is tools and
+- **LLM:** see `engines/llm/`. It is already at the DRAM roofline. What it gains is tools and
   injection.
 
 ## Tools and injection

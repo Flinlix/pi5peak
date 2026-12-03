@@ -7,12 +7,12 @@ CXXFLAGS ?= -O3 -mcpu=cortex-a76 -std=c++17 -pthread -Wall -Wextra -Wno-unused-p
 T := python3 ../tools/checks/limited.py 120
 TM := python3 ../tools/checks/limited.py 600
 # the engines, each built in its own directory as a library
-LIBS := ../stt/build/libpk.a ../llm/build/libg4.a ../tts/build/libp40.a
+LIBS := ../engines/stt/build/libpk.a ../engines/llm/build/libg4.a ../engines/tts/build/libp40.a
 SRC := $(wildcard src/*.cpp)
 OBJ := $(patsubst src/%.cpp,build/%.o,$(SRC))
 # the engine headers the daemon includes: an object built against an older one would not match
 # the rebuilt library (sizes and offsets of its types)
-ENGINE_H := $(wildcard ../llm/src/*.h ../stt/src/*.h ../tts/src/*.h)
+ENGINE_H := $(wildcard ../engines/llm/src/*.h ../engines/stt/src/*.h ../engines/tts/src/*.h)
 # the version, stated once in ../pyproject.toml
 VERSION := $(shell sed -n 's/^version = "\(.*\)"/\1/p' ../pyproject.toml)
 
@@ -20,9 +20,9 @@ all: build/pi5peak
 
 # the libraries, and the STT and TTS command lines that tests/engines_test.py runs
 engines:
-	$(MAKE) -C ../stt build/libpk.a build/pk
-	$(MAKE) -C ../llm build/libg4.a
-	$(MAKE) -C ../tts build/libp40.a build/p40
+	$(MAKE) -C ../engines/stt build/libpk.a build/pk
+	$(MAKE) -C ../engines/llm build/libg4.a
+	$(MAKE) -C ../engines/tts build/libp40.a build/p40
 
 $(LIBS): engines
 

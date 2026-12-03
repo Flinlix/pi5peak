@@ -15,13 +15,13 @@ models/
 
 # reference implementations and data sets, fetched by each part's scripts
 third_party/
-/stt/data/
+/engines/stt/data/
 
 # build output (target/: Rust; tables.txt: tts/tools/normgen/gen.rs)
 build/
 dist/
 target/
-/tts/tools/normgen/tables.txt
+/engines/tts/tools/normgen/tables.txt
 *.o
 *.a
 *.egg-info/

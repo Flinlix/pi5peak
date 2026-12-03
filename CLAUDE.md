@@ -1,8 +1,8 @@
 # Workspace: a push-to-talk voice pipeline on this Pi 5 (one git repository)
 
-- `llm/`: Gemma 4 E2B engine (see llm/AGENTS.md)
-- `stt/`: parakeet-tdt-0.6b-v3 speech-to-text engine (see stt/AGENTS.md)
-- `tts/`: Phonon text-to-speech engine, one model per language (40m: de, fr, es, pt; 31M: en; default voice Jette) (see tts/AGENTS.md)
+- `engines/llm/`: Gemma 4 E2B engine (see engines/llm/AGENTS.md)
+- `engines/stt/`: parakeet-tdt-0.6b-v3 speech-to-text engine (see engines/stt/AGENTS.md)
+- `engines/tts/`: Phonon text-to-speech engine, one model per language (40m: de, fr, es, pt; 31M: en; default voice Jette) (see engines/tts/AGENTS.md)
 - `pipeline/`: push-to-talk STT -> LLM -> TTS pipeline and end-to-end benchmark
 
 Until 2026-11-24 these were four repositories. The published history starts with one commit

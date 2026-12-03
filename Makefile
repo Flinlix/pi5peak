@@ -21,7 +21,7 @@ export PYTHONPATH := $(CURDIR)/pipeline/python$(if $(PYTHONPATH),:$(PYTHONPATH))
 
 all:
 	$(MAKE) -C pipeline engines
-	$(MAKE) -C llm build/g4
+	$(MAKE) -C engines/llm build/g4
 	$(MAKE) -C pipeline
 
 check:
@@ -37,9 +37,9 @@ check:
 test: all check
 	$(T) $(PYTHON) tests/limited_test.py
 	$(T) $(PYTHON) tools/checks/fuzz.py --replay
-	$(MAKE) -C stt test
-	$(MAKE) -C tts test
-	$(MAKE) -C llm test tools-check tool-test
+	$(MAKE) -C engines/stt test
+	$(MAKE) -C engines/tts test
+	$(MAKE) -C engines/llm test tools-check tool-test
 	$(MAKE) -C pipeline test
 	$(T) $(PYTHON) tests/conversions_test.py tts-de
 	python3 tools/checks/limited.py 900 $(PYTHON) tests/examples_test.py

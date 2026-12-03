@@ -45,7 +45,7 @@ cd "$ROOT"
 WEBUI_SERVICE=0 VOICES=all CHECK=1 DEV=0 LANGS="de en fr es pt" want_langs=0 langs_given=0
 # the --languages of the last run that had it: a plain re-run (as troubleshooting advises) must
 # not ask for the gated models of languages the user left out
-LANGS_FILE=tts/models/.install-languages
+LANGS_FILE=engines/tts/models/.install-languages
 parse_langs() { # comma- or space-separated list -> LANGS (German first, always)
     LANGS="de"
     for l in $(printf '%s' "$1" | tr ',' ' '); do
@@ -77,7 +77,7 @@ die() { printf 'error: %s\n' "$*" >&2; exit 1; }
 # the tests switch to voices other than Jette, so make test would fail on such an install
 [ "$DEV" = 0 ] || [ "$VOICES" = all ] || die "--dev needs all voices (the tests switch between them): leave out --no-voices"
 case " $LANGS " in *" en "*) ;; *) [ "$DEV" = 0 ] || die "--dev needs English (the tests switch to an English voice): add en to --languages" ;; esac
-if [ "$langs_given" = 1 ]; then mkdir -p tts/models; printf '%s\n' "$LANGS" > "$LANGS_FILE"; fi
+if [ "$langs_given" = 1 ]; then mkdir -p engines/tts/models; printf '%s\n' "$LANGS" > "$LANGS_FILE"; fi
 
 step "system"
 [ "$(id -u)" != 0 ] || die "run as the user who will run the pipeline, not as root (sudo is used where needed)"
@@ -90,12 +90,12 @@ echo "memory: $mem_mb MB"
 [ "$mem_mb" -ge 7000 ] || echo "note: on a 4 GB Pi 5 the assistant runs, with the first audio about 0.3 s later than on 8 GB (pipeline decision 0007)"
 free_gb=$(df -Pk "$ROOT" | awk 'NR == 2 {print int($4 / 1048576)}')
 echo "free disk: $free_gb GB"
-have_models() { [ -s llm/models/gemma4-e2b.g4w ] && [ -s stt/models/nemo/model_weights.ckpt ]; }
+have_models() { [ -s engines/llm/models/gemma4-e2b.g4w ] && [ -s engines/stt/models/nemo/model_weights.ckpt ]; }
 if ! have_models; then
     # ~14 GB in all, less what an earlier run has downloaded or converted already
-    there_gb=$( (du -ck llm/models/gemma-4-E2B-it-Q4_0.gguf* llm/models/assistant/* llm/models/gemma4-e2b.g4w \
-        stt/models/parakeet-tdt-0.6b-v3.nemo* stt/models/nemo/model_weights.ckpt stt/models/nemo/pk-i8b256.pkw \
-        tts/models/*/model.safetensors tts/models/*/p40-q8-dd0.p40w 2>/dev/null || true) | awk 'END {print int($1 / 1048576)}')
+    there_gb=$( (du -ck engines/llm/models/gemma-4-E2B-it-Q4_0.gguf* engines/llm/models/assistant/* engines/llm/models/gemma4-e2b.g4w \
+        engines/stt/models/parakeet-tdt-0.6b-v3.nemo* engines/stt/models/nemo/model_weights.ckpt engines/stt/models/nemo/pk-i8b256.pkw \
+        engines/tts/models/*/model.safetensors engines/tts/models/*/p40-q8-dd0.p40w 2>/dev/null || true) | awk 'END {print int($1 / 1048576)}')
     need_gb=$((14 - there_gb))
     [ "$free_gb" -ge "$need_gb" ] || die "needs ~$need_gb GB free disk for the models (has $free_gb GB)"
 fi
@@ -146,7 +146,7 @@ TOKEN_FILE="$HOME/.cache/huggingface/token"
 missing=""
 for l in $LANGS; do
     [ "$l" != en ] || continue   # Phonon 31M English is not gated
-    for f in config.json tokenizer.json model.safetensors; do [ -s "tts/models/$l/$f" ] || { missing="$missing $l"; break; }; done
+    for f in config.json tokenizer.json model.safetensors; do [ -s "engines/tts/models/$l/$f" ] || { missing="$missing $l"; break; }; done
 done
 if [ -z "$missing" ]; then
     echo "the gated TTS models are downloaded ($LANGS); no token needed"
@@ -174,7 +174,7 @@ else
             *) die "cannot reach huggingface.co (HTTP $code)" ;;
         esac
     done
-    # a token entered is stored once it is checked, as tts/scripts/fetch-models.sh reads it there;
+    # a token entered is stored once it is checked, as engines/tts/scripts/fetch-models.sh reads it there;
     # one in HF_TOKEN is not (the script reads HF_TOKEN first), and a stored token (huggingface-cli
     # login writes the same file) is never overwritten, as it is read before one is asked for
     if [ "$from" = "the token entered" ]; then
@@ -184,14 +184,14 @@ else
 fi
 
 step "models: STT (parakeet-tdt-0.6b-v3, 2.4 GB)"
-stt/scripts/fetch-models.sh
-rm -f stt/models/parakeet-tdt-0.6b-v3.nemo   # unpacked into stt/models/nemo; the archive is not needed
+engines/stt/scripts/fetch-models.sh
+rm -f engines/stt/models/parakeet-tdt-0.6b-v3.nemo   # unpacked into engines/stt/models/nemo; the archive is not needed
 step "models: LLM (Gemma 4 E2B QAT Q4_0 + MTP drafter, 2.9 GB)"
-llm/scripts/fetch-models.sh
+engines/llm/scripts/fetch-models.sh
 step "models: TTS (one per language: $LANGS; Phonon 40m, 31M for English; voices)"
 # shellcheck disable=SC2086  # one argument per language
-tts/scripts/fetch-models.sh $LANGS
-if [ "$VOICES" = all ]; then tts/scripts/fetch-voices.sh; fi
+engines/tts/scripts/fetch-models.sh $LANGS
+if [ "$VOICES" = all ]; then engines/tts/scripts/fetch-voices.sh; fi
 
 step "Python: the pi5peak package in .venv (editable: it finds the daemon in this checkout)"
 [ -x .venv/bin/python ] || python3 -m venv .venv
@@ -222,23 +222,23 @@ fi
 
 step "build"
 make -C pipeline engines -j4
-make -C llm build/g4 -j4
+make -C engines/llm build/g4 -j4
 make -C pipeline -j4
 
 step "weights: the LLM's weight file (one time, ~1-2 min)"
-if [ ! -s llm/models/gemma4-e2b.g4w ] || [ llm/models/gemma-4-E2B-it-Q4_0.gguf -nt llm/models/gemma4-e2b.g4w ]; then
-    llm/build/g4 convert llm/models/gemma-4-E2B-it-Q4_0.gguf llm/models/assistant/model.safetensors llm/models/gemma4-e2b.g4w
+if [ ! -s engines/llm/models/gemma4-e2b.g4w ] || [ engines/llm/models/gemma-4-E2B-it-Q4_0.gguf -nt engines/llm/models/gemma4-e2b.g4w ]; then
+    engines/llm/build/g4 convert engines/llm/models/gemma-4-E2B-it-Q4_0.gguf engines/llm/models/assistant/model.safetensors engines/llm/models/gemma4-e2b.g4w
 else
-    echo "llm/models/gemma4-e2b.g4w is up to date"
+    echo "engines/llm/models/gemma4-e2b.g4w is up to date"
 fi
 step "weights: the TTS weight file of each language (one time, a few seconds each)"
 for l in $LANGS; do
-    if [ -s "tts/models/$l/p40-q8-dd0.p40w" ]; then echo "tts/models/$l: up to date"; continue; fi
+    if [ -s "engines/tts/models/$l/p40-q8-dd0.p40w" ]; then echo "engines/tts/models/$l: up to date"; continue; fi
     # the engine writes the file on its first load: one short sentence loads it
     out=$(mktemp --suffix=.wav)
-    tts/build/p40 say --model "tts/models/$l" --lang "$l" --voice tts/models/voices/4Mn9VfG2wsLLEzi5.safetensors -o "$out" "Ok." >/dev/null
+    engines/tts/build/p40 say --model "engines/tts/models/$l" --lang "$l" --voice engines/tts/models/voices/4Mn9VfG2wsLLEzi5.safetensors -o "$out" "Ok." >/dev/null
     rm -f "$out"
-    echo "tts/models/$l: converted"
+    echo "engines/tts/models/$l: converted"
 done
 
 if [ "$CHECK" = 1 ]; then

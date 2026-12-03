@@ -107,7 +107,7 @@ The weight files stay valid: none is converted again, and what is read from them
 - **The STT's vocabulary** must have 8192 tokens, as each token is looked up in it, and
   `fetch-models.sh` unpacks one again that is not whole.
 - **The voice cache** was checked by its size only: a file of zeros was used as the voice
-  (`tts/tests/voice_cache_test.cpp`; the code before fails 2 of 3). It ends with a checksum now. Its key has the
+  (`engines/tts/tests/voice_cache_test.cpp`; the code before fails 2 of 3). It ends with a checksum now. Its key has the
   checkpoint's size and hash, where it had only 4 numbers of the weights (they differ in all five models, so
   no voice was used under another one). Each voice is primed once more, and the old files in
   `~/.cache/p40` are not used any more. For all 20 cached voices whose voice and model are
@@ -127,7 +127,7 @@ recorded) and `make failures` (26 of 26) pass, and the memory checks of all four
 The models and caches in use are unchanged but for five new files of voices.
 
 ## The language model: tools, injected texts and the context
-`llm/tests/turns_test.cpp` runs the real session, tools and JSON with a stand-in for the model, which answers
+`engines/llm/tests/turns_test.cpp` runs the real session, tools and JSON with a stand-in for the model, which answers
 from a script, so it needs no weights. Where it can be, the context must be that of the same
 conversation without the fault. The code before (with the fixes above) fails 20 of its 22 cases, and it
 passes all now. Of the other two, one shows what stays as it was, and the other (a first pass that
@@ -152,7 +152,7 @@ fails) fails on the code before the fixes above. These faults needed a rare case
   write the template's tags (no tool ran).
 - **Whole numbers from 2^53 on** changed in a tool's arguments and results. They keep their digits.
 
-The replies are the same: 14 and 39 questions (`llm/bench/conversation.txt` and `conversation_long.txt`), each plain,
+The replies are the same: 14 and 39 questions (`engines/llm/bench/conversation.txt` and `conversation_long.txt`), each plain,
 without the drafter, and word by word with speculation, give byte for byte the replies of the code before.
 
 These are by reading only, as they need a rare moment:
@@ -189,12 +189,12 @@ onnx-asr drops the space before a pound sign ("kostet£5"), and the STT keeps it
 
 ## Tests, build and installer
 **New tests** (they pass, and check what had no test):
-- `llm/tests/replies_test.py`: the greedy replies to 14 questions are those recorded (as they were before all of these
+- `engines/llm/tests/replies_test.py`: the greedy replies to 14 questions are those recorded (as they were before all of these
   fixes), also without the drafter, and word by word with speculation and stale drafts.
-- `stt/tests/mel_check.cpp`: the final of a stream with partials is the offline transcript, on three recordings.
+- `engines/stt/tests/mel_check.cpp`: the final of a stream with partials is the offline transcript, on three recordings.
 - `tests/conversions_test.py`: new conversions are byte for byte the recorded files, which are also the
   installed ones (all seven, 179 s). `make test` makes the German TTS model's, and `make conversions` all.
-- `llm/tests/turns_test.cpp`: after 40 turns in a small context, the context is that of a conversation
+- `engines/llm/tests/turns_test.cpp`: after 40 turns in a small context, the context is that of a conversation
   with only the turns that stay. After an interrupted reply, it has exactly what was heard, and the cut mark.
 - `pipeline/tests/interrupt_test.py`: a press 2.5 s into a spoken reply ended its turn after 12 ms, and none of its
   audio came after 150 ms. `heard` was the beginning of the reply, 5 words. It first waited 60 s for the

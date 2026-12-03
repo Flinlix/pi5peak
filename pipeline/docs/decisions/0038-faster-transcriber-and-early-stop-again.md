@@ -8,7 +8,7 @@ other limits stayed, and the old runs do not count here.
 
 ## What was compared
 - **main**: 46696d8, with the early start (0036).
-- **stt**: main and the transcriber patch of 0035, unchanged. stt/, llm/ and tts/ are the same as
+- **stt**: main and the transcriber patch of 0035, unchanged. engines/stt/, engines/llm/ and engines/tts/ are the same as
   in 794ff0c, so its 1509 of 1509 identical FLEURS transcripts still apply.
 - **comb**: stt and the early stop, adapted to 0036: drafting ends once the speech would start at
   once, also with an open word. The early stop alone was not built; comb against stt shows what it adds.

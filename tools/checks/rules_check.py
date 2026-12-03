@@ -12,7 +12,7 @@ import os
 import re
 import sys
 
-PARTS = ("stt", "tts", "llm", "pipeline")
+PARTS = ("engines/stt", "engines/tts", "engines/llm", "pipeline")
 GUIDE = "docs/guide/development.md"
 # the tests that make test runs under these names; the other programs in the engines' tests/
 # folders are benchmarks and comparisons, run by hand

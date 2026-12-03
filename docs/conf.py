@@ -30,10 +30,11 @@ nitpick_ignore = [("py:class", name) for name in (
     "os.PathLike", "collections.abc.Callable", "subprocess.Popen", "socket.socket", "threading.Thread",
     "types.TracebackType", "pathlib.Path", "F", "pi5peak._client.F")]
 
-# The decision records live with their parts (stt/, llm/, tts/, pipeline/docs/decisions/). They
+# The decision records live with their parts (engines/stt/, engines/llm/, engines/tts/, pipeline/docs/decisions/). They
 # are copied into decisions/ (not kept in the repository) with an index per part; a link from a
 # record to a file outside the records points to the file in the repository.
 PARTS = {"pipeline": "The pipeline (pi5peak)", "stt": "Speech recognition (stt)", "llm": "Language model (llm)", "tts": "Speech synthesis (tts)"}
+FOLDERS = {"pipeline": "pipeline", "stt": "engines/stt", "llm": "engines/llm", "tts": "engines/tts"}
 SOURCE = _PROJECT["urls"]["Source"] + "/blob/main/"
 
 
@@ -50,7 +51,7 @@ def _collect_decisions() -> None:
              "One record per decision, with its context, the measurement behind it, and what it rejected.",
              "Each part keeps its own; they are numbered within the part.", ""]
     for part, name in PARTS.items():
-        records = sorted((ROOT / part / "docs" / "decisions").glob("[0-9][0-9][0-9][0-9]-*.md"))
+        records = sorted((ROOT / FOLDERS[part] / "docs" / "decisions").glob("[0-9][0-9][0-9][0-9]-*.md"))
         if not records:
             continue
         (out / part).mkdir()

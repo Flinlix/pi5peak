@@ -2,7 +2,7 @@
 
 The Phonon catalog has 102 voices in five languages; the installer downloads them all. Each
 language has its own native speech model (Phonon 40m DE, FR, ES and PT and Phonon 31M EN, in
-`tts/models/<language>/`), and a voice speaks its own language with that language's model and
+`engines/tts/models/<language>/`), and a voice speaks its own language with that language's model and
 its text normalization (numbers, amounts, dates and symbols read out as the reference runtime
 does).
 
@@ -52,7 +52,7 @@ A voice may speak another language than its own: `set_voice("Henrik", language="
 normalization; a voice file outside the catalog keeps the current language unless one is given.
 {data}`pi5peak.LANGUAGES` lists the five. A language whose model is not downloaded is refused at
 once (`set_voice()` raises a `FileNotFoundError`, and `voices()` leaves its voices out):
-`tts/scripts/fetch-models.sh en` downloads it (`./install.sh --languages` chooses them at install
+`engines/tts/scripts/fetch-models.sh en` downloads it (`./install.sh --languages` chooses them at install
 time).
 
 `examples/voices.py` answers one question in three German voices.

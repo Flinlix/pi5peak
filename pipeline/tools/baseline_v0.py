@@ -26,17 +26,17 @@ wavs = sorted(glob.glob(root + "/bench/audio/q*.wav"))
 # 1 STT: onnx-asr int8 in the stt reference venv
 stt_py = f"""
 import json, sys, time, onnx_asr, soundfile as sf, os
-os.environ.setdefault("HF_HOME", "{inf}/stt/models/hf")
-m = onnx_asr.load_model("nemo-parakeet-tdt-0.6b-v3", "{inf}/stt/models/hf/hub/models--istupakov--parakeet-tdt-0.6b-v3-onnx/snapshots/8f23f0c03c8761650bdb5b40aaf3e40d2c15f1ce", quantization="int8")   # the revision stt/scripts/setup-reference.sh pins
+os.environ.setdefault("HF_HOME", "{inf}/engines/stt/models/hf")
+m = onnx_asr.load_model("nemo-parakeet-tdt-0.6b-v3", "{inf}/engines/stt/models/hf/hub/models--istupakov--parakeet-tdt-0.6b-v3-onnx/snapshots/8f23f0c03c8761650bdb5b40aaf3e40d2c15f1ce", quantization="int8")   # the revision engines/stt/scripts/setup-reference.sh pins
 a, sr = sf.read(sys.argv[1], dtype="float32"); m.recognize(a, sample_rate=sr)   # warm-up
 for p in sys.argv[1:]:
     a, sr = sf.read(p, dtype="float32")
     t0 = time.perf_counter(); txt = m.recognize(a, sample_rate=sr); dt = time.perf_counter() - t0
     print(json.dumps({{"wav": p, "text": txt, "ms": dt * 1000}}, ensure_ascii=False), flush=True)
 """
-env = dict(os.environ, HF_HOME=f"{inf}/stt/models/hf")
+env = dict(os.environ, HF_HOME=f"{inf}/engines/stt/models/hf")
 out = subprocess.run(
-    [f"{inf}/stt/third_party/venv/bin/python", "-c", stt_py] + wavs,
+    [f"{inf}/engines/stt/third_party/venv/bin/python", "-c", stt_py] + wavs,
     capture_output=True,
     text=True,
     env=env,
@@ -52,8 +52,8 @@ with open(conv, "w", encoding="utf-8") as f:
         f.write(s["text"].replace("\n", " ") + "\n")
 llm = subprocess.run(
     [
-        f"{inf}/llm/build/llama_ttfs",
-        f"{inf}/llm/models/gemma-4-E2B-it-Q4_K_M.gguf",
+        f"{inf}/engines/llm/build/llama_ttfs",
+        f"{inf}/engines/llm/models/gemma-4-E2B-it-Q4_K_M.gguf",
         conv,
         "2",
         "4",
@@ -62,7 +62,7 @@ llm = subprocess.run(
     capture_output=True,
     text=True,
     check=True,
-    env=dict(os.environ, LD_LIBRARY_PATH=f"{inf}/llm/third_party/llama.cpp/build/bin"),
+    env=dict(os.environ, LD_LIBRARY_PATH=f"{inf}/engines/llm/third_party/llama.cpp/build/bin"),
 ).stdout
 rows = [line.split("\t") for line in llm.splitlines() if re.match(r"^\d+\t", line)]
 
@@ -73,7 +73,7 @@ def first_sentence(t):
     return m.group(0).strip() if m else t.strip()
 
 
-ptts = f"{inf}/tts/third_party/xn-ptts/target/release/ptts"
+ptts = f"{inf}/engines/tts/third_party/xn-ptts/target/release/ptts"
 tts_ms = []
 for r in rows:
     s = first_sentence(r[7])
@@ -82,7 +82,7 @@ for r in rows:
         [
             ptts,
             "-m",
-            f"{inf}/tts/models/de",
+            f"{inf}/engines/tts/models/de",
             "--weights",
             "model.q8.gguf",
             "--quant",
@@ -92,7 +92,7 @@ for r in rows:
             "--lang",
             "de",
             "-v",
-            f"{inf}/tts/models/voices/4Mn9VfG2wsLLEzi5.safetensors",
+            f"{inf}/engines/tts/models/voices/4Mn9VfG2wsLLEzi5.safetensors",
             "-o",
             "/tmp/v0_tts.wav",
             s,

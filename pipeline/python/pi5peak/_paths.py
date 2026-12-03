@@ -32,5 +32,5 @@ def default_binary() -> Path:
 
 
 def default_voice_dir() -> Path:
-    """The voice catalog, ``tts/models/voices`` of the checkout."""
-    return _needed("voice catalog") / "tts" / "models" / "voices"
+    """The voice catalog, ``engines/tts/models/voices`` of the checkout."""
+    return _needed("voice catalog") / "engines" / "tts" / "models" / "voices"

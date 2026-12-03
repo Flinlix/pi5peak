@@ -103,7 +103,7 @@ by the speech recognizer gives the same words in 6 of 7 long first sentences; in
 number "dreihundert und siebenundzwanzigtausend" comes out as "300 und 27.000" instead of
 "327.000", at the point where the language model wrote the long word token by token and the
 speech came near the end of its text. The same seven turns went to the owner as blind pairs
-(`tts/build/listen_pipeline/`: the first 6 s of each reply, both settings in random order). The
+(`engines/tts/build/listen_pipeline/`: the first 6 s of each reply, both settings in random order). The
 owner heard the pause in turn 3 (pair 2: "the first one has a pause between the numbers", the
 incremental one) and accepted it ("that is acceptable"); in the other six pairs they could not
 tell the two apart.

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """A press in the middle of a spoken reply: no more audio of it comes, its turn ends at once as
 interrupted, and `heard` is the beginning of the reply, as long as what was played. What the model keeps
-of it (exactly `heard` and the cut mark) is checked by ../llm/tests/turns_test.cpp. The next question
+of it (exactly `heard` and the cut mark) is checked by ../engines/llm/tests/turns_test.cpp. The next question
 gets its answer, and the daemon ends with status 0 in the middle of that.
 
     python3 tests/interrupt_test.py

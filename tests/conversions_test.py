@@ -20,7 +20,7 @@ import sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(ROOT, "build", "conversions")
 HASHES = os.path.join(ROOT, "tests", "conversions.sha256")
-VOICE = f"{ROOT}/tts/models/voices/4Mn9VfG2wsLLEzi5.safetensors"
+VOICE = f"{ROOT}/engines/tts/models/voices/4Mn9VfG2wsLLEzi5.safetensors"
 NAMES = [*(f"tts-{x}" for x in ("de", "en", "fr", "es", "pt")), "stt", "llm"]
 
 
@@ -34,17 +34,17 @@ def convert(name: str, folder: str) -> str:
     env = {**os.environ, "XDG_CACHE_HOME": os.path.join(folder, "cache")}
     if name.startswith("tts-"):
         lang = name[4:]
-        link(folder, *(f"{ROOT}/tts/models/{lang}/{f}" for f in ("model.safetensors", "tokenizer.json")))
-        command = [f"{ROOT}/tts/build/p40", "say", "--model", folder, "--lang", lang, "--voice", VOICE, "-o", f"{folder}/ok.wav", "Ok."]
+        link(folder, *(f"{ROOT}/engines/tts/models/{lang}/{f}" for f in ("model.safetensors", "tokenizer.json")))
+        command = [f"{ROOT}/engines/tts/build/p40", "say", "--model", folder, "--lang", lang, "--voice", VOICE, "-o", f"{folder}/ok.wav", "Ok."]
         made = "p40-q8-dd0.p40w"
     elif name == "stt":
-        link(folder, f"{ROOT}/stt/models/nemo/model_weights.ckpt", *glob.glob(f"{ROOT}/stt/models/nemo/*_tokenizer.vocab"))
-        command = [f"{ROOT}/stt/build/pk", "transcribe", "--model", folder, f"{ROOT}/pipeline/bench/audio/q13.wav"]
+        link(folder, f"{ROOT}/engines/stt/models/nemo/model_weights.ckpt", *glob.glob(f"{ROOT}/engines/stt/models/nemo/*_tokenizer.vocab"))
+        command = [f"{ROOT}/engines/stt/build/pk", "transcribe", "--model", folder, f"{ROOT}/pipeline/bench/audio/q13.wav"]
         made = "pk-i8b256.pkw"
     else:
-        models = f"{ROOT}/llm/models"
+        models = f"{ROOT}/engines/llm/models"
         made = "gemma4-e2b.g4w"
-        command = [f"{ROOT}/llm/build/g4", "convert", f"{models}/gemma-4-E2B-it-Q4_0.gguf", f"{models}/assistant/model.safetensors", f"{folder}/{made}"]
+        command = [f"{ROOT}/engines/llm/build/g4", "convert", f"{models}/gemma-4-E2B-it-Q4_0.gguf", f"{models}/assistant/model.safetensors", f"{folder}/{made}"]
     subprocess.run(command, env=env, check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     return os.path.join(folder, made)
 
