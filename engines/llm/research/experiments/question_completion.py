@@ -216,7 +216,7 @@ class Spec:
 
 
 def simulate(turn, pre, pf0, pf1, rule, step_ms, tok_per_step, log=None, scale=1.0):
-    """The listening loop of pipeline/src/pipeline.cpp (listen_step, speculate) on one turn.
+    """The listening loop of pipeline/src/pipeline_reply.cpp (listen_step, speculate) on one turn.
 
     scale multiplies every compute time (encode, prefill, forwards), to fit the runs' timing."""
     nb = pre["blocks"]

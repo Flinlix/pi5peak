@@ -10,7 +10,7 @@ TM := python3 ../../tools/checks/limited.py 600
 ifdef RESEARCH
 CXXFLAGS += -DG4_RESEARCH
 endif
-SRC := src/gguf.cpp src/tokenizer.cpp src/threadpool.cpp src/kernels.cpp src/model.cpp src/session.cpp src/mtp.cpp src/weightfile.cpp src/tools.cpp
+SRC := src/gguf.cpp src/tokenizer.cpp src/threadpool.cpp src/kernels.cpp src/model.cpp src/session.cpp src/session_reply.cpp src/session_tools.cpp src/mtp.cpp src/weightfile.cpp src/tools.cpp
 OBJ := $(SRC:src/%.cpp=build/obj/%.o)
 
 all: build/g4 build/libg4.a build/gen_test build/tok_dump build/session_test build/spec_test build/ppl build/prof_one
@@ -50,7 +50,7 @@ build/tok_dump: tests/tok_dump.cpp $(OBJ) $(COMMON)
 build/session_test: tests/session_test.cpp $(OBJ) $(COMMON)
 	$(CXX) $(CXXFLAGS) $(CPPFLAGS) $^ -o $@
 # the real session, tools and JSON with a stand-in for the model
-build/turns_test: tests/turns_test.cpp $(addprefix build/obj/,session.o tools.o threadpool.o weightfile.o) $(COMMON)
+build/turns_test: tests/turns_test.cpp $(addprefix build/obj/,session.o session_reply.o session_tools.o tools.o threadpool.o weightfile.o) $(COMMON)
 	$(CXX) $(CXXFLAGS) $(CPPFLAGS) $^ -o $@
 build/spec_test: tests/spec_test.cpp $(OBJ) $(COMMON)
 	$(CXX) $(CXXFLAGS) $(CPPFLAGS) $^ -o $@
